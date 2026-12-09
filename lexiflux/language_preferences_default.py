@@ -18,12 +18,12 @@ DEFAULT_LEXICAL_ARTICLES = [
     {
         "type": "In depth",
         "title": "In depth",
-        "parameters": {"model": "gpt", "effort": "none", "tier": "priority"},
+        "parameters": {"model": "gpt-mini", "effort": "low", "tier": "priority"},
     },
     {
         "type": "Sentence",
         "title": "Sentence",
-        "parameters": {"model": "gpt", "effort": "none", "tier": "priority"},
+        "parameters": {"model": "gpt-mini", "effort": "low", "tier": "priority"},
     },
     {
         "type": "Site",

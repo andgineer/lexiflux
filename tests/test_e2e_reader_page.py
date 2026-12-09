@@ -144,15 +144,15 @@ def test_e2e_reader_page_default_sidebar_articles(
 
         with allure.step("In depth streams from Sol with its default knobs"):
             reader_page.switch_sidebar_tab(2)
-            reader_page.wait_for_article(2, "gpt: page")
+            reader_page.wait_for_article(2, "gpt-mini: page")
 
         browser.take_screenshot("Sidebar articles")
 
     by_type = {req.article_type: req for req in requests}
     assert (by_type["AI dictionary"].model, by_type["AI dictionary"].effort) == ("pool", None)
     assert (by_type["In depth"].model, by_type["In depth"].effort, by_type["In depth"].tier) == (
-        "gpt",
-        "none",
+        "gpt-mini",
+        "low",
         "priority",
     )
 

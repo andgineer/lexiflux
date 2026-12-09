@@ -21,7 +21,7 @@ pydantic
 numpy==1.26.4
 
 # AI: free pool and paid models through llmbroker; broker state in PostgreSQL
-llmbroker[postgres]>=1.11.0
+llmbroker[postgres]>=1.12.0
 
 # Text processing and translation
 httpx

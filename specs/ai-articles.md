@@ -11,20 +11,28 @@ Every AI article names one of four models:
 | Model | What it is | Measured on the deeper article (24 words) |
 |---|---|---|
 | Free pool | llmbroker's routed pool of free-tier models | short article: first text 0.8 s median, whole answer p90 3.6 s |
-| GPT-5.6 Sol | OpenAI, direct | 4.04/5, 5 serious errors, 0.78 s to first text, 7.3 s whole, $0.036 per article |
-| GPT-5.6 Luna | OpenAI, direct | 3.67/5, 8 serious errors, 2.69 s to first text, $0.003 per article |
+| GPT-6.2 Sol | OpenAI, direct | low effort, priority: 4.17/5, 0 serious errors, first text 0.55 s (p90 0.65 s), whole 6.5 s (p90 7.2 s), $0.013 per article |
+| GPT-6 Luna | OpenAI, direct | low effort, priority: 3.83/5, 2 serious errors, first text 2.4 s (p90 3.4 s), whole 5.3 s, $0.001 per article |
 | Claude Opus | Anthropic, direct | 4.38/5, 3 serious errors, 17.6 s to first text (p90 29.6 s), $0.058 per article |
 
 The numbers come from echo-words' measurements of its "Подробнее" article
-(`../echo-words/spec/decision-llm-backend.md`).
+(`../echo-words/spec/decision-llm-backend.md`; the OpenAI rows on 2026-12-08, Opus on
+2026-09-21).
 
 - The default **Article** uses the free pool: it costs nothing and, once the pool has learned
   which of its models answer, text starts in about a second.
-- Every other AI article defaults to **Sol with reasoning off on priority processing**. Of the
-  configurations that put text on screen within about a second, it reads best by a wide margin
-  and makes the fewest serious errors. Only Opus reads better, and it starts after 17.6 s.
+- Every other AI article defaults to **Sol at low reasoning effort on priority processing**.
+  It makes no serious error in 24 answers, puts text on screen in about half a second and
+  costs about a cent per article. At low effort GPT-6.2 Sol spends no reasoning tokens, so it
+  starts as fast as without reasoning; GPT-6.2 refuses reasoning off altogether.
+- OpenAI's flagship above Sol, GPT-6.2 Astra, is not offered: at low effort on priority it
+  scored 4.38/5 with no serious errors, a lead over Sol that is within the noise (95% interval
+  −0.04 to +0.50), while it starts later (0.93 s), finishes later (10.1 s) and costs four
+  times as much ($0.050). A reading helper does not need it.
 - **Luna** is offered as the cheap option and **Opus** as the most accurate one; both lose
-  to Sol on the balance of quality, speed and price.
+  to Sol on the balance of quality, speed and price. Luna at low effort reasons before it
+  answers, which is its 2.4 s start; without reasoning it starts in 0.29 s but makes 9 serious
+  errors in 24 answers (3.42/5).
 - Not offered, measured and beaten: the mid-size GPT (3.62/5, 13 serious errors), Sonnet
   (3.38/5, 17), Haiku (2.04/5, 53 serious errors, wrong-language forms and invented senses).
 - Not offered, unmeasured: paid Gemini, Grok, DeepSeek, Mistral and local models (Ollama).
@@ -49,16 +57,18 @@ Each AI article on a paid model has two knobs, with per-model defaults:
 
 | Model | Default effort | Default tier |
 |---|---|---|
-| Sol | none | priority |
+| Sol | low | priority |
 | Luna | low | priority |
 | Opus | low | (not offered) |
 
 - Knobs exist only where echo-words measured them: effort (none / low / medium / high) on
-  OpenAI and Anthropic, processing tier (priority / standard) on OpenAI only.
-- Priority processing costs about twice as much and answers about three times faster on Sol
-  (a whole deeper article in 7.3 s against 22.7 s).
-- Reasoning decides the wait for the first text and cannot be bought back: Sol at low effort
-  starts after 6.2 s. With reasoning on, answers also scored lower on the deeper article.
+  OpenAI and Anthropic, processing tier (priority / standard) on OpenAI only. Sol offers no
+  "none": GPT-6.2 refuses it.
+- Priority processing costs about twice as much and answers about three times faster: Sol at
+  low effort finishes a deeper article in 6.4 s on priority against 17.4 s (p90 27.0 s) on
+  standard, and starts in 0.46 s against 0.89 s.
+- Whether reasoning delays the first text depends on the model: Sol at low effort spends no
+  reasoning tokens, Luna at low effort spends 200–800 and starts 2 s later.
 - "Model default" sends nothing, and the provider decides.
 - The free pool takes no knobs.
 - An article with a knob its model's provider does not have, or a model that is not offered,
@@ -166,10 +176,10 @@ New users get:
 | Title | Type | Model |
 |---|---|---|
 | Article | AI dictionary | free pool |
-| In depth | In depth | Sol, none, priority |
-| Sentence | Sentence | Sol, none, priority |
+| In depth | In depth | Sol, low, priority |
+| Sentence | Sentence | Sol, low, priority |
 | glosbe | Site | — |
 
 Serbian preferences also get a lingea Site article after glosbe when Lingea has a dictionary
 from the user language. The inline translation is the LLM translation on the free pool
-(`inline-translation.md`). A new AI article a user adds defaults to Sol, none, priority.
+(`inline-translation.md`). A new AI article a user adds defaults to Sol, low, priority.

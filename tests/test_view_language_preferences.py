@@ -106,7 +106,7 @@ def test_save_inline_translation(client, approved_user, language):
     data = {
         "language_id": language.google_code,
         "type": "Translate",
-        "parameters": {"model": "gpt"},
+        "parameters": {"model": "gpt-mini"},
     }
 
     response = client.post(url, json.dumps(data), content_type="application/json")
@@ -119,7 +119,7 @@ def test_save_inline_translation(client, approved_user, language):
     # Verify the update
     lang_prefs.refresh_from_db()
     assert lang_prefs.inline_translation_type == "Translate"
-    assert lang_prefs.inline_translation_parameters == {"model": "gpt"}
+    assert lang_prefs.inline_translation_parameters == {"model": "gpt-mini"}
 
 
 @allure.epic("Pages endpoints")
@@ -139,7 +139,7 @@ class TestLexicalArticleManagement:
             "language_id": language.google_code,
             "type": "Translate",
             "title": "Test Article",
-            "parameters": {"model": "gpt"},
+            "parameters": {"model": "gpt-mini"},
         }
 
     def test_add_lexical_article(
@@ -211,7 +211,7 @@ class TestLexicalArticleManagement:
             language_preferences=lang_prefs,
             type="Translate",
             title="To Be Deleted",
-            parameters={"model": "gpt"},
+            parameters={"model": "gpt-mini"},
         )
 
         delete_data = {"action": "delete", "language_id": language.google_code, "id": article.id}
@@ -245,7 +245,7 @@ def test_update_article_order_success(client, approved_user, language):
             language_preferences=lang_prefs,
             type="Translate",
             title=f"Article {i + 1}",
-            parameters={"model": ["pool", "gpt", "opus"][i]},
+            parameters={"model": ["pool", "gpt-mini", "opus"][i]},
             order=DEFAULT_ARTICLES_NUM + i,
         )
         articles.append(article)
@@ -299,7 +299,7 @@ def test_update_article_order_to_end(client, approved_user, language):
             language_preferences=lang_prefs,
             type="Translate",
             title=f"Article {i + 1}",
-            parameters={"model": ["pool", "gpt", "opus"][i]},
+            parameters={"model": ["pool", "gpt-mini", "opus"][i]},
             order=DEFAULT_ARTICLES_NUM + i,
         )
         articles.append(article)
@@ -438,22 +438,22 @@ def test_editor_offers_the_models_with_their_knobs(client, approved_user):
     response = client.get(reverse("language-preferences"))
 
     models = {model["key"]: model for model in json.loads(response.context["ai_models"])}
-    assert list(models) == ["pool", "gpt", "gpt-fast", "opus"]
+    assert list(models) == ["pool", "gpt-mini", "gpt-fast", "opus"]
     assert models["pool"]["efforts"] == [] and models["pool"]["tiers"] == []
     assert models["pool"]["defaults"] == {}
-    assert models["gpt"]["efforts"] == ["none", "low", "medium", "high"]
-    assert models["gpt"]["tiers"] == ["priority", "standard"]
-    assert models["gpt"]["defaults"] == {"effort": "none", "tier": "priority"}
+    assert models["gpt-mini"]["efforts"] == ["low", "medium", "high"]
+    assert models["gpt-mini"]["tiers"] == ["priority", "standard"]
+    assert models["gpt-mini"]["defaults"] == {"effort": "low", "tier": "priority"}
     assert models["gpt-fast"]["defaults"] == {"effort": "low", "tier": "priority"}
     assert models["opus"]["tiers"] == []
     assert models["opus"]["defaults"] == {"effort": "low"}
-    assert response.context["default_ai_model"] == "gpt"
+    assert response.context["default_ai_model"] == "gpt-mini"
 
     page = response.content.decode()
-    assert "defaultAiModel: 'gpt'" in page
+    assert "defaultAiModel: 'gpt\\u002Dmini'" in page
     assert 'id="effort-select"' in page
     assert 'id="tier-select"' in page
-    assert "about 3× faster (measured on Sol)" in page
+    assert "about 3× faster (measured on GPT-5.6 Sol)" in page
     assert "[HIGHLIGHT]" not in page
     assert "{sentence}" in page
 
@@ -466,12 +466,12 @@ def test_editor_hides_a_model_the_catalog_dropped(client, approved_user):
 
     with patch(
         "lexiflux.language.ai_models._catalog_providers",
-        return_value={"gpt": "openai", "gpt-fast": "openai"},
+        return_value={"gpt-mini": "openai", "gpt-fast": "openai"},
     ):
         response = client.get(reverse("language-preferences"))
 
     keys = [model["key"] for model in json.loads(response.context["ai_models"])]
-    assert keys == ["pool", "gpt", "gpt-fast"]
+    assert keys == ["pool", "gpt-mini", "gpt-fast"]
 
 
 @allure.epic("Pages endpoints")
@@ -502,12 +502,12 @@ class TestArticleKnobs:
 
     def test_knobs_are_saved_in_the_parameters(self, client, language):
         response = self._add(
-            client, language, {"model": "gpt", "effort": "high", "tier": "standard"}
+            client, language, {"model": "gpt-mini", "effort": "high", "tier": "standard"}
         )
 
         assert response.status_code == 200
         article = LexicalArticle.objects.get(id=response.json()["id"])
-        assert article.parameters == {"model": "gpt", "effort": "high", "tier": "standard"}
+        assert article.parameters == {"model": "gpt-mini", "effort": "high", "tier": "standard"}
 
     def test_model_default_knobs_and_foreign_parameters_are_dropped(self, client, language):
         response = self._add(
@@ -525,7 +525,7 @@ class TestArticleKnobs:
         [
             {"model": "opus", "tier": "priority"},
             {"model": "pool", "effort": "low"},
-            {"model": "gpt", "effort": "extreme"},
+            {"model": "gpt-mini", "effort": "extreme"},
             {"model": "claude-sonnet-4-0"},
         ],
     )
@@ -541,7 +541,7 @@ class TestArticleKnobs:
             language_preferences=logged_in,
             type="Translate",
             title="Edit me",
-            parameters={"model": "gpt", "effort": "none"},
+            parameters={"model": "gpt-mini", "effort": "low"},
             order=10,
         )
 
@@ -559,14 +559,14 @@ class TestArticleKnobs:
 
         assert response.status_code == 400
         article.refresh_from_db()
-        assert article.parameters == {"model": "gpt", "effort": "none"}
+        assert article.parameters == {"model": "gpt-mini", "effort": "low"}
 
     def test_edit_changes_model_and_knobs(self, client, language, logged_in):
         article = LexicalArticle.objects.create(
             language_preferences=logged_in,
             type="Translate",
             title="Edit me",
-            parameters={"model": "gpt", "effort": "none", "tier": "priority"},
+            parameters={"model": "gpt-mini", "effort": "low", "tier": "priority"},
             order=10,
         )
 

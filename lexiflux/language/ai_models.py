@@ -24,14 +24,24 @@ class OfferedModel:
     provider: str | None
     default_effort: str | None = None
     default_tier: str | None = None
+    # Overrides the provider's efforts for a model that refuses some of them.
+    efforts: tuple[str, ...] | None = None
 
 
 OFFERED_MODELS: dict[str, OfferedModel] = {
     model.key: model
     for model in (
         OfferedModel(POOL, "Free pool", "free", None),
-        OfferedModel("gpt", "GPT-5.6 Sol", "Sol", OPENAI, EFFORT_NONE, TIER_PRIORITY),
-        OfferedModel("gpt-fast", "GPT-5.6 Luna", "Luna", OPENAI, "low", TIER_PRIORITY),
+        OfferedModel(
+            "gpt-mini",
+            "GPT-6.2 Sol",
+            "Sol",
+            OPENAI,
+            "low",
+            TIER_PRIORITY,
+            efforts=("low", "medium", "high"),  # GPT-6.2 refuses "none"
+        ),
+        OfferedModel("gpt-fast", "GPT-6 Luna", "Luna", OPENAI, "low", TIER_PRIORITY),
         OfferedModel("opus", "Claude Opus", "Opus", ANTHROPIC, "low"),
     )
 }
@@ -45,7 +55,7 @@ TIERS: dict[str, tuple[str, ...]] = {
     OPENAI: (TIER_PRIORITY, TIER_STANDARD),
 }
 
-DEFAULT_AI_MODEL = "gpt"
+DEFAULT_AI_MODEL = "gpt-mini"
 
 
 def _offered(model: str) -> OfferedModel:
@@ -56,8 +66,10 @@ def _offered(model: str) -> OfferedModel:
 
 
 def efforts_of(model: str) -> tuple[str, ...]:
-    provider = _offered(model).provider
-    return EFFORTS.get(provider, ()) if provider else ()
+    offered = _offered(model)
+    if offered.efforts is not None:
+        return offered.efforts
+    return EFFORTS.get(offered.provider, ()) if offered.provider else ()
 
 
 def tiers_of(model: str) -> tuple[str, ...]:

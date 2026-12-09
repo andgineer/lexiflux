@@ -227,7 +227,7 @@ def test_inline_popup_shows_an_ai_error_as_an_alert(
     logged_in_page, server_url, book, language_preferences
 ):
     language_preferences.inline_translation_type = "Translate"
-    language_preferences.inline_translation_parameters = {"model": "gpt"}
+    language_preferences.inline_translation_parameters = {"model": "gpt-mini"}
     language_preferences.save()
     error_html = render_to_string("llm-error.html", {"kind": ArticleError.BUSY}).strip()
     with patch(

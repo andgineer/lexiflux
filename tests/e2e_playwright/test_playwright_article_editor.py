@@ -21,8 +21,8 @@ def test_changing_the_model_resets_the_knobs(
         modal.locator("#tier-select"),
     )
     note = modal.locator("#priority-note")
-    expect(model).to_have_value("gpt")
-    expect(effort).to_have_value("none")
+    expect(model).to_have_value("gpt-mini")
+    expect(effort).to_have_value("low")
     expect(tier).to_have_value("priority")
     expect(note).to_be_visible()
 
@@ -43,8 +43,8 @@ def test_changing_the_model_resets_the_knobs(
     expect(effort).to_have_count(0)
     expect(tier).to_have_count(0)
 
-    model.select_option("gpt")
-    expect(effort).to_have_value("none")
+    model.select_option("gpt-mini")
+    expect(effort).to_have_value("low")
     expect(tier).to_have_value("priority")
 
 

@@ -36,6 +36,11 @@ REAL_GET_BROKER = lexiflux_broker.get_broker
 
 CURATED_HOST = "https://raw.githubusercontent.com/"
 USAGE = {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5}
+RESPONSES_DONE = {
+    "status": "completed",
+    "output": [],
+    "usage": {"input_tokens": 3, "output_tokens": 2, "total_tokens": 5},
+}
 
 
 @dataclass(frozen=True)
@@ -49,6 +54,12 @@ class Sent:
 
 def fake_key(ref: str) -> str:
     return f"fake-{ref.lower()}"
+
+
+def responses_sse(deltas: tuple[str, ...]) -> bytes:
+    events = [{"type": "response.output_text.delta", "delta": delta} for delta in deltas]
+    events.append({"type": "response.completed", "response": RESPONSES_DONE})
+    return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events).encode()
 
 
 def sse(deltas: tuple[str, ...]) -> bytes:
@@ -69,7 +80,8 @@ class Wire:
         return [sent.authorization for sent in self.sent]
 
     def handle(self, request: httpx.Request) -> httpx.Response:
-        assert request.url.path.endswith("/chat/completions"), request.url
+        responses = request.url.path.endswith("/responses")
+        assert responses or request.url.path.endswith("/chat/completions"), request.url
         body = json.loads(request.content)
         stream = bool(body.get("stream"))
         self.sent.append(
@@ -88,8 +100,12 @@ class Wire:
             return httpx.Response(
                 200,
                 headers={"content-type": "text/event-stream"},
-                content=sse(deltas),
+                content=(responses_sse if responses else sse)(deltas),
             )
+        if responses:
+            text = {"type": "output_text", "text": "".join(deltas)}
+            output = [{"type": "message", "content": [text]}]
+            return httpx.Response(200, json={**RESPONSES_DONE, "output": output})
         message = {"role": "assistant", "content": "".join(deltas)}
         return httpx.Response(
             200,
@@ -199,7 +215,7 @@ def test_the_catalog_carries_every_offered_paid_model_with_its_provider():
     catalog = {model.alias: model.provider.id for model in llmbroker.curated_paid()}
     offered = {key: model.provider for key, model in OFFERED_MODELS.items() if model.provider}
 
-    assert offered == {"gpt": "openai", "gpt-fast": "openai", "opus": "anthropic"}
+    assert offered == {"gpt-mini": "openai", "gpt-fast": "openai", "opus": "anthropic"}
     assert {alias: catalog.get(alias) for alias in offered} == offered
 
 
@@ -210,7 +226,7 @@ def test_every_pool_key_and_every_paid_provider_has_help():
 
     assert keys
     assert all(info.help.strip() for info in keys.values())
-    assert all(paid(alias).provider.key_help.strip() for alias in ("gpt", "gpt-fast", "opus"))
+    assert all(paid(alias).provider.key_help.strip() for alias in ("gpt-mini", "gpt-fast", "opus"))
 
 
 @allure.epic("AI articles")
@@ -246,21 +262,21 @@ def test_a_pool_article_streams_from_the_pool_on_its_key(wire, pay, lone_pool_en
 @allure.epic("AI articles")
 @allure.feature("llmbroker contract")
 def test_a_paid_article_streams_from_its_catalog_model_with_its_knobs(wire, pay):
-    sol = paid("gpt")
-    pay(sol.provider.api_key_ref)
-    wire.replies[sol.model] = ("In ", "depth")
+    gpt = paid("gpt-mini")
+    pay(gpt.provider.api_key_ref)
+    wire.replies[gpt.model] = ("In ", "depth")
 
-    events = [event.to_dict() for event in stream_article(article("gpt", "In depth"))]
+    events = [event.to_dict() for event in stream_article(article("gpt-mini", "In depth"))]
 
     assert [event["text"] for event in events] == ["In ", "depth"]
     (sent,) = wire.sent
     assert (sent.host, sent.model, sent.stream) == (
-        httpx.URL(sol.provider.base_url).host,
-        sol.model,
+        httpx.URL(gpt.provider.base_url).host,
+        gpt.model,
         True,
     )
-    assert sent.authorization == f"Bearer {fake_key(sol.provider.api_key_ref)}"
-    assert sent.body["reasoning_effort"] == "none"
+    assert sent.authorization == f"Bearer {fake_key(gpt.provider.api_key_ref)}"
+    assert sent.body["reasoning"] == {"effort": "low"}
     assert sent.body["service_tier"] == "priority"
 
 
@@ -310,10 +326,10 @@ def test_every_curated_pool_model_stays_in_the_race(wire, pay):
 @allure.epic("AI articles")
 @allure.feature("llmbroker contract")
 def test_a_paid_model_without_its_key_names_the_key_and_sends_nothing(wire):
-    (event,) = [event.to_dict() for event in stream_article(article("gpt"))]
+    (event,) = [event.to_dict() for event in stream_article(article("gpt-mini"))]
 
     assert (event["event"], event["kind"]) == ("error", ArticleError.MISSING_KEY)
-    assert f"{paid('gpt').provider.label} needs an API key" in event["html"]
+    assert f"{paid('gpt-mini').provider.label} needs an API key" in event["html"]
     assert reverse("ai-keys") in event["html"]
     assert wire.sent == []
 
@@ -366,16 +382,16 @@ def test_a_users_own_pool_key_pays_for_their_call_and_others_use_the_servers(
 @allure.epic("AI keys")
 @allure.feature("llmbroker contract")
 def test_a_saved_or_cleared_key_takes_effect_on_the_next_call(wire, pay, people):
-    ref = paid("gpt").provider.api_key_ref
+    ref = paid("gpt-mini").provider.api_key_ref
     pay(ref)
     page = KeysPage(people.alice)
 
-    run(article("gpt", user=people.alice, word="made out"))
+    run(article("gpt-mini", user=people.alice, word="made out"))
     page.save(ref, "alice-own-openai-key")
-    run(article("gpt", user=people.alice, word="made up"))
-    run(article("gpt", user=people.bob, word="made up"))
+    run(article("gpt-mini", user=people.alice, word="made up"))
+    run(article("gpt-mini", user=people.bob, word="made up"))
     page.clear(ref)
-    run(article("gpt", user=people.alice, word="made off"))
+    run(article("gpt-mini", user=people.alice, word="made off"))
 
     assert wire.authorizations() == [
         f"Bearer {fake_key(ref)}",
@@ -412,20 +428,20 @@ def test_a_refused_own_pool_key_is_named_and_a_replacement_is_used(wire, lone_po
 @allure.epic("AI keys")
 @allure.feature("llmbroker contract")
 def test_a_refused_key_on_a_paid_model_names_whose_key_it_was(wire, pay, people):
-    sol = paid("gpt")
-    ref = sol.provider.api_key_ref
+    gpt = paid("gpt-mini")
+    ref = gpt.provider.api_key_ref
     pay(ref)
     wire.refused.add(fake_key(ref))
     page = KeysPage(people.alice)
     page.save(ref, "alice-dead-key")
     wire.refused.add("alice-dead-key")
 
-    (own,) = run(article("gpt", user=people.alice))
-    (server,) = run(article("gpt", user=people.bob))
+    (own,) = run(article("gpt-mini", user=people.alice))
+    (server,) = run(article("gpt-mini", user=people.bob))
     page.save(ref, "alice-fresh-key")
-    fresh = run(article("gpt", user=people.alice, word="made up"))
+    fresh = run(article("gpt-mini", user=people.alice, word="made up"))
 
-    label = sol.provider.label
+    label = gpt.provider.label
     assert own["kind"] == server["kind"] == ArticleError.AUTH
     assert f"Your {label} key was sent and {label} refused it." in own["html"]
     assert f"The server's {label} key was sent and {label} refused it." in server["html"]
@@ -438,12 +454,12 @@ def test_a_refused_key_on_a_paid_model_names_whose_key_it_was(wire, pay, people)
 @allure.epic("AI keys")
 @allure.feature("llmbroker contract")
 def test_an_undecryptable_own_key_counts_as_not_set(wire, pay, people, settings):
-    ref = paid("gpt").provider.api_key_ref
+    ref = paid("gpt-mini").provider.api_key_ref
     pay(ref)
     KeysPage(people.alice).save(ref, "alice-own-openai-key")
     settings.SECRET_KEY = "rotated-secret-key"
 
-    run(article("gpt", user=people.alice))
+    run(article("gpt-mini", user=people.alice))
 
     assert wire.authorizations() == [f"Bearer {fake_key(ref)}"]
 
@@ -453,7 +469,7 @@ def test_an_undecryptable_own_key_counts_as_not_set(wire, pay, people, settings)
 def test_keys_never_appear_in_logs_or_pages(wire, pay, lone_pool_entry, people, caplog):
     caplog.set_level(logging.DEBUG)
     pool_ref = lone_pool_entry.api_key_ref
-    paid_ref = paid("gpt").provider.api_key_ref
+    paid_ref = paid("gpt-mini").provider.api_key_ref
     pay(pool_ref)
     secrets = ["alice-pool-key-0001", "alice-dead-key-0002", fake_key(pool_ref)]
     page = KeysPage(people.alice)
@@ -462,7 +478,7 @@ def test_keys_never_appear_in_logs_or_pages(wire, pay, lone_pool_entry, people, 
     wire.refused.add(secrets[1])
 
     events = run(article(POOL, user=people.alice))
-    events += run(article("gpt", user=people.alice))
+    events += run(article("gpt-mini", user=people.alice))
     events += run(article(POOL, user=people.bob, word="made up"))
     html = page.client.get(reverse("ai-keys")).content.decode()
 

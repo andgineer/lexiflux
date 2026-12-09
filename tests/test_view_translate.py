@@ -193,7 +193,7 @@ def test_translate_inline_ai_goes_through_generate_article(mock_generate, client
         user=user, language=book.language
     )
     language_preferences.inline_translation_type = "Translate"
-    language_preferences.inline_translation_parameters = {"model": "gpt", "effort": "low"}
+    language_preferences.inline_translation_parameters = {"model": "gpt-mini", "effort": "low"}
     language_preferences.save()
 
     response = client.get(
@@ -210,7 +210,7 @@ def test_translate_inline_ai_goes_through_generate_article(mock_generate, client
     assert response.json() == {"article": "AI answer"}
     req = mock_generate.call_args.args[0]
     assert req.article_type == "Translate"
-    assert (req.model, req.effort, req.tier) == ("gpt", "low", None)
+    assert (req.model, req.effort, req.tier) == ("gpt-mini", "low", None)
     assert req.word == "page"
     assert req.sentence == "Content of page 1"
     assert req.text_language == book.language.name
@@ -373,7 +373,7 @@ def test_translate_stream_ai_article_events(client, user, book):
     ]
     (req,) = requests
     assert req.article_type == "In depth"
-    assert (req.model, req.effort, req.tier) == ("gpt", "none", "priority")
+    assert (req.model, req.effort, req.tier) == ("gpt-mini", "low", "priority")
     assert req.word == "page"
     assert req.sentence == "Content of page 1"
     assert req.text_language == book.language.name
@@ -654,7 +654,7 @@ def _inline_ai(client, user, book):
         user=user, language=book.language
     )
     language_preferences.inline_translation_type = "Translate"
-    language_preferences.inline_translation_parameters = {"model": "gpt", "effort": "low"}
+    language_preferences.inline_translation_parameters = {"model": "gpt-mini", "effort": "low"}
     language_preferences.save()
 
 

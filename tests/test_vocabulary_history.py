@@ -345,7 +345,7 @@ def test_an_ai_article_popup_saves_its_answer_as_before(held, client, user, book
         user=user, language=book.language
     )
     preferences.inline_translation_type = "Translate"
-    preferences.inline_translation_parameters = {"model": "gpt", "effort": "low"}
+    preferences.inline_translation_parameters = {"model": "gpt-mini", "effort": "low"}
     preferences.save()
 
     with patch("lexiflux.views.lexical_views.generate_article", return_value="страница"):

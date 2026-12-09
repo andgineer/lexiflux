@@ -129,8 +129,8 @@ def test_new_user_gets_the_default_articles_and_inline_translation(db_init):
     ]
     assert articles == [
         ("Article", "AI dictionary", {"model": "pool"}),
-        ("In depth", "In depth", {"model": "gpt", "effort": "none", "tier": "priority"}),
-        ("Sentence", "Sentence", {"model": "gpt", "effort": "none", "tier": "priority"}),
+        ("In depth", "In depth", {"model": "gpt-mini", "effort": "low", "tier": "priority"}),
+        ("Sentence", "Sentence", {"model": "gpt-mini", "effort": "low", "tier": "priority"}),
         (
             "glosbe",
             "Site",

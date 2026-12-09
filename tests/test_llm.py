@@ -162,7 +162,7 @@ def make_request(**changes):
 
 def direct_request(**changes):
     return make_request(
-        **{"article_type": "In depth", "model": "gpt", "effort": "none", "tier": "priority"}
+        **{"article_type": "In depth", "model": "gpt-mini", "effort": "low", "tier": "priority"}
         | changes
     )
 
@@ -225,9 +225,9 @@ class TestStreamArticle:
     def test_direct_deltas_with_knob_params(self, fake):
         fake["llms"] = FakeLLMs(script=["a", "b"])
         assert events(direct_request()) == [ArticleEvent.delta("a"), ArticleEvent.delta("b")]
-        assert fake["llms"].calls[0][:2] == ("direct", "gpt")
+        assert fake["llms"].calls[0][:2] == ("direct", "gpt-mini")
         client = fake["llms"].clients[0]
-        assert client.calls[0]["params"] == {"reasoning_effort": "none", "service_tier": "priority"}
+        assert client.calls[0]["params"] == {"reasoning_effort": "low", "service_tier": "priority"}
         assert "made out" in client.calls[0]["prompt"]
         assert client.closed
         assert client.stream_closed
@@ -366,7 +366,7 @@ class TestGenerateArticle:
     def test_direct_ask(self, fake):
         assert generate_article(direct_request()) == "whole answer"
         client = fake["llms"].clients[0]
-        assert client.calls[0]["params"] == {"reasoning_effort": "none", "service_tier": "priority"}
+        assert client.calls[0]["params"] == {"reasoning_effort": "low", "service_tier": "priority"}
         assert client.closed
 
     def test_cached(self, fake):

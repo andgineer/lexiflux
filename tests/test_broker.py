@@ -60,7 +60,7 @@ def test_local_uses_its_home_and_env_file_secrets(fresh_broker):
     assert kwargs["home"] == settings.LLMBROKER_HOME
     assert isinstance(kwargs["secrets"], broker.KeySecrets)
     assert kwargs["secrets"]._server._env_file == Path(settings.BASE_DIR) / ".env"
-    assert kwargs["direct"] == ["gpt", "gpt-fast", "opus"]
+    assert kwargs["direct"] == ["gpt-mini", "gpt-fast", "opus"]
 
 
 @allure.epic("AI articles")
