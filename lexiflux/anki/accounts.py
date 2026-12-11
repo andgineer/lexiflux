@@ -22,7 +22,7 @@ from lexiflux.anki.store import (
     account_id,
 )
 from lexiflux.language import broker, key_store
-from lexiflux.models import AnkiWebAccount, AnkiWebConnection
+from lexiflux.models import AnkiWebAccount, AnkiWebConnection, AnkiWord
 
 logger = logging.getLogger(__name__)
 
@@ -148,17 +148,78 @@ class DjangoPersistence:
             ),
         )
 
-    def rows(self) -> list[WordRow]:
-        return []
+    def _words(self) -> Any:
+        return AnkiWord.objects.filter(account__username=self.username)
 
-    def row(self, key: WordKey) -> WordRow | None:  # noqa: ARG002
-        return None
+    def rows(self) -> list[WordRow]:
+        return _closing(lambda: [_word_row(word) for word in self._words()])
+
+    def row(self, key: WordKey) -> WordRow | None:
+        return _closing(
+            lambda: next(
+                (
+                    _word_row(word)
+                    for word in self._words().filter(language_id=key.language, term=key.term)
+                ),
+                None,
+            ),
+        )
 
     def save_row(self, row: WordRow) -> None:
-        pass
+        _closing(self._save_row, row)
+
+    def _save_row(self, row: WordRow) -> None:
+        # The fields and the deck belong to the lookups; the store writes only what it did.
+        with transaction.atomic():
+            word = (
+                self._words()
+                .select_for_update()
+                .filter(language_id=row.key.language, term=row.key.term)
+                .first()
+            )
+            if word is None:
+                account = AnkiWebAccount.objects.get(username=self.username)
+                word = AnkiWord(
+                    account=account,
+                    language_id=row.key.language,
+                    term=row.key.term,
+                    fields=[list(pair) for pair in row.fields],
+                    deck=row.deck,
+                )
+            newer_fields = word.pk is not None and _fields(word) != row.fields
+            word.note_ids = list(row.note_ids) if row.note_ids is not None else None
+            word.recording = row.recording
+            word.reached_ankiweb = row.reached_ankiweb
+            word.changed_since = row.changed_since
+            # A lookup saved newer fields while these were written: they are still due.
+            word.notes_behind = row.notes_behind or newer_fields
+            word.notes_written_at = row.notes_written_at
+            word.save()
 
     def mark_synced(self, started_at: float) -> None:
-        pass
+        _closing(
+            lambda: self._words()
+            .filter(note_ids__isnull=False, notes_written_at__lt=started_at)
+            .update(reached_ankiweb=True, changed_since=False),
+        )
+
+
+def _fields(word: AnkiWord) -> tuple[tuple[str, str], ...]:
+    return tuple((front, back) for front, back in word.fields)
+
+
+def _word_row(word: AnkiWord) -> WordRow:
+    return WordRow(
+        key=WordKey(word.language_id, word.term),
+        fields=_fields(word),
+        deck=word.deck,
+        note_ids=tuple(word.note_ids) if word.note_ids is not None else None,
+        recording=word.recording,
+        reached_ankiweb=word.reached_ankiweb,
+        changed_since=word.changed_since,
+        notes_behind=word.notes_behind,
+        notes_written_at=word.notes_written_at,
+    )
 
 
 def folder_of(username: str) -> Path:

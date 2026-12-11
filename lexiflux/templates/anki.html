@@ -58,6 +58,33 @@
             </div>
         </div>
 
+        <div class="card mb-4 anki-languages">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Instant Anki</h5>
+                <small class="text-muted">Every word you look up becomes three cards in the language's deck while you are connected.</small>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for item in languages %}
+                    <li class="list-group-item anki-language" data-language="{{ item.preferences.language_id }}">
+                        <form method="post" action="{% url 'anki_language' item.preferences.language_id %}" class="row g-2 align-items-center">
+                            {% csrf_token %}
+                            <div class="col-md-3"><strong>{{ item.preferences.language.name }}</strong></div>
+                            <div class="col-md-2 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" name="instant" id="instant-{{ item.preferences.language_id }}" {% if item.preferences.anki_instant %}checked{% endif %}>
+                                <label class="form-check-label" for="instant-{{ item.preferences.language_id }}">On</label>
+                            </div>
+                            <div class="col-md-5">
+                                <input type="text" name="deck" class="form-control" value="{{ item.deck }}" aria-label="{{ item.preferences.language.name }} deck">
+                            </div>
+                            <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Save</button></div>
+                        </form>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Languages appear here once you read a book in them.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
         {% if login %}
             <div class="card mb-4 anki-status">
                 <div class="card-header"><h5 class="card-title mb-0">Sync</h5></div>
@@ -67,6 +94,9 @@
                     {% endif %}
                     {% if error %}
                         <div class="alert alert-danger anki-error">{{ error }}</div>
+                    {% endif %}
+                    {% if write_error %}
+                        <div class="alert alert-danger anki-write-error">The last card could not be written: {{ write_error }}. It is written once this is fixed.</div>
                     {% endif %}
                     {% if status %}
                         {% if status.full_sync_required %}

@@ -678,6 +678,9 @@ class LanguagePreferences(models.Model):  # type: ignore
         default=LexicalArticleType.TRANSLATE,
     )
     inline_translation_parameters = models.JSONField(default=dict)
+    anki_instant = models.BooleanField(default=True)
+    # Blank: "Lexiflux - <language>".
+    anki_deck = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         unique_together = ("user", "language")
@@ -1126,6 +1129,43 @@ class AnkiWebConnection(models.Model):  # type: ignore
 
     def __str__(self) -> str:
         return f"{self.user.username} - {self.account.username}"
+
+
+class AnkiWord(models.Model):  # type: ignore
+    """One word's notes in an AnkiWeb account's collection; pending while note_ids is null."""
+
+    account = models.ForeignKey(AnkiWebAccount, on_delete=models.CASCADE, related_name="words")
+    language = models.ForeignKey(Language, on_delete=models.CASCADE, related_name="+")
+    term = models.CharField(max_length=255)  # NFC
+    user = models.ForeignKey(
+        CustomUser,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    # (Front, Back) of the three notes and the deck, as last rendered from the history.
+    fields = models.JSONField()
+    deck = models.CharField(max_length=255)
+    note_ids = models.JSONField(null=True, blank=True, default=None)
+    recording = models.CharField(max_length=255, blank=True, default="")
+    reached_ankiweb = models.BooleanField(default=False)
+    changed_since = models.BooleanField(default=False)
+    notes_behind = models.BooleanField(default=False)
+    # Wall-clock seconds, compared with the start of a sync.
+    notes_written_at = models.FloatField(null=True, blank=True)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["account", "language", "term"],
+                name="anki_word_account_language_term",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.account.username} - {self.language_id} - {self.term}"
 
 
 class WiktionaryPage(models.Model):  # type: ignore

@@ -98,6 +98,11 @@ urlpatterns = [
     path("anki/connect/", lexiflux.views.anki_views.anki_connect, name="anki_connect"),
     path("anki/disconnect/", lexiflux.views.anki_views.anki_disconnect, name="anki_disconnect"),
     path("anki/take-copy/", lexiflux.views.anki_views.anki_take_copy, name="anki_take_copy"),
+    path(
+        "anki/language/<str:language>/",
+        lexiflux.views.anki_views.anki_language,
+        name="anki_language",
+    ),
     # words export
     path("words-export/", lexiflux.views.words_export.words_export_page, name="words-export"),
     path(

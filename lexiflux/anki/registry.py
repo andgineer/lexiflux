@@ -5,6 +5,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import overload
 
 from django.conf import settings
 
@@ -38,10 +39,33 @@ def _entry(account: str) -> _Entry:
     return _entries.setdefault(account, _Entry())
 
 
-async def store_for(account: str, make_store: Callable[[], AnkiStore]) -> AnkiStore:
-    """The account's open store; the first caller opens it, every other caller awaits that."""
+@overload
+async def store_for(account: str, make_store: Callable[[], AnkiStore]) -> AnkiStore: ...
+
+
+@overload
+async def store_for(
+    account: str,
+    make_store: Callable[[], AnkiStore],
+    *,
+    still_wanted: Callable[[], bool],
+) -> AnkiStore | None: ...
+
+
+async def store_for(
+    account: str,
+    make_store: Callable[[], AnkiStore],
+    *,
+    still_wanted: Callable[[], bool] | None = None,
+) -> AnkiStore | None:
+    """The account's open store; the first caller opens it, every other caller awaits that.
+
+    With still_wanted, checked under the lock, nothing is opened for an account no longer wanted.
+    """
     entry = _entry(account)
     async with entry.lock:
+        if still_wanted is not None and not await asyncio.to_thread(still_wanted):
+            return None
         if entry.store is not None:
             return entry.store
         store = entry.failed or make_store()

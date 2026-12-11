@@ -16,6 +16,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse, StreamingHttpRe
 from django.template.loader import render_to_string
 from pydantic import Field
 
+from lexiflux.anki import instant
 from lexiflux.api import ViewGetParamsModel, get_params
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
@@ -282,6 +283,7 @@ def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
         language_preferences,
         user,
     )
+    _to_anki(history, language_preferences, user)
     if _is_dictionary(translator) and not _translated_in(history, history_context):
         in_background(
             partial(
@@ -300,6 +302,18 @@ def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
             ),
         )
     return JsonResponse(result)
+
+
+def _to_anki(
+    history: TranslationHistory,
+    preferences: LanguagePreferences,
+    user: CustomUser,
+) -> None:
+    try:
+        instant.after_lookup(history, preferences, user, in_background)
+    except Exception:
+        # Anki never costs the reader the popup.
+        logger.exception("Could not record %r for Anki", history.term)
 
 
 def _inline_translator(language_preferences: LanguagePreferences) -> str | None:
@@ -375,12 +389,20 @@ def _history_from_llm(
         return
     if answer:
         # A later lookup of the word, in another passage, has its own translation coming.
-        TranslationHistory.objects.filter(pk=history_id, last_lookup=last_lookup).update(
+        updated = TranslationHistory.objects.filter(
+            pk=history_id,
+            last_lookup=last_lookup,
+        ).update(
             translation=answer.split("\n", 1)[0],
             translation_from_llm=True,
             context=history_context,
             book_id=book_id,
         )
+        if updated == 1:
+            try:
+                instant.after_history_translation(history_id)
+            except Exception:
+                logger.exception("Could not refresh the Anki notes of %r", request.word)
 
 
 def _closing_connection(work: Callable[[], None]) -> None:

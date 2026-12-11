@@ -6,10 +6,10 @@ from django.shortcuts import redirect, render
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
 
-from lexiflux.anki import accounts
+from lexiflux.anki import accounts, instant
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
-from lexiflux.models import AnkiWebConnection
+from lexiflux.models import AnkiWebConnection, LanguagePreferences
 
 
 @smart_login_required  # type: ignore
@@ -23,8 +23,37 @@ def anki_page(request: HttpRequest) -> HttpResponse:
     }
     if login is not None:
         state, status, error = accounts.status_of(login.account)
-        context.update({"state": state, "status": status, "error": error})
+        context.update(
+            {
+                "state": state,
+                "status": status,
+                "error": error,
+                "write_error": instant.write_errors.get(login.account),
+            },
+        )
+    context["languages"] = [
+        {"preferences": preferences, "deck": instant.deck_of(preferences)}
+        for preferences in LanguagePreferences.objects.filter(user=user)
+        .select_related("language")
+        .order_by("language__name")
+    ]
     return render(request, "anki.html", context)
+
+
+@smart_login_required
+@require_POST  # type: ignore
+def anki_language(request: HttpRequest, language: str) -> HttpResponse:
+    preferences = LanguagePreferences.objects.filter(
+        user=get_custom_user(request),
+        language_id=language,
+    ).first()
+    if preferences is not None:
+        preferences.anki_instant = request.POST.get("instant") == "on"
+        deck = request.POST.get("deck", "").strip()
+        preferences.anki_deck = "" if deck == f"Lexiflux - {preferences.language.name}" else deck
+        preferences.save(update_fields=["anki_instant", "anki_deck"])
+        messages.success(request, f"Saved the Anki settings for {preferences.language.name}.")
+    return redirect("anki")
 
 
 @smart_login_required
