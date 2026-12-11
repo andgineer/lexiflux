@@ -1089,6 +1089,45 @@ class AIKey(models.Model):  # type: ignore
         return f"{self.user.username} - {self.ref}"
 
 
+class AnkiWebAccount(models.Model):  # type: ignore
+    """An AnkiWeb account lexiflux has a collection for, named by its lowercased login."""
+
+    username = models.CharField(max_length=254, unique=True)
+    # Set by every bootstrap to whether AnkiWeb held nothing; cleared by the first upload.
+    empty_account = models.BooleanField(default=False)
+
+    def __str__(self) -> str:
+        return self.username
+
+
+class AnkiWebConnection(models.Model):  # type: ignore
+    """A user's AnkiWeb login: the sync key and endpoint, never the password."""
+
+    OWN = "own"
+    ENVIRONMENT = "environment"
+    SOURCES = [(OWN, "Own"), (ENVIRONMENT, "Environment")]
+
+    user = models.OneToOneField(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name="ankiweb_connection",
+    )
+    account = models.OneToOneField(
+        AnkiWebAccount,
+        on_delete=models.CASCADE,
+        related_name="connection",
+    )
+    # The login as typed; the account holds it lowercased.
+    username = models.CharField(max_length=254)
+    encrypted_key = models.TextField(blank=True, default="")
+    encrypted_endpoint = models.TextField(blank=True, default="")
+    source = models.CharField(max_length=20, choices=SOURCES, default=OWN)
+    updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.user.username} - {self.account.username}"
+
+
 class WiktionaryPage(models.Model):  # type: ignore
     """A kaikki.org Wiktionary page pruned for one user language; no content: no such page."""
 

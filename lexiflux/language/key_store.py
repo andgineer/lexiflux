@@ -18,16 +18,27 @@ def user_of(scope: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def _fernet() -> Fernet:
-    digest = salted_hmac("lexiflux.ai-keys", "fernet", algorithm="sha256").digest()
+AI_KEYS_SALT = "lexiflux.ai-keys"
+
+
+def _fernet(salt: str = AI_KEYS_SALT) -> Fernet:
+    digest = salted_hmac(salt, "fernet", algorithm="sha256").digest()
     return Fernet(base64.urlsafe_b64encode(digest))
 
 
-def _decrypt(token: str) -> str | None:
+def encrypt(value: str, salt: str = AI_KEYS_SALT) -> str:
+    return _fernet(salt).encrypt(value.encode()).decode()
+
+
+def _decrypt(token: str, salt: str = AI_KEYS_SALT) -> str | None:
     try:
-        return _fernet().decrypt(token.encode()).decode()
+        return _fernet(salt).decrypt(token.encode()).decode()
     except InvalidToken:
         return None
+
+
+def decrypt(token: str, salt: str = AI_KEYS_SALT) -> str | None:
+    return _decrypt(token, salt)
 
 
 def _keys() -> Any:
@@ -55,7 +66,7 @@ def scoped_refs() -> frozenset[str]:
 
 
 def save_own_key(user: Any, ref: str, value: str) -> None:
-    encrypted = _fernet().encrypt(value.encode()).decode()
+    encrypted = encrypt(value)
     _keys().update_or_create(user=user, ref=ref, defaults={"encrypted": encrypted})
 
 

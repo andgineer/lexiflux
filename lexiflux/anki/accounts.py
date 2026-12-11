@@ -1,0 +1,342 @@
+"""AnkiWeb accounts of lexiflux users: credentials, the stored sync key, the account's store."""
+
+import logging
+import os
+import tempfile
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from django.db import connections, transaction
+from llmbroker.standalone.secrets import parse_env_file
+
+from lexiflux.anki import loop, registry
+from lexiflux.anki.store import (
+    AnkiStore,
+    Credentials,
+    PylibSyncBackend,
+    SyncBackend,
+    WordKey,
+    WordRow,
+    account_id,
+)
+from lexiflux.language import broker, key_store
+from lexiflux.models import AnkiWebAccount, AnkiWebConnection
+
+logger = logging.getLogger(__name__)
+
+ANKIWEB_SALT = "lexiflux.ankiweb"
+USER_ENV = "LEXIFLUX_ANKIWEB_USER"
+PASSWORD_ENV = "LEXIFLUX_ANKIWEB_PASSWORD"  # noqa: S105 - the variable's name, not a secret.
+STATUS_TIMEOUT_SECONDS = 2.0
+
+
+class ConnectError(RuntimeError):
+    """The AnkiWeb login could not be made; the message is for the reader."""
+
+
+def anki_env_file() -> Path:
+    return broker.env_file()
+
+
+def sync_backend() -> SyncBackend:
+    return PylibSyncBackend()
+
+
+def environment_credentials() -> Credentials | None:
+    """The server's AnkiWeb login: the environment first, then .env; single-user mode only."""
+    if not broker.serves_server_keys():
+        return None
+    values: dict[str, str] = {}
+    try:
+        values = parse_env_file(anki_env_file().read_text(encoding="utf-8"))
+    except OSError:
+        values = {}
+    username = (os.environ.get(USER_ENV) or values.get(USER_ENV) or "").strip()
+    password = (os.environ.get(PASSWORD_ENV) or values.get(PASSWORD_ENV) or "").strip()
+    if not username or not password:
+        return None
+    return Credentials(username, password)
+
+
+def _closing[T](call: Callable[..., T], *args: Any) -> T:
+    try:
+        return call(*args)
+    finally:
+        # Executor threads never finish a request, where Django closes connections.
+        connections.close_all()
+
+
+class DjangoPersistence:
+    """The store's persistence interface on lexiflux's database, for one AnkiWeb account."""
+
+    def __init__(self, username: str) -> None:
+        self.username = username.strip().lower()
+
+    def _connection(self) -> AnkiWebConnection | None:
+        connection = (
+            AnkiWebConnection.objects.select_related("account")
+            .filter(account__username=self.username)
+            .first()
+        )
+        if connection is None:
+            return None
+        if connection.source == AnkiWebConnection.ENVIRONMENT:
+            environment = environment_credentials()
+            if environment is None or environment.username.lower() != self.username:
+                return None
+        return connection
+
+    def credentials(self) -> Credentials | None:
+        return _closing(self._credentials)
+
+    def _credentials(self) -> Credentials | None:
+        connection = self._connection()
+        if connection is None:
+            return None
+        if connection.source == AnkiWebConnection.ENVIRONMENT:
+            return environment_credentials()
+        return Credentials(connection.username, None)
+
+    def load_auth(self) -> Any:
+        return _closing(self._load_auth)
+
+    def _load_auth(self) -> Any:
+        from anki.sync import SyncAuth  # noqa: PLC0415
+
+        connection = self._connection()
+        if connection is None or not connection.encrypted_key:
+            return None
+        hkey = key_store.decrypt(connection.encrypted_key, ANKIWEB_SALT)
+        if not hkey:
+            return None
+        endpoint = ""
+        if connection.encrypted_endpoint:
+            endpoint = key_store.decrypt(connection.encrypted_endpoint, ANKIWEB_SALT) or ""
+        return SyncAuth(hkey=hkey, endpoint=endpoint)
+
+    def save_auth(self, auth: Any) -> None:
+        _closing(self._save_auth, auth)
+
+    def _save_auth(self, auth: Any) -> None:
+        AnkiWebConnection.objects.filter(account__username=self.username).update(
+            encrypted_key=key_store.encrypt(auth.hkey, ANKIWEB_SALT),
+            encrypted_endpoint=key_store.encrypt(auth.endpoint or "", ANKIWEB_SALT),
+        )
+
+    def drop_auth(self) -> None:
+        _closing(
+            lambda: AnkiWebConnection.objects.filter(account__username=self.username).update(
+                encrypted_key="",
+            ),
+        )
+
+    def empty_account(self) -> bool:
+        return _closing(
+            lambda: bool(
+                AnkiWebAccount.objects.filter(username=self.username)
+                .values_list("empty_account", flat=True)
+                .first(),
+            ),
+        )
+
+    def set_empty_account(self, value: bool) -> None:  # noqa: FBT001
+        _closing(
+            lambda: AnkiWebAccount.objects.filter(username=self.username).update(
+                empty_account=value,
+            ),
+        )
+
+    def rows(self) -> list[WordRow]:
+        return []
+
+    def row(self, key: WordKey) -> WordRow | None:  # noqa: ARG002
+        return None
+
+    def save_row(self, row: WordRow) -> None:
+        pass
+
+    def mark_synced(self, started_at: float) -> None:
+        pass
+
+
+def folder_of(username: str) -> Path:
+    return registry.ANKI_HOME / account_id(username)
+
+
+def make_store(username: str) -> Callable[[], AnkiStore]:
+    def factory() -> AnkiStore:
+        return AnkiStore(
+            folder_of(username),
+            DjangoPersistence(username),
+            sync_backend=sync_backend(),
+        )
+
+    return factory
+
+
+@dataclass(frozen=True)
+class Login:
+    """Where a user's AnkiWeb login comes from, if they have one in this mode."""
+
+    username: str
+    source: str
+    account: str
+
+
+def login_of(user: Any) -> Login | None:
+    """The user's AnkiWeb login: their own, else the server's in single-user mode."""
+    connection = AnkiWebConnection.objects.select_related("account").filter(user=user).first()
+    if connection is not None and connection.source == AnkiWebConnection.OWN:
+        return Login(connection.username, connection.source, connection.account.username)
+    environment = environment_credentials()
+    if environment is None:
+        return None
+    if connection is not None and connection.account.username == environment.username.lower():
+        return Login(
+            environment.username,
+            AnkiWebConnection.ENVIRONMENT,
+            connection.account.username,
+        )
+    return _connect_environment(user, environment, connection)
+
+
+def _connect_environment(
+    user: Any,
+    environment: Credentials,
+    previous: AnkiWebConnection | None,
+) -> Login | None:
+    account_name = environment.username.lower()
+    holder = AnkiWebConnection.objects.filter(account__username=account_name).first()
+    if holder is not None and holder.user_id != user.id:
+        return None
+    if previous is not None:
+        release(previous.account.username)
+    with transaction.atomic():
+        account, _ = AnkiWebAccount.objects.get_or_create(username=account_name)
+        AnkiWebConnection.objects.update_or_create(
+            user=user,
+            defaults={
+                "account": account,
+                "username": environment.username,
+                "encrypted_key": "",
+                "encrypted_endpoint": "",
+                "source": AnkiWebConnection.ENVIRONMENT,
+            },
+        )
+    return Login(environment.username, AnkiWebConnection.ENVIRONMENT, account_name)
+
+
+def connect(user: Any, username: str, password: str) -> str | None:
+    """Log in, keep only the sync key; returns the error of the left account's last sync."""
+    username = username.strip()
+    account_name = username.lower()
+    if not username or not password:
+        raise ConnectError("Enter your AnkiWeb e-mail and password.")
+    holder = AnkiWebConnection.objects.filter(account__username=account_name).first()
+    if holder is not None and holder.user_id != user.id:
+        raise ConnectError("This AnkiWeb account is connected to another lexiflux user.")
+    auth = _login(username, password)
+    previous = AnkiWebConnection.objects.select_related("account").filter(user=user).first()
+    left_error = None
+    if previous is not None and previous.account.username != account_name:
+        left_error = release(previous.account.username)
+    with transaction.atomic():
+        account, _ = AnkiWebAccount.objects.get_or_create(username=account_name)
+        AnkiWebConnection.objects.update_or_create(
+            user=user,
+            defaults={
+                "account": account,
+                "username": username,
+                "encrypted_key": key_store.encrypt(auth.hkey, ANKIWEB_SALT),
+                "encrypted_endpoint": key_store.encrypt(auth.endpoint or "", ANKIWEB_SALT),
+                "source": AnkiWebConnection.OWN,
+            },
+        )
+    start_opening(account_name)
+    return left_error
+
+
+def _login(username: str, password: str) -> Any:
+    from anki.collection import Collection  # noqa: PLC0415
+    from anki.errors import SyncError, SyncErrorKind  # noqa: PLC0415
+
+    # pylib logs in through an open collection; a throwaway one, so no account's is touched.
+    registry.ANKI_HOME.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=registry.ANKI_HOME) as workspace:
+        collection = Collection(str(Path(workspace) / "login.anki2"))
+        try:
+            return sync_backend().login(collection, username, password, None)
+        except SyncError as exc:
+            if exc.kind == SyncErrorKind.AUTH:
+                raise ConnectError("AnkiWeb rejected this e-mail or password.") from exc
+            raise ConnectError(f"Could not reach AnkiWeb: {exc}") from exc
+        except OSError as exc:
+            raise ConnectError(f"Could not reach AnkiWeb: {exc}") from exc
+        finally:
+            collection.close()
+
+
+def disconnect(user: Any) -> str | None:
+    """Sync once, close, forget the key; the folder and the words' state stay."""
+    connection = AnkiWebConnection.objects.select_related("account").filter(user=user).first()
+    if connection is None or connection.source != AnkiWebConnection.OWN:
+        return None
+    error = release(connection.account.username)
+    connection.delete()
+    return error
+
+
+def release(account_name: str) -> str | None:
+    try:
+        return loop.run(registry.release_store(account_name))
+    except Exception as exc:
+        logger.exception("could not release the Anki collection of %s", account_name)
+        return str(exc)
+
+
+def start_opening(account_name: str) -> None:
+    """Open the account's store in the background; a page never waits for a bootstrap."""
+    store, opening, _error = registry.state(account_name)
+    if store is not None or opening:
+        return
+    loop.submit(_open_quietly(account_name))
+
+
+async def _open_quietly(account_name: str) -> None:
+    try:
+        await registry.store_for(account_name, make_store(account_name))
+    except Exception as exc:  # noqa: BLE001 - the Anki page shows the error and retries.
+        logger.warning("could not open the Anki collection of %s: %s", account_name, exc)
+
+
+def take_ankiweb_copy(account_name: str) -> None:
+    loop.submit(_take_quietly(account_name))
+
+
+async def _take_quietly(account_name: str) -> None:
+    try:
+        await registry.take_ankiweb_copy(account_name, make_store(account_name))
+    except Exception as exc:  # noqa: BLE001 - the Anki page shows the error.
+        logger.warning("could not take AnkiWeb's copy for %s: %s", account_name, exc)
+
+
+_last_status: dict[str, Any] = {}
+
+
+def status_of(account_name: str) -> tuple[str, Any, str | None]:
+    """("open", status, None), ("preparing", last status, None) or ("error", last, message)."""
+    store, opening, error = registry.state(account_name)
+    if store is None:
+        if error and not opening:
+            start_opening(account_name)
+            return "error", _last_status.get(account_name), error
+        start_opening(account_name)
+        return "preparing", _last_status.get(account_name), None
+    try:
+        state = loop.run(store.status(), timeout=STATUS_TIMEOUT_SECONDS)
+    except TimeoutError:
+        return "open", _last_status.get(account_name), None
+    _last_status[account_name] = state
+    return "open", state, None

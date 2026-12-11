@@ -35,17 +35,12 @@ from tests.anki_fakes import (
     pending_row,
 )
 
-pytestmark = [pytest.mark.anyio, allure.epic("Instant Anki"), allure.feature("Anki store")]
+pytestmark = [allure.epic("Instant Anki"), allure.feature("Anki store")]
 
 NO_CHANGES = SyncCollectionResponse.NO_CHANGES
 FULL_SYNC = SyncCollectionResponse.FULL_SYNC
 FULL_UPLOAD = SyncCollectionResponse.FULL_UPLOAD
 FULL_DOWNLOAD = SyncCollectionResponse.FULL_DOWNLOAD
-
-
-@pytest.fixture
-def anyio_backend() -> str:
-    return "asyncio"
 
 
 @pytest.fixture
@@ -853,6 +848,29 @@ async def test_a_failed_first_open_is_retried_by_the_next_request(tmp_path):
         store = await registry.store_for("acc", factory)
         assert store.collection is not None
         assert registry.state("acc")[2] is None
+    finally:
+        await registry.close_all()
+
+
+async def test_a_rejected_password_is_not_retried_by_later_page_views(tmp_path):
+    persistence = MemoryPersistence()
+    rejected = SyncError("bad password", None, None, None, SyncErrorKind.AUTH)
+    backend = FakeSyncBackend([NO_CHANGES], login_error=rejected)
+
+    def factory():
+        return make_store(tmp_path / "acc", persistence, backend)
+
+    try:
+        for _ in range(3):
+            with pytest.raises(LoginRejectedError):
+                await registry.store_for("acc", factory)
+        assert len(backend.login_calls) == 1
+
+        persistence.password = "corrected"
+        backend.login_error = None
+        store = await registry.store_for("acc", factory)
+        assert store.collection is not None
+        assert backend.login_calls[-1] == ("owner@example.com", "corrected", None)
     finally:
         await registry.close_all()
 

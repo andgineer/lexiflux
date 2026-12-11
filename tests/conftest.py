@@ -443,6 +443,35 @@ def loaded_lemmatisers() -> None:
         simplemma.lemmatize("word", lang=language, low_memory=True)
 
 
+@pytest.hookimpl(tryfirst=True)
+def pytest_pyfunc_call(pyfuncitem):
+    """Run a coroutine test in its own loop on its own thread.
+
+    Playwright's sync API keeps a loop marked as running on the main thread for the session.
+    """
+    import asyncio  # noqa: PLC0415
+    import inspect  # noqa: PLC0415
+    import threading  # noqa: PLC0415
+
+    if not inspect.iscoroutinefunction(pyfuncitem.obj):
+        return None
+    kwargs = {name: pyfuncitem.funcargs[name] for name in pyfuncitem._fixtureinfo.argnames}
+    failure: list[BaseException] = []
+
+    def run() -> None:
+        try:
+            asyncio.run(pyfuncitem.obj(**kwargs))
+        except BaseException as exc:  # noqa: BLE001 - re-raised on the test's thread.
+            failure.append(exc)
+
+    thread = threading.Thread(target=run, name=f"test-{pyfuncitem.name}")
+    thread.start()
+    thread.join()
+    if failure:
+        raise failure[0]
+    return True
+
+
 def _loopback(endpoint: str | None) -> bool:
     from urllib.parse import urlparse  # noqa: PLC0415
 
@@ -458,6 +487,9 @@ def no_real_ankiweb(request, tmp_path, monkeypatch):
 
     monkeypatch.setattr(registry, "ANKI_HOME", tmp_path / ".anki")
     if not request.node.get_closest_marker("real_anki"):
+        from lexiflux.anki import accounts  # noqa: PLC0415
+
+        monkeypatch.setattr(accounts, "anki_env_file", lambda: tmp_path / "no-such.env")
         for name in ("LEXIFLUX_ANKIWEB_USER", "LEXIFLUX_ANKIWEB_PASSWORD"):
             monkeypatch.delenv(name, raising=False)
 

@@ -6,6 +6,7 @@ from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 
 import lexiflux.views.ai_keys_views
+import lexiflux.views.anki_views
 import lexiflux.views.calibre_views
 import lexiflux.views.import_views
 import lexiflux.views.language_preferences_views
@@ -93,6 +94,10 @@ urlpatterns = [
     # AI keys
     path("ai-keys/", lexiflux.views.ai_keys_views.ai_keys_page, name="ai-keys"),
     path("api/ai-keys/<str:ref>/", lexiflux.views.ai_keys_views.ai_key_api, name="ai_key_api"),
+    path("anki/", lexiflux.views.anki_views.anki_page, name="anki"),
+    path("anki/connect/", lexiflux.views.anki_views.anki_connect, name="anki_connect"),
+    path("anki/disconnect/", lexiflux.views.anki_views.anki_disconnect, name="anki_disconnect"),
+    path("anki/take-copy/", lexiflux.views.anki_views.anki_take_copy, name="anki_take_copy"),
     # words export
     path("words-export/", lexiflux.views.words_export.words_export_page, name="words-export"),
     path(

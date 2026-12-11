@@ -20,6 +20,8 @@ ANKI_HOME = Path(settings.BASE_DIR) / ".anki"
 class _Entry:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     store: AnkiStore | None = None
+    # Kept so the next open is made by the same store, which remembers a rejected password.
+    failed: AnkiStore | None = None
     error: str | None = None
     opening: bool = False
 
@@ -42,17 +44,18 @@ async def store_for(account: str, make_store: Callable[[], AnkiStore]) -> AnkiSt
     async with entry.lock:
         if entry.store is not None:
             return entry.store
-        store = make_store()
+        store = entry.failed or make_store()
         entry.opening = True
         try:
             await store.open()
         except Exception as exc:
             # Not cached: the next caller, an Anki page view included, tries again.
+            entry.failed = store
             entry.error = str(exc) or type(exc).__name__
             raise
         finally:
             entry.opening = False
-        entry.store = store
+        entry.store, entry.failed = store, None
         entry.error = None
         return store
 
@@ -71,19 +74,21 @@ def state(account: str) -> tuple[AnkiStore | None, bool, str | None]:
     return entry.store, entry.opening, entry.error
 
 
-async def release_store(account: str) -> None:
-    """Sync once at once, let the media sync finish, close: nothing is stranded."""
+async def release_store(account: str) -> str | None:
+    """Sync once at once, let the media sync finish, close; returns the sync's error, if any."""
     entry = _entry(account)
     async with entry.lock:
         store, entry.store = entry.store, None
+        entry.failed = None
         entry.error = None
         if store is None:
-            return
+            return None
         try:
             await store.sync_now()
             await store.wait_for_media_sync()
         finally:
             await store.close()
+        return store.sync_error
 
 
 async def take_ankiweb_copy(account: str, make_store: Callable[[], AnkiStore]) -> AnkiStore:
@@ -107,11 +112,12 @@ async def take_ankiweb_copy(account: str, make_store: Callable[[], AnkiStore]) -
         try:
             await fresh.open()
         except Exception as exc:
+            entry.failed = fresh
             entry.error = str(exc) or type(exc).__name__
             raise
         finally:
             entry.opening = False
-        entry.store = fresh
+        entry.store, entry.failed = fresh, None
         entry.error = None
         return fresh
 

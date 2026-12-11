@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div id="anki" class="d-flex flex-column vh-100">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            {% include 'hamburger.html' with current_page='anki' %}
+            <div class="mx-3 text-truncate container-fluid">
+                Anki
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-4">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} anki-message" role="alert">{{ message }}</div>
+        {% endfor %}
+
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="card-title mb-0">AnkiWeb login</h5></div>
+            <div class="card-body">
+                {% if login %}
+                    <p class="anki-login">
+                        {% if own %}
+                            Connected as <strong>{{ login.username }}</strong>.
+                        {% else %}
+                            Connected as <strong>{{ login.username }}</strong> with the server's AnkiWeb login.
+                        {% endif %}
+                    </p>
+                    {% if own %}
+                        <form method="post" action="{% url 'anki_disconnect' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger anki-disconnect">Disconnect</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p class="anki-login">Not connected.</p>
+                {% endif %}
+
+                <p class="text-muted small mt-3">
+                    Sync every device with AnkiWeb before connecting: a device with cards it never
+                    synced would have to choose between its copy and AnkiWeb's.
+                    {% if own %}Log in again here, or with another account to switch.{% elif login %}Your own login replaces the server's.{% endif %}
+                </p>
+                <form method="post" action="{% url 'anki_connect' %}" class="row g-2">
+                    {% csrf_token %}
+                    <div class="col-md-5">
+                        <input type="email" name="username" class="form-control" placeholder="AnkiWeb e-mail" aria-label="AnkiWeb e-mail" autocomplete="username" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="password" name="password" class="form-control" placeholder="Password" aria-label="AnkiWeb password" autocomplete="current-password" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100 anki-connect">Connect</button>
+                    </div>
+                </form>
+                <p class="text-muted small mt-2">The password is used once to log in and is never stored.</p>
+            </div>
+        </div>
+
+        {% if login %}
+            <div class="card mb-4 anki-status">
+                <div class="card-header"><h5 class="card-title mb-0">Sync</h5></div>
+                <div class="card-body">
+                    {% if state == 'preparing' %}
+                        <p class="anki-preparing">Preparing your collection…</p>
+                    {% endif %}
+                    {% if error %}
+                        <div class="alert alert-danger anki-error">{{ error }}</div>
+                    {% endif %}
+                    {% if status %}
+                        {% if status.full_sync_required %}
+                            <div class="alert alert-warning anki-full-sync">
+                                <p>AnkiWeb needs a one-way sync: lexiflux's copy of your collection and AnkiWeb's
+                                can no longer be merged. Lexiflux never overwrites your reviews on its own.</p>
+                                <form method="post" action="{% url 'anki_take_copy' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-warning anki-take-copy">Take AnkiWeb's copy</button>
+                                </form>
+                            </div>
+                        {% elif status.sync_error %}
+                            <div class="alert alert-danger anki-sync-error">The last sync failed: {{ status.sync_error }}</div>
+                        {% endif %}
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Last sync</dt>
+                            <dd class="col-sm-8 anki-last-sync">
+                                {% if status.last_sync_at %}{{ status.last_sync_at|date:"Y-m-d H:i" }} ({{ status.last_result }}){% else %}not yet{% endif %}
+                            </dd>
+                            <dt class="col-sm-4">Changes waiting for AnkiWeb</dt>
+                            <dd class="col-sm-8 anki-unsynced">{% if status.unsynced_changes %}yes{% else %}none{% endif %}</dd>
+                        </dl>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if state == 'preparing' %}
+<script>setTimeout(function() { window.location.reload(); }, 3000);</script>
+{% endif %}
+
+{% include 'partials/about_modal.html' %}
+{% endblock %}
