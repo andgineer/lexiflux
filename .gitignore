@@ -21,3 +21,4 @@ test-koyeb.db
 .llmbroker/
 .anki/
 experiments/.context-bench/broker-home/
+.speech/

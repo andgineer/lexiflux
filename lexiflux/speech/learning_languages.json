@@ -1,0 +1,30 @@
+{
+  "de": {
+    "name": "German",
+    "voice": {
+      "name": "de_DE-thorsten-medium",
+      "folder": "thorsten-medium",
+      "revision": "v1.0.0",
+      "source": "de/de_DE/thorsten/medium",
+      "locale": "de-DE",
+      "model_sha256": "7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819",
+      "model_size": 63201294,
+      "config_sha256": "974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85",
+      "config_size": 4819
+    }
+  },
+  "en": {
+    "name": "English",
+    "voice": {
+      "name": "en_US-ljspeech-medium",
+      "folder": "ljspeech-medium",
+      "revision": "v1.0.0",
+      "source": "en/en_US/ljspeech/medium",
+      "locale": "en-US",
+      "model_sha256": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
+      "model_size": 63531379,
+      "config_sha256": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
+      "config_size": 4972
+    }
+  }
+}

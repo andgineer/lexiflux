@@ -6,7 +6,7 @@ from pathlib import Path
 from anki.sync import SyncAuth
 from anki.sync_pb2 import SyncCollectionResponse
 
-from lexiflux.anki.store import AnkiStore, Credentials, WordKey, WordRow
+from lexiflux.anki.store import AnkiStore, Credentials, Recorder, WordKey, WordRow
 
 
 class FakeClock:
@@ -178,6 +178,7 @@ def make_store(
     persistence: MemoryPersistence,
     backend: FakeSyncBackend,
     clock: FakeClock | None = None,
+    recorder: Recorder | None = None,
 ) -> AnkiStore:
     clock = clock or FakeClock()
     return AnkiStore(
@@ -186,4 +187,5 @@ def make_store(
         sync_backend=backend,
         clock=clock,
         sleep=clock.sleep,
+        recorder=recorder,
     )

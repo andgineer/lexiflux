@@ -48,6 +48,9 @@ genanki
 # Instant Anki: the collection and AnkiWeb sync
 anki==26.8.1
 
+# Instant Anki pronunciation: the private Python of the speech runtimes
+uv
+
 # Security and utilities
 cryptography
 PyJWT

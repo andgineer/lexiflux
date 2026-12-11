@@ -517,6 +517,70 @@ def no_real_ankiweb(request, tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_speech(request, tmp_path, monkeypatch):
+    """Tests never download, never run a program outside tmp_path, never touch the real .speech
+    or phrase-gym's folders; the speech worker is drained after each test."""
+    from pathlib import Path  # noqa: PLC0415
+
+    from lexiflux.speech import (  # noqa: PLC0415
+        paths,
+        piper_runtime,
+        piper_speech,
+        private_python,
+        qwen_runtime,
+        qwen_speech,
+        voice_download,
+        worker,
+    )
+    from lexiflux.speech.piper_speech import PiperSpeech  # noqa: PLC0415
+    from lexiflux.speech.speech_routing import SpeechRouter  # noqa: PLC0415
+
+    monkeypatch.setattr(paths, "SPEECH_HOME", tmp_path / ".speech")
+    if not request.node.get_closest_marker("real_tts"):
+        monkeypatch.setattr(paths, "speech_env_file", lambda: tmp_path / "no-such.env")
+        for name in (paths.SHARED_CACHE_ENV, paths.SHARED_DATA_ENV):
+            monkeypatch.delenv(name, raising=False)
+        # A macOS tmp_path makes the espeak data path longer than Piper's 159 bytes.
+        monkeypatch.setattr(piper_runtime, "ESPEAK_PATH_LIMIT", 4_096)
+
+        async def fake_speech_python() -> Path:
+            return tmp_path / "speech-python" / "bin" / "python3.13"
+
+        monkeypatch.setattr(private_python, "speech_python", fake_speech_python)
+
+        def refuse_download(url, *_args, **_kwargs):
+            raise RuntimeError(f"a test reached the network ({url}); use a fake fetch")
+
+        monkeypatch.setattr(voice_download.HTTPS_ONLY, "open", refuse_download)
+        allowed = tmp_path.resolve()
+
+        def guard(module, name):
+            original = getattr(module, name)
+
+            async def guarded(program, *args, **kwargs):
+                if not Path(program).resolve().is_relative_to(allowed):
+                    raise RuntimeError(f"a test ran {program}; use a program inside tmp_path")
+                return await original(program, *args, **kwargs)
+
+            monkeypatch.setattr(module, name, guarded)
+
+        guard(qwen_runtime, "_run")
+        for module in (piper_runtime, piper_speech, qwen_speech, private_python):
+            guard(module, "run_bounded")
+        # Without fake voices: a test that wants recordings installs its own router.
+        monkeypatch.setattr(
+            worker,
+            "router_factory",
+            lambda: SpeechRouter(PiperSpeech(None, fake=True, fake_voices=())),
+        )
+    yield
+    drained = worker.WORKER.drain(60)
+    worker.WORKER.clear()
+    if not drained:
+        pytest.fail("the speech worker still had jobs 60 s after the test")
+
+
+@pytest.fixture(autouse=True)
 def no_real_kaikki_calls():
     def refuse(request: httpx.Request) -> httpx.Response:
         raise RuntimeError(f"a test reached kaikki.org ({request.url}); use tests.kaikki.Kaikki")

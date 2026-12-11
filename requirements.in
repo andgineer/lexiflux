@@ -30,3 +30,4 @@ spacy
 googletrans
 simplemma>=2.0
 anki==26.8.1
+uv

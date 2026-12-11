@@ -23,6 +23,7 @@ from lexiflux.anki.store import (
 )
 from lexiflux.language import broker, key_store
 from lexiflux.models import AnkiWebAccount, AnkiWebConnection, AnkiWord
+from lexiflux.speech import worker
 
 logger = logging.getLogger(__name__)
 
@@ -232,6 +233,7 @@ def make_store(username: str) -> Callable[[], AnkiStore]:
             folder_of(username),
             DjangoPersistence(username),
             sync_backend=sync_backend(),
+            recorder=worker.Recorder(username.strip().lower()),
         )
 
     return factory

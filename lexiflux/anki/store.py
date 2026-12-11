@@ -146,6 +146,14 @@ class SyncState:
     sync_error: str | None = None
 
 
+class Recorder(Protocol):
+    """Records words' pronunciations off the card path; the store hands it unrecorded words."""
+
+    def wanted(self, language: str) -> bool: ...
+
+    def queue(self, key: WordKey) -> None: ...
+
+
 class Clock(Protocol):
     def __call__(self) -> float: ...
 
@@ -274,6 +282,7 @@ class AnkiStore:
         clock: Clock = time.monotonic,
         sleep: Sleeper = asyncio.sleep,
         wall: Callable[[], float] = time.time,
+        recorder: Recorder | None = None,
     ) -> None:
         self.folder = folder
         self.collection_path = folder / "collection.anki2"
@@ -283,6 +292,7 @@ class AnkiStore:
         self.clock = clock
         self.sleep = sleep
         self.wall = wall
+        self.recorder = recorder
         self.collection: Collection | None = None
         self.sync_error: str | None = None
         self._lock = asyncio.Lock()
@@ -351,11 +361,13 @@ class AnkiStore:
         """Write one word's notes from its state row: add them, or update them in place."""
         async with self._lock:
             written = await _to_thread_uncancellable(self._write_word_blocking, key, due_only)
-        if written:
+        if written is not None:
             self.schedule_sync()
+            if not written.recording and not due_only:
+                self._queue_recording(written.key)
 
     async def write_pending(self) -> None:
-        """Write every word whose notes are missing or behind its stored fields."""
+        """Write every word whose notes are missing or behind, then queue unrecorded words."""
         rows = await asyncio.to_thread(self.persistence.rows)
         for row in rows:
             if row.note_ids is not None and not row.notes_behind:
@@ -364,6 +376,34 @@ class AnkiStore:
                 await self.write_word(row.key, due_only=True)
             except Exception as exc:  # noqa: BLE001 - one word never stops the others.
                 logger.warning("could not write the Anki notes of %r: %s", row.key.term, exc)
+        await self._queue_unrecorded()
+
+    def _queue_recording(self, key: WordKey) -> None:
+        if self.recorder is not None and self.recorder.wanted(key.language):
+            self.recorder.queue(key)
+
+    async def _queue_unrecorded(self) -> None:
+        if self.recorder is None:
+            return
+        # Read under the lock: a recording handed over meanwhile is then seen, not queued again.
+        async with self._lock:
+            keys = await _to_thread_uncancellable(self._unrecorded_blocking, self.recorder)
+        for key in keys:
+            self.recorder.queue(key)
+
+    def _unrecorded_blocking(self, recorder: Recorder) -> list[WordKey]:
+        collection = self._require_collection()
+        return [
+            row.key
+            for row in self.persistence.rows()
+            if not row.recording
+            and recorder.wanted(row.key.language)
+            # A word whose notes the reader deleted is not recorded.
+            and (
+                row.note_ids is None
+                or any(_note_or_none(collection, note_id) for note_id in row.note_ids)
+            )
+        ]
 
     async def add_recording(self, key: WordKey, audio: bytes) -> str | None:
         """Add a word's recording to the collection and to its notes."""
@@ -566,13 +606,13 @@ class AnkiStore:
         self.persistence.save_auth(auth)
         return auth
 
-    def _write_word_blocking(self, key: WordKey, due_only: bool) -> bool:  # noqa: FBT001
+    def _write_word_blocking(self, key: WordKey, due_only: bool) -> WordRow | None:  # noqa: FBT001
         row = self.persistence.row(key)
         if row is None:
-            return False
+            return None
         if due_only and row.note_ids is not None and not row.notes_behind:
             # Written meanwhile by the request that recorded it.
-            return False
+            return None
         collection = self._require_collection()
         try:
             model = _ensure_note_type(collection)
@@ -584,15 +624,14 @@ class AnkiStore:
             row = self._take_over_or_add(collection, model, row)
         else:
             _update_notes(collection, row, row.note_ids)
-        self.persistence.save_row(
-            replace(
-                row,
-                changed_since=True,
-                notes_behind=False,
-                notes_written_at=self.wall(),
-            ),
+        row = replace(
+            row,
+            changed_since=True,
+            notes_behind=False,
+            notes_written_at=self.wall(),
         )
-        return True
+        self.persistence.save_row(row)
+        return row
 
     def _take_over_or_add(self, collection: Collection, model: dict, row: WordRow) -> WordRow:
         deck_id = _deck_id(collection, row.deck)
@@ -686,6 +725,11 @@ class AnkiStore:
         row = replace(row, recording=filename, notes_behind=row.note_ids is not None)
         self.persistence.save_row(row)
         if row.note_ids is not None:
+            try:
+                _ensure_note_type(collection)
+            except MisconfiguredNoteTypeError:
+                logger.warning("the recording of %r waits for the note type", key.term)
+                return filename
             _update_notes(collection, row, row.note_ids)
             self.persistence.save_row(
                 replace(

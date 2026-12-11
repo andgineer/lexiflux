@@ -177,12 +177,15 @@ def run(c: Context):
     c.run("LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=true ./manage runserver 127.0.0.1:8001")
 
 
+# werkzeug's watchdog reloader watches the repo root, so a speech runtime built under .speech/
+# would restart the server mid-build; the stat reloader watches only imported modules.
 @task(apply_migrations)
 def runssl(c: Context):
     """Run local SSL server in auto-login mode"""
     c.run(
         "LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=true ./manage runserver_plus 127.0.0.1:8001 "
-        "--cert-file ssl_certs/localhost.crt --key-file ssl_certs/localhost.key",
+        "--cert-file ssl_certs/localhost.crt --key-file ssl_certs/localhost.key "
+        "--reloader-type stat",
     )
 
 
@@ -191,7 +194,8 @@ def runcloud(c: Context):
     """Run local SSL server in multi-user mode"""
     c.run(
         "LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=false ./manage runserver_plus 127.0.0.1:8001 "
-        "--cert-file ssl_certs/localhost.crt --key-file ssl_certs/localhost.key",
+        "--cert-file ssl_certs/localhost.crt --key-file ssl_certs/localhost.key "
+        "--reloader-type stat",
     )
 
 

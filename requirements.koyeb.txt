@@ -288,6 +288,8 @@ urllib3==2.7.0
     #   htmldate
     #   requests
     #   trafilatura
+uv==0.13.14
+    # via -r requirements.koyeb.in
 wasabi==1.1.3
     # via
     #   spacy

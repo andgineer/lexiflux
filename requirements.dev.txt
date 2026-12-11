@@ -820,6 +820,8 @@ urllib3==2.7.0
     #   requests
     #   selenium
     #   trafilatura
+uv==0.13.14
+    # via -r requirements.txt
 virtualenv==21.3.3
     # via pre-commit
 wasabi==1.1.3

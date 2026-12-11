@@ -18,3 +18,4 @@ coverage.xml
 db.sqlite3
 .llmbroker
 .anki
+.speech
