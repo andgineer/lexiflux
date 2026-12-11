@@ -443,6 +443,47 @@ def loaded_lemmatisers() -> None:
         simplemma.lemmatize("word", lang=language, low_memory=True)
 
 
+def _loopback(endpoint: str | None) -> bool:
+    from urllib.parse import urlparse  # noqa: PLC0415
+
+    host = urlparse(endpoint or "https://sync.ankiweb.net/").hostname
+    return host in {"127.0.0.1", "localhost", "::1"}
+
+
+@pytest.fixture(autouse=True)
+def no_real_ankiweb(request, tmp_path, monkeypatch):
+    """Tests never reach AnkiWeb, never read the developer's login, never touch the real .anki."""
+    from lexiflux.anki import loop, registry  # noqa: PLC0415
+    from lexiflux.anki.store import PylibSyncBackend  # noqa: PLC0415
+
+    monkeypatch.setattr(registry, "ANKI_HOME", tmp_path / ".anki")
+    if not request.node.get_closest_marker("real_anki"):
+        for name in ("LEXIFLUX_ANKIWEB_USER", "LEXIFLUX_ANKIWEB_PASSWORD"):
+            monkeypatch.delenv(name, raising=False)
+
+        def refuse(name, endpoint_of):
+            original = getattr(PylibSyncBackend, name)
+
+            def guarded(self, collection, *args):
+                endpoint = endpoint_of(args)
+                if not _loopback(endpoint):
+                    raise RuntimeError(f"a test reached AnkiWeb ({endpoint}); use a fake backend")
+                return original(self, collection, *args)
+
+            monkeypatch.setattr(PylibSyncBackend, name, guarded)
+
+        refuse("login", lambda args: args[2])
+        for name in ("sync_collection", "sync_status", "full_download", "full_upload"):
+            refuse(name, lambda args: args[0].endpoint)
+    yield
+    if registry._entries:
+        try:
+            if loop._loop is not None:
+                loop.run(registry.close_all(), timeout=30)
+        finally:
+            registry._entries.clear()
+
+
 @pytest.fixture(autouse=True)
 def no_real_kaikki_calls():
     def refuse(request: httpx.Request) -> httpx.Response:

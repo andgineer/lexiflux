@@ -4,6 +4,8 @@ allure-pytest==2.16.0
     # via -r requirements.dev.in
 allure-python-commons==2.16.0
     # via allure-pytest
+anki==26.8.1
+    # via -r requirements.txt
 annotated-doc==0.0.4
     # via
     #   -r requirements.txt
@@ -141,8 +143,11 @@ dateparser==1.4.0
     #   htmldate
 debugpy==1.8.20
     # via ipykernel
-decorator==5.2.1
-    # via ipython
+decorator==5.3.2
+    # via
+    #   -r requirements.txt
+    #   anki
+    #   ipython
 deepmerge==2.0
     # via zensical
 defusedxml==0.7.1
@@ -340,8 +345,10 @@ lxml-html-clean==0.4.4
     # via
     #   -r requirements.txt
     #   lxml
-markdown==3.10.2
+markdown==3.11.4
     # via
+    #   -r requirements.txt
+    #   anki
     #   mkdocs
     #   mkdocs-autorefs
     #   mkdocstrings
@@ -435,6 +442,10 @@ numpy==2.4.4
     #   fasttext-numpy2
     #   spacy
     #   thinc
+orjson==3.13.0
+    # via
+    #   -r requirements.txt
+    #   anki
 outcome==1.3.0.post0
     # via
     #   trio
@@ -489,6 +500,10 @@ prompt-toolkit==3.0.52
     # via
     #   ipython
     #   jupyter-console
+protobuf==7.37.0
+    # via
+    #   -r requirements.txt
+    #   anki
 psutil==7.2.2
     # via
     #   -r requirements.txt
@@ -541,7 +556,10 @@ pyopenssl==26.2.0
 pyrefly==1.0.0
     # via -r requirements.dev.in
 pysocks==1.7.1
-    # via urllib3
+    # via
+    #   -r requirements.txt
+    #   requests
+    #   urllib3
 pytest==9.0.3
     # via
     #   -r requirements.dev.in
@@ -614,6 +632,7 @@ regex==2026.5.9
 requests==2.34.2
     # via
     #   -r requirements.txt
+    #   anki
     #   coveralls
     #   pytest-base-url
     #   requests-mock
@@ -767,6 +786,7 @@ types-pyyaml==6.0.12.20260510
 typing-extensions==4.15.0
     # via
     #   -r requirements.txt
+    #   anki
     #   anyio
     #   beautifulsoup4
     #   django-stubs

@@ -19,4 +19,5 @@ Lexiflux_Calibre_Plugin.zip
 staticfiles/
 test-koyeb.db
 .llmbroker/
+.anki/
 experiments/.context-bench/broker-home/

@@ -45,6 +45,9 @@ EbookLib
 # genanki for Anki export
 genanki
 
+# Instant Anki: the collection and AnkiWeb sync
+anki==26.8.1
+
 # Security and utilities
 cryptography
 PyJWT
