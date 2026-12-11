@@ -15,6 +15,8 @@ ANSWER_TIMEOUT_MS = 40_000
 pytestmark = [
     pytest.mark.real_llm,
     pytest.mark.django_db(transaction=True),
+    # The pool keys come from the server's .env, which serves single-user mode only.
+    pytest.mark.usefixtures("single_user"),
     pytest.mark.skipif(
         os.environ.get("LEXIFLUX_REAL_LLM") != "1",
         reason="calls the real free pool; set LEXIFLUX_REAL_LLM=1",

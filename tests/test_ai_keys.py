@@ -119,6 +119,7 @@ def test_hint_html_escapes_quotes_in_links():
 @allure.epic("AI keys")
 @allure.feature("Key status")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("single_user")
 def test_rows_say_whose_key_it_is_and_carry_only_the_last_4_characters(server_keys):
     user = get_user_model().objects.create_user(username="u", email="u@example.com", password="x")
     server_keys("GROQ_API_KEY", "gsk-server-secret-value")
@@ -135,6 +136,17 @@ def test_rows_say_whose_key_it_is_and_carry_only_the_last_4_characters(server_ke
     key_store.clear_own_key(user, "GROQ_API_KEY")
     (groq,) = key_rows(user.id, {"GROQ_API_KEY"})
     assert (groq["source"], groq["last4"]) == (SERVER, "")
+
+
+@allure.epic("AI keys")
+@allure.feature("Key status")
+@pytest.mark.django_db
+def test_multi_user_rows_never_show_the_servers_key(server_keys):
+    user = get_user_model().objects.create_user(username="u", email="u@example.com", password="x")
+    server_keys("GROQ_API_KEY", "gsk-server-secret-value")
+
+    (groq,) = key_rows(user.id, {"GROQ_API_KEY"})
+    assert (groq["source"], groq["last4"]) == (NONE, "")
 
 
 @allure.epic("AI keys")

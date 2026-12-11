@@ -54,6 +54,7 @@ def clear(client, ref: str):
 
 @allure.epic("AI keys")
 @allure.feature("AI keys page")
+@pytest.mark.usefixtures("single_user")
 def test_the_page_lists_every_key_with_its_hint_and_whose_it_is(client, alice, server_keys):
     server_keys("GROQ_API_KEY", SERVER_KEY)
     client.force_login(alice)
@@ -71,6 +72,22 @@ def test_the_page_lists_every_key_with_its_hint_and_whose_it_is(client, alice, s
     assert "good" not in json.dumps(keys["GROQ_API_KEY"])
     assert SERVER_KEY not in content
     assert "AI Keys" in content
+    assert "Lexiflux uses the server's key" in content
+
+
+@allure.epic("AI keys")
+@allure.feature("AI keys page")
+def test_multi_user_page_never_mentions_the_servers_key(client, alice, server_keys):
+    server_keys("GROQ_API_KEY", SERVER_KEY)
+    client.force_login(alice)
+
+    response = client.get(reverse("ai-keys"))
+    content = response.content.decode()
+    keys = {row["ref"]: row for row in response.context["keys"]}
+
+    assert keys["GROQ_API_KEY"]["source"] == "none"
+    assert "server's key" not in content
+    assert SERVER_KEY not in content
 
 
 @allure.epic("AI keys")

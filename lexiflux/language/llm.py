@@ -33,7 +33,7 @@ from lexiflux.language.ai_models import (
     is_available,
     request_params,
 )
-from lexiflux.language.broker import llms_for, pool_keys
+from lexiflux.language.broker import llms_for, pool_keys, serves_server_keys
 
 logger = logging.getLogger(__name__)
 
@@ -343,7 +343,11 @@ def translate_inline(req: InlineTranslationRequest) -> str:
 
 
 def _render(kind: str, **context: Any) -> ArticleError:
-    return ArticleError(kind, render_to_string("llm-error.html", {"kind": kind, **context}).strip())
+    html = render_to_string(
+        "llm-error.html",
+        {"kind": kind, "server_keys": serves_server_keys(), **context},
+    )
+    return ArticleError(kind, html.strip())
 
 
 def _seconds_until(moment: datetime | None) -> int | None:

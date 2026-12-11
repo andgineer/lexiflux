@@ -168,6 +168,7 @@ def resolve(secrets: broker.KeySecrets, ref: str) -> str | None:
 
 @allure.epic("AI keys")
 @allure.feature("Broker secrets")
+@pytest.mark.usefixtures("single_user")
 def test_server_refs_are_the_environment_then_env_file_without_blank_values(server_env):
     refs = broker.server_refs()
     assert {"GROQ_API_KEY", "GEMINI_API_KEY"} <= refs
@@ -178,6 +179,7 @@ def test_server_refs_are_the_environment_then_env_file_without_blank_values(serv
 @allure.epic("AI keys")
 @allure.feature("Broker secrets")
 @pytest.mark.django_db(transaction=True)
+@pytest.mark.usefixtures("single_user")
 def test_shared_refs_resolve_from_the_server_and_scoped_refs_from_the_database(
     server_env, key_owner
 ):
@@ -196,6 +198,7 @@ def test_shared_refs_resolve_from_the_server_and_scoped_refs_from_the_database(
 @allure.epic("AI keys")
 @allure.feature("Broker secrets")
 @pytest.mark.django_db(transaction=True)
+@pytest.mark.usefixtures("single_user")
 def test_the_listing_names_the_server_keys_and_every_saved_key(server_env, key_owner):
     key_store.save_own_key(key_owner, "OPENAI_API_KEY", "sk-own")
     secrets = broker.KeySecrets(server_env)
@@ -203,6 +206,30 @@ def test_the_listing_names_the_server_keys_and_every_saved_key(server_env, key_o
     refs = run_async(secrets.refs())
     assert {"GROQ_API_KEY", "GEMINI_API_KEY", f"u-{key_owner.id}/OPENAI_API_KEY"} <= refs
     assert run_async(secrets.refs(f"u-{key_owner.id}/")) == {f"u-{key_owner.id}/OPENAI_API_KEY"}
+
+
+@allure.epic("AI keys")
+@allure.feature("Broker secrets")
+@pytest.mark.django_db(transaction=True)
+def test_multi_user_mode_never_serves_or_lists_the_servers_keys(server_env, key_owner):
+    key_store.save_own_key(key_owner, "GROQ_API_KEY", "gsk-own")
+    secrets = broker.KeySecrets(server_env)
+
+    assert broker.server_refs() == frozenset()
+    assert resolve(secrets, "GROQ_API_KEY") is None
+    assert resolve(secrets, "GEMINI_API_KEY") is None
+    assert resolve(secrets, f"u-{key_owner.id}/GROQ_API_KEY") == "gsk-own"
+    assert run_async(secrets.refs()) == {f"u-{key_owner.id}/GROQ_API_KEY"}
+
+
+@allure.epic("AI keys")
+@allure.feature("Broker secrets")
+def test_skip_auth_in_a_cloud_is_multi_user(monkeypatch):
+    monkeypatch.setenv("LEXIFLUX_SKIP_AUTH", "true")
+    monkeypatch.setenv("WEBSITE_INSTANCE_ID", "azure-instance")
+    from lexiflux.lexiflux_settings import EnvironmentVars  # noqa: PLC0415
+
+    assert EnvironmentVars.from_environment().skip_auth is False
 
 
 @allure.epic("AI keys")

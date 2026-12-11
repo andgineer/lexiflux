@@ -25,11 +25,18 @@ from django.urls import reverse
 
 from lexiflux.language import broker as lexiflux_broker
 from lexiflux.language.ai_models import OFFERED_MODELS, POOL, default_knobs
-from lexiflux.language.llm import ArticleError, ArticleRequest, stream_article
+from lexiflux.language.llm import (
+    ArticleError,
+    ArticleRequest,
+    InlineTranslationRequest,
+    stream_article,
+    translate_inline,
+)
 from lexiflux.models import AIKey
 
-# llmbroker reads a user's own keys from lexiflux's database in its own threads.
-pytestmark = pytest.mark.django_db(transaction=True)
+# llmbroker reads a user's own keys from lexiflux's database in its own threads. The server's
+# keys serve single-user mode only, so the contract runs there unless a test says otherwise.
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.usefixtures("single_user")]
 
 # Taken at import, before the suite-wide guard replaces it for each test.
 REAL_GET_BROKER = lexiflux_broker.get_broker
@@ -240,6 +247,7 @@ def test_sync_stream_exists_on_the_scoped_llms_and_the_direct_client():
 
 @allure.epic("AI articles")
 @allure.feature("llmbroker contract")
+@pytest.mark.usefixtures("single_user")
 def test_a_pool_article_streams_from_the_pool_on_its_key(wire, pay, lone_pool_entry):
     pay(lone_pool_entry.api_key_ref)
     wire.replies[lone_pool_entry.model] = ("**made out** ", "razabrati")
@@ -331,6 +339,33 @@ def test_a_paid_model_without_its_key_names_the_key_and_sends_nothing(wire):
     assert (event["event"], event["kind"]) == ("error", ArticleError.MISSING_KEY)
     assert f"{paid('gpt-mini').provider.label} needs an API key" in event["html"]
     assert reverse("ai-keys") in event["html"]
+    assert wire.sent == []
+
+
+@allure.epic("AI articles")
+@allure.feature("llmbroker contract")
+@pytest.mark.usefixtures("multi_user")
+def test_multi_user_mode_never_spends_the_servers_keys(wire, pay):
+    pay(*llmbroker.curated_pool().keys, "OPENAI_API_KEY")
+
+    (pool,) = [event.to_dict() for event in stream_article(article(POOL))]
+    (direct,) = [event.to_dict() for event in stream_article(article("gpt-mini"))]
+    with pytest.raises(ArticleError) as inline:
+        translate_inline(
+            InlineTranslationRequest(
+                word="made out",
+                passage="She made out the shape of a ship.",
+                text_language="English",
+                user_language="Serbian",
+                user=SimpleNamespace(id=7),
+            ),
+        )
+
+    assert (pool["kind"], direct["kind"]) == (ArticleError.NO_KEYS, ArticleError.MISSING_KEY)
+    assert inline.value.kind == ArticleError.NO_KEYS
+    for html in (pool["html"], direct["html"], inline.value.html):
+        assert "server" not in html
+        assert reverse("ai-keys") in html
     assert wire.sent == []
 
 

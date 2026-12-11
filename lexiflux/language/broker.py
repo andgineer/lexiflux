@@ -25,8 +25,18 @@ def env_file() -> Path:
     return Path(settings.BASE_DIR) / ".env"
 
 
+def serves_server_keys() -> bool:
+    # Secrets from the environment and .env belong to whoever runs the server, not to its users.
+    # Imported late: importing it while the broker module loads breaks the test database's setup.
+    from lexiflux.lexiflux_settings import settings as lexiflux_settings  # noqa: PLC0415
+
+    return bool(lexiflux_settings.lexiflux.skip_auth)
+
+
 def server_refs() -> frozenset[str]:
     # What llmbroker.Secrets resolves: the environment, then .env, a blank value counting as unset.
+    if not serves_server_keys():
+        return frozenset()
     names = {name for name, value in os.environ.items() if value.strip()}
     try:
         values = parse_env_file(env_file().read_text(encoding="utf-8"))
@@ -53,6 +63,8 @@ class KeySecrets:
     async def resolve(self, ref: str) -> str:
         scope, _, shared_ref = ref.rpartition("/")
         if not scope:
+            if not serves_server_keys():
+                raise KeyError(f"the server's keys serve single-user mode only: {ref!r}")
             return await self._server.resolve(ref)
         user_id = key_store.user_of(scope)
         value = None

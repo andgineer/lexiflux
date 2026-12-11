@@ -10,14 +10,18 @@ from django.views.decorators.http import require_http_methods
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
 from lexiflux.language.ai_keys import ai_keys, key_rows
-from lexiflux.language.broker import refresh_keys
+from lexiflux.language.broker import refresh_keys, serves_server_keys
 from lexiflux.language.key_store import clear_own_key, save_own_key
 
 
 @smart_login_required  # type: ignore
 def ai_keys_page(request: HttpRequest) -> HttpResponse:
     user = get_custom_user(request)
-    return render(request, "ai-keys.html", {"keys": key_rows(user.id)})
+    return render(
+        request,
+        "ai-keys.html",
+        {"keys": key_rows(user.id), "server_keys": serves_server_keys()},
+    )
 
 
 @smart_login_required

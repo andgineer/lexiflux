@@ -13,8 +13,8 @@
 
     <div class="container mt-4 mb-4">
         <p class="text-muted">
-            Your own key pays for your AI articles. Without one, Lexiflux uses the server's key
-            if the server has one. A saved key is never shown again, only its last 4 characters.
+            Your own key pays for your AI articles.{% if server_keys %} Without one, Lexiflux uses the server's key
+            if the server has one.{% endif %} A saved key is never shown again, only its last 4 characters.
         </p>
 
         <div v-if="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">

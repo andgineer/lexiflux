@@ -77,21 +77,23 @@ Each AI article on a paid model has two knobs, with per-model defaults:
 ## Keys
 
 - Every user has an "AI keys" page, linked from the navbar, in single-user and multi-user mode
-  alike. Entering a key there is optional, key by key: for every key the user has not entered,
-  the server's key is used. The operator sets the server's keys in its environment; users cannot
-  change that environment, so the page is how a user brings a key of their own.
+  alike. In multi-user mode it is the only source of keys: a user's calls spend that user's own
+  keys and nothing else. In single-user mode entering a key there is optional, key by key: for
+  every key the user has not entered, the server's key is used.
+- The server's keys (the environment and `.env`) belong to whoever runs the server and serve
+  single-user mode only. In multi-user mode they are never used for, listed to or mentioned to
+  any user, so a multi-user deploy cannot spend its operator's money on other people's calls.
 - The page lists every key lexiflux can spend: the keys that serve the free pool and the keys
   of the paid models' providers. The list comes from llmbroker, and so does each key's hint: how
   to get the key, with its link, and the sign-up effort in plain words (such as "Free signup").
   llmbroker's other notes, such as its own rating of the provider, are not shown. lexiflux
   writes no provider instructions of its own.
-- A user's key pays for that user's calls only. For a key the user has not entered, a call
-  spends the server's key: the environment first, then `.env` in the repository root; in Docker
-  the container's environment variables, on Koyeb secrets exposed as environment variables. The
-  server's keys are never shown to users.
-- For each key the page says where a call's key comes from: the user's own, the server's, or
-  none. It reports what is stored and configured: the user's own key if they saved one, else the
-  server's key if the server has one. The error alerts report the same and, in addition, a key
+- A user's key pays for that user's calls only. In single-user mode, for a key the user has not
+  entered, a call spends the server's key: the environment first, then `.env` in the repository
+  root; in Docker the container's environment variables. The server's keys are never shown.
+- For each key the page says where a call's key comes from: the user's own, the server's (single-user
+  mode only), or none. It reports what is stored and configured: the user's own key if they saved
+  one, else the server's key if it serves this mode. The error alerts report the same and, in addition, a key
   llmbroker has withdrawn after its provider refused it: only llmbroker knows which keys it has
   withdrawn, and it tells that only through a failed call.
 - Keys live in lexiflux's database, encrypted at rest with a key derived from Django's
@@ -103,11 +105,8 @@ Each AI article on a paid model has two knobs, with per-model defaults:
   keeps it with its database, so every later start decrypts the saved keys. A secret the
   operator sets for the container takes precedence.
 - Saving or clearing a key takes effect on that user's next call, without a restart.
-- Every user may spend the server's keys, paid models included. There is no per-user limit; if
-  sign-ups are open, a daily per-user limit is the follow-up. An operator who does not want
-  users on the server's keys leaves them unset.
 - A missing or refused key is explained in the article itself, links to the AI keys page and
-  says whose key it was, the user's or the server's: for the pool, with the hint of every key
+  says whose key it was, the user's or (single-user mode only) the server's: for the pool, with the hint of every key
   that serves a pool model; for a paid model, with its provider's hint.
 - A pool key refused by its provider is withdrawn until it is replaced. The call that meets the
   refusal learns from llmbroker only that no pool model answered and says "busy"; from the

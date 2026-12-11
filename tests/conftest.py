@@ -420,6 +420,22 @@ def server_keys(tmp_path, monkeypatch):
     return lambda ref, value: monkeypatch.setenv(ref, value)
 
 
+@pytest.fixture
+def single_user(monkeypatch):
+    """Single-user mode, the only one where the server's own keys serve the reader."""
+    from lexiflux.lexiflux_settings import settings as lexiflux_settings  # noqa: PLC0415
+
+    monkeypatch.setattr(lexiflux_settings.lexiflux, "skip_auth", True)
+
+
+@pytest.fixture
+def multi_user(monkeypatch, single_user):  # noqa: ARG001 - set up first so this overrides it.
+    """Multi-user mode, overriding a module that runs in single-user mode."""
+    from lexiflux.lexiflux_settings import settings as lexiflux_settings  # noqa: PLC0415
+
+    monkeypatch.setattr(lexiflux_settings.lexiflux, "skip_auth", False)
+
+
 @pytest.fixture(scope="session")
 def loaded_lemmatisers() -> None:
     """Load the lemmatiser data ahead: its first load is timed within a lookup's 2.8 s."""

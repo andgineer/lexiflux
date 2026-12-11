@@ -145,18 +145,19 @@ works from your next article on.
 - **GPT-5.6 Sol and Luna**: an OpenAI key (paid).
 - **Claude Opus**: an Anthropic key (paid).
 
-For each key the page shows whose key your articles use: yours, the server's, or none. A saved
+For each key the page shows whose key your articles use: yours, the server's (single-user only), or none. A saved
 key is never shown again, only its last 4 characters; you can replace or clear it. Lexiflux keeps
 the keys in its database, encrypted with the server's secret key (`SECRET_KEY`); if that key
 changes, enter yours again.
 
-Whoever runs Lexiflux can also give the server keys, which every user without a key of their own
-uses (the free pool keys, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`):
+Whoever runs Lexiflux for themselves alone (single-user mode) can also give the server keys,
+used for every key not entered on the page (the free pool keys, `OPENAI_API_KEY`,
+`ANTHROPIC_API_KEY`). In multi-user mode the server's keys are never used: every user enters their
+own. Where to set the server's keys:
 
 - **Running from source**: in a `.env` file in the Lexiflux folder, or in the environment.
   `llmbroker env freetier` prints the free keys with a link to get each one.
 - **Docker**: pass them to `docker run`, see [Docker](docker.md#ai-keys).
-- **A hosted server**: in the server's environment variables (secrets).
 
-If a key is missing or refused, the article says whose key it was, yours or the server's, and
+If a key is missing or refused, the article says whose key it was, yours or (single-user only) the server's, and
 links to the AI Keys page.

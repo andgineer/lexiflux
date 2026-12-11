@@ -396,7 +396,8 @@ class TestErrorMessages:
         error = self.error_for(NoLLMAvailableError("none", reason="no_keys"))
         assert error.kind == ArticleError.NO_KEYS
         assert "The free pool needs at least one key" in error.html
-        assert "You have no free pool key of your own, and the server has none." in error.html
+        assert "You have no free pool key of your own." in error.html
+        assert "server" not in error.html
         assert "<strong>Groq</strong>" in error.html
         assert '<a href="https://console.groq.com/keys" target="_blank"' in error.html
         assert f'<a href="{reverse("ai-keys")}" class="alert-link">AI keys page</a>' in error.html
@@ -424,12 +425,24 @@ class TestErrorMessages:
         assert "The server's" not in error.html
         assert "You have no free pool key" not in error.html
 
-    def test_no_keys_names_the_servers_refused_key(self, server_keys):
+    @pytest.mark.usefixtures("single_user")
+    def test_single_user_no_keys_says_the_server_has_none(self):
+        error = self.error_for(NoLLMAvailableError("none", reason="no_keys"))
+        assert "You have no free pool key of your own, and the server has none." in error.html
+
+    @pytest.mark.usefixtures("single_user")
+    def test_single_user_no_keys_names_the_servers_refused_key(self, server_keys):
         server_keys("GROQ_API_KEY", "gsk-server")
         error = self.error_for(NoLLMAvailableError("none", reason="no_keys"))
         assert "The server's Groq key was refused by Groq." in error.html
         assert "Your Groq key" not in error.html
         assert "gsk-server" not in error.html
+
+    def test_multi_user_no_keys_never_names_the_servers_key(self, server_keys):
+        server_keys("GROQ_API_KEY", "gsk-server")
+        error = self.error_for(NoLLMAvailableError("none", reason="no_keys"))
+        assert "server" not in error.html
+        assert "You have no free pool key of your own." in error.html
 
     def test_busy_without_retry_at(self):
         error = self.error_for(NoLLMAvailableError("none", reason="timeout"))
@@ -440,7 +453,8 @@ class TestErrorMessages:
         error = self.error_for(MissingKeyError("no key"), direct_request())
         assert error.kind == ArticleError.MISSING_KEY
         assert "OpenAI needs an API key" in error.html
-        assert "You have no OpenAI key of your own, and the server has none." in error.html
+        assert "You have no OpenAI key of your own." in error.html
+        assert "server" not in error.html
         assert '<a href="https://platform.openai.com/api-keys" target="_blank"' in error.html
         assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
 
@@ -455,7 +469,8 @@ class TestErrorMessages:
         assert "Your OpenAI key was sent and OpenAI refused it." in error.html
         assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
 
-    def test_auth_names_the_servers_key(self, server_keys, key_user):
+    @pytest.mark.usefixtures("single_user")
+    def test_single_user_auth_names_the_servers_key(self, server_keys, key_user):
         server_keys("OPENAI_API_KEY", "sk-server")
         key_store.save_own_key(key_user, "ANTHROPIC_API_KEY", "sk-ant-own")
         error = self.error_for(
@@ -465,6 +480,14 @@ class TestErrorMessages:
         assert "The server's OpenAI key was sent and OpenAI refused it." in error.html
         assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
         assert "sk-server" not in error.html
+
+    def test_multi_user_missing_key_never_names_the_servers_key(self, server_keys, key_user):
+        server_keys("OPENAI_API_KEY", "sk-server")
+        error = self.error_for(MissingKeyError("no key"), direct_request(user=key_user))
+        assert error.kind == ArticleError.MISSING_KEY
+        assert "You have no OpenAI key of your own." in error.html
+        assert "server" not in error.html
+        assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
 
     def test_rate_limit_with_retry_after(self):
         error = self.error_for(

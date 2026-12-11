@@ -4,7 +4,7 @@
     {% for key in refused %}
     <p>{% if key.source == "own" %}Your {{ key.name }} key{% else %}The server's {{ key.name }} key{% endif %} was refused by {{ key.name }}.</p>
     {% empty %}
-    <p>You have no free pool key of your own, and the server has none.</p>
+    <p>You have no free pool key of your own{% if server_keys %}, and the server has none{% endif %}.</p>
     {% endfor %}
     <p>Any one of these free keys is enough; more keys make the pool faster and steadier:</p>
     <ul>
@@ -17,7 +17,7 @@
 {% elif kind == "missing_key" %}
 <div class="alert alert-warning" role="alert">
     <h4 class="alert-heading mb-3">{{ key.name }} needs an API key</h4>
-    {% if key.source == "none" %}<p>You have no {{ key.name }} key of your own, and the server has none.</p>{% endif %}
+    {% if key.source == "none" %}<p>You have no {{ key.name }} key of your own{% if server_keys %}, and the server has none{% endif %}.</p>{% endif %}
     {% if key.hint_html %}<p>{{ key.hint_html|safe }}</p>{% endif %}
     <p class="mb-0">Add your key on the <a href="{% url 'ai-keys' %}" class="alert-link">AI keys page</a>.</p>
 </div>

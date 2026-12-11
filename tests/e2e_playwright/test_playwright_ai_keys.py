@@ -17,6 +17,7 @@ def key_row(page: Page, ref: str):
     return page.locator(f'li.ai-key[data-ref="{ref}"]')
 
 
+@pytest.mark.usefixtures("single_user")
 def test_save_and_clear_a_key(logged_in_page: Page, server_url, approved_user, server_keys):
     server_keys("GROQ_API_KEY", "gsk-server-key-never-shown")
     page = logged_in_page
@@ -44,6 +45,17 @@ def test_save_and_clear_a_key(logged_in_page: Page, server_url, approved_user, s
     expect(openai.locator(".key-source")).to_have_text("Not set")
     expect(openai.locator(".key-clear")).to_be_disabled()
     assert key_store.own_key(approved_user.id, "OPENAI_API_KEY") is None
+
+
+def test_multi_user_page_shows_the_servers_key_as_not_set(
+    logged_in_page: Page, server_url, server_keys
+):
+    server_keys("GROQ_API_KEY", "gsk-server-key-never-shown")
+    page = logged_in_page
+    page.goto(f"{server_url}{reverse('ai-keys')}")
+
+    expect(key_row(page, "GROQ_API_KEY").locator(".key-source")).to_have_text("Not set")
+    assert "gsk-server-key-never-shown" not in page.content()
 
 
 def test_a_short_key_shows_only_that_it_is_set(logged_in_page: Page, server_url, server_keys):
