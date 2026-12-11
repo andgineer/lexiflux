@@ -10,7 +10,7 @@ import logging
 import re
 import time
 import unicodedata
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -112,6 +112,14 @@ class WordRow:
     notes_written_at: float | None = None
 
 
+@dataclass(frozen=True)
+class Tier:
+    """Decks searched for a word's existing notes: these decks, or every deck except these."""
+
+    decks: tuple[str, ...]
+    include: bool = True
+
+
 class Persistence(Protocol):
     """lexiflux state of one AnkiWeb account; synchronous, callable from executor threads."""
 
@@ -134,6 +142,8 @@ class Persistence(Protocol):
     def save_row(self, row: WordRow) -> None: ...
 
     def mark_synced(self, started_at: float) -> None: ...
+
+    def takeover_tiers(self, row: WordRow) -> list[Tier]: ...
 
 
 @dataclass(frozen=True)
@@ -635,7 +645,7 @@ class AnkiStore:
 
     def _take_over_or_add(self, collection: Collection, model: dict, row: WordRow) -> WordRow:
         deck_id = _deck_id(collection, row.deck)
-        taken = self._find_word_notes(collection, row, [deck_id])
+        taken = self._find_word_notes(collection, row)
         recording = row.recording or _recording_of(taken, row.key.language)
         row = replace(row, recording=recording)
         note_ids = []
@@ -649,24 +659,37 @@ class AnkiStore:
             note_ids.append(int(note.id))
         return replace(row, note_ids=tuple(note_ids))
 
-    def _find_word_notes(
-        self,
-        collection: Collection,
-        row: WordRow,
-        deck_ids: Iterable[int],
-    ) -> list[AnkiNote | None]:
-        """The word's existing notes by shape; a crash between adding and recording ids
-        must not add them twice."""
-        ids = _with_children(collection, deck_ids)
-        if not ids:
-            return [None, None, None]
-        recorded = {
+    def _find_word_notes(self, collection: Collection, row: WordRow) -> list[AnkiNote | None]:
+        """The word's existing notes by shape, tier by tier; a crash between adding and
+        recording ids must not add them twice, and exported notes are taken over."""
+        taken: list[AnkiNote | None] = [None, None, None]
+        excluded = {
             note_id
             for other in self.persistence.rows()
             if other.key != row.key and other.note_ids
             for note_id in other.note_ids
         }
-        return find_shapes(collection, row.key.term, ids, recorded)
+        for tier in self.persistence.takeover_tiers(row):
+            ids = _with_children(
+                collection,
+                [deck_id for name in tier.decks if (deck_id := collection.decks.id_for_name(name))],
+            )
+            if tier.include and not ids:
+                continue
+            found = find_shapes(
+                collection,
+                row.key.term,
+                ids if tier.include else None,
+                excluded,
+                exclude_decks=[] if tier.include else ids,
+            )
+            for index, note in enumerate(found):
+                if taken[index] is None and note is not None:
+                    taken[index] = note
+                    excluded.add(int(note.id))
+            if all(note is not None for note in taken):
+                break
+        return taken
 
     def _rewrite_blocking(self) -> None:
         """After a fresh bootstrap, put back the notes AnkiWeb's copy may lack."""
@@ -887,13 +910,22 @@ class _Shapes:
 def find_shapes(
     collection: Collection,
     term: str,
-    deck_ids: list[int],
+    deck_ids: list[int] | None,
     exclude: set[int],
+    *,
+    exclude_decks: Sequence[int] = (),
 ) -> list[AnkiNote | None]:
-    """The word-first, blank and translation-first notes of a term in the given decks."""
+    """The word-first, blank and translation-first notes of a term in the given decks, or, with
+    deck_ids None, in every deck except exclude_decks."""
     term = nfc(term)
     value = search_term(term)
-    decks = f"(did:{','.join(str(deck) for deck in deck_ids)})"
+    # Deck ids only, never names: a name may break or widen the search; did: must be parenthesised.
+    if deck_ids is not None:
+        decks = f"(did:{','.join(str(deck) for deck in deck_ids)})"
+    elif exclude_decks:
+        decks = f"-(did:{','.join(str(deck) for deck in exclude_decks)})"
+    else:
+        decks = ""
     queries = (
         f'{decks} ("Front:{value}" OR "Front:{value} [sound:*")',
         f'{decks} "Back:{value} (*"',

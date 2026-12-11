@@ -6,7 +6,7 @@ from pathlib import Path
 from anki.sync import SyncAuth
 from anki.sync_pb2 import SyncCollectionResponse
 
-from lexiflux.anki.store import AnkiStore, Credentials, Recorder, WordKey, WordRow
+from lexiflux.anki.store import AnkiStore, Credentials, Recorder, Tier, WordKey, WordRow
 
 
 class FakeClock:
@@ -145,6 +145,9 @@ class MemoryPersistence:
 
     def save_row(self, row: WordRow) -> None:
         self.word_rows[row.key] = row
+
+    def takeover_tiers(self, row: WordRow) -> list[Tier]:
+        return [Tier((row.deck,))]
 
     def mark_synced(self, started_at: float) -> None:
         for key, row in list(self.word_rows.items()):

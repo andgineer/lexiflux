@@ -17,12 +17,22 @@ from lexiflux.anki.store import (
     Credentials,
     PylibSyncBackend,
     SyncBackend,
+    Tier,
     WordKey,
     WordRow,
     account_id,
+    nfc,
 )
 from lexiflux.language import broker, key_store
-from lexiflux.models import AnkiWebAccount, AnkiWebConnection, AnkiWord
+from lexiflux.models import (
+    AnkiWebAccount,
+    AnkiWebConnection,
+    AnkiWord,
+    LanguageGroup,
+    LanguagePreferences,
+    TranslationHistory,
+    WordsExport,
+)
 from lexiflux.speech import worker
 
 logger = logging.getLogger(__name__)
@@ -197,12 +207,72 @@ class DjangoPersistence:
             word.notes_written_at = row.notes_written_at
             word.save()
 
+    def takeover_tiers(self, row: WordRow) -> list[Tier]:
+        return _closing(self._takeover_tiers, row)
+
+    def _takeover_tiers(self, row: WordRow) -> list[Tier]:
+        word = self._words().filter(language_id=row.key.language, term=row.key.term).first()
+        own = Tier((row.deck,))
+        if word is None or word.user_id is None:
+            return [own]
+        return takeover_tiers(word.user_id, row.key.language, row.key.term, row.deck)
+
     def mark_synced(self, started_at: float) -> None:
         _closing(
             lambda: self._words()
             .filter(note_ids__isnull=False, notes_written_at__lt=started_at)
             .update(reached_ankiweb=True, changed_since=False),
         )
+
+
+def takeover_tiers(user_id: int, language: str, term: str, deck: str) -> list[Tier]:
+    """Where the reader's earlier notes of a word may be: the language's Instant Anki deck, the
+    decks its exports went to, then any deck except other languages'."""
+    from lexiflux.anki import instant  # noqa: PLC0415 - instant imports this module.
+
+    term = nfc(term)
+    others_with_term = {
+        other
+        for other, other_term in TranslationHistory.objects.filter(user_id=user_id)
+        .exclude(source_language_id=language)
+        .values_list("source_language_id", "term")
+        if nfc(other_term) == term
+    }
+    kin = {language} | set(
+        LanguageGroup.objects.filter(languages=language).values_list("languages", flat=True),
+    )
+    deck_languages: dict[str, set[str]] = {}
+    for export_language, name in (
+        WordsExport.objects.filter(user_id=user_id)
+        .exclude(deck_name="")
+        .values_list("language_id", "deck_name")
+    ):
+        deck_languages.setdefault(name, set()).add(export_language)
+
+    def shared_with_the_term(name: str) -> bool:
+        # Another language exported here has this spelling too: its notes cannot be told apart.
+        return bool((deck_languages.get(name, set()) - {language}) & others_with_term)
+
+    tiers = []
+    if not shared_with_the_term(deck):
+        tiers.append(Tier((deck,)))
+    exported = tuple(
+        name
+        for name, languages in deck_languages.items()
+        if languages & kin and name != deck and not shared_with_the_term(name)
+    )
+    if exported:
+        tiers.append(Tier(exported))
+    if not others_with_term:
+        others = {name for name, languages in deck_languages.items() if languages - {language}}
+        others |= {
+            instant.deck_of(preferences)
+            for preferences in LanguagePreferences.objects.filter(user_id=user_id)
+            .exclude(language_id=language)
+            .select_related("language")
+        }
+        tiers.append(Tier(tuple(sorted(others)), include=False))
+    return tiers
 
 
 def _fields(word: AnkiWord) -> tuple[tuple[str, str], ...]:
