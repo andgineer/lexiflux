@@ -14,8 +14,12 @@ new Vue({
         deckName: '{{ default_deck_name|escapejs }}',
         previousDeckNames: JSON.parse('{{ previous_deck_names|escapejs }}'),
         showDeckNameDropdown: false,
+        instantAnki: JSON.parse('{{ instant_anki|escapejs }}'),
     },
     computed: {
+        instantAnkiLanguages() {
+            return this.instantAnki[this.selectedLanguageId] || [];
+        },
         selectedLanguageId() {
             if (!this.selectedLanguage) return null;
             return this.selectedLanguage.id || this.selectedLanguage.google_code;

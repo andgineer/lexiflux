@@ -199,7 +199,8 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
 
 ## Vocabulary history
 
-- Every successful popup lookup is remembered for the vocabulary export and Anki with a single
+- Every successful popup lookup is remembered for the vocabulary export and Anki (`anki.md`:
+  remembered lookups become cards at once for a reader connected to AnkiWeb) with a single
   translation, and that translation is the LLM translation of the word in the passage it was
   looked up in, whatever the popup's translator. A dictionary lists senses without knowing
   which one the text means: its first sense made wrong cards for common words ("see" →

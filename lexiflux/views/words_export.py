@@ -4,6 +4,7 @@
 import json
 import logging
 from datetime import datetime
+from typing import Any
 
 from django.db.models import Max
 from django.http import FileResponse, HttpRequest, HttpResponse, JsonResponse
@@ -12,6 +13,7 @@ from django.utils import timezone
 from django.utils.timezone import is_naive, make_aware
 from django.views.decorators.http import require_http_methods
 
+from lexiflux.anki import accounts
 from lexiflux.anki.anki_connect import export_words_to_anki_connect
 from lexiflux.anki.anki_file import export_words_to_anki_file
 from lexiflux.anki.csv_file import export_words_to_csv_file
@@ -87,6 +89,7 @@ def words_export_page(request: HttpRequest) -> HttpResponse:  # pylint: disable=
     # Check if translation history is empty
     if not TranslationHistory.objects.filter(user=user).exists():
         context = {
+            "instant_anki": json.dumps({}),
             "languages": json.dumps([]),
             "language_groups": json.dumps([]),
             "default_selection": None,
@@ -161,6 +164,7 @@ def words_export_page(request: HttpRequest) -> HttpResponse:  # pylint: disable=
     language_groups_json = [{"id": str(group.id), "name": group.name} for group in language_groups]
 
     context = {
+        "instant_anki": json.dumps(instant_anki_languages(user, languages, language_groups)),
         "languages": json.dumps(languages_json),
         "language_groups": json.dumps(language_groups_json),
         "default_selection": language_selection,
@@ -172,6 +176,34 @@ def words_export_page(request: HttpRequest) -> HttpResponse:  # pylint: disable=
     }
 
     return render(request, "words-export.html", context)
+
+
+def instant_anki_languages(
+    user: CustomUser,
+    languages: list[Language],
+    language_groups: Any,
+) -> dict[str, list[str]]:
+    """Per selectable language or group, the names of its languages Instant Anki adds cards for."""
+    if accounts.login_of(user) is None:
+        return {}
+    off = set(
+        LanguagePreferences.objects.filter(user=user, anki_instant=False).values_list(
+            "language_id",
+            flat=True,
+        ),
+    )
+    selection: dict[str, list[str]] = {
+        language.google_code: [language.name]
+        for language in languages
+        if language.google_code not in off
+    }
+    for group in language_groups:
+        names = [
+            language.name for language in group.languages.all() if language.google_code not in off
+        ]
+        if names:
+            selection[str(group.id)] = names
+    return selection
 
 
 def get_group_last_export(user: CustomUser, group_id: str) -> datetime | None:

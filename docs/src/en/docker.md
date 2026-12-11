@@ -74,8 +74,8 @@ So it is better to make a [backup](docker.md#backup) before updating.
 ## Backup
 To create archive with full backup of your Lexiflux Docker container.
 
-The archive also contains your API keys, those entered on the AI Keys page and those passed to the
-container with `--env-file`, so do not share it.
+The archive also contains your API keys and your AnkiWeb login, those entered in Lexiflux and those
+passed to the container with `--env-file`, so do not share it.
 
 === "Linux/macOS"
     Enter in the terminal:

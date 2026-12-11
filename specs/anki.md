@@ -1,0 +1,142 @@
+# Instant Anki
+
+Every word the vocabulary history remembers (`inline-translation.md`, Vocabulary history)
+becomes cards in the reader's own Anki collection on AnkiWeb, with no button, the way
+echo-words adds every submitted word. The Words Export page stays for exporting earlier
+history and for readers who do not connect AnkiWeb.
+
+## Route
+
+lexiflux keeps its own copy of each connected AnkiWeb account's collection and syncs it with
+AnkiWeb through Anki's own library, ported from echo-words' store. AnkiConnect remains only
+an export method on the Words Export page. AnkiWeb's terms allow only the official clients;
+this is accepted for a reader's own server (see Risks).
+
+## What is added
+
+- Every remembered lookup, from the moment the reader is connected to AnkiWeb and Instant Anki
+  is on for that book language. Nothing is backfilled: the Words Export page covers older
+  history.
+- Each word gets the three notes the export makes: word → translation, the sentence with a
+  blank, translation → word. A context without the term's marks puts the plain sentence on the
+  blank note.
+- The translation is the history entry's, read when the card is written. A later LLM
+  translation, a lookup in another passage or with another user language updates the word's
+  notes in place; the notes keep their reviews and their deck.
+- One deck per book language, `Lexiflux - <language>` unless the reader names another on the
+  Anki page. New notes go to the current deck; updates never move notes.
+- Instant Anki can be switched off per book language; it is on by default once AnkiWeb is
+  connected.
+- The note type is "Lexiflux Translation Model" with the fields Front and Back and one
+  template. An existing note type of that name with other fields or templates is reported on
+  the Anki page and nothing is written until the reader fixes or deletes it in Anki; the
+  words wait and are written then.
+- The popup never waits for Anki: cards are written in the background, and a failure to write
+  them never costs the reader the popup.
+
+## One word, one set of notes
+
+- lexiflux remembers, per AnkiWeb account, book language and word (Unicode-normalized, so the
+  same word from differently encoded books is one), which notes it wrote and what they say.
+  This state is independent of books and history entries: deleting a book or editing its
+  history never loses it.
+- **Deleted cards stay deleted.** A note that reached AnkiWeb and is gone from the collection
+  was deleted by the reader and is never added again, also when the word's translation changes
+  later. Notes that never reached AnkiWeb are added again after a fresh copy of the
+  collection is taken from AnkiWeb: AnkiWeb never had them, so the reader cannot have deleted
+  them.
+- **Words exported earlier are taken over, not duplicated.** On a word's first write, notes
+  of any Lexiflux note type the reader imported from an earlier export (file or AnkiConnect)
+  are matched to the three shapes by the word itself, case-sensitively, and updated instead of
+  adding new ones. The search looks in the language's Instant Anki deck, then in the decks the
+  reader exported that language into, then in any deck except those of another language; in
+  that last tier, and for a deck shared by several languages' exports, a note is taken only
+  when no other language of the reader has looked up the same spelling. A note already
+  belonging to another word or language is never taken. Words whose translation equals the
+  word itself ("Hotel" → "Hotel") are recognized from the notes' shape, whatever the current
+  translation. A taken-over note keeps its deck and its recording.
+
+## Sync
+
+- Every write schedules a sync; syncs are at most one per five minutes per account, and the
+  first after an idle stretch runs at once. A failed sync is retried on the next tick.
+- When AnkiWeb asks for a one-way sync, lexiflux never resolves it on its own, so it never
+  overwrites the reader's reviews. The Anki page says "AnkiWeb needs a one-way sync" and offers
+  "Take AnkiWeb's copy": the local collection is replaced by AnkiWeb's (recordings kept), and
+  notes AnkiWeb never had are written again.
+- The one exception is a brand-new, empty AnkiWeb account: lexiflux's first upload into it is
+  its own to make.
+- The Anki page shows the last sync, its result and time, whether changes wait for AnkiWeb,
+  and the last error in plain words. Opening the page never waits for AnkiWeb: a collection
+  still being prepared shows "Preparing" and the page refreshes itself.
+
+## AnkiWeb login
+
+- The reader enters their AnkiWeb e-mail and password on the Anki page. The password is used
+  once to log in and never stored; only AnkiWeb's sync key is kept, encrypted. Wrong passwords
+  and network errors are said in plain words.
+- A single-user deploy may take the login from the server's environment
+  (`LEXIFLUX_ANKIWEB_USER`, `LEXIFLUX_ANKIWEB_PASSWORD`; the real environment first, then
+  `.env`; blank means unset; Docker passes `.env` with `--env-file`). The reader's own login
+  wins. A password AnkiWeb rejected is not tried again until it changes, so AnkiWeb is never
+  hammered with it.
+- Multi-user mode never uses the server's login, also when a connection made earlier in
+  single-user mode is left over: secrets of the server serve single-user deploys only (as the
+  AI keys, `ai-articles.md`).
+- One lexiflux user per AnkiWeb account; another user's attempt to connect the same account is
+  refused without logging in.
+- The page says where the login comes from: the reader's own (their AnkiWeb name), the
+  server's (its name, never the password), or none. Disconnect applies to the reader's own
+  login: it syncs once, says if that failed, and forgets the key; the account's collection and
+  word state stay, so reconnecting continues where it stopped. Switching to another account
+  starts from that account's own collection and state, and never moves notes between accounts.
+- Before connecting, every device should be synced with AnkiWeb: a phone with cards it never
+  synced meets a one-way sync choice after lexiflux uploads into an empty account. The page and
+  the docs say so.
+
+## Pronunciation
+
+- The word or phrase the reader looked up is spoken on its cards. phrase-gym's speech code is
+  ported and decides the voice: English uses Qwen3-TTS (Aiden) on an Apple silicon Mac with
+  macOS 14 or later, otherwise Piper; German uses Piper; a Qwen failure falls back to Piper.
+  Languages without a pinned voice get cards without audio.
+- Cards never wait for speech: they are written at once, and one speech worker records words
+  one at a time and adds each recording to the word's notes when it is ready. The recording
+  is made once per word and kept when the translation changes. A failed recording leaves the
+  cards silent until a later pass records the word again; a word whose notes the reader deleted
+  is not recorded.
+- On a platform phrase-gym's pinned speech packages do not cover (an Intel Mac, macOS before
+  14) no recording is attempted; in Docker, which is Linux, Piper works.
+- Speech writes only into lexiflux's own folder; nothing goes into the user's caches, the
+  system temp folder or phrase-gym's folders. The speech runtimes use their own private Python
+  3.13; lexiflux's own Python is unchanged. lexiflux can use phrase-gym's downloaded model,
+  voices and runtimes read-only (`LEXIFLUX_SPEECH_CACHE`, `LEXIFLUX_SPEECH_DATA`), so a Mac
+  that already runs phrase-gym downloads nothing.
+- In Docker the container downloads its Piper runtime and voices once into its own folder; no
+  host folder is mounted.
+
+## No manual steps
+
+The dependency installs with the app and the migrations run at start. Nothing for the reader
+to run.
+
+## Risks
+
+- **AnkiWeb terms of service** allow only the official clients. A public multi-user server
+  holding strangers' AnkiWeb keys from one IP is a bigger exposure (each key is full access to
+  that person's collection). Fallback: Anki's self-hosted sync server.
+- **A deleted collection folder** re-writes notes from lexiflux's state, but recordings of
+  words AnkiWeb never had are gone; their notes stay silent.
+- **A server without a persistent disk** downloads every connected account's whole collection,
+  media included, again on each fresh start.
+- **A one-way sync forced from another device** ("upload" on the phone) drops the notes
+  lexiflux wrote since the phone last synced; those that had reached AnkiWeb count as deleted.
+- **A phone with never-synced cards when lexiflux uploads into an empty account**: "download"
+  drops the phone's cards, "upload" drops lexiflux's. Mitigated by the "sync every device
+  first" note.
+- **Speech downloads**: Qwen needs 3.1 GB once per Mac (none when phrase-gym's folders are
+  shared). Below about 4 MB/s the download never finishes within phrase-gym's per-file
+  deadline, English stays on Piper and each English word retries it. A fresh Docker container
+  installs a private Python and Piper once; words looked up meanwhile get their audio later.
+- **Anki library upgrades**: the version is pinned.
+- **Accidental lookups become cards**, as with the export; deleted cards stay deleted.

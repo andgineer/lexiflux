@@ -56,6 +56,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Language Processing**: `lexiflux/language/` - Text processing, translation, and NLP features
 - **Book Import**: `lexiflux/ebook/` - Support for EPUB, HTML, plain text, and URL imports
 - **AI Integration**: llmbroker (`lexiflux/language/broker.py`): the free-tier pool plus direct paid models (`gpt`, `gpt-fast`, `opus`); sidebar articles stream as NDJSON from `/translate/stream`. Rules in `specs/ai-articles.md`
+- **Instant Anki**: `lexiflux/anki/` keeps a copy of each connected AnkiWeb account's collection (Anki's pylib, echo-words' store ported: `store.py`, on one asyncio loop thread `loop.py`, per account `registry.py`; logins in `accounts.py`, lookups to cards in `instant.py`); the Anki page connects AnkiWeb. Rules in `specs/anki.md`
 - **Inline translation**: three translators in `lexiflux/language/translation.py` (`AVAILABLE_TRANSLATORS`): `LLMTranslation` (default, free pool, 3 s limit), `Wiktionary` (online: a simplemma lemma plus the kaikki.org per-word pages, cached 30 days in the `WiktionaryPage` table; `lexiflux/language/wiktionary.py`), `Google` (JSON endpoint over httpx). No fallback between them. Rules in `specs/inline-translation.md`
 
 ### Frontend Architecture

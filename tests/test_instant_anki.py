@@ -512,3 +512,29 @@ def test_the_anki_page_shows_why_a_card_could_not_be_written(client, connected, 
         assert "fix or delete it in Anki" in page
     finally:
         instant.write_errors.clear()
+
+
+def export_page_languages(client, user) -> dict:
+    import json  # noqa: PLC0415
+
+    client.force_login(user)
+    response = client.get(reverse("words-export"))
+    assert response.status_code == 200
+    return json.loads(response.context["instant_anki"])
+
+
+def test_the_export_page_names_the_languages_instant_anki_covers(client, connected, book, fake):
+    lookup(client, connected, book, SOFA)
+
+    assert export_page_languages(client, connected) == {"en": ["English"]}
+
+    preferences = LanguagePreferences.objects.get(user=connected, language=book.language)
+    preferences.anki_instant = False
+    preferences.save()
+    assert export_page_languages(client, connected) == {}
+
+
+def test_the_export_page_says_nothing_without_ankiweb(client, user, book):
+    lookup(client, user, book, SOFA)
+
+    assert export_page_languages(client, user) == {}

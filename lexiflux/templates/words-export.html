@@ -77,6 +77,12 @@
                                 </div>
                             </div>
 
+                            <div v-if="instantAnkiLanguages.length" class="alert alert-info instant-anki-notice">
+                                Instant Anki already adds every word you look up in
+                                ${ instantAnkiLanguages.join(', ') } to your AnkiWeb collection.
+                                Export here for words looked up before you connected AnkiWeb.
+                            </div>
+
                             <div class="mb-3 border p-3">
                                 <label class="form-label">Export Method</label>
                                 <div class="form-check">

@@ -82,8 +82,12 @@ EMAIL_USE_TLS=True
 DEFAULT_FROM_EMAIL=your-email@gmail.com
 ```
 
-#### AI keys (secrets):
-Optional: users enter their own keys on the AI Keys page, and these server keys serve every user without one. Set at least one free pool key (`llmbroker env freetier` lists them), plus `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` for the paid articles; see [AI models: Keys](../../docs/src/en/aimodels.md#keys). The users' keys are encrypted with `SECRET_KEY`: changing it makes users enter their keys again.
+#### AI keys and the AnkiWeb login:
+Do not set server AI keys or `LEXIFLUX_ANKIWEB_USER` / `LEXIFLUX_ANKIWEB_PASSWORD` here: a multi-user server never uses the server's secrets, so each user enters their own keys on the AI Keys page and connects AnkiWeb on the Anki page. Those keys and AnkiWeb sync keys are encrypted with `SECRET_KEY`: changing it makes users enter their keys and connect AnkiWeb again.
+
+#### Instant Anki on Koyeb:
+- Each user's copy of their Anki collection lives in `.anki/` on the instance disk, which a redeploy loses; it is rebuilt from AnkiWeb on the next use (the whole collection, media included, is downloaded again).
+- The instance needs outbound HTTPS to `*.ankiweb.net`.
 
 ### 4. Database Setup
 1. In Koyeb Dashboard create PostgreSQL service
