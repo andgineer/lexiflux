@@ -114,7 +114,7 @@
                         <dl class="row mb-0">
                             <dt class="col-sm-4">Last sync</dt>
                             <dd class="col-sm-8 anki-last-sync">
-                                {% if status.last_sync_at %}{{ status.last_sync_at|date:"Y-m-d H:i" }} ({{ status.last_result }}){% else %}not yet{% endif %}
+                                {% if status.last_sync_at %}<time class="anki-local-time" datetime="{{ status.last_sync_at|date:'c' }}">{{ status.last_sync_at|date:"Y-m-d H:i" }} UTC</time> ({{ status.last_result }}){% else %}not yet{% endif %}
                             </dd>
                             <dt class="col-sm-4">Changes waiting for AnkiWeb</dt>
                             <dd class="col-sm-8 anki-unsynced">{% if status.unsynced_changes %}yes{% else %}none{% endif %}</dd>
@@ -125,6 +125,15 @@
         {% endif %}
     </div>
 </div>
+
+<script>
+document.querySelectorAll('time.anki-local-time').forEach(function(element) {
+    var at = new Date(element.getAttribute('datetime'));
+    var pad = function(value) { return String(value).padStart(2, '0'); };
+    element.textContent = at.getFullYear() + '-' + pad(at.getMonth() + 1) + '-' + pad(at.getDate())
+        + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes());
+});
+</script>
 
 {% if state == 'preparing' %}
 <script>setTimeout(function() { window.location.reload(); }, 3000);</script>
