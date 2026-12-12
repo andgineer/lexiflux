@@ -1,4 +1,116 @@
 {
+  "af": {
+    "name": "Afrikaans",
+    "voice": {
+      "name": "af_ZA-google-medium",
+      "folder": "af_ZA-google-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "af/af_ZA/google/medium",
+      "locale": "af-ZA",
+      "model_sha256": "ba17e4a57f2f4a9da5947bc0066c461d2684a36d4085faf63c434ae8ce8ff795",
+      "model_size": 76768179,
+      "config_sha256": "afa86761f3c6738bea27e20fa8174df0ce1f021b5a8d3504d9358880b1f53155",
+      "config_size": 6605
+    }
+  },
+  "ar": {
+    "name": "Arabic",
+    "voice": {
+      "name": "ar_JO-clartts-medium",
+      "folder": "ar_JO-clartts-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ar/ar_JO/clartts/medium",
+      "locale": "ar-JO",
+      "model_sha256": "51b34b7b88800a6c76ec6e7ea9a6f968b7c8a76803ca7cf4410b0fc801bc8a09",
+      "model_size": 63221984,
+      "config_sha256": "45a33261eefcb92547bda8a2dd3b3071dc3be1b55a9bdaed266a0dd2deb189bd",
+      "config_size": 6064
+    }
+  },
+  "bg": {
+    "name": "Bulgarian",
+    "voice": {
+      "name": "bg_BG-dimitar-medium",
+      "folder": "bg_BG-dimitar-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "bg/bg_BG/dimitar/medium",
+      "locale": "bg-BG",
+      "model_sha256": "2305bc55def71c799fbfc866d15415f57a3465097b7bf9be41a14a26574ad6f3",
+      "model_size": 63221984,
+      "config_sha256": "5e604812cfc68864643ae2b76bdfaea24142afb21f1830f099f2362a3280d514",
+      "config_size": 6107
+    }
+  },
+  "bn": {
+    "name": "Bengali",
+    "voice": {
+      "name": "bn_BD-google-medium",
+      "folder": "bn_BD-google-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "bn/bn_BD/google/medium",
+      "locale": "bn-BD",
+      "model_sha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+      "model_size": 76782515,
+      "config_sha256": "d33f871f293f8351498884ee61b23eba39daf92e760e997d7532d819258788fb",
+      "config_size": 6556
+    }
+  },
+  "ca": {
+    "name": "Catalan",
+    "voice": {
+      "name": "ca_ES-upc_ona-medium",
+      "folder": "ca_ES-upc_ona-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ca/ca_ES/upc_ona/medium",
+      "locale": "ca-ES",
+      "model_sha256": "d210b23fe4752d116136c34c47fe4777ddb78d79dd5076a50a483034d5df0e1d",
+      "model_size": 63221984,
+      "config_sha256": "b3c310d1a0dacf092ffdf3f2fd7b797ce18d33ebe70e34cf9033a91c9053741d",
+      "config_size": 6173
+    }
+  },
+  "cs": {
+    "name": "Czech",
+    "voice": {
+      "name": "cs_CZ-jirka-medium",
+      "folder": "cs_CZ-jirka-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "cs/cs_CZ/jirka/medium",
+      "locale": "cs-CZ",
+      "model_sha256": "9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9",
+      "model_size": 63221984,
+      "config_sha256": "0f3e02a631b1c17b4d6bb2fda7f113d5d52788c6494884f4e376b4b6f50cea1e",
+      "config_size": 6154
+    }
+  },
+  "cy": {
+    "name": "Welsh",
+    "voice": {
+      "name": "cy_GB-gwryw_gogleddol-medium",
+      "folder": "cy_GB-gwryw_gogleddol-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "cy/cy_GB/gwryw_gogleddol/medium",
+      "locale": "cy-GB",
+      "model_sha256": "a7d87df65e2c67ddee49829906ec51982fe123d418472731dab696f4dcefe8c6",
+      "model_size": 63511038,
+      "config_sha256": "b31d2cfa51cd5709371a2346860b409b24eceec1a290235cb9299cff8a9c34c0",
+      "config_size": 4975
+    }
+  },
+  "da": {
+    "name": "Danish",
+    "voice": {
+      "name": "da_DK-talesyntese-medium",
+      "folder": "da_DK-talesyntese-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "da/da_DK/talesyntese/medium",
+      "locale": "da-DK",
+      "model_sha256": "b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+      "model_size": 63201294,
+      "config_sha256": "89fe13bd251406cc0088570d103ea7ac35823211d8466faf913268ab8506f41b",
+      "config_size": 4878
+    }
+  },
   "de": {
     "name": "German",
     "voice": {
@@ -13,6 +125,20 @@
       "config_size": 4819
     }
   },
+  "el": {
+    "name": "Greek",
+    "voice": {
+      "name": "el_GR-joy-medium",
+      "folder": "el_GR-joy-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "el/el_GR/joy/medium",
+      "locale": "el-GR",
+      "model_sha256": "31b1d51dc72dd43a5429b67798e27599f8cdcfce8a80265bc6f50d932bf144bc",
+      "model_size": 63516050,
+      "config_sha256": "451a8885a0ea72e4432fffe22e65a75bbd2e65f6757273d1a5a9ed8a3419852e",
+      "config_size": 7367
+    }
+  },
   "en": {
     "name": "English",
     "voice": {
@@ -25,6 +151,622 @@
       "model_size": 63531379,
       "config_sha256": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
       "config_size": 4972
+    }
+  },
+  "es": {
+    "name": "Spanish",
+    "voice": {
+      "name": "es_ES-davefx-medium",
+      "folder": "es_ES-davefx-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "es/es_ES/davefx/medium",
+      "locale": "es-ES",
+      "model_sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+      "model_size": 63221984,
+      "config_sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+      "config_size": 6175
+    }
+  },
+  "et": {
+    "name": "Estonian",
+    "voice": {
+      "name": "et_EE-news-medium",
+      "folder": "et_EE-news-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "et/et_EE/news/medium",
+      "locale": "et-EE",
+      "model_sha256": "e4a55ec42364c5a2d060bf51ef7525b141b24cd56426f61a3702b44f68f5f21f",
+      "model_size": 76757937,
+      "config_sha256": "281235a43df750a5ca3edc0c752a74c3487e63609c53468a7fce1d4b93d161af",
+      "config_size": 6353
+    }
+  },
+  "eu": {
+    "name": "Basque",
+    "voice": {
+      "name": "eu_ES-antton-medium",
+      "folder": "eu_ES-antton-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "eu/eu_ES/antton/medium",
+      "locale": "eu-ES",
+      "model_sha256": "74b6685ac2f99414c69f7bee2578993e683943d98ceab61b77c16ba6a4406db3",
+      "model_size": 63221984,
+      "config_sha256": "a2acbda86fa93b70e695a92f8aa2f987a48ab52db04337758c4a3bab63c4dba2",
+      "config_size": 6227
+    }
+  },
+  "fa": {
+    "name": "Farsi",
+    "voice": {
+      "name": "fa_IR-amir-medium",
+      "folder": "fa_IR-amir-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "fa/fa_IR/amir/medium",
+      "locale": "fa-IR",
+      "model_sha256": "e8c2f4c8381bec787bec81cedf6d0b32ddeb5eaeb136cc1c554014614eefe443",
+      "model_size": 63221984,
+      "config_sha256": "fd8f253ea8b1233416d13fecc224ac72aede19e6eaf10a8ec9002dae46969130",
+      "config_size": 6067
+    }
+  },
+  "fi": {
+    "name": "Finnish",
+    "voice": {
+      "name": "fi_FI-harri-medium",
+      "folder": "fi_FI-harri-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "fi/fi_FI/harri/medium",
+      "locale": "fi-FI",
+      "model_sha256": "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+      "model_size": 63221984,
+      "config_sha256": "716ad6fd8cadcdf2f926e76d6f5ce757a93a3fe55e78077319006ea27e60777f",
+      "config_size": 6079
+    }
+  },
+  "fr": {
+    "name": "French",
+    "voice": {
+      "name": "fr_FR-siwis-medium",
+      "folder": "fr_FR-siwis-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "fr/fr_FR/siwis/medium",
+      "locale": "fr-FR",
+      "model_sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+      "model_size": 63221984,
+      "config_sha256": "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43",
+      "config_size": 6369
+    }
+  },
+  "gu": {
+    "name": "Gujarati",
+    "voice": {
+      "name": "gu_IN-google-medium",
+      "folder": "gu_IN-google-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "gu/gu_IN/google/medium",
+      "locale": "gu-IN",
+      "model_sha256": "3286099de6e8850145f4a0fc8e4b294b7f3120af77e756e4fa71b4329bbb04d7",
+      "model_size": 76821427,
+      "config_sha256": "056138f67848530afde5aa781c5a8df655574a1d86710b380cfe62f81ebd3de2",
+      "config_size": 7060
+    }
+  },
+  "hi": {
+    "name": "Hindi",
+    "voice": {
+      "name": "hi_IN-pratham-medium",
+      "folder": "hi_IN-pratham-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "hi/hi_IN/pratham/medium",
+      "locale": "hi-IN",
+      "model_sha256": "169964b0871667f6793416d4b35e97357a68ba1ad01df8580c28048989ee7693",
+      "model_size": 63516050,
+      "config_sha256": "b68edd2cd7950dd436314013b7cd12e9699e5a3f6fe5af5af94294cf6aa7b9fd",
+      "config_size": 4970
+    }
+  },
+  "hu": {
+    "name": "Hungarian",
+    "voice": {
+      "name": "hu_HU-anna-medium",
+      "folder": "hu_HU-anna-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "hu/hu_HU/anna/medium",
+      "locale": "hu-HU",
+      "model_sha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
+      "model_size": 63221984,
+      "config_sha256": "29471452aad97f5d6143c2fe346bf205cb0e42acdb7b6595413695d792efe5e5",
+      "config_size": 6106
+    }
+  },
+  "hy": {
+    "name": "Armenian",
+    "voice": {
+      "name": "hy_AM-gor-medium",
+      "folder": "hy_AM-gor-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "hy/hy_AM/gor/medium",
+      "locale": "hy-AM",
+      "model_sha256": "1c91fc33fecbbfc6b7921f9d11fd7487a859053a3a1987147f5c361155b89e7c",
+      "model_size": 63511038,
+      "config_sha256": "01a8458d4ff226fac1b7dc7b1f619851fdbc8a9bd09d6a604e65e304c9600c2e",
+      "config_size": 4967
+    }
+  },
+  "id": {
+    "name": "Indonesian",
+    "voice": {
+      "name": "id_ID-news_tts-medium",
+      "folder": "id_ID-news_tts-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "id/id_ID/news_tts/medium",
+      "locale": "id-ID",
+      "model_sha256": "ed8f02aa593f7af6b19acbdb8142e0da0dd72f46194eb33d38e0eb10a52597e8",
+      "model_size": 62950044,
+      "config_sha256": "1ef677072668a5e172e0759b1d3871f129009d1167f093325a17607f7add5ad7",
+      "config_size": 5050
+    }
+  },
+  "is": {
+    "name": "Icelandic",
+    "voice": {
+      "name": "is_IS-bui-medium",
+      "folder": "is_IS-bui-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "is/is_IS/bui/medium",
+      "locale": "is-IS",
+      "model_sha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+      "model_size": 76495465,
+      "config_sha256": "3cae728572fbb397713d047f2299247bb76b62639d9dfdcd65b26c578b8aba45",
+      "config_size": 4162
+    }
+  },
+  "it": {
+    "name": "Italian",
+    "voice": {
+      "name": "it_IT-paola-medium",
+      "folder": "it_IT-paola-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "it/it_IT/paola/medium",
+      "locale": "it-IT",
+      "model_sha256": "f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20",
+      "model_size": 63221984,
+      "config_sha256": "10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa",
+      "config_size": 6114
+    }
+  },
+  "ka": {
+    "name": "Georgian",
+    "voice": {
+      "name": "ka_GE-natia-medium",
+      "folder": "ka_GE-natia-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ka/ka_GE/natia/medium",
+      "locale": "ka-GE",
+      "model_sha256": "2bedd3b2218b304cc35aabecfe32cdbe891b3fa434f10e22d01d5abc9c628243",
+      "model_size": 63221984,
+      "config_sha256": "1971e91a704c2ff382ab0fb09076a7d8a0f5094aecfa25f827428155752e0bbd",
+      "config_size": 6006
+    }
+  },
+  "kk": {
+    "name": "Kazakh",
+    "voice": {
+      "name": "kk_KZ-issai-high",
+      "folder": "kk_KZ-issai-high",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "kk/kk_KZ/issai/high",
+      "locale": "kk-KZ",
+      "model_sha256": "4dee767c893e8535da821447d12cb030e3569e11254c14030a1da5d8b2222c16",
+      "model_size": 127864258,
+      "config_sha256": "eb145ac8712b87beda9f0266e95b98cad76acce89d4626cd8b1408234e9842f0",
+      "config_size": 4358
+    }
+  },
+  "kn": {
+    "name": "Kannada",
+    "voice": {
+      "name": "kn_IN-google-medium",
+      "folder": "kn_IN-google-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "kn/kn_IN/google/medium",
+      "locale": "kn-IN",
+      "model_sha256": "f64afb21c0545537f03606f86ea9870235184da53947b4f7c3d4286fb5a9a7b3",
+      "model_size": 76841907,
+      "config_sha256": "f9f94a32811703e658f19fa0d7cfa3a11301be6d145922fcecc0427b38bfc7b4",
+      "config_size": 7148
+    }
+  },
+  "ko": {
+    "name": "Korean",
+    "voice": {
+      "name": "ko_KR-kss-medium",
+      "folder": "ko_KR-kss-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ko/ko_KR/kss/medium",
+      "locale": "ko-KR",
+      "model_sha256": "4c734a734ae97d708ef94f147ad920d92b625a8a195b2c045ab3064c29ee0281",
+      "model_size": 63221984,
+      "config_sha256": "e48e17b31111ab49e1f2f22cd93954fb0cfdd22a5df338673ef776fd4d4d6508",
+      "config_size": 6222
+    }
+  },
+  "ku": {
+    "name": "Kurmanji Kurdish",
+    "voice": {
+      "name": "ku_TR-berfin_renas-medium",
+      "folder": "ku_TR-berfin_renas-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ku/ku_TR/berfin_renas/medium",
+      "locale": "ku-TR",
+      "model_sha256": "bc0b2cf086f9a33ca1d7ca2ca80b6f35f8917d0c89afe4a645c5b9d56ac355c4",
+      "model_size": 77060307,
+      "config_sha256": "66d0da87aa8e572c7e6ee67647aa6af6008e85e38819679f17dc9b86e3affca8",
+      "config_size": 5131
+    }
+  },
+  "lb": {
+    "name": "Luxembourgish",
+    "voice": {
+      "name": "lb_LU-marylux-medium",
+      "folder": "lb_LU-marylux-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "lb/lb_LU/marylux/medium",
+      "locale": "lb-LU",
+      "model_sha256": "ba78fbb64da6a61ceb3fc74343e05a0968508a8bee54ec42d61b7be767caa07c",
+      "model_size": 63221984,
+      "config_sha256": "450afd2a8965cdb71896315fb70ddcfb20701cd73653f9b7fadb1764e38fa29e",
+      "config_size": 6314
+    }
+  },
+  "lv": {
+    "name": "Latvian",
+    "voice": {
+      "name": "lv_LV-aivars-medium",
+      "folder": "lv_LV-aivars-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "lv/lv_LV/aivars/medium",
+      "locale": "lv-LV",
+      "model_sha256": "9d855a47c22e2b94795be9e0eb9e8c4c02ce251dc89461dede94de20ff08bd8e",
+      "model_size": 63511038,
+      "config_sha256": "08ae2c297be8aa04f15f3f97b7ffeae0146b30b0bd8f7baebcdc46bc2c2f33dc",
+      "config_size": 7242
+    }
+  },
+  "ml": {
+    "name": "Malayalam",
+    "voice": {
+      "name": "ml_IN-arjun-medium",
+      "folder": "ml_IN-arjun-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ml/ml_IN/arjun/medium",
+      "locale": "ml-IN",
+      "model_sha256": "c8757f68de367318b550f9aaf792fda42c38fb818e6969ca6698d7e6fe6f783e",
+      "model_size": 63221984,
+      "config_sha256": "c75f0ad795462f6ac30a4461b46e0dce355794a329b19735ea57f270ef556a4b",
+      "config_size": 6243
+    }
+  },
+  "mr": {
+    "name": "Marathi",
+    "voice": {
+      "name": "mr_IN-google-medium",
+      "folder": "mr_IN-google-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "mr/mr_IN/google/medium",
+      "locale": "mr-IN",
+      "model_sha256": "c6a6e32a2e0791e0651a2df6758c46d06f1edf7c7041a0c2671657836343ccf0",
+      "model_size": 76768179,
+      "config_sha256": "69f67397abae6715d0f44366437817d7cbf8b3d72fe293be07d712f5979b05cc",
+      "config_size": 6467
+    }
+  },
+  "ne": {
+    "name": "Nepali",
+    "voice": {
+      "name": "ne_NP-chitwan-medium",
+      "folder": "ne_NP-chitwan-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ne/ne_NP/chitwan/medium",
+      "locale": "ne-NP",
+      "model_sha256": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
+      "model_size": 63221984,
+      "config_sha256": "809d4d4b8656e85d9cb3aa48c716f3459e2c585609a22918558f2367e627e7b3",
+      "config_size": 6224
+    }
+  },
+  "nl": {
+    "name": "Dutch",
+    "voice": {
+      "name": "nl_NL-alex-medium",
+      "folder": "nl_NL-alex-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "nl/nl_NL/alex/medium",
+      "locale": "nl-NL",
+      "model_sha256": "758fa64ec461545972fc3e509511b48849c6f3f5c821ad55c71d9741d4352bdc",
+      "model_size": 63221984,
+      "config_sha256": "01eb08f80975aa4643c267abed81e6289463bad77be7b5a96d1773385586519b",
+      "config_size": 6289
+    }
+  },
+  "no": {
+    "name": "Norwegian",
+    "voice": {
+      "name": "no_NO-talesyntese-medium",
+      "folder": "no_NO-talesyntese-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "no/no_NO/talesyntese/medium",
+      "locale": "no-NO",
+      "model_sha256": "f5f33d4e2a67cbef7cc5bab6d4b773a815e6a5cb02438509ea9b7493696f539f",
+      "model_size": 63221984,
+      "config_sha256": "373bcab7364e99f8ab9d4ffc79dfb7599171000e62c010d4354a3268bd2d404c",
+      "config_size": 6256
+    }
+  },
+  "pl": {
+    "name": "Polish",
+    "voice": {
+      "name": "pl_PL-darkman-medium",
+      "folder": "pl_PL-darkman-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "pl/pl_PL/darkman/medium",
+      "locale": "pl-PL",
+      "model_sha256": "cf757ee307e3a7c23d5d8f69934deab51683d01c1c6be376d3e13146020f1530",
+      "model_size": 63221984,
+      "config_sha256": "1208a7d257daba8d0a421e9f55ec8210db009d785cd4f7e0b0c9936b3168f1a0",
+      "config_size": 6133
+    }
+  },
+  "pt": {
+    "name": "Portuguese",
+    "voice": {
+      "name": "pt_PT-tugão-medium",
+      "folder": "pt_PT-tugão-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "pt/pt_PT/tugão/medium",
+      "locale": "pt-PT",
+      "model_sha256": "f90d87efaa88ba0d24018f7e74a0ea3feeddeb407bf46332322a3824e9451219",
+      "model_size": 63221984,
+      "config_sha256": "511b014b3baeeb7dabc0c96b35ebdc1a039e9436f6912ec94cd85e6a7a6a533e",
+      "config_size": 6280
+    }
+  },
+  "ro": {
+    "name": "Romanian",
+    "voice": {
+      "name": "ro_RO-mihai-medium",
+      "folder": "ro_RO-mihai-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ro/ro_RO/mihai/medium",
+      "locale": "ro-RO",
+      "model_sha256": "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29",
+      "model_size": 63221984,
+      "config_sha256": "676076b40563fd494fca394265b0a90f9a984f2949b89ed3c83447917b3e8f3a",
+      "config_size": 6164
+    }
+  },
+  "ru": {
+    "name": "Russian",
+    "voice": {
+      "name": "ru_RU-denis-medium",
+      "folder": "ru_RU-denis-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ru/ru_RU/denis/medium",
+      "locale": "ru-RU",
+      "model_sha256": "879bc365cb14d1380e3f5ed6044162ccf54c99f6161871569b7f830aec3ce841",
+      "model_size": 63221984,
+      "config_sha256": "5891b94580ae739a8cdc5d17591db6800333f85164d13599aca893883d99b9eb",
+      "config_size": 6196
+    }
+  },
+  "si": {
+    "name": "Sinhala",
+    "voice": {
+      "name": "si_LK-google-medium",
+      "folder": "si_LK-google-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "si/si_LK/google/medium",
+      "locale": "si-LK",
+      "model_sha256": "dc957b3851683c0f036490bf4cd5e951faa7bc6cf207a539dd9f54427abdd530",
+      "model_size": 76772275,
+      "config_sha256": "6f058dca09261ad6619b2724c322c5a5f3aa8f9182e8f7ce0e436baabbfdc33c",
+      "config_size": 6396
+    }
+  },
+  "sk": {
+    "name": "Slovak",
+    "voice": {
+      "name": "sk_SK-lili-medium",
+      "folder": "sk_SK-lili-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "sk/sk_SK/lili/medium",
+      "locale": "sk-SK",
+      "model_sha256": "5e157712483b66d99289e663ca5728bceb4b4e48d84d837c58796b2f9690de16",
+      "model_size": 63221984,
+      "config_sha256": "3dd2ed090b681d8ddd9117c8413d9c8a5b56e6845b7bdcae8e2269447917e464",
+      "config_size": 6151
+    }
+  },
+  "sl": {
+    "name": "Slovenian",
+    "voice": {
+      "name": "sl_SI-artur-medium",
+      "folder": "sl_SI-artur-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "sl/sl_SI/artur/medium",
+      "locale": "sl-SI",
+      "model_sha256": "9222ed93ef425524ad4be0b083369af8ea8db18455576a6016b154192f4ed38c",
+      "model_size": 63200492,
+      "config_sha256": "741283430f1fa2be5c61717c6f1fe795a7b9f537491927340dd12f90f3b3cc04",
+      "config_size": 4970
+    }
+  },
+  "sq": {
+    "name": "Albanian",
+    "voice": {
+      "name": "sq_AL-edon-medium",
+      "folder": "sq_AL-edon-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "sq/sq_AL/edon/medium",
+      "locale": "sq-AL",
+      "model_sha256": "5d0ae8af36a00ac6813517b2af47bc4cda42e88ece04f6076ae3b0f5479c57c8",
+      "model_size": 63511038,
+      "config_sha256": "e9ee77beea52d8042bca589448bb48033ac0f7c1d86daee84ad1d5692d1270f7",
+      "config_size": 4961
+    }
+  },
+  "sr": {
+    "name": "Serbian",
+    "voice": {
+      "name": "sr_RS-serbski_institut-medium",
+      "folder": "sr_RS-serbski_institut-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "sr/sr_RS/serbski_institut/medium",
+      "locale": "sr-RS",
+      "model_sha256": "d7003890cf596e653f660a4fd97fd17f57f1eceb6d9727abad9cd76d2fda0d80",
+      "model_size": 76733615,
+      "config_sha256": "39ad6531b46ac629c0bed10aa9205dd2431e2dab3808b8535808711db87c2bc0",
+      "config_size": 4999
+    }
+  },
+  "sv": {
+    "name": "Swedish",
+    "voice": {
+      "name": "sv_SE-alma-medium",
+      "folder": "sv_SE-alma-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "sv/sv_SE/alma/medium",
+      "locale": "sv-SE",
+      "model_sha256": "f75455eb6afeb1db9e2905d5bd7e4115afcd3710e0d399b6a40981766d32fedc",
+      "model_size": 63434611,
+      "config_sha256": "6924380892f769afa92fc6b28ff91d558690d7fb4e3ef8cbf821cefadc8f38fe",
+      "config_size": 6059
+    }
+  },
+  "sw": {
+    "name": "Swahili",
+    "voice": {
+      "name": "sw_CD-lanfrica-medium",
+      "folder": "sw_CD-lanfrica-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "sw/sw_CD/lanfrica/medium",
+      "locale": "sw-CD",
+      "model_sha256": "24c66f055c046d9c6ca550178aecfec016259a5b9c64d4c56724efeeea4b2ed5",
+      "model_size": 63221984,
+      "config_sha256": "ca83a8372a7ad5873de00ba3bc7c69110507355407a5faf3e192f5969fb174ad",
+      "config_size": 6135
+    }
+  },
+  "ta": {
+    "name": "Tamil",
+    "voice": {
+      "name": "ta_IN-google-medium",
+      "folder": "ta_IN-google-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ta/ta_IN/google/medium",
+      "locale": "ta-IN",
+      "model_sha256": "1a2c7e0e2aa79dc5992dd4c09a49e780d6604faa71b9e2219d0ea863c760f523",
+      "model_size": 76831667,
+      "config_sha256": "f6eea46edf7d9b055b4630baa0f6b1ad86c09d858a981815780c61f906404846",
+      "config_size": 7036
+    }
+  },
+  "te": {
+    "name": "Telugu",
+    "voice": {
+      "name": "te_IN-maya-medium",
+      "folder": "te_IN-maya-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "te/te_IN/maya/medium",
+      "locale": "te-IN",
+      "model_sha256": "002f00fa441e8c2d8b60d3489d33773696aff084afa6d2ceec450c6e3ab0b719",
+      "model_size": 63221984,
+      "config_sha256": "645ac8f3810429be4d179f7d1d1927411ef0c1cfd05cbdd959e14fac3256bd92",
+      "config_size": 6161
+    }
+  },
+  "tr": {
+    "name": "Turkish",
+    "voice": {
+      "name": "tr_TR-dfki-medium",
+      "folder": "tr_TR-dfki-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "tr/tr_TR/dfki/medium",
+      "locale": "tr-TR",
+      "model_sha256": "2844717f524ab965d3fe86e60562cbb601d3e456836efcc2196cc3a14112a8fb",
+      "model_size": 63201294,
+      "config_sha256": "13ebd7810f1b61b5027583cf3131a0a233b6ea81c38f2200ebc4ff41c3cca039",
+      "config_size": 4960
+    }
+  },
+  "uk": {
+    "name": "Ukrainian",
+    "voice": {
+      "name": "uk_UA-lada-medium",
+      "folder": "uk_UA-lada-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "uk/uk_UA/lada/medium",
+      "locale": "uk-UA",
+      "model_sha256": "12a880820fa1088643a46c8d483624ca7df7bdca945c3496f5f9fa4386c75317",
+      "model_size": 63221984,
+      "config_sha256": "75fd595669f0777880f9a0d9d6548151ffe827e799fb67a069ce50af90a1993a",
+      "config_size": 6159
+    }
+  },
+  "ur": {
+    "name": "Urdu",
+    "voice": {
+      "name": "ur_PK-aegis_female-medium",
+      "folder": "ur_PK-aegis_female-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "ur/ur_PK/aegis_female/medium",
+      "locale": "ur-PK",
+      "model_sha256": "3ec306035cfd0bbc22342fee5890450708a16dd231809522731678aa583c961f",
+      "model_size": 63515589,
+      "config_sha256": "a8385c217a7e276acf5234bf01dbd0adb007a57c32ffbcc57d2db7eac3979bb6",
+      "config_size": 5236
+    }
+  },
+  "uz": {
+    "name": "Uzbek",
+    "voice": {
+      "name": "uz_UZ-cv30fd02-medium",
+      "folder": "uz_UZ-cv30fd02-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "uz/uz_UZ/cv30fd02/medium",
+      "locale": "uz-UZ",
+      "model_sha256": "17f58be9ccfdb33330a7cee6ebb4729458779f62fe030f8d1147f6135ba65e27",
+      "model_size": 63221984,
+      "config_sha256": "f13b4ecac252ba5fead4284b16c16deac54fbe5474c6839690ac8baa52ee8800",
+      "config_size": 6190
+    }
+  },
+  "vi": {
+    "name": "Vietnamese",
+    "voice": {
+      "name": "vi_VN-vais1000-medium",
+      "folder": "vi_VN-vais1000-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "vi/vi_VN/vais1000/medium",
+      "locale": "vi-VN",
+      "model_sha256": "0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471",
+      "model_size": 63221984,
+      "config_sha256": "19240ab1eb13e5eb9c7dd00f9d1de5db08ff88d591c5008cbd24f1a25f51e13a",
+      "config_size": 6197
+    }
+  },
+  "zh-CN": {
+    "name": "Chinese",
+    "voice": {
+      "name": "zh_CN-huayan-medium",
+      "folder": "zh_CN-huayan-medium",
+      "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+      "source": "zh/zh_CN/huayan/medium",
+      "locale": "zh-CN",
+      "model_sha256": "9929917bf8cabb26fd528ea44d3a6699c11e87317a14765312420be230be0f3d",
+      "model_size": 63201294,
+      "config_sha256": "d521dc45504a8ccc99e325822b35946dd701840bfb07e3dbb31a40929ed6a82b",
+      "config_size": 4822
     }
   }
 }

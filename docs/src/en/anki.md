@@ -52,15 +52,17 @@ only the cards AnkiWeb never had.
 
 ## Pronunciation
 
-English and German words are spoken on their cards. Cards appear at once; the recording is
+Words in 55 languages, Serbian, Ukrainian, Russian, German and French among them, are spoken on
+their cards. Cards appear at once; the recording is
 added a little later.
 
 - **English** uses the Qwen3-TTS voice Aiden when Lexiflux runs on an Apple silicon Mac with
   macOS 14 or later. It downloads 3.1 GB once and needs about 4 MB/s: on a slower connection the
   download never finishes, English uses Piper and every English word tries the download again.
-- **German**, and English everywhere else, uses Piper. Each Piper voice is about 60 MB,
-  downloaded once.
-- Other languages get cards without audio.
+- **Every other language**, and English everywhere else, uses Piper. Each Piper voice is about
+  60 MB, downloaded once, the first time a word of its language is looked up.
+- A language Piper has no voice for, such as Japanese or Amharic, gets cards without
+  audio.
 - Running Lexiflux directly on an Intel Mac or on macOS before 14 gives no audio; in Docker,
   Piper works.
 - With Docker, the container downloads Piper and its voices once into itself; nothing on your

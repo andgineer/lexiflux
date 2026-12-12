@@ -235,9 +235,20 @@ def test_the_pinned_voices_are_the_published_v1_files() -> None:
     )
 
 
-def test_english_and_german_have_pinned_voices_and_other_languages_none() -> None:
-    assert set(REAL_PINS) == set(LEARNING_LANGUAGES) == {"en", "de"}
-    assert "fr" not in PINNED_VOICES
+def test_every_voice_is_for_a_language_lexiflux_knows() -> None:
+    import json  # noqa: PLC0415
+    from importlib.resources import files  # noqa: PLC0415
+
+    known = {
+        entry["id"]
+        for entry in json.loads(
+            files("lexiflux.resources").joinpath("google_translate_languages.json").read_text(),
+        )["languages"]
+    }
+    assert len(LEARNING_LANGUAGES) == 55
+    assert set(LEARNING_LANGUAGES) <= known
+    assert {"en", "de", "fr", "sr", "zh-CN"} <= set(PINNED_VOICES)
+    assert "am" not in PINNED_VOICES
 
 
 def test_an_incomplete_runtime_folder_is_reported_instead_of_replaced(tmp_path: Path) -> None:

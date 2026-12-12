@@ -74,7 +74,6 @@ if '-c' in sys.argv:
 else:
     sys.stdout.buffer.write(b'\\x01\\x00' * 100)
 """
-LOCALES = {"en": "en_US", "de": "de_DE"}
 
 
 def piper_program(path: Path) -> Path:
@@ -87,7 +86,7 @@ def small_voice(language: str) -> tuple[PinnedVoice, dict[str, bytes]]:
     real = REAL_PINS[language]
     model = f"{language} model".encode()
     config = json.dumps(
-        {"language": {"code": LOCALES[language]}, "audio": {"sample_rate": 22_050}},
+        {"language": {"code": real.locale.replace("-", "_")}, "audio": {"sample_rate": 22_050}},
     ).encode()
     pinned = dataclasses.replace(
         real,

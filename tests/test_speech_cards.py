@@ -190,7 +190,7 @@ def test_a_translation_change_keeps_the_recording(account, voices):
 def test_a_language_without_a_voice_gets_cards_without_audio_and_never_asks_the_router(
     account, voices
 ):
-    key = account.add("main", language="fr")
+    key = account.add("main", language="am")
     drain()
     account.run(account.open().write_pending())
     drain()
@@ -234,7 +234,7 @@ def test_speech_runs_only_where_phrase_gyms_pinned_wheels_exist(
     assert worker.platform_supported(system, machine, version, libc) is supported
     monkeypatch.setattr(worker, "supported_platform", lambda: supported)
     assert worker.has_voice("en") is supported
-    assert worker.has_voice("fr") is False
+    assert worker.has_voice("am") is False
 
 
 def test_a_word_whose_notes_the_reader_deleted_is_not_recorded(account, voices):

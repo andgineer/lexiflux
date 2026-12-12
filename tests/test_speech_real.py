@@ -43,7 +43,7 @@ def onnxruntime_state() -> dict[str, int] | None:
     return {path.name: path.stat().st_mtime_ns for path in ONNXRUNTIME_HOME.iterdir()}
 
 
-@pytest.mark.parametrize(("language", "word"), [("en", "hand"), ("de", "Hand")])
+@pytest.mark.parametrize(("language", "word"), [("en", "hand"), ("de", "Hand"), ("sr", "рука")])
 def test_piper_speaks_a_word(language, word):
     before = onnxruntime_state()
     router = configured_speech()

@@ -98,8 +98,10 @@ this is accepted for a reader's own server (see Risks).
 
 - The word or phrase the reader looked up is spoken on its cards. phrase-gym's speech code is
   ported and decides the voice: English uses Qwen3-TTS (Aiden) on an Apple silicon Mac with
-  macOS 14 or later, otherwise Piper; German uses Piper; a Qwen failure falls back to Piper.
-  Languages without a pinned voice get cards without audio.
+  macOS 14 or later, otherwise Piper; every other language of phrase-gym's catalog (55
+  languages, each with one pinned Piper voice) uses Piper; a Qwen failure falls back to Piper.
+  A voice is downloaded the first time a word of its language is recorded. Languages without a
+  pinned voice get cards without audio.
 - Cards never wait for speech: they are written at once, and one speech worker records words
   one at a time and adds each recording to the word's notes when it is ready. The recording
   is made once per word and kept when the translation changes. A failed recording leaves the

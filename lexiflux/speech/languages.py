@@ -2,7 +2,7 @@ import json
 from importlib.resources import files
 from typing import Any
 
-# Each language with a pinned Piper voice; adding a language is adding its phrase-gym catalog entry.
+# phrase-gym's catalog of pinned Piper voices, its "zh" keyed as lexiflux's "zh-CN".
 CATALOG: dict[str, dict[str, Any]] = json.loads(
     files("lexiflux.speech").joinpath("learning_languages.json").read_text(encoding="utf-8"),
 )
