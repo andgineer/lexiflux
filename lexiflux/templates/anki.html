@@ -118,6 +118,10 @@
                             </dd>
                             <dt class="col-sm-4">Changes waiting for AnkiWeb</dt>
                             <dd class="col-sm-8 anki-unsynced">{% if status.unsynced_changes %}yes{% else %}none{% endif %}</dd>
+                            {% if status.ankiweb_newer %}
+                                <dt class="col-sm-4">Newer on AnkiWeb</dt>
+                                <dd class="col-sm-8 anki-ankiweb-newer">changes from your other devices; Lexiflux takes them with its next sync</dd>
+                            {% endif %}
                         </dl>
                     {% endif %}
                 </div>

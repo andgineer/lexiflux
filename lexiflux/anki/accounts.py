@@ -387,6 +387,7 @@ def connect(user: Any, username: str, password: str) -> str | None:
                 "source": AnkiWebConnection.OWN,
             },
         )
+    logger.info("Anki [%s] connected with the reader's own login", account_id(account_name))
     start_opening(account_name)
     return left_error
 
@@ -418,6 +419,7 @@ def disconnect(user: Any) -> str | None:
         return None
     error = release(connection.account.username)
     connection.delete()
+    logger.info("Anki [%s] disconnected", account_id(connection.account.username))
     return error
 
 
@@ -445,6 +447,7 @@ async def _open_quietly(account_name: str) -> None:
 
 
 def take_ankiweb_copy(account_name: str) -> None:
+    logger.info("Anki [%s] replacing lexiflux's copy with AnkiWeb's", account_id(account_name))
     loop.submit(_take_quietly(account_name))
 
 

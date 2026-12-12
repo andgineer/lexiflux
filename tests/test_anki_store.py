@@ -209,9 +209,15 @@ async def test_transient_sync_failure_retries_on_the_next_debounce_tick(folder, 
 async def test_sync_status_reads_collection_state_after_a_restart(folder):
     persistence = MemoryPersistence()
     store, _, _ = await opened(folder, persistence)
+    store.collection.db.execute("update col set ls = ?", store.collection.mod)
+    key = await add(store, persistence, "Hand")
+    persistence.word_rows[key] = replace(
+        persistence.word_rows[key],
+        reached_ankiweb=True,
+        changed_since=False,
+    )
     await store.close()
-    backend = FakeSyncBackend([], status_required=SyncCollectionResponse.NORMAL_SYNC)
-    store = make_store(folder, persistence, backend)
+    store = make_store(folder, persistence, FakeSyncBackend([]))
     await store.open()
     try:
         store._sync_generation = 0
@@ -379,6 +385,8 @@ async def test_full_download_closes_and_reopens_collection_even_on_failure(raise
     calls = []
 
     class FullSyncCollection:
+        path = "account/collection.anki2"
+
         def close_for_full_sync(self):
             calls.append("close")
 
@@ -997,3 +1005,53 @@ async def test_a_full_sync_error_is_raised_inside_sync_blocking(folder):
             store._sync_blocking(False)
     finally:
         await store.close()
+
+
+async def test_changes_only_on_ankiweb_are_not_waiting_for_ankiweb(folder):
+    backend = FakeSyncBackend([NO_CHANGES], status_required=SyncCollectionResponse.NORMAL_SYNC)
+    store, persistence, _ = await opened(folder, backend=backend)
+    try:
+        await store.wait_for_sync()
+        # What a real sync leaves behind: the copy's last change is its last sync.
+        store.collection.db.execute("update col set ls = ?", store.collection.mod)
+
+        state = await store.status()
+        assert (state.unsynced_changes, state.ankiweb_newer) == (False, True)
+
+        await add(store, persistence, "Hand")
+        state = await store.status()
+        assert (state.unsynced_changes, state.ankiweb_newer) == (True, False)
+    finally:
+        await store.close()
+
+
+class _LoggedCollection:
+    def __init__(self, folder: Path) -> None:
+        self.path = str(folder / "collection.anki2")
+
+    def sync_login(self, *_args):
+        return SyncAuth(hkey="hkey-never-logged", endpoint="http://127.0.0.1:1/")
+
+    def sync_status(self, _auth):
+        return SyncCollectionResponse(required=SyncCollectionResponse.NORMAL_SYNC)
+
+    def sync_collection(self, _auth, *, sync_media):  # noqa: ARG002
+        raise SyncError("AnkiWeb is down", None, None, None, SyncErrorKind.OTHER)
+
+
+def test_every_ankiweb_request_is_logged_without_login_or_key(folder, caplog):
+    collection = _LoggedCollection(folder)
+    backend = PylibSyncBackend()
+    caplog.set_level(logging.INFO, logger="lexiflux.anki.store")
+
+    auth = backend.login(collection, "reader@example.com", "secret-password", "http://127.0.0.1:1/")
+    backend.sync_status(collection, auth)
+    with pytest.raises(SyncError):
+        backend.sync_collection(collection, auth)
+
+    lines = [record.getMessage() for record in caplog.records]
+    assert "AnkiWeb [account] login: ok" in "\n".join(lines)
+    assert "AnkiWeb [account] sync status: NORMAL_SYNC" in "\n".join(lines)
+    assert any(line.startswith("AnkiWeb [account] sync failed") for line in lines)
+    for secret in ("reader@example.com", "secret-password", "hkey-never-logged"):
+        assert secret not in caplog.text

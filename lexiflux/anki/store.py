@@ -10,8 +10,8 @@ import logging
 import re
 import time
 import unicodedata
-from collections.abc import Callable, Iterable, Sequence
-from contextlib import suppress
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -154,6 +154,7 @@ class SyncState:
     unsynced_changes: bool
     full_sync_required: bool
     sync_error: str | None = None
+    ankiweb_newer: bool = False
 
 
 class Recorder(Protocol):
@@ -222,21 +223,28 @@ class PylibSyncBackend:
         password: str,
         endpoint: str | None,
     ) -> SyncAuth:
-        return collection.sync_login(username, password, endpoint)
+        with _logged(collection, "login"):
+            return collection.sync_login(username, password, endpoint)
 
     def sync_collection(
         self,
         collection: Collection,
         auth: SyncAuth,
     ) -> SyncCollectionResponse:
-        return collection.sync_collection(auth, sync_media=True)
+        with _logged(collection, "sync") as log:
+            response = collection.sync_collection(auth, sync_media=True)
+            log.result = SyncCollectionResponse.ChangesRequired.Name(response.required)
+            return response
 
     def sync_status(
         self,
         collection: Collection,
         auth: SyncAuth,
     ) -> SyncStatusResponse:
-        return collection.sync_status(auth)
+        with _logged(collection, "sync status") as log:
+            response = collection.sync_status(auth)
+            log.result = SyncStatusResponse.Required.Name(response.required)
+            return response
 
     def full_download(
         self,
@@ -255,7 +263,10 @@ class PylibSyncBackend:
         self._full_transfer(collection, auth, server_usn, upload=True)
 
     def media_sync_status(self, collection: Collection) -> bool:
-        return bool(collection.media_sync_status().active)
+        active = bool(collection.media_sync_status().active)
+        if not active:
+            logger.info("AnkiWeb [%s] media sync: idle", _account_of(collection))
+        return active
 
     def _full_transfer(
         self,
@@ -267,13 +278,49 @@ class PylibSyncBackend:
     ) -> None:
         collection.close_for_full_sync()
         try:
-            collection.full_upload_or_download(
-                auth=auth,
-                server_usn=server_usn,
-                upload=upload,
-            )
+            with _logged(collection, "full upload" if upload else "full download"):
+                collection.full_upload_or_download(
+                    auth=auth,
+                    server_usn=server_usn,
+                    upload=upload,
+                )
         finally:
             collection.reopen(after_full_sync=True)
+
+
+def _account_of(collection: Collection) -> str:
+    return Path(collection.path).parent.name
+
+
+class _Log:
+    result = "ok"
+
+
+@contextmanager
+def _logged(collection: Collection, action: str) -> Iterator[_Log]:
+    """One AnkiWeb request in the log, by account folder, never by login or key."""
+    account = _account_of(collection)
+    log = _Log()
+    started = time.monotonic()
+    logger.info("AnkiWeb [%s] %s ...", account, action)
+    try:
+        yield log
+    except BaseException as exc:
+        logger.warning(
+            "AnkiWeb [%s] %s failed after %.1f s: %s",
+            account,
+            action,
+            time.monotonic() - started,
+            exc,
+        )
+        raise
+    logger.info(
+        "AnkiWeb [%s] %s: %s in %.1f s",
+        account,
+        action,
+        log.result,
+        time.monotonic() - started,
+    )
 
 
 def account_id(username: str) -> str:
@@ -327,6 +374,11 @@ class AnkiStore:
             self.bootstrap_path.write_text("pending\n", encoding="utf-8")
         needs_bootstrap = fresh or self.bootstrap_path.exists()
         self.collection = await asyncio.to_thread(Collection, str(self.collection_path))
+        logger.info(
+            "Anki [%s] opened the collection%s",
+            self.folder.name,
+            ", downloading it from AnkiWeb" if needs_bootstrap else "",
+        )
         try:
             if needs_bootstrap:
                 async with self._lock:
@@ -356,6 +408,7 @@ class AnkiStore:
             self.collection = None
             if collection is not None:
                 await _to_thread_uncancellable(collection.close)
+                logger.info("Anki [%s] closed the collection", self.folder.name)
 
     def close_now(self) -> None:
         """Close at process exit, on the loop thread: the default executor is already gone."""
@@ -464,6 +517,7 @@ class AnkiStore:
                 if self._last_sync_at is not None:
                     delay = self._last_sync_at + SYNC_INTERVAL_SECONDS - self.clock()
                     if delay > 0:
+                        logger.info("Anki [%s] next sync in %.0f s", self.folder.name, delay)
                         await self.sleep(delay)
                 synced = False
                 async with self._lock:
@@ -504,12 +558,14 @@ class AnkiStore:
         """Return sync state, including durable collection changes after a restart."""
         required = SyncCollectionResponse.NO_CHANGES
         empty_account = False
+        local_changes = self._synced_generation < self._sync_generation
         rows: list[WordRow] = []
         try:
             async with self._lock:
-                required, empty_account = await _to_thread_uncancellable(
+                required, empty_account, modified = await _to_thread_uncancellable(
                     self._sync_status_blocking,
                 )
+                local_changes = local_changes or modified
                 rows = await asyncio.to_thread(self.persistence.rows)
         except Exception as exc:  # noqa: BLE001 - status still reports its cached state.
             logger.warning("could not read Anki sync status: %s", exc)
@@ -521,28 +577,32 @@ class AnkiStore:
         if empty_account and required == SyncCollectionResponse.FULL_UPLOAD:
             # The first upload into a brand-new account is lexiflux's to make, not the reader's.
             required = SyncCollectionResponse.NORMAL_SYNC
-        unsynced_rows = any(
+        local_changes = local_changes or any(
             row.note_ids is None or not row.reached_ankiweb or row.changed_since for row in rows
         )
+        full = required in _FULL_SYNC
         return SyncState(
             enabled=True,
             last_result=self._last_sync_result,
             last_sync_at=self._last_sync_wall,
-            unsynced_changes=required != SyncCollectionResponse.NO_CHANGES or unsynced_rows,
-            full_sync_required=required in _FULL_SYNC
+            # AnkiWeb answers "sync needed" for either side's changes; only the copy tells whose.
+            unsynced_changes=local_changes or full,
+            ankiweb_newer=required != SyncCollectionResponse.NO_CHANGES and not local_changes,
+            full_sync_required=full
             or bool(self.sync_error and "one-way full sync" in self.sync_error),
             sync_error=self.sync_error,
         )
 
-    def _sync_status_blocking(self) -> tuple[int, bool]:
+    def _sync_status_blocking(self) -> tuple[int, bool, bool]:
         collection = self._require_collection()
         # Status never logs in: without a key it reports what is already known.
         auth = self._auth or self.persistence.load_auth()
         empty_account = self.persistence.empty_account()
+        modified = collection.mod > collection.db.scalar("select ls from col")
         if auth is None:
-            return SyncCollectionResponse.NO_CHANGES, empty_account
+            return SyncCollectionResponse.NO_CHANGES, empty_account, modified
         response = self.sync_backend.sync_status(collection, auth)
-        return response.required, empty_account
+        return response.required, empty_account, modified
 
     async def _sync_with_auth_retry(self, *, bootstrap: bool) -> None:
         try:
@@ -632,8 +692,18 @@ class AnkiStore:
             raise
         if row.note_ids is None:
             row = self._take_over_or_add(collection, model, row)
+            action = "added"
         else:
             _update_notes(collection, row, row.note_ids)
+            action = "updated"
+        logger.info(
+            "Anki [%s] %s the notes of %s %r in %r",
+            self.folder.name,
+            action,
+            key.language,
+            key.term,
+            row.deck,
+        )
         row = replace(
             row,
             changed_since=True,
@@ -657,6 +727,13 @@ class AnkiStore:
             else:
                 collection.update_note(note)
             note_ids.append(int(note.id))
+        if any(taken):
+            logger.info(
+                "Anki [%s] took over %d existing notes of %r",
+                self.folder.name,
+                sum(found is not None for found in taken),
+                row.key.term,
+            )
         return replace(row, note_ids=tuple(note_ids))
 
     def _find_word_notes(self, collection: Collection, row: WordRow) -> list[AnkiNote | None]:
@@ -744,6 +821,7 @@ class AnkiStore:
             return None
         collection = self._require_collection()
         filename = _add_media(collection, key.language, key.term, audio)
+        logger.info("Anki [%s] added the recording %s", self.folder.name, filename)
         # Saved with "notes behind": a crash before the notes carry it is healed by the pass.
         row = replace(row, recording=filename, notes_behind=row.note_ids is not None)
         self.persistence.save_row(row)
