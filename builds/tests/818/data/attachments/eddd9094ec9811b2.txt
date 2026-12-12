@@ -1,0 +1,5 @@
+2026-12-09 11:17:41,347 INFO signals Successfully created language preferences for user key-user (ID: 1)
+2026-12-09 11:17:41,350 WARNING llm AI article failed: AuthError('rejected') model=gpt-mini type=In depth
+2026-12-09 11:17:41,350 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-09 11:17:41,353 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-09 11:17:41,354 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

@@ -1,0 +1,5 @@
+2026-12-09 11:18:59,698 INFO anki_connect result {'error': "['duplicate', 'other error']"}
+2026-12-09 11:18:59,698 INFO anki_connect Some notes are duplicates. Adding individually.
+2026-12-09 11:18:59,699 INFO anki_connect result {'error': "['duplicate']"}
+2026-12-09 11:18:59,699 INFO anki_connect All 1 notes are duplicates. No new notes added.
+2026-12-09 11:18:59,700 INFO anki_connect result {'result': [123]}

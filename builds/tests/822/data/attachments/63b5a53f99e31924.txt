@@ -1,0 +1,12 @@
+2026-12-11 23:36:19,577 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-11 23:36:19,713 INFO lexical_views Selected text: springs
+2026-12-11 23:36:19,723 INFO apps Lexiflux 2.9.8 is ready.
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:36:19,747 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:36:19,750 WARNING worker could not record 'springs': No fake voice for en
+2026-12-11 23:36:19,855 INFO lexical_views Selected text: springs
+2026-12-11 23:36:19,863 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-11 23:36:19,864 WARNING instant could not write the Anki notes of 'springs': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:36:19,880 WARNING worker could not record 'springs': No fake voice for en

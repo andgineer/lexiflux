@@ -1,0 +1,2 @@
+2026-12-11 18:54:55,003 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-11 18:54:55,017 INFO reader_views Link clicked: nonexistent.xhtml#invalid, page_info: None

@@ -1,0 +1,4 @@
+2026-12-11 19:07:18,516 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-11 19:07:18,836 INFO lexical_views Selected text: page
+2026-12-11 19:07:21,837 WARNING llm AI article failed: LLMTimeoutError('no answer in 3.0 s') model=pool type=Inline translation
+2026-12-11 19:07:21,850 INFO lexical_views Selected text: page

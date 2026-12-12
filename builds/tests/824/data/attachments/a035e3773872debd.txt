@@ -1,0 +1,4 @@
+2026-12-12 06:29:50,395 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 06:29:50,576 INFO signals Successfully created language preferences for user testuser (ID: 65)
+Coach is using Piper for de reference audio.
+2026-12-12 06:29:50,632 WARNING worker could not record 'Hotel': No fake voice for de

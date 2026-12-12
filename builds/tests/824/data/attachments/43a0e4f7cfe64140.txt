@@ -1,0 +1,1 @@
+Coach is using Piper after Qwen setup was unavailable: Qwen could not run its runtime installer. permission denied

@@ -1,0 +1,5 @@
+2026-12-11 23:35:24,602 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-11 23:35:24,613 INFO reader_views Link clicked: page2.xhtml#section1, page_info: {'page': 2, 'item_id': 'item_1', 'item_name': 'page2.xhtml'}
+2026-12-11 23:35:24,616 INFO models Jumping to 2#0
+2026-12-11 23:35:24,620 INFO reader_views Link clicked: page2.xhtml#section1, page_info: {'page': 2, 'item_id': 'item_1', 'item_name': 'page2.xhtml'}
+2026-12-11 23:35:24,621 INFO models Jumping to 2#0

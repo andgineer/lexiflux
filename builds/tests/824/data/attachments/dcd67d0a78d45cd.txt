@@ -1,0 +1,2 @@
+2026-12-12 06:28:25,801 INFO signals Successfully created language preferences for user owner (ID: 1)
+2026-12-12 06:28:26,007 INFO signals Successfully created language preferences for user other (ID: 2)

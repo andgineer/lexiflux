@@ -1,0 +1,6 @@
+2026-12-12 08:23:28,226 INFO _client HTTP Request: GET https://translate.googleapis.com/translate_a/single?client=dict-chrome-ex&sl=en&tl=ru&dt=t&dt=bd&q=spring "HTTP/1.1 429 Too Many Requests"
+2026-12-12 08:23:28,227 WARNING translation Google client dict-chrome-ex refused: HTTP 429
+2026-12-12 08:23:28,227 INFO _client HTTP Request: GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=spring "HTTP/1.1 200 OK"
+2026-12-12 08:23:28,228 WARNING translation Google client gtx answered with non-JSON
+2026-12-12 08:23:28,228 INFO _client HTTP Request: GET https://translate.googleapis.com/translate_a/single?client=at&sl=en&tl=ru&dt=t&dt=bd&q=spring "HTTP/1.1 403 Forbidden"
+2026-12-12 08:23:28,229 WARNING translation Google client at refused: HTTP 403

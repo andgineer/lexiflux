@@ -1,0 +1,1 @@
+WARNING  lexiflux.anki.store:store.py:767 note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)

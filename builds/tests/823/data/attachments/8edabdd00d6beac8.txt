@@ -1,0 +1,4 @@
+2026-12-11 23:46:45,583 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-11 23:46:45,847 INFO signals Successfully created language preferences for user testuser (ID: 70)
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:46:45,919 WARNING worker could not record 'Hand': No fake voice for en

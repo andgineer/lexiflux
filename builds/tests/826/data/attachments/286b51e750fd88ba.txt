@@ -1,0 +1,7 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [d25354f658256d39] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:520 Anki [d25354f658256d39] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:377 Anki [1f6c1f35fba8e0f4] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:520 Anki [1f6c1f35fba8e0f4] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:699 Anki [d25354f658256d39] added the notes of en 'Haus' in 'Lexiflux English'
+INFO     lexiflux.anki.store:store.py:411 Anki [d25354f658256d39] closed the collection
+INFO     lexiflux.anki.store:store.py:411 Anki [1f6c1f35fba8e0f4] closed the collection

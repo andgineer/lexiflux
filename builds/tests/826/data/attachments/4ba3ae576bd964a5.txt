@@ -1,0 +1,83 @@
+2026-12-12 14:22:20,261 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:20,266 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:20,267 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:20,269 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:20,275 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-12 14:22:20,276 ERROR worker could not record 'Hand'
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 118, in _run
+    self._process(job)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 132, in _process
+    loop.run(_hand_off(account, WordKey(language, term), audio), HAND_OFF_TIMEOUT_SECONDS)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/loop.py", line 34, in run
+    return future.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 65, in _hand_off
+    await store.add_recording(key, audio)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 474, in add_recording
+    filename = await _to_thread_uncancellable(self._add_recording_blocking, key, audio)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 1100, in _to_thread_uncancellable
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 827, in _add_recording_blocking
+    self.persistence.save_row(row)
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_speech_cards.py", line 587, in locked_for_hand
+    raise OperationalError("database is locked")
+django.db.utils.OperationalError: database is locked
+2026-12-12 14:22:20,276 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:20,281 INFO store Anki [account] added the notes of en 'Fuß' in 'Deck en'
+2026-12-12 14:22:20,285 INFO store Anki [account] added the recording lexiflux-en-fuss-85de1e03.wav
+2026-12-12 14:22:20,288 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:20,290 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-12 14:22:20,290 ERROR worker could not record 'Hand'
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 118, in _run
+    self._process(job)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 132, in _process
+    loop.run(_hand_off(account, WordKey(language, term), audio), HAND_OFF_TIMEOUT_SECONDS)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/loop.py", line 34, in run
+    return future.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 65, in _hand_off
+    await store.add_recording(key, audio)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 474, in add_recording
+    filename = await _to_thread_uncancellable(self._add_recording_blocking, key, audio)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 1100, in _to_thread_uncancellable
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 827, in _add_recording_blocking
+    self.persistence.save_row(row)
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_speech_cards.py", line 587, in locked_for_hand
+    raise OperationalError("database is locked")
+django.db.utils.OperationalError: database is locked
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:20,294 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-12 14:22:20,297 INFO store Anki [account] next sync in 300 s
+2026-12-12 14:22:20,303 INFO store Anki [account] closed the collection

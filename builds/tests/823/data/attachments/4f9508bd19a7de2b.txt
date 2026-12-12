@@ -1,0 +1,8 @@
+2026-12-11 23:46:11,453 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-11 23:46:11,724 INFO signals Successfully created language preferences for user testuser (ID: 21)
+2026-12-11 23:46:11,912 INFO lexical_views Selected text: springs
+2026-12-11 23:46:11,981 INFO apps Lexiflux 2.9.8 is ready.
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:46:11,985 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:46:11,989 WARNING worker could not record 'springs': No fake voice for en

@@ -1,0 +1,5 @@
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:46:30,289 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-11 23:46:30,290 WARNING store the recording of 'Hand' waits for the note type
+2026-12-11 23:46:30,292 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-11 23:46:30,293 WARNING store could not write the Anki notes of 'Hand': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki

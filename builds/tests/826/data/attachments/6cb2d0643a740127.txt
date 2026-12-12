@@ -1,0 +1,11 @@
+2026-12-12 14:22:27,444 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 14:22:27,449 INFO signals Successfully created language preferences for user alice (ID: 38)
+2026-12-12 14:22:27,466 INFO accounts Anki [f7faa8d2b759b8e4] connected with the reader's own login
+2026-12-12 14:22:27,476 INFO store Anki [f7faa8d2b759b8e4] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:27,481 INFO store Anki [f7faa8d2b759b8e4] next sync in 300 s
+2026-12-12 14:22:27,494 WARNING store Anki sync failed: AnkiWeb is down
+2026-12-12 14:22:27,495 INFO store Anki [f7faa8d2b759b8e4] closed the collection
+2026-12-12 14:22:27,497 INFO accounts Anki [27b677683f02ace6] connected with the reader's own login
+2026-12-12 14:22:27,507 INFO store Anki [27b677683f02ace6] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:27,512 INFO store Anki [27b677683f02ace6] next sync in 300 s
+2026-12-12 14:22:27,517 INFO store Anki [27b677683f02ace6] closed the collection

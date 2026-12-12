@@ -1,0 +1,7 @@
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:46:29,715 WARNING worker could not record 'Hand': Piper synthesis failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:46:29,718 WARNING worker could not record 'Hand': Piper synthesis failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:46:29,720 WARNING worker could not record 'Hand': Piper synthesis failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.

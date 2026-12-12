@@ -1,0 +1,1 @@
+Goto URL: from host http://0.0.0.0:46761/reader?book-code=some-book-code from docker: http://10.1.0.66:46761/reader?book-code=some-book-code

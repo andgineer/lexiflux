@@ -1,0 +1,1 @@
+2026-12-11 18:57:04,377 ERROR store Anki sync requires manual resolution: Anki requires a one-way full sync — resolve it manually

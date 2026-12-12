@@ -1,0 +1,1 @@
+INFO     lexiflux.speech.worker:worker.py:63 no open Anki collection for 'Hand'; its recording is discarded

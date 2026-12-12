@@ -1,0 +1,4 @@
+2026-12-09 11:44:26,985 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-09 11:44:27,002 INFO reader_views Jump status: book some-book-code, is_first_jump False, is_last_jump False
+2026-12-09 11:44:27,007 INFO reader_views Jump status: book some-book-code, is_first_jump True, is_last_jump False
+2026-12-09 11:44:27,011 INFO reader_views Jump status: book some-book-code, is_first_jump False, is_last_jump True

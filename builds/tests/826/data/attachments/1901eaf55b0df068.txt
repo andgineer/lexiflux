@@ -1,0 +1,6 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'Haus' in 'Lexiflux English'
+ERROR    lexiflux.anki.store:store.py:542 Anki sync requires manual resolution: Anki requires a one-way full sync — resolve it manually
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

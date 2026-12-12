@@ -1,0 +1,2 @@
+2026-12-11 18:55:52,909 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-11 18:55:52,915 INFO signals Successfully created language preferences for user alice (ID: 3)

@@ -1,0 +1,1 @@
+2026-12-11 23:46:18,948 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

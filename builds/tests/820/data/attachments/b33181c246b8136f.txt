@@ -1,0 +1,2 @@
+2026-12-11 18:56:03,437 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-11 18:56:03,451 INFO words_export For language en last export datetime: 2026-12-11 18:56:03.444909+00:00

@@ -1,0 +1,1 @@
+2026-12-11 19:09:46,791 ERROR anki_connect Unexpected error when adding notes to Anki: 502 Bad Gateway

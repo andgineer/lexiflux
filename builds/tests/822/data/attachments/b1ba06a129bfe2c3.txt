@@ -1,0 +1,13 @@
+2026-12-11 23:39:50,494 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-11 23:39:50,655 INFO signals Successfully created language preferences for user testuser (ID: 119)
+2026-12-11 23:39:50,759 INFO lexical_views Selected text: springs
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:39:50,783 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:39:50,787 WARNING worker could not record 'springs': No fake voice for en
+2026-12-11 23:39:50,879 INFO lexical_views Selected text: broken
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:39:50,890 WARNING worker could not record 'broken': No fake voice for en
+2026-12-11 23:39:50,981 INFO lexical_views Selected text: springs
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-11 23:39:50,991 WARNING worker could not record 'springs': No fake voice for en

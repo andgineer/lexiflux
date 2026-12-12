@@ -1,0 +1,9 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)
+INFO     lexiflux.views.lexical_views:lexical_views.py:258 Selected text: springs
+INFO     root:apps.py:36 Lexiflux 2.9.8 is ready.
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'springs': No fake voice for en
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'springs': No fake voice for en
+INFO     lexiflux.views.lexical_views:lexical_views.py:258 Selected text: springs
+WARNING  lexiflux.anki.store:store.py:767 note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+WARNING  lexiflux.anki.instant:instant.py:109 could not write the Anki notes of 'springs': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'springs': No fake voice for en

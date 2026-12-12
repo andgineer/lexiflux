@@ -1,0 +1,4 @@
+2026-12-12 06:28:56,960 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 06:28:57,152 INFO signals Successfully created language preferences for user testuser (ID: 2)
+2026-12-12 06:28:57,166 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-12 06:28:57,169 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

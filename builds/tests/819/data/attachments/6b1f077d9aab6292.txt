@@ -1,0 +1,2 @@
+2026-12-09 11:44:03,583 WARNING calibre_views No Bearer token provided for Calibre upload
+2026-12-09 11:44:03,584 WARNING log Unauthorized: /calibre/upload/

@@ -1,0 +1,12 @@
+2026-12-12 14:22:19,298 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:19,304 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:19,304 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:19,307 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-12 14:22:19,307 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:19,308 INFO store Anki [account] next sync in 300 s
+2026-12-12 14:22:19,308 WARNING worker could not record 'Hand': Piper setup failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:19,310 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-12 14:22:19,317 INFO store Anki [account] closed the collection

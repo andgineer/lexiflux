@@ -1,0 +1,7 @@
+2026-12-12 08:22:41,689 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-12 08:22:41,828 INFO lexical_views Selected text: China
+2026-12-12 08:22:41,831 INFO _client HTTP Request: GET https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/c/ch/china.jsonl "HTTP/1.1 200 OK"
+2026-12-12 08:22:41,831 INFO _client HTTP Request: GET https://kaikki.org/dictionary/English/meaning/c/ch/china.jsonl "HTTP/1.1 200 OK"
+2026-12-12 08:22:41,832 INFO _client HTTP Request: GET https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/C/Ch/China.jsonl "HTTP/1.1 200 OK"
+2026-12-12 08:22:41,832 INFO _client HTTP Request: GET https://kaikki.org/dictionary/English/meaning/C/Ch/China.jsonl "HTTP/1.1 200 OK"
+2026-12-12 08:22:41,839 WARNING lexical_views History translation of 'China' failed: NoLLMAvailableError('No LLM available: no keys')

@@ -1,0 +1,4 @@
+2026-12-11 23:45:02,163 WARNING llm AI article failed: AuthError('rejected') model=opus type=Origin
+2026-12-11 23:45:02,164 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-11 23:45:02,167 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-11 23:45:02,169 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

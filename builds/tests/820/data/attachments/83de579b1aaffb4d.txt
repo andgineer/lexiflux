@@ -1,0 +1,26 @@
+2026-12-11 18:55:07,616 INFO signals Successfully created language preferences for user contentuser (ID: 1)
+2026-12-11 18:55:07,618 INFO timing Loading from https://example.com/content-nav-test completed in 0.000 seconds
+2026-12-11 18:55:07,619 INFO timing Extract metadata completed in 0.001 seconds
+2026-12-11 18:55:07,619 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-11 18:55:07,619 INFO book_loader_url Using original HTML
+2026-12-11 18:55:07,619 INFO timing Extracting readable HTML completed in 0.000 seconds
+2026-12-11 18:55:07,619 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-11 18:55:07,619 INFO timing Adding source info completed in 0.000 seconds
+2026-12-11 18:55:07,620 INFO timing Cleared HTML completed in 0.001 seconds
+2026-12-11 18:55:07,622 INFO book_loader_url No images found in the content
+2026-12-11 18:55:07,627 INFO timing Iterate over pages and save them completed in 0.003 seconds
+2026-12-11 18:55:07,627 INFO book_loader_url No images to download
+2026-12-11 18:55:07,653 INFO reader_views Link clicked: #chapter1, page_info: {'page': 1, 'item_id': 'chapter1', 'item_name': 'Chapter 1: The Beginning'}
+2026-12-11 18:55:07,656 INFO models Jumping to 1#33
+2026-12-11 18:55:07,661 INFO reader_views Link clicked: #important_note, page_info: {'page': 4, 'item_id': 'important_note', 'item_name': 'Important Note About Something'}
+2026-12-11 18:55:07,663 INFO models Jumping to 4#250
+2026-12-11 18:55:07,667 INFO reader_views Link clicked: #chapter3, page_info: {'page': 6, 'item_id': 'chapter3', 'item_name': 'Chapter 3: The Final Section'}
+2026-12-11 18:55:07,669 INFO models Jumping to 6#280
+2026-12-11 18:55:07,674 INFO reader_views Link clicked: #chapter1, page_info: {'page': 1, 'item_id': 'chapter1', 'item_name': 'Chapter 1: The Beginning'}
+2026-12-11 18:55:07,676 INFO models Jumping to 1#33
+2026-12-11 18:55:07,679 INFO reader_views Link clicked: #chapter2, page_info: {'page': 2, 'item_id': 'chapter2', 'item_name': 'Chapter 2: The Middle Part'}
+2026-12-11 18:55:07,681 INFO models Jumping to 2#250
+2026-12-11 18:55:07,687 INFO reader_views Link clicked: #chapter2, page_info: {'page': 2, 'item_id': 'chapter2', 'item_name': 'Chapter 2: The Middle Part'}
+2026-12-11 18:55:07,688 INFO models Jumping to 2#250
+2026-12-11 18:55:07,692 INFO reader_views Link clicked: #chapter2, page_info: {'page': 2, 'item_id': 'chapter2', 'item_name': 'Chapter 2: The Middle Part'}
+2026-12-11 18:55:07,694 INFO models Jumping to 2#250

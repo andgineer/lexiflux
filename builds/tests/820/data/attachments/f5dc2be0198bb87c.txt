@@ -1,0 +1,2 @@
+2026-12-11 18:55:52,065 INFO signals Successfully created language preferences for user alice (ID: 1)
+2026-12-11 18:55:52,101 INFO apps Lexiflux 2.9.8 is ready.

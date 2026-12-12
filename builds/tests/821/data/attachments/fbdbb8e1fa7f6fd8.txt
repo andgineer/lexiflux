@@ -1,0 +1,3 @@
+2026-12-11 19:09:28,297 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-11 19:09:28,307 INFO signals Successfully created language preferences for user alice (ID: 29)
+2026-12-11 19:09:28,370 INFO apps Lexiflux 2.9.8 is ready.

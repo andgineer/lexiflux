@@ -1,0 +1,8 @@
+2026-12-12 14:22:38,082 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 14:22:38,240 INFO signals Successfully created language preferences for user testuser (ID: 70)
+2026-12-12 14:22:38,261 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:38,265 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-12 14:22:38,288 INFO store Anki [d108b279434fe1d5] added the notes of en 'fast' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:38,291 WARNING worker could not record 'fast': No fake voice for en
+2026-12-12 14:22:38,302 INFO store Anki [d108b279434fe1d5] closed the collection

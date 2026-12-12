@@ -1,0 +1,3 @@
+2026-12-12 06:29:31,014 WARNING book_loader_url No tree_root available for image processing
+2026-12-12 06:29:31,015 INFO timing Iterate over pages and save them completed in 0.000 seconds
+2026-12-12 06:29:31,015 INFO book_loader_url No images to download

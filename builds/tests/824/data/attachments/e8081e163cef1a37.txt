@@ -1,0 +1,11 @@
+2026-12-12 06:28:17,996 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-12 06:28:17,997 INFO timing Loading from https://example.com/nav-test completed in 0.000 seconds
+2026-12-12 06:28:17,998 INFO timing Extract metadata completed in 0.001 seconds
+2026-12-12 06:28:17,998 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-12 06:28:18,001 INFO timing Extracting readable HTML completed in 0.003 seconds
+2026-12-12 06:28:18,002 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-12 06:28:18,002 INFO timing Adding source info completed in 0.000 seconds
+2026-12-12 06:28:18,002 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-12 06:28:18,004 INFO book_loader_url No images found in the content
+2026-12-12 06:28:18,009 INFO timing Iterate over pages and save them completed in 0.002 seconds
+2026-12-12 06:28:18,009 INFO book_loader_url No images to download

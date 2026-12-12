@@ -1,0 +1,4 @@
+Coach is using Qwen for en reference audio.
+Coach is using Piper after Qwen synthesis was unavailable: Qwen synthesis failed
+Coach is using Qwen for en reference audio.
+Coach is using Piper after Qwen synthesis was unavailable: Qwen synthesis failed

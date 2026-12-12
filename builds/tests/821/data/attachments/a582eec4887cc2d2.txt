@@ -1,0 +1,5 @@
+2026-12-11 19:12:15,115 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-11 19:12:15,315 INFO signals Successfully created language preferences for user testuser (ID: 71)
+2026-12-11 19:12:15,486 INFO lexical_views Selected text: springs
+2026-12-11 19:12:15,672 INFO lexical_views Selected text: broken
+2026-12-11 19:12:15,837 INFO lexical_views Selected text: springs

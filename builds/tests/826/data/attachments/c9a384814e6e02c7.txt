@@ -1,0 +1,12 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+INFO     lexiflux.anki.store:store.py:699 Anki [account] updated the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+INFO     lexiflux.anki.store:store.py:731 Anki [account] took over 3 existing notes of 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase'
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

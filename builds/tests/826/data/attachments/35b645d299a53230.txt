@@ -1,0 +1,8 @@
+2026-12-12 14:22:38,720 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 14:22:38,876 INFO signals Successfully created language preferences for user testuser (ID: 72)
+2026-12-12 14:22:38,896 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:38,901 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-12 14:22:38,929 INFO store Anki [d108b279434fe1d5] added the notes of en 'Hand' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:38,932 WARNING worker could not record 'Hand': No fake voice for en
+2026-12-12 14:22:38,940 INFO store Anki [d108b279434fe1d5] closed the collection

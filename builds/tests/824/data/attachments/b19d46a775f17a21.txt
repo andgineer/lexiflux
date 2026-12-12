@@ -1,0 +1,1 @@
+2026-12-12 06:29:34,094 WARNING llm AI article failed: LLMTimeoutError('t') model=pool type=AI dictionary

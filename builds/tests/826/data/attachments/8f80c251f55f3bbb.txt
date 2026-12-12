@@ -1,0 +1,18 @@
+2026-12-12 14:22:02,924 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 14:22:03,124 INFO signals Successfully created language preferences for user testuser (ID: 11)
+2026-12-12 14:22:03,268 INFO lexical_views Selected text: springs
+2026-12-12 14:22:03,282 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:03,296 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-12 14:22:03,298 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:03,300 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 14:22:03,301 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:03,304 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 14:22:03,416 INFO lexical_views Selected text: springs
+2026-12-12 14:22:03,424 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-12 14:22:03,426 WARNING instant could not write the Anki notes of 'springs': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+2026-12-12 14:22:03,436 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:03,440 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 14:22:03,449 INFO store Anki [d108b279434fe1d5] closed the collection

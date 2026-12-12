@@ -1,0 +1,6 @@
+2026-12-11 19:12:18,299 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-11 19:12:18,500 INFO signals Successfully created language preferences for user testuser (ID: 76)
+2026-12-11 19:12:18,686 INFO lexical_views Selected text: springs
+2026-12-11 19:12:18,696 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-11 19:12:18,697 WARNING instant could not write the Anki notes of 'springs': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+2026-12-11 19:12:19,000 INFO lexical_views Selected text: springs

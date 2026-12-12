@@ -1,0 +1,4 @@
+WARNING  lexiflux.anki.store:store.py:767 note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+WARNING  lexiflux.anki.store:store.py:731 the recording of 'Hand' waits for the note type
+WARNING  lexiflux.anki.store:store.py:767 note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+WARNING  lexiflux.anki.store:store.py:378 could not write the Anki notes of 'Hand': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki

@@ -1,0 +1,22 @@
+2026-12-09 11:19:03,736 ERROR webdriver_augmented Failed to enable CDP logging: Message: HTTP method not allowed
+
+2026-12-09 11:19:03,856 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-09 11:19:04,070 INFO signals Successfully created language preferences for user testuser (ID: 17)
+2026-12-09 11:19:06,233 INFO timing Loading from https://example.com/test-book.html completed in 0.000 seconds
+2026-12-09 11:19:06,234 INFO timing Extract metadata completed in 0.000 seconds
+2026-12-09 11:19:06,234 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-09 11:19:06,240 INFO timing Extracting readable HTML completed in 0.006 seconds
+2026-12-09 11:19:06,240 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-09 11:19:06,240 INFO timing Adding source info completed in 0.000 seconds
+2026-12-09 11:19:06,241 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-09 11:19:06,243 INFO book_loader_url No images found in the content
+2026-12-09 11:19:06,246 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-09 11:19:06,246 INFO book_loader_url No images to download
+2026-12-09 11:19:06,570 INFO test_e2e_import_book Book title extracted correctly
+2026-12-09 11:19:06,593 INFO test_e2e_import_book Author input field is displayed
+2026-12-09 11:19:06,637 INFO reader_views Opening book pride-prejudice-examplecom at page 1 for user testuser
+2026-12-09 11:19:06,649 INFO models Reading location updated for pride-prejudice-examplecom: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-09 11:19:06,649 INFO reader_views Jump status: book pride-prejudice-examplecom, is_first_jump True, is_last_jump True
+2026-12-09 11:19:06,768 INFO test_e2e_import_book Book saved successfully
+2026-12-09 11:19:06,798 INFO test_e2e_import_book Redirected to reader page

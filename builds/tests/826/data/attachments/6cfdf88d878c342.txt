@@ -1,0 +1,5 @@
+2026-12-12 14:22:12,965 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:12,966 INFO store Anki [account] next sync in 300 s
+2026-12-12 14:22:12,970 INFO store Anki [account] added the notes of en 'go over' in 'Lexiflux English'
+2026-12-12 14:22:12,977 INFO store Anki [account] added the recording lexiflux-en-go-over-a49cc5ef-3c265d293aed5fbe6733e0db2f4680e9b2e0cef0.wav
+2026-12-12 14:22:12,982 INFO store Anki [account] closed the collection

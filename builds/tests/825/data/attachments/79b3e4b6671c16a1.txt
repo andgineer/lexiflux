@@ -1,0 +1,11 @@
+2026-12-12 08:24:39,806 ERROR webdriver_augmented Failed to enable CDP logging: Message: HTTP method not allowed
+
+2026-12-12 08:24:39,924 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 08:24:40,226 INFO signals Successfully created language preferences for user testuser (ID: 85)
+2026-12-12 08:24:41,628 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-12 08:24:42,522 INFO reader_views Opening book tmplbutzw19-author at page 1 for user testuser
+2026-12-12 08:24:42,538 INFO models Reading location updated for tmplbutzw19-author: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-12 08:24:42,539 INFO reader_views Jump status: book tmplbutzw19-author, is_first_jump True, is_last_jump True
+2026-12-12 08:24:42,646 INFO reader_views Rendering page 1 of book tmplbutzw19-author
+2026-12-12 08:24:43,089 INFO test_e2e_import_book Redirected to reader page

@@ -1,0 +1,2 @@
+2026-12-11 18:55:53,178 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-11 18:55:53,333 WARNING log Not Found: /translate/stream
