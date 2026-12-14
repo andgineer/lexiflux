@@ -12,7 +12,7 @@ This directory contains the Calibre plugin source files for Lexiflux integration
 
 ## Building the Plugin
 
-The plugin is automatically packaged when users download it from the Lexiflux web interface. The server URL is dynamically inserted during packaging.
+Downloading the plugin from Lexiflux pairs it with that server and account. Installing a newly downloaded ZIP applies its server URL and token together. Changes made in Calibre's plugin preferences persist until the next personalized installation.
 
 ## Development
 
@@ -24,9 +24,10 @@ To test the plugin during development:
 
 ## Features
 
-- Upload selected books to Lexiflux server
-- Support for EPUB, HTML, and TXT formats
-- Progress tracking with cancel support
+- Send one or more selected books directly, preferring EPUB, HTML, then TXT
+- Convert other supported Calibre formats to a temporary EPUB with a single confirmation per batch
+- Track progress, cancel, and retry remaining books with per-book error details
+- Open a single imported book in the Lexiflux reader
 - Metadata preservation during upload
 - Configuration dialog with connection testing
 - Keyboard shortcut support (Ctrl+Shift+L)

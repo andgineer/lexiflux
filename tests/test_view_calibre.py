@@ -122,6 +122,7 @@ class TestCalibreUploadBook:
         data = response.json()
         assert data["status"] == "success"
         assert data["book_id"] == book.id
+        assert data["book_code"] == book.code
         assert book.title in data["message"]
 
     def test_upload_book_auth_required(self, client):
@@ -192,6 +193,7 @@ class TestCalibreUploadBook:
         data = response.json()
         assert data["opcode"] == "UPLOAD_BOOK_RESPONSE"
         assert data["status"] == "success"
+        assert data["book_code"] == book.code
 
     def test_upload_book_json_unknown_opcode(self, client):
         """Test JSON upload with unknown opcode."""

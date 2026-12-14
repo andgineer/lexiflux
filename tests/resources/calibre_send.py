@@ -12,6 +12,7 @@ from calibre.customize.zipplugin import loader
 from calibre.db.legacy import LibraryDatabase
 from calibre.ebooks.metadata.book.base import Metadata
 from calibre.gui2 import Application
+from calibre.utils.config import JSONConfig
 from qt.core import QWidget
 
 app = Application([], headless=True)
@@ -42,6 +43,12 @@ def finish(dialog):
     case.assertIsNone(dialog.upload_thread)
 
 
+# Simulate upgrading a plugin whose saved connection belongs to an old server.
+legacy = JSONConfig("plugins/lexiflux")
+with legacy:
+    legacy["server_url"] = "http://localhost:8000"
+    legacy["api_token"] = "stale-test-token"
+
 # Invoke the normal selection action. Intercept only the blocking dialog loop.
 single = add("Single", EPUB=epub, RTF=b"unused")
 parent.library_view = SimpleNamespace(
@@ -50,6 +57,11 @@ parent.library_view = SimpleNamespace(
 )
 action = plugin(plugin_file).load_actual_plugin(parent)
 action.load_settings()
+case.assertEqual(action.server_url, plugin.default_prefs["server_url"])
+widget = plugin(plugin_file).config_widget()
+case.assertEqual(widget.server_url.text(), action.server_url)
+widget.test_connection()
+case.assertIn("successful", widget.status_label.text())
 dialogs = []
 with (
     patch.object(ui.UploadDialog, "exec_", lambda dialog: dialogs.append(dialog)),
@@ -81,6 +93,7 @@ case.assertIn("Rich text — EPUB conversion skipped", details)
 case.assertIn("Empty — No book file", details)
 case.assertIn("Unsupported — Calibre cannot convert XYZ", details)
 case.assertTrue(dialog.open_button.isHidden())
+case.assertTrue(dialog.progress_bar.isHidden())
 
 # Retry sends only the remaining books and does not store an EPUB in Calibre.
 with patch.object(ui, "question_dialog", return_value=True) as prompt:
@@ -131,3 +144,19 @@ with (
     upload.assert_not_called()
 case.assertIn("Cancelled", dialog.status_label.text())
 case.assertFalse(any(path.exists() for path in conversion_files))
+
+# Manual settings persist until the next personal download supplies a new token.
+widget.server_url.setText("https://example.invalid")
+widget.api_token.setText("manual-test-token")
+widget.save_settings()
+action.load_settings()
+case.assertEqual(action.server_url, "https://example.invalid")
+case.assertTrue(action.api_token == "manual-test-token")
+with patch.dict(plugin.default_prefs, api_token="new-test-token"):
+    widget = plugin(plugin_file).config_widget()
+    action.load_settings()
+    case.assertEqual(widget.server_url.text(), plugin.default_prefs["server_url"])
+    case.assertTrue(action.api_token == "new-test-token")
+    widget.api_token.clear()
+    widget.test_connection()
+    case.assertIn("valid Lexiflux API token", widget.status_label.text())

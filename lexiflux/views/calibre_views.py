@@ -142,6 +142,7 @@ def _handle_file_upload(request: HttpRequest, user_email: str) -> JsonResponse:
         {
             "status": "success",
             "book_id": book.id,
+            "book_code": book.code,
             "title": book.title,
             "message": f"Book '{book.title}' imported successfully",
         },
@@ -192,6 +193,7 @@ def _handle_json_upload(request: HttpRequest, user_email: str) -> JsonResponse:
                 "opcode": "UPLOAD_BOOK_RESPONSE",
                 "status": "success",
                 "book_id": book.id,
+                "book_code": book.code,
                 "title": book.title,
                 "message": f"Book '{book.title}' imported successfully",
             },

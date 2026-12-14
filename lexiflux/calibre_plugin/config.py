@@ -1,6 +1,12 @@
 """Configuration dialog for Lexiflux Calibre plugin."""
 
-from calibre.utils.config import JSONConfig
+import json
+import ssl
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+
+from calibre_plugins.lexiflux import LexifluxPlugin
 from PyQt5.Qt import QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 
@@ -30,11 +36,10 @@ class ConfigWidget(QWidget):
         url_layout.addWidget(self.server_url)
         server_layout.addLayout(url_layout)
 
-        # API Token (optional)
         token_layout = QHBoxLayout()
         token_layout.addWidget(QLabel("API Token:"))
         self.api_token = QLineEdit()
-        self.api_token.setPlaceholderText("Optional - Leave empty if not required")
+        self.api_token.setPlaceholderText("API token from Lexiflux")
         self.api_token.setEchoMode(QLineEdit.Password)
         token_layout.addWidget(self.api_token)
         server_layout.addLayout(token_layout)
@@ -44,8 +49,7 @@ class ConfigWidget(QWidget):
         # Help text
         help_text = QLabel(
             "Enter the URL of your Lexiflux server.\n"
-            "The plugin will send books to: <server_url>/calibre/upload/\n"
-            "API token is optional and only needed if your server requires authentication.",
+            "Use the server URL and API token from Import → Calibre in Lexiflux.",
         )
         help_text.setWordWrap(True)
         layout.addWidget(help_text)
@@ -64,33 +68,24 @@ class ConfigWidget(QWidget):
 
     def initialize(self):
         """Load current settings."""
-        from calibre_plugins.lexiflux import LexifluxPlugin
-        
-        prefs = JSONConfig("plugins/lexiflux")
-        # Use plugin's default preferences
-        prefs.defaults.update(LexifluxPlugin.default_prefs)
-        
-        self.server_url.setText(prefs.get("server_url"))
-        self.api_token.setText(prefs.get("api_token"))
+        prefs = LexifluxPlugin.connection_settings()
+        self.server_url.setText(prefs["server_url"])
+        self.api_token.setText(prefs["api_token"])
 
     def save_settings(self):
         """Save settings to config."""
-        prefs = JSONConfig("plugins/lexiflux")
-
         # Clean and validate URL
         url = self.server_url.text().strip()
         if url and not url.startswith(("http://", "https://")):
             url = "https://" + url
 
-        prefs["server_url"] = url
-        prefs["api_token"] = self.api_token.text().strip()
+        prefs = LexifluxPlugin.connection_settings()
+        with prefs:
+            prefs["server_url"] = url
+            prefs["api_token"] = self.api_token.text().strip()
 
     def test_connection(self):
         """Test connection to server."""
-        from urllib.error import HTTPError, URLError
-        from urllib.request import Request, urlopen
-        import ssl
-
         url = self.server_url.text().strip()
         if not url:
             self.status_label.setText("❌ Please enter a server URL")
@@ -114,19 +109,22 @@ class ConfigWidget(QWidget):
             req = Request(status_url, headers=headers)
             
             # Create SSL context that ignores certificate verification for localhost/development
-            if url.startswith("https://") and ("localhost" in url or "127.0.0.1" in url):
+            ssl_context = None
+            if urlsplit(url).scheme == "https" and urlsplit(url).hostname in {"localhost", "127.0.0.1"}:
                 ssl_context = ssl.create_default_context()
                 ssl_context.check_hostname = False
                 ssl_context.verify_mode = ssl.CERT_NONE
-                response = urlopen(req, timeout=10, context=ssl_context)
+            with urlopen(req, timeout=10, context=ssl_context) as response:
+                status = json.load(response)
+            if not isinstance(status, dict) or status.get("device_name") != "Lexiflux":
+                self.status_label.setText("This URL did not return a Lexiflux server.")
+            elif status.get("authenticated") is not True:
+                self.status_label.setText("Enter a valid Lexiflux API token to send books.")
             else:
-                response = urlopen(req, timeout=10)
-
-            if response.status == 200:
                 self.status_label.setText("✅ Connection successful!")
-            else:
-                self.status_label.setText(f"⚠️ Server returned status {response.status}")
 
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self.status_label.setText("This URL did not return a Lexiflux server.")
         except HTTPError as e:
             if e.code == 401:
                 self.status_label.setText("❌ Authentication failed - check API token")

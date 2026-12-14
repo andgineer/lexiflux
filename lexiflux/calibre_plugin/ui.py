@@ -1,301 +1,290 @@
-"""Calibre plugin UI implementation for Lexiflux."""
+"""Send selected books from Calibre to Lexiflux."""
 
 import json
+import mimetypes
 import os
+import ssl
+from dataclasses import dataclass
+from tempfile import TemporaryDirectory
+from threading import Event
 from urllib.error import HTTPError
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
+from uuid import uuid4
 
-from calibre.gui2 import (
-    I,  # For built-in icons
-    error_dialog,
-)
+from calibre.ebooks.conversion.config import sort_formats_by_preference
+from calibre.ebooks.conversion.plumber import supported_input_formats
+from calibre.gui2 import I, error_dialog, open_url, question_dialog
 from calibre.gui2.actions import InterfaceAction
-from calibre.utils.config import JSONConfig
+from calibre.utils.config import prefs
+from calibre.utils.ipc.simple_worker import WorkerError, fork_job
 from PyQt5.Qt import (
-    QDialog,
-    QHBoxLayout,
-    QIcon,
-    QLabel,
-    QPixmap,
-    QProgressBar,
-    QPushButton,
-    QThread,
-    QVBoxLayout,
+    QDialog, QHBoxLayout, QIcon, QLabel, QPlainTextEdit, QPixmap, QProgressBar,
+    QPushButton, Qt, QThread, QUrl, QVBoxLayout,
 )
 from PyQt5.QtCore import pyqtSignal
 
 
+DIRECT_FORMATS = ("EPUB", "HTML", "TXT")
+
+
+@dataclass
+class SelectedBook:
+    book_id: int
+    title: str
+    fmt: str = ""
+    problem: str = ""
+
+    @property
+    def needs_conversion(self):
+        return bool(self.fmt) and self.fmt not in DIRECT_FORMATS
+
+
+def selected_formats(db, book_ids):
+    # Recipes are instructions for downloading news, not stored books.
+    convertible = {fmt.upper() for fmt in supported_input_formats()} - {
+        "RECIPE", "DOWNLOADED_RECIPE",
+    }
+    preferred = sort_formats_by_preference(sorted(convertible), prefs["input_format_order"])
+    format_order = [*DIRECT_FORMATS, *preferred]
+    books = []
+    for book_id in book_ids:
+        book = SelectedBook(book_id, f"Book ID {book_id}")
+        try:
+            book.title = db.field_for("title", book_id) or book.title
+            formats = db.formats(book_id)
+            book.fmt = next((fmt for fmt in format_order if fmt in formats), "")
+            if not book.fmt:
+                book.problem = (
+                    f"Calibre cannot convert {', '.join(formats)} to EPUB."
+                    if formats else "No book file in Calibre."
+                )
+        except Exception as exc:
+            book.problem = str(exc)
+        books.append(book)
+    return books
+
+
+def upload_book(server_url, api_token, source, metadata):
+    """Upload one file and return its reader code, if supplied by the server."""
+    boundary = uuid4().hex
+    filename = os.path.basename(source.name).replace('"', '_').replace("\r", "_").replace("\n", "_")
+    mime_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    fields = [
+        f"--{boundary}",
+        'Content-Disposition: form-data; name="metadata"',
+        "",
+        json.dumps(metadata),
+        f"--{boundary}",
+        f'Content-Disposition: form-data; name="book_file"; filename="{filename}"',
+        f"Content-Type: {mime_type}",
+        "",
+        "",
+    ]
+    body = b"\r\n".join(field.encode() for field in fields) + source.read()
+    body += f"\r\n--{boundary}--\r\n".encode()
+    url = server_url.rstrip("/") + "/calibre/upload/"
+    request = Request(url, data=body, headers={
+        "Content-Type": f"multipart/form-data; boundary={boundary}",
+        "Authorization": f"Bearer {api_token}",
+    })
+    context = None
+    if urlsplit(url).scheme == "https" and urlsplit(url).hostname in {"localhost", "127.0.0.1"}:
+        # Local development servers may use a self-signed certificate.
+        context = ssl.create_default_context()
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+    try:
+        with urlopen(request, timeout=30, context=context) as response:
+            result = json.load(response)
+    except HTTPError as exc:
+        with exc:
+            try:
+                detail = json.load(exc).get("error") or exc.reason
+            except (ValueError, AttributeError):
+                detail = exc.reason
+        if exc.code in (404, 405):
+            detail = f"{detail}. Check the server URL in the Send to Lexiflux plugin settings."
+        raise ValueError(f"HTTP {exc.code}: {detail}") from exc
+    if result.get("status") != "success":
+        raise ValueError(result.get("error") or "Lexiflux did not confirm the import.")
+    return result.get("book_code")
+
+
 class UploadThread(QThread):
-    """Background thread for uploading books."""
+    progress_update = pyqtSignal(str, int)
 
-    progress_update = pyqtSignal(str, int, int)  # message, current, total
-    upload_complete = pyqtSignal(bool, str)  # success, message
-
-    def __init__(self, book_ids, gui, server_url, api_token):
+    def __init__(self, db, books, convert, server_url, api_token):
         super().__init__()
-        self.book_ids = book_ids
-        self.gui = gui
+        self.db = db
+        self.books = books
+        self.convert = convert
         self.server_url = server_url
         self.api_token = api_token
-        self._stop_requested = False
-
-    def stop(self):
-        """Request thread to stop."""
-        self._stop_requested = True
+        self.cancelled = Event()
+        self.sent = {}
+        self.errors = []
 
     def run(self):
-        """Upload books in background."""
-        db = self.gui.current_db.new_api
-        success_count = 0
-        failed_books = []
-        total_books = len(self.book_ids)
-
-        for i, book_id in enumerate(self.book_ids):
-            if self._stop_requested:
+        for index, book in enumerate(self.books):
+            if self.cancelled.is_set():
                 break
-
             try:
-                metadata = db.get_metadata(book_id)
-                formats = db.formats(book_id)
-
-                if not formats:
-                    failed_books.append((metadata.title, "No formats available"))
-                    continue
-
-                # Try formats in order of preference
-                book_format = None
-                for fmt in ["EPUB", "HTML", "TXT"]:
-                    if fmt in formats:
-                        book_format = fmt
-                        break
-
-                if not book_format:
-                    book_format = list(formats)[0]
-
-                # Get book file path
-                book_path = db.format_abspath(book_id, book_format)
-                if not book_path or not os.path.exists(book_path):
-                    failed_books.append((metadata.title, "File not found"))
-                    continue
-
-                title = metadata.title or "Unknown"
-                self.progress_update.emit(
-                    f"Uploading: {title} ({book_format})",
-                    i + 1,
-                    total_books,
-                )
-
-                # Prepare metadata
-                metadata_dict = {
-                    "title": metadata.title,
-                    "authors": list(metadata.authors or []),
-                    "language": str(metadata.language) if metadata.language else "en",
-                    "series": metadata.series,
-                    "series_index": metadata.series_index,
-                    "tags": list(metadata.tags or []),
-                    "publisher": metadata.publisher,
-                    "published": str(metadata.pubdate) if metadata.pubdate else None,
-                    "identifier": metadata.isbn or None,
-                }
-
-                # Upload book
-                success, error_msg = self.upload_single_book(
-                    book_path,
-                    metadata_dict,
-                    book_format.lower(),
-                )
-
-                if success:
-                    success_count += 1
+                if book.problem:
+                    raise ValueError(book.problem)
+                if book.needs_conversion and not self.convert:
+                    raise ValueError("EPUB conversion skipped.")
+                if book.needs_conversion:
+                    self.progress_update.emit(f"Converting {book.title} to EPUB…", index)
+                    with TemporaryDirectory() as directory:
+                        source = os.path.join(directory, "source." + book.fmt.lower())
+                        self.db.copy_format_to(book.book_id, book.fmt, source)
+                        path = os.path.join(directory, "book.epub")
+                        fork_job(
+                            "calibre.gui2.convert.gui_conversion", "gui_convert",
+                            args=(source, path, []), abort=self.cancelled, no_output=True,
+                        )
+                        if self.cancelled.is_set():
+                            break
+                        with open(path, "rb") as epub:
+                            self.send(book, epub, index)
                 else:
-                    failed_books.append((metadata.title, error_msg))
+                    source = self.db.format(book.book_id, book.fmt, as_file=True)
+                    if source is None:
+                        raise ValueError(f"The {book.fmt} file is missing from the library.")
+                    with source:
+                        self.send(book, source, index)
+            except WorkerError as exc:
+                trace = (exc.orig_tb or str(exc)).strip().splitlines()
+                self.errors.append(f"{book.title} — EPUB conversion failed: {trace[-1]}")
+            except Exception as exc:
+                self.errors.append(f"{book.title} — {exc}")
+            self.progress_update.emit("", index + 1)
 
-            except Exception as e:
-                failed_books.append((f"Book ID {book_id}", str(e)))
-
-        # Prepare final message
-        if self._stop_requested:
-            message = f"Upload cancelled. Uploaded {success_count} of {total_books} books"
-        elif failed_books:
-            message = f"Uploaded {success_count} of {total_books} books.\n"
-            message += f"Failed: {', '.join(book[0] for book in failed_books[:3])}"
-            if len(failed_books) > 3:
-                message += f" and {len(failed_books) - 3} more"
-        else:
-            message = f"Successfully uploaded all {total_books} books"
-
-        self.upload_complete.emit(success_count == total_books, message)
-
-    def upload_single_book(self, book_path, metadata, book_format):
-        """Upload a single book to server."""
-        try:
-            import mimetypes
-            import ssl
-
-            url = self.server_url.rstrip("/") + "/calibre/upload/"
-
-            # Read file
-            with open(book_path, "rb") as f:
-                book_data = f.read()
-
-            # Create multipart form data
-            boundary = "----FormBoundary1234567890"
-            filename = os.path.basename(book_path)
-
-            # Build form data parts
-            parts = []
-
-            # Add metadata field
-            parts.append(f"--{boundary}")
-            parts.append('Content-Disposition: form-data; name="metadata"')
-            parts.append("")
-            parts.append(json.dumps(metadata))
-
-            # Add file field
-            parts.append(f"--{boundary}")
-            parts.append(f'Content-Disposition: form-data; name="book_file"; filename="{filename}"')
-
-            # Determine content type
-            content_type = mimetypes.guess_type(book_path)[0] or "application/octet-stream"
-            parts.append(f"Content-Type: {content_type}")
-            parts.append("")
-
-            # Join text parts
-            text_data = "\r\n".join(parts) + "\r\n"
-
-            # Combine with binary data
-            body = text_data.encode("utf-8") + book_data + f"\r\n--{boundary}--\r\n".encode()
-
-            # Create request
-            headers = {
-                "Content-Type": f"multipart/form-data; boundary={boundary}",
-                "Content-Length": str(len(body)),
-            }
-
-            if self.api_token:
-                headers["Authorization"] = f"Bearer {self.api_token}"
-
-            req = Request(url, data=body, headers=headers)
-            
-            # Handle SSL verification for localhost/development
-            if url.startswith("https://") and ("localhost" in url or "127.0.0.1" in url):
-                ssl_context = ssl.create_default_context()
-                ssl_context.check_hostname = False
-                ssl_context.verify_mode = ssl.CERT_NONE
-                response = urlopen(req, timeout=30, context=ssl_context)
-            else:
-                response = urlopen(req, timeout=30)
-
-            if response.status == 200:
-                return True, None
-            return False, f"Server returned status {response.status}"
-
-        except HTTPError as e:
-            return False, f"HTTP Error {e.code}: {e.reason}"
-        except Exception as e:
-            return False, str(e)
+    def send(self, book, source, index):
+        metadata = self.db.get_metadata(book.book_id)
+        fields = {
+            "title": metadata.title,
+            "authors": list(metadata.authors or []),
+            "language": str(metadata.language) if metadata.language else "en",
+            "series": metadata.series,
+            "series_index": metadata.series_index,
+            "tags": list(metadata.tags or []),
+            "publisher": metadata.publisher,
+            "published": str(metadata.pubdate) if metadata.pubdate else None,
+            "identifier": metadata.isbn or None,
+        }
+        if not self.cancelled.is_set():
+            self.progress_update.emit(f"Sending {book.title}…", index)
+            self.sent[book.book_id] = upload_book(self.server_url, self.api_token, source, fields)
 
 
 class UploadDialog(QDialog):
-    """Dialog for uploading books with progress feedback."""
-
     def __init__(self, parent, book_ids, server_url, api_token):
         super().__init__(parent)
+        self.db = parent.current_db.new_api
         self.book_ids = book_ids
-        self.server_url = server_url
+        self.server_url = server_url.rstrip("/")
         self.api_token = api_token
+        self.sent = {}
         self.upload_thread = None
-        self.setup_ui()
-
-    def setup_ui(self):
-        """Initialize dialog UI."""
-        self.setWindowTitle("Upload Books to Lexiflux")
-        self.setModal(True)
-        self.resize(500, 200)
-
-        layout = QVBoxLayout()
-        self.setLayout(layout)
-
-        # Status label
-        self.status_label = QLabel(f"Ready to upload {len(self.book_ids)} book(s)")
+        self.setWindowTitle("Send to Lexiflux")
+        self.resize(500, 160)
+        layout = QVBoxLayout(self)
+        self.status_label = QLabel()
+        self.status_label.setTextFormat(Qt.PlainText)
         layout.addWidget(self.status_label)
-
-        # Progress bar
         self.progress_bar = QProgressBar()
-        self.progress_bar.setTextVisible(True)
+        self.progress_bar.setRange(0, len(book_ids))
         layout.addWidget(self.progress_bar)
+        self.details = QPlainTextEdit()
+        self.details.setReadOnly(True)
+        self.details.hide()
+        layout.addWidget(self.details)
 
-        # Buttons
-        button_layout = QHBoxLayout()
-
-        self.upload_button = QPushButton("Start Upload")
-        self.upload_button.clicked.connect(self.start_upload)
-        button_layout.addWidget(self.upload_button)
-
+        buttons = QHBoxLayout()
+        self.open_button = QPushButton("Open in Lexiflux")
+        self.open_button.clicked.connect(self.open_reader)
+        self.open_button.hide()
+        buttons.addWidget(self.open_button)
+        self.retry_button = QPushButton("Retry remaining")
+        self.retry_button.clicked.connect(self.start_upload)
+        self.retry_button.hide()
+        buttons.addWidget(self.retry_button)
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.clicked.connect(self.cancel_upload)
-        self.cancel_button.setEnabled(False)
-        button_layout.addWidget(self.cancel_button)
-
+        buttons.addWidget(self.cancel_button)
         self.close_button = QPushButton("Close")
-        self.close_button.clicked.connect(self.close)
-        button_layout.addWidget(self.close_button)
-
-        layout.addLayout(button_layout)
+        self.close_button.clicked.connect(self.accept)
+        buttons.addWidget(self.close_button)
+        layout.addLayout(buttons)
 
     def start_upload(self):
-        """Start the upload process."""
-        self.upload_button.setEnabled(False)
+        pending = [book_id for book_id in self.book_ids if book_id not in self.sent]
+        books = selected_formats(self.db, pending)
+        to_convert = [book for book in books if book.needs_conversion]
+        convert = False
+        if to_convert:
+            convert = question_dialog(
+                self if self.isVisible() else self.parent(),
+                "Convert to EPUB?",
+                f"Send temporary EPUB copies of {len(to_convert)} selected "
+                f"{'book' if len(to_convert) == 1 else 'books'}?",
+                det_msg="\n".join(f"{book.title} ({book.fmt})" for book in to_convert),
+                yes_text="Convert and send", no_text="Skip conversion",
+            )
+        self.retry_button.hide()
+        self.close_button.hide()
+        self.details.hide()
+        self.cancel_button.show()
         self.cancel_button.setEnabled(True)
-        self.close_button.setEnabled(False)
-
-        self.upload_thread = UploadThread(
-            self.book_ids,
-            self.parent(),
-            self.server_url,
-            self.api_token,
-        )
+        self.status_label.setText("Sending books…")
+        self.progress_bar.setRange(0, len(books))
+        self.progress_bar.setValue(0)
+        self.progress_bar.show()
+        self.upload_thread = UploadThread(self.db, books, convert, self.server_url, self.api_token)
         self.upload_thread.progress_update.connect(self.update_progress)
-        self.upload_thread.upload_complete.connect(self.upload_finished)
+        self.upload_thread.finished.connect(self.upload_finished)
         self.upload_thread.start()
 
+    def update_progress(self, message, index):
+        if message and not self.upload_thread.cancelled.is_set():
+            self.status_label.setText(message)
+        self.progress_bar.setValue(index)
+
     def cancel_upload(self):
-        """Cancel the upload process."""
-        if self.upload_thread and self.upload_thread.isRunning():
-            self.upload_thread.stop()
-            self.cancel_button.setEnabled(False)
-            self.status_label.setText("Cancelling...")
-
-    def update_progress(self, message, current, total):
-        """Update progress display."""
-        self.status_label.setText(message)
-        self.progress_bar.setMaximum(total)
-        self.progress_bar.setValue(current)
-        self.progress_bar.setFormat(f"{current}/{total} ({current * 100 // total}%)")
-
-    def upload_finished(self, success, message):
-        """Handle upload completion."""
-        self.status_label.setText(message)
+        self.upload_thread.cancelled.set()
         self.cancel_button.setEnabled(False)
-        self.close_button.setEnabled(True)
+        self.status_label.setText("Cancelling…")
 
-        if success:
-            self.upload_button.setText("Upload Complete")
-            self.progress_bar.setFormat("Complete")
+    def upload_finished(self):
+        worker = self.upload_thread
+        self.upload_thread = None
+        self.sent.update(worker.sent)
+        total = len(self.book_ids)
+        summary = f"Sent {len(self.sent)} of {total}."
+        if worker.cancelled.is_set() and len(self.sent) < total:
+            summary = f"Cancelled. {summary}"
+        self.status_label.setText(summary)
+        self.progress_bar.hide()
+        self.cancel_button.hide()
+        self.close_button.show()
+        self.retry_button.setVisible(len(self.sent) < total)
+        self.open_button.setVisible(total == 1 and bool(self.sent.get(self.book_ids[0])))
+        if worker.errors:
+            self.details.setPlainText("\n".join(worker.errors))
+            self.details.show()
+
+    def open_reader(self):
+        query = urlencode({"book-code": self.sent[self.book_ids[0]]})
+        open_url(QUrl(f"{self.server_url}/reader?{query}"))
+
+    def reject(self):
+        # Escape and the window close button must keep a running worker alive.
+        if self.upload_thread is not None:
+            self.cancel_upload()
         else:
-            self.upload_button.setText("Retry")
-            self.upload_button.setEnabled(True)
-
-    def closeEvent(self, event):
-        """Handle dialog close event."""
-        if self.upload_thread and self.upload_thread.isRunning():
-            event.ignore()
-            error_dialog(
-                self,
-                "Upload in Progress",
-                "Please wait for the upload to complete or cancel it first.",
-                show=True,
-            )
+            super().reject()
 
 
 class InterfacePlugin(InterfaceAction):
@@ -314,8 +303,6 @@ class InterfacePlugin(InterfaceAction):
     # Plugin behavior
     dont_add_to = frozenset()  # Show in all menus
     action_type = "current"  # Act on selected books
-    action_add_menu = True  # Add to menus
-    action_menu_clone_qaction = True  # Show in context menu
 
     def genesis(self):
         """Initialize plugin when loaded."""
@@ -355,13 +342,10 @@ class InterfacePlugin(InterfaceAction):
     def load_settings(self):
         """Load plugin settings."""
         from calibre_plugins.lexiflux import LexifluxPlugin
-        
-        prefs = JSONConfig("plugins/lexiflux")
-        # Use plugin's default preferences
-        prefs.defaults.update(LexifluxPlugin.default_prefs)
 
-        self.server_url = prefs["server_url"]
-        self.api_token = prefs["api_token"]
+        settings = LexifluxPlugin.connection_settings()
+        self.server_url = settings["server_url"]
+        self.api_token = settings["api_token"]
 
     def apply_settings(self):
         """Apply new settings."""
@@ -394,4 +378,5 @@ class InterfacePlugin(InterfaceAction):
 
         # Show upload dialog
         dialog = UploadDialog(self.gui, book_ids, self.server_url, self.api_token)
+        dialog.start_upload()
         dialog.exec_()
