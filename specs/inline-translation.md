@@ -273,6 +273,8 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
   the reader presses another word's button, even while a request is still out; the server's
   recording goes on, so a later press of that word is fast. A tap on a button that is already
   waiting does not start a second wait.
+- For a missing voice, a server error or a network error the spinner stops, the icon
+  comes back, nothing plays and no message shows; the next press tries again.
 - In the popup the last pressed button is the one that plays; one sound plays at a time. A
   repeat press replays the recording already fetched, without a new request.
 - **Known limit:** a press queued behind an Anki recording also waits while that recording is

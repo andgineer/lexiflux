@@ -1023,6 +1023,115 @@ describe('translate.ts tests', () => {
       expect(played).toEqual(['blob:recording-1', 'blob:recording-2']);
     });
 
+    test('a play interrupted by a quick next press is not logged as an error', async () => {
+      answer({ article: 'Translated text', pronounce: true }, { status: 200, body: 'RIFF' });
+      jest.spyOn(window.HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+        return this.getAttribute('src')
+          ? Promise.reject(new DOMException('The play() request was interrupted', 'AbortError'))
+          : Promise.resolve();
+      });
+      const logged = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      const button = await popup();
+
+      button!.click();
+      await flush();
+
+      expect(logged.mock.calls.filter(call => call[0] === 'Error playing pronunciation:')).toEqual([]);
+    });
+
+    test('a play that fails for another reason is logged', async () => {
+      answer({ article: 'Translated text', pronounce: true }, { status: 200, body: 'RIFF' });
+      const failure = new DOMException('Unsupported source', 'NotSupportedError');
+      jest.spyOn(window.HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+        return this.getAttribute('src') ? Promise.reject(failure) : Promise.resolve();
+      });
+      const logged = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      const button = await popup();
+
+      button!.click();
+      await flush();
+
+      expect(logged).toHaveBeenCalledWith('Error playing pronunciation:', failure);
+    });
+
+    test('of three words waiting for recordings only the one pressed last spins and keeps asking', async () => {
+      pronunciationsInTurn(stillRecording);
+      await popup();
+      await popup();
+      await popup();
+      const [a, b, c] = Array.from(document.querySelectorAll<HTMLButtonElement>('.pronounce-button'));
+      jest.useFakeTimers();
+
+      a.click();
+      await tick();
+      b.click();
+      await tick();
+      c.click();
+      await tick();
+      expect(pronounceCalls()).toHaveLength(3);
+      expect([spinning(a), spinning(b), spinning(c)]).toEqual([false, false, true]);
+
+      await tick(1000);
+      await tick();
+      expect(pronounceCalls()).toHaveLength(4);
+      expect([spinning(a), spinning(b), spinning(c)]).toEqual([false, false, true]);
+    });
+
+    test('a recording whose body arrives after another word was pressed is not played', async () => {
+      answer({ article: 'Translated text', pronounce: true }, { status: 200, body: 'RIFF' });
+      const realBlob = Response.prototype.blob;
+      let releaseFirstBody: (() => void) | null = null;
+      jest.spyOn(Response.prototype, 'blob').mockImplementationOnce(function (this: Response) {
+        return new Promise(resolve => { releaseFirstBody = () => resolve(realBlob.call(this)); });
+      });
+      await popup();
+      await popup();
+      const [first, second] = Array.from(document.querySelectorAll<HTMLButtonElement>('.pronounce-button'));
+
+      first.click();
+      await flush();
+      expect(releaseFirstBody).not.toBeNull();
+      second.click();
+      await flush();
+      releaseFirstBody!();
+      await flush();
+
+      expect(played).toEqual(['blob:recording-1']);
+      expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+      expect(second.dataset.audioUrl).toBe('blob:recording-1');
+      expect(first.dataset.audioUrl).toBeUndefined();
+    });
+
+    test('a press unlocks the player within the tap, before any recording is fetched', async () => {
+      heldRecordings();
+      const button = await popup();
+
+      button!.click();
+
+      expect(players).toHaveLength(1);
+      expect(players[0].getAttribute('src')).toBeNull();
+      expect(played).toEqual([]);
+    });
+
+    test('closing a popup that is not playing frees its recording at once while another one plays', async () => {
+      answer({ article: 'Translated text', pronounce: true }, { status: 200, body: 'RIFF' });
+      jest.spyOn(window.HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false);
+      const translateModule = require('../../lexiflux/viewport/translate');
+      await popup();
+      await popup();
+      const [first, second] = Array.from(document.querySelectorAll<HTMLButtonElement>('.pronounce-button'));
+      first.click();
+      await flush();
+      second.click();
+      await flush();
+      expect(played).toEqual(['blob:recording-1', 'blob:recording-2']);
+
+      translateModule.hideTranslation(first.closest('.translation-span'));
+
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:recording-1');
+      expect(URL.revokeObjectURL).not.toHaveBeenCalledWith('blob:recording-2');
+    });
+
     test('in a Wiktionary popup the play button sits beside the looked-up word', async () => {
       const article = '<div class="wiktionary"><div class="wiktionary-entries">'
         + '<div class="wiktionary-entry"><span class="wiktionary-word fw-bold">spring</span> '

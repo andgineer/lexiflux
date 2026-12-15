@@ -525,7 +525,12 @@ function playPronunciation(url: string): void {
   audio.src = url;
   revokePendingUrl();
   audio.currentTime = 0;
-  audio.play().catch(error => console.error('Error playing pronunciation:', error));
+  audio.play().catch(error => {
+    // A quick next press interrupts the starting play(), which the browser rejects with AbortError.
+    if (error?.name !== 'AbortError') {
+      console.error('Error playing pronunciation:', error);
+    }
+  });
 }
 
 function revokePendingUrl(): void {
