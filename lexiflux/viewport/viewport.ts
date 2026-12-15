@@ -1,5 +1,5 @@
 import { log, getElement, closeModal } from './utils';
-import { clearLexicalPanel } from './translate';
+import { clearLexicalPanel, releasePronunciations } from './translate';
 import { spanManager } from './TranslationSpanManager';
 
 export class Viewport {
@@ -144,6 +144,7 @@ export class Viewport {
                     if (!bookElement) {
                         throw new Error('words-container element not found');
                     }
+                    releasePronunciations(bookElement);
                     bookElement.innerHTML = data.html;
 
                     this.bookCode = data.data.bookCode;

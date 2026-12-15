@@ -210,6 +210,27 @@ describe('viewport.js tests', () => {
         clearLexicalPanelSpy.mockRestore();
       });
 
+      test('a page render frees the recording of a popup it drops', async () => {
+        loadPageSpy.mockRestore();
+        const originalRevoke = URL.revokeObjectURL;
+        (URL as any).revokeObjectURL = jest.fn();
+        const popup = document.createElement('span');
+        popup.className = 'translation-span';
+        popup.innerHTML = '<div class="translation-text">Translated<button class="pronounce-button" data-audio-url="blob:recording-1"></button></div>';
+        viewport.getWordsContainer()!.appendChild(popup);
+        fetchMock.mockResponseOnce(JSON.stringify({
+          html: '<span id="word-0" class="word">test0</span><span id="word-1" class="word">test1</span>',
+          data: { bookCode: 'test-book', pageNumber: 3 }
+        }));
+
+        try {
+          await viewport.loadPage(3, 0);
+          expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:recording-1');
+        } finally {
+          (URL as any).revokeObjectURL = originalRevoke;
+        }
+      });
+
       test('jump function should call loadPage with correct parameters', async () => {
         // Mock the fetch response
         fetchMock.mockResponseOnce(JSON.stringify({

@@ -109,13 +109,14 @@ def test_wiktionary_popup_shows_its_senses_and_the_history_takes_the_llm_sense(
 @allure.epic("Vocabulary")
 @allure.feature("History translation")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 def test_google_popup_history_takes_the_llm_sense(pool, client, user, book):
     pool["pool"] = FakePool("пружина")
 
     with patch.object(GoogleTranslator, "translate", return_value="весна\n*noun:* весна"):
         data = _lookup(client, user, book, SOFA, translator="Google").json()
 
-    assert data == {"article": "весна\n*noun:* весна"}
+    assert data == {"article": "весна\n*noun:* весна", "pronounce": True}
     assert _entry(user) == ("пружина", True)
 
 
@@ -322,11 +323,13 @@ def test_an_llm_translation_into_another_language_is_replaced(
 @allure.epic("Vocabulary")
 @allure.feature("History translation")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 def test_llm_translation_popup_saves_its_own_answer_as_llm(pool, held, client, user, book):
     pool["pool"] = FakePool("пружина", "весна")
 
     assert _lookup(client, user, book, SOFA, translator="LLMTranslation").json() == {
-        "article": "пружина"
+        "article": "пружина",
+        "pronounce": True,
     }
     assert _entry(user) == ("пружина", True)
 

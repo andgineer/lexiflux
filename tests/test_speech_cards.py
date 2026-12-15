@@ -17,7 +17,7 @@ from django.db import OperationalError
 
 from lexiflux.anki import loop, registry
 from lexiflux.anki.store import NOTE_TYPE_NAME, WordKey, media_name
-from lexiflux.speech import paths, worker
+from lexiflux.speech import paths, recording_cache, worker
 from lexiflux.speech.piper_speech import PiperSpeech
 from lexiflux.speech.qwen_model import REVISION, QwenModel
 from lexiflux.speech.qwen_speech import QwenSpeech
@@ -601,6 +601,59 @@ def test_a_failed_hand_off_never_stops_the_worker_and_the_next_pass_records_it(
     drain()
 
     assert carries(account.notes(first), account.recording(first)) == [True, True, True]
+
+
+def test_a_cached_recording_reaches_the_cards_without_synthesis(account, voices):
+    recording_cache.write("en", "window", QWEN_AUDIO)
+    key = account.add("window")
+    drain()
+
+    filename = account.recording(key)
+    assert carries(account.notes(key), filename) == [True, True, True]
+    assert account.media(filename) == QWEN_AUDIO
+    assert voices.calls == []
+
+
+def test_a_recording_is_cached_once_made(account, voices):
+    voices.qwen = FakeVoice("Qwen", voices.calls, QWEN_AUDIO)
+    account.add("table")
+    drain()
+
+    assert recording_cache.read("en", "table") == QWEN_AUDIO
+
+
+def test_a_lost_hand_off_costs_no_second_synthesis(account, voices):
+    gate = threading.Event()
+    voices.piper.speak_gate = gate
+    try:
+        key = account.add("Hand")
+        deadline = time.monotonic() + 10
+        while ("Piper", "Hand") not in voices.calls and time.monotonic() < deadline:
+            time.sleep(0.01)
+        account.run(registry.release_store(ACCOUNT))
+    finally:
+        gate.set()
+    drain()
+    assert account.recording(key) == ""
+
+    voices.piper.speak_gate = None
+    account.open()
+    settle(account)
+
+    assert syntheses(voices) == [("Piper", "Hand")]
+    assert carries(account.notes(key), account.recording(key)) == [True, True, True]
+
+
+def test_an_unwritable_cache_still_records(account, voices):
+    recording_cache.recordings_dir().parent.mkdir(parents=True, exist_ok=True)
+    recording_cache.recordings_dir().write_bytes(b"not a folder")
+    key = account.add("Hand")
+    drain()
+
+    filename = account.recording(key)
+    assert carries(account.notes(key), filename) == [True, True, True]
+    assert account.media(filename) == PIPER_AUDIO
+    assert recording_cache.read("en", "Hand") is None
 
 
 # Provisioning through the worker: phrase-gym's provisioner with fake sources.

@@ -103,8 +103,18 @@ this is accepted for a reader's own server (see Risks).
   A voice is downloaded the first time a word of its language is recorded. Languages without a
   pinned voice get cards without audio.
 - Cards never wait for speech: they are written at once, and one speech worker records words
-  one at a time and adds each recording to the word's notes when it is ready. The recording
-  is made once per word and kept when the translation changes. A failed recording leaves the
+  one at a time and adds each recording to the word's notes when it is ready. Recording starts
+  at lookup, when the word has no recording yet and its language has a voice, without waiting
+  for the collection to open or the notes to be written. The recording is made once per word
+  and kept when the translation changes.
+- Recordings come from a throwaway recording cache shared with the popup's play button
+  (`inline-translation.md`, Pronunciation): one recording per language and looked-up text,
+  shared by all users, so a word heard in the popup is not synthesized again for its cards, and
+  a recording whose hand-off to the collection was lost costs no second synthesis. Losing the
+  cache loses nothing on cards: they keep their own copy in the collection, and anything
+  missing is recorded again. The popup's play presses go ahead of the cards' backlog; a press
+  queued behind a card recording also waits while that recording is saved into the collection,
+  which waits for an AnkiWeb sync or a card write in progress. A failed recording leaves the
   cards silent until a later pass records the word again; a word whose notes the reader deleted
   is not recorded.
 - On a platform phrase-gym's pinned speech packages do not cover (an Intel Mac, macOS before

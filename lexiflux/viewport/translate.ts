@@ -10,6 +10,7 @@ interface TranslationResponse {
   html?: boolean;
   url?: string | null;
   window?: boolean | null;
+  pronounce?: boolean;
 }
 
 let currentSelection: {
@@ -23,6 +24,15 @@ let currentSelection: {
 let dictionaryWindows: { [key: string]: Window | null } = {};
 
 let panelStreams: { [articleId: string]: AbortController } = {};
+
+let pronunciationAudio: HTMLAudioElement | null = null;
+let pronunciationWait: { button: HTMLButtonElement; controller: AbortController } | null = null;
+let pendingRevokeUrl: string | null = null;
+
+const PLAY_ICON = '<span class="bi bi-volume-up" aria-hidden="true"></span>';
+const PLAY_SPINNER = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
+// A recording that fails at once still answers 503, so the retries must not hammer the server.
+const PRONOUNCE_RETRY_MS = 1000;
 
 // Trimmed: `keep-line-breaks` panels render the surrounding newlines as blank lines.
 const CUT_OFF_NOTICE = `
@@ -95,7 +105,7 @@ function handleInTextTranslation(selectedRange: Range, wordIds: number[]): void 
   makeRequest(params)
     .then(result => {
       if (result) {
-        updateTranslationSpan(result.data, translationSpan);
+        updateTranslationSpan(result.data, translationSpan, params);
         // Update span manager
         spanManager.addSpan(firstWordId, lastWordId);
       } else {
@@ -379,7 +389,7 @@ function createTranslationSpanWithSpinner(range: Range): HTMLSpanElement {
   return translationSpan;
 }
 
-function updateTranslationSpan(data: TranslationResponse, translationSpan: HTMLSpanElement): void {
+function updateTranslationSpan(data: TranslationResponse, translationSpan: HTMLSpanElement, params: URLSearchParams): void {
   // Remove the spinner
   const spinner = translationSpan.querySelector('.spinner-border');
   if (spinner) {
@@ -395,6 +405,15 @@ function updateTranslationSpan(data: TranslationResponse, translationSpan: HTMLS
     translationTextDiv.innerHTML = data.error || data.html
       ? data.article
       : markdownEmphasis(escapeHtml(data.article.trim())).replace(/\n/g, '<br>');
+    if (data.pronounce) {
+      const button = createPlayButton(params);
+      const word = translationTextDiv.querySelector('.wiktionary-word');
+      if (word) {
+        word.after(' ', button);
+      } else {
+        translationTextDiv.appendChild(button);
+      }
+    }
 
     // Adjust width and wrapping
     adjustTranslationWidth(translationSpan, translationTextDiv, originalTextDiv);
@@ -403,6 +422,136 @@ function updateTranslationSpan(data: TranslationResponse, translationSpan: HTMLS
   }
 
   ensureVisible(translationSpan);
+}
+
+function createPlayButton(params: URLSearchParams): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-link p-0 ms-1 pronounce-button';
+  button.setAttribute('aria-label', 'Play pronunciation');
+  button.innerHTML = PLAY_ICON;
+
+  // The reader's mouseup handler (main.ts) hides the popup and translates the selection.
+  button.addEventListener('mouseup', event => event.stopPropagation());
+  button.addEventListener('click', async event => {
+    event.stopPropagation();
+    unlockPronunciationAudio();
+    // A tap on the waiting button keeps its wait, which plays on arrival as the latest press.
+    if (pronunciationWait?.button === button) {
+      return;
+    }
+    stopPronunciationWait();
+    const cachedUrl = button.dataset.audioUrl;
+    if (cachedUrl) {
+      playPronunciation(cachedUrl);
+      return;
+    }
+    const wait = { button, controller: new AbortController() };
+    const { signal } = wait.controller;
+    pronunciationWait = wait;
+    button.innerHTML = PLAY_SPINNER;
+    try {
+      const url = `/pronounce?${params.toString()}`;
+      let response = await fetch(url, { signal });
+      while (response.status === 503) {
+        await pauseUnlessAborted(PRONOUNCE_RETRY_MS, signal);
+        // The server keeps recording an abandoned word, so its next press is fast.
+        response = await fetch(url, { signal });
+      }
+      if (response.ok) {
+        const blob = await response.blob();
+        if (signal.aborted || !button.isConnected) {
+          return;
+        }
+        const audioUrl = URL.createObjectURL(blob);
+        button.dataset.audioUrl = audioUrl;
+        playPronunciation(audioUrl);
+      }
+    } catch (error) {
+      if (!signal.aborted) {
+        console.error('Error fetching pronunciation:', error);
+      }
+    } finally {
+      if (pronunciationWait === wait) {
+        pronunciationWait = null;
+        button.innerHTML = PLAY_ICON;
+      }
+    }
+  });
+  return button;
+}
+
+function stopPronunciationWait(): void {
+  if (pronunciationWait) {
+    pronunciationWait.controller.abort();
+    pronunciationWait.button.innerHTML = PLAY_ICON;
+    pronunciationWait = null;
+  }
+}
+
+function pauseUnlessAborted(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort);
+  });
+}
+
+function pronunciationPlayer(): HTMLAudioElement {
+  if (!pronunciationAudio) {
+    pronunciationAudio = new Audio();
+    pronunciationAudio.addEventListener('ended', revokePendingUrl);
+  }
+  return pronunciationAudio;
+}
+
+// iOS Safari only lets a later play() (after the fetch) through if the element played within the tap.
+function unlockPronunciationAudio(): void {
+  const audio = pronunciationPlayer();
+  if (!audio.getAttribute('src')) {
+    audio.play().catch(() => undefined);
+  }
+}
+
+function playPronunciation(url: string): void {
+  const audio = pronunciationPlayer();
+  audio.pause();
+  audio.src = url;
+  revokePendingUrl();
+  audio.currentTime = 0;
+  audio.play().catch(error => console.error('Error playing pronunciation:', error));
+}
+
+function revokePendingUrl(): void {
+  if (pendingRevokeUrl) {
+    URL.revokeObjectURL(pendingRevokeUrl);
+    pendingRevokeUrl = null;
+  }
+}
+
+export function releasePronunciations(translationSpan: HTMLElement): void {
+  translationSpan.querySelectorAll<HTMLButtonElement>('.pronounce-button').forEach(button => {
+    if (pronunciationWait?.button === button) {
+      stopPronunciationWait();
+    }
+    const url = button.dataset.audioUrl;
+    if (!url) {
+      return;
+    }
+    delete button.dataset.audioUrl;
+    const audio = pronunciationAudio;
+    if (audio && audio.src === url && !audio.paused && !audio.ended) {
+      pendingRevokeUrl = url;
+    } else {
+      URL.revokeObjectURL(url);
+    }
+  });
 }
 
 function adjustTranslationWidth(translationSpan: HTMLSpanElement, translationTextDiv: HTMLElement, originalTextDiv: HTMLElement): void {
@@ -434,6 +583,7 @@ function adjustTranslationWidth(translationSpan: HTMLSpanElement, translationTex
 function hideTranslation(translationSpan: HTMLElement): void {
   const spanId = parseInt(translationSpan.id.replace('translation-word-', ''), 10);
   spanManager.removeSpan(spanId);
+  releasePronunciations(translationSpan);
 
   const parent = translationSpan.parentNode;
   if (parent) {

@@ -17,6 +17,7 @@ from django.template.loader import render_to_string
 from pydantic import Field
 
 from lexiflux.anki import instant
+from lexiflux.anki.store import nfc
 from lexiflux.api import ViewGetParamsModel, get_params
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
@@ -46,6 +47,7 @@ from lexiflux.language.translation import (
 from lexiflux.language.wiktionary import serbian_latin
 from lexiflux.language_preferences_default import LINGEA_LANGUAGES
 from lexiflux.models import Book, BookPage, CustomUser, LanguagePreferences, TranslationHistory
+from lexiflux.speech import worker
 
 logger = logging.getLogger(__name__)
 
@@ -239,7 +241,7 @@ def article_request(  # noqa: PLR0913
 def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
     if params.lexical_article != "0":
         return JsonResponse(
-            {"error": "Sidebar articles are served by /translate/stream"},
+            {"error": "Sidebar articles are served by /translate/stream", "pronounce": False},
             status=400,
         )
     user = get_custom_user(request)
@@ -258,7 +260,7 @@ def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
     logger.info(f"Selected text: {term_text}")
 
     if term_text.strip() == "":
-        return JsonResponse({"error": "Selected text is empty"}, status=400)
+        return JsonResponse({"error": "Selected text is empty", "pronounce": False}, status=400)
 
     result = get_lexical_article(
         language_preferences.inline_translation_type,
@@ -269,9 +271,10 @@ def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
         user,
     )
     if result.get("error"):
-        return JsonResponse(result)
+        return JsonResponse({**result, "pronounce": False})
 
     result["article"] = result["article"].split("<hr>")[0]
+    result["pronounce"] = worker.has_voice(book.language_id)
     translator = _inline_translator(language_preferences)
     history_context = get_context_for_translation_history(book_page, term_word_ids)
     history = _remember(
@@ -302,6 +305,28 @@ def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
             ),
         )
     return JsonResponse(result)
+
+
+@smart_login_required
+@get_params(TranslateGetParams)
+def pronounce(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
+    user = get_custom_user(request)
+    book = Book.get_if_can_be_read(user, code=params.book_code)
+    book_page = BookPage.objects.get(book=book, number=params.book_page_number)
+
+    assert params.word_ids is not None
+    term = nfc(term_context(book_page, [int(_id) for _id in params.word_ids.split(".")]).word)
+    if term.strip() == "":
+        return JsonResponse({"error": "Selected text is empty"}, status=400)
+    if not worker.has_voice(book.language_id):
+        return JsonResponse({"error": "No pronunciation for this language"}, status=404)
+
+    audio = worker.WORKER.speak_now(book.language_id, term, worker.PLAY_WAIT_SECONDS)
+    if audio is None:
+        return HttpResponse(status=503)
+    response = HttpResponse(audio, content_type="audio/wav")
+    response["Cache-Control"] = "private, max-age=86400"
+    return response
 
 
 def _to_anki(

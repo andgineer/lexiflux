@@ -246,6 +246,43 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
   minute) and were answered when asked again a minute later, as the next lookup of the word
   would.
 
+## Pronunciation
+
+- The popup has a play button that speaks the looked-up word or phrase, as it was selected in
+  the text, with the voice its Anki cards use (`anki.md`, Pronunciation). The button appears
+  only for a book language with a pinned voice, on a platform speech covers; other languages and
+  platforms get no button, and a failed lookup shows none. In a Wiktionary popup the button sits
+  beside the word; otherwise it follows the translation.
+- Every recording, for the popup or for Anki, is made by the one speech worker and kept in a
+  throwaway recording cache, one recording per language and looked-up text, shared by all
+  users: the voice does not depend on the reader. A word is synthesized once whether it was
+  first heard in the popup or first written to cards.
+- A press goes ahead of the Anki backlog: it waits only for the recording already in
+  progress (and presses made after it), not for the words queued behind it. A press while that same word is being recorded
+  waits for that recording instead of making a second one. With Instant Anki on and AnkiWeb
+  connected, recording starts at lookup, so a press usually finds the word recorded or in progress.
+- **Measured** (2026-12-15, Apple silicon Mac, warm): Piper 0.95–1.17 s for a French word or a
+  three-word phrase; Qwen English 4.45–6.05 s. A press on a recorded word answers at once.
+- A press whose recording is not ready keeps the button's spinner until the recording is
+  ready, then plays it. The first English press on a fresh install waits for the Qwen download
+  (3.1 GB) this way. The server answers each request
+  within a minute and the popup asks again, with a one-second pause between requests so that a
+  recording that fails at once does not flood the server; each request tries a failed recording
+  again.
+- The wait ends, and its spinner stops at once, when its popup closes (also by a page turn) or
+  the reader presses another word's button, even while a request is still out; the server's
+  recording goes on, so a later press of that word is fast. A tap on a button that is already
+  waiting does not start a second wait.
+- In the popup the last pressed button is the one that plays; one sound plays at a time. A
+  repeat press replays the recording already fetched, without a new request.
+- **Known limit:** a press queued behind an Anki recording also waits while that recording is
+  saved into the Anki collection, and the save waits for an AnkiWeb sync or a card write in
+  progress. A slow or hung AnkiWeb sync delays the sound, with the spinner showing, until the
+  sync ends, even when the word is already recorded. Accepted: the popup and Anki share one worker so that a
+  word is never synthesized twice, and a hung sync is rare.
+- In multi-user mode any reader can make the server synthesize any text of a book
+  they can read; one worker, one recording at a time, bounds the cost.
+
 ## Language Preferences
 
 - The editor offers exactly the three translators. A choice outside them, or a translator

@@ -8,6 +8,7 @@ from django.db import transaction
 from lexiflux.anki import accounts, loop, registry
 from lexiflux.anki.store import WordKey, nfc
 from lexiflux.models import AnkiWebAccount, AnkiWord, LanguagePreferences, TranslationHistory
+from lexiflux.speech import worker
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +70,8 @@ def remember(
             else:
                 word.notes_behind = True
             word.save(update_fields=["fields", "user", "deck", "notes_behind"])
+    if word.recording == "" and worker.has_voice(key.language):
+        worker.WORKER.queue(login.account, key)
     return login.account, key
 
 

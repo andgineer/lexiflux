@@ -421,6 +421,14 @@ def server_keys(tmp_path, monkeypatch):
 
 
 @pytest.fixture
+def speech_platform(monkeypatch):
+    """A host where phrase-gym's speech runs, whatever machine the tests are on."""
+    from lexiflux.speech import worker  # noqa: PLC0415
+
+    monkeypatch.setattr(worker, "supported_platform", lambda: True)
+
+
+@pytest.fixture
 def single_user(monkeypatch):
     """Single-user mode, the only one where the server's own keys serve the reader."""
     from lexiflux.lexiflux_settings import settings as lexiflux_settings  # noqa: PLC0415

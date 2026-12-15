@@ -570,6 +570,27 @@ async def test_the_crash_recovery_search_finds_notes_that_carry_a_recording(fold
         await store.close()
 
 
+async def test_a_recording_before_the_notes_is_written_with_them(folder):
+    store, persistence, _ = await opened(folder)
+    try:
+        row = pending_row("Haus")
+        persistence.save_row(row)
+
+        filename = await store.add_recording(row.key, b"audio")
+
+        assert filename
+        assert persistence.row(row.key).note_ids is None
+        assert persistence.row(row.key).recording == filename
+        assert store.collection.note_count() == 0
+
+        await store.write_word(row.key)
+
+        first = store.collection.get_note(persistence.row(row.key).note_ids[0])
+        assert first["Front"].endswith(f"[sound:{filename}]")
+    finally:
+        await store.close()
+
+
 @pytest.mark.parametrize(
     "term",
     ['say "hi"', "a\\b", "re:a.b", "nc:x", "x_y", "a*b", "a(b)c", "-neg", "Über", "a:b"],

@@ -1,3 +1,4 @@
+import threading
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -21,8 +22,11 @@ from lexiflux.models import (
     LanguagePreferences,
     TranslationHistory,
 )
+from lexiflux.speech import worker
+from lexiflux.speech.speech_routing import SpeechRouter
 from lexiflux.views import lexical_views
 from tests.anki_fakes import FakeSyncBackend
+from tests.speech_fakes import FakeVoice
 
 pytestmark = [
     pytest.mark.django_db(transaction=True),
@@ -463,6 +467,64 @@ def test_the_popup_never_waits_for_the_write(client, connected, book, fake):
     for work in held:
         work()
     assert len(word("springs").note_ids) == 3
+
+
+@pytest.fixture
+def voice(monkeypatch) -> FakeVoice:
+    piper = FakeVoice("Piper", [], speak_gate=threading.Event())
+    monkeypatch.setattr(worker, "router_factory", lambda: SpeechRouter(piper, None))
+    return piper
+
+
+def drain() -> None:
+    assert worker.WORKER.drain(30), "the speech worker did not finish"
+
+
+def test_lookup_queues_the_recording_before_the_cards(client, connected, book, fake, voice):
+    held = []
+    with patch.object(lexical_views, "in_background", side_effect=held.append):
+        lookup(client, connected, book, SOFA)
+
+    assert (ACCOUNT, "en", "springs") in worker.WORKER._keys
+    assert registry.state(ACCOUNT)[0] is None
+    voice.speak_gate.set()
+    drain()
+    for work in held:
+        work()
+    drain()
+
+    front = next(front for front, _, _ in notes() if front.startswith("springs"))
+    assert front.endswith(f"[sound:{word('springs').recording}]")
+    assert [call for call in voice.calls if call[0] == "Piper"] == [("Piper", "springs")]
+
+
+def test_lookup_of_a_recorded_word_queues_nothing(client, connected, book, fake, voice):
+    AnkiWord.objects.create(
+        account=AnkiWebAccount.objects.get(username=ACCOUNT),
+        language_id="en",
+        term="springs",
+        fields=[["a", "b"], ["c", "d"], ["e", "f"]],
+        deck="Lexiflux - English",
+        recording="springs.wav",
+    )
+    with patch.object(lexical_views, "in_background"):
+        lookup(client, connected, book, SOFA)
+
+    assert worker.WORKER._keys == set()
+
+
+def test_lookup_with_anki_off_queues_nothing(client, connected, book, fake, voice):
+    preferences = LanguagePreferences.get_or_create_language_preferences(
+        user=connected,
+        language=book.language,
+    )
+    preferences.anki_instant = False
+    preferences.save()
+    with patch.object(lexical_views, "in_background"):
+        lookup(client, connected, book, SOFA)
+
+    assert worker.WORKER._keys == set()
+    assert voice.calls == []
 
 
 def test_the_anki_page_switches_a_language_off_and_renames_its_deck(client, connected, book):

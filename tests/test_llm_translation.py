@@ -234,13 +234,14 @@ def other_translators():
 @allure.epic("Translators")
 @allure.feature("LLM translation")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 def test_popup_shows_the_translation_and_remembers_it(pool, client, user, book):
     pool["pool"] = FakePool("страница")
 
     response = _popup(client, user, book)
 
     assert response.status_code == 200
-    assert response.json() == {"article": "страница"}
+    assert response.json() == {"article": "страница", "pronounce": True}
     assert TranslationHistory.objects.get(user=user, term="page").translation == "страница"
     prompt = pool["pool"].calls[0][0]
     assert prompt.endswith("Text: Content of ⟦page⟧ 1")
@@ -251,13 +252,17 @@ def test_popup_shows_the_translation_and_remembers_it(pool, client, user, book):
 @allure.epic("Translators")
 @allure.feature("LLM translation")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 def test_popup_prompt_keeps_the_line_break_after_a_heading(pool, client, user, book):
     pool["pool"] = FakePool("большой")
     page = book.pages.get(number=1)
     page.content = "<h2>The Pool of Tears</h2><p>Large tears ran down her face.</p>"
     page.save()
 
-    assert _popup(client, user, book, word_id="4").json() == {"article": "большой"}
+    assert _popup(client, user, book, word_id="4").json() == {
+        "article": "большой",
+        "pronounce": True,
+    }
 
     prompt = pool["pool"].calls[0][0]
     assert prompt.endswith("Text: The Pool of Tears\n⟦Large⟧ tears ran down her face.")
@@ -266,13 +271,14 @@ def test_popup_prompt_keeps_the_line_break_after_a_heading(pool, client, user, b
 @allure.epic("Translators")
 @allure.feature("LLM translation")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 def test_popup_translation_is_cached(pool, client, user, book):
     pool["pool"] = FakePool("страница")
     _popup(client, user, book)
 
     response = _popup(client, user, book)
 
-    assert response.json() == {"article": "страница"}
+    assert response.json() == {"article": "страница", "pronounce": True}
     assert len(pool["pool"].calls) == 1
     assert TranslationHistory.objects.get(user=user, term="page").lookup_count == 2
 
@@ -280,6 +286,7 @@ def test_popup_translation_is_cached(pool, client, user, book):
 @allure.epic("Translators")
 @allure.feature("LLM translation")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 def test_popup_stalled_pool_is_an_alert_after_three_seconds(
     pool, other_translators, client, user, book
 ):
@@ -298,7 +305,7 @@ def test_popup_stalled_pool_is_an_alert_after_three_seconds(
     assert data["kind"] == ArticleError.BUSY
     assert "The AI models are busy right now" in data["article"]
     assert not TranslationHistory.objects.filter(user=user).exists()
-    assert _popup(client, user, book).json() == {"article": "страница"}
+    assert _popup(client, user, book).json() == {"article": "страница", "pronounce": True}
 
 
 @allure.epic("Translators")

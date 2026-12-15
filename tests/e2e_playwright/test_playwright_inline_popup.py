@@ -6,16 +6,20 @@ from unittest.mock import patch
 
 import httpx
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import Locator, Request, expect
 
 from lexiflux.language import wiktionary
 from lexiflux.language.llm import INLINE_TRANSLATION_SECONDS
 from lexiflux.language.translation import AVAILABLE_TRANSLATORS, GoogleTranslator, get_translator
 from lexiflux.language.wiktionary import LICENSE_URL
 from lexiflux.models import Book, BookPage, Language, LanguagePreferences, TranslationHistory
+from lexiflux.speech import worker
+from lexiflux.speech.speech_routing import SpeechRouter
+from lexiflux.speech.voice_provisioning import PINNED_VOICES
 from tests.e2e_playwright.fakes import FakePool
 from tests.e2e_playwright.pages import ReaderPage
 from tests.kaikki import Kaikki
+from tests.speech_fakes import FakeVoice
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -233,3 +237,80 @@ def test_popup_shows_google_alternatives(
     assert request.url.params["client"] == "dict-chrome-ex"
     assert request.url.params.get_list("dt") == ["t", "bd"]
     assert (request.url.params["sl"], request.url.params["tl"]) == ("en", "ru")
+
+
+@pytest.fixture
+def voices(monkeypatch) -> list[tuple[str, str]]:
+    calls: list[tuple[str, str]] = []
+    piper = FakeVoice("Piper", calls)
+    monkeypatch.setattr(worker, "router_factory", lambda: SpeechRouter(piper, None))
+    monkeypatch.setattr(worker, "supported_platform", lambda: True)
+    return calls
+
+
+def _play_button(reader: ReaderPage) -> Locator:
+    return reader.inline_translation().get_by_role("button", name="Play pronunciation")
+
+
+def test_popup_plays_the_pronunciation(
+    logged_in_page, server_url, book, russian_reader, fake_pool, voices
+):
+    logged_in_page.add_init_script(
+        "window.plays = 0; const play = HTMLMediaElement.prototype.play;"
+        "HTMLMediaElement.prototype.play = function () {"
+        " const p = play.call(this);"
+        " if (this.getAttribute('src')) { p.then(() => { window.plays += 1; }, () => {}); }"
+        " return p; };"
+    )
+    reader = _open(logged_in_page, server_url, book)
+    reader.click_word("springs")
+    expect(reader.inline_translation()).to_have_text("пружина")
+    pronounced: list[Request] = []
+    logged_in_page.on("request", lambda r: pronounced.append(r) if "/pronounce?" in r.url else None)
+
+    with logged_in_page.expect_response(lambda r: "/pronounce?" in r.url) as answer:
+        _play_button(reader).click()
+    logged_in_page.wait_for_function("window.plays === 1")
+    _play_button(reader).click()
+    logged_in_page.wait_for_function("window.plays === 2")
+
+    assert answer.value.status == 200
+    assert answer.value.headers["content-type"] == "audio/wav"
+    assert len(pronounced) == 1
+    expect(reader.inline_translation()).to_have_text("пружина")
+    expect(_play_button(reader).locator(".bi-volume-up")).to_be_visible()
+    assert [call for call in voices if not call[0].endswith("setup")] == [("Piper", "springs")]
+
+
+def test_popup_has_no_play_button_for_a_language_without_a_voice(
+    logged_in_page, server_url, book, russian_reader, fake_pool, voices
+):
+    book.language = Language.objects.get(google_code="am")
+    assert book.language.google_code not in PINNED_VOICES
+    book.save()
+    reader = _open(logged_in_page, server_url, book)
+
+    reader.click_word("springs")
+
+    expect(reader.inline_translation()).to_have_text("пружина")
+    expect(_play_button(reader)).to_have_count(0)
+
+
+def test_wiktionary_popup_has_the_play_button_beside_the_word(
+    logged_in_page, server_url, book, russian_reader, kaikki, fake_pool, voices
+):
+    _use(russian_reader, "Wiktionary")
+    reader = _open(logged_in_page, server_url, book)
+
+    reader.click_word("springs")
+
+    popup = reader.inline_translation()
+    word = popup.locator(".wiktionary-word").first
+    expect(word).to_have_text("spring")
+    button = _play_button(reader)
+    expect(button).to_have_count(1)
+    word_box, button_box = word.bounding_box(), button.bounding_box()
+    assert word_box and button_box
+    assert button_box["x"] > word_box["x"] + word_box["width"]
+    assert button_box["y"] < word_box["y"] + word_box["height"]
+    assert word_box["y"] < button_box["y"] + button_box["height"]

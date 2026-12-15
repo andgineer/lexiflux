@@ -53,8 +53,9 @@ only the cards AnkiWeb never had.
 ## Pronunciation
 
 Words in 55 languages, Serbian, Ukrainian, Russian, German and French among them, are spoken on
-their cards. Cards appear at once; the recording is
-added a little later.
+their cards. Cards appear at once; the recording starts as soon as you look the word up and is
+added a little later. The same recording plays from the button in the translation popup (see
+[Inline translation](aimodels.md#inline-translation)), so a word is recorded only once.
 
 - **English** uses the Qwen3-TTS voice Aiden when Lexiflux runs on an Apple silicon Mac with
   macOS 14 or later. It downloads 3.1 GB once and needs about 4 MB/s: on a slower connection the

@@ -45,6 +45,7 @@ urlpatterns = [
     path("location", lexiflux.views.reader_views.location, name="location"),
     path("search/", lexiflux.views.search_view.search, name="search"),
     path("translate", lexiflux.views.lexical_views.translate, name="translate"),
+    path("pronounce", lexiflux.views.lexical_views.pronounce, name="pronounce"),
     path(
         "translate/stream",
         lexiflux.views.lexical_views.translate_stream,

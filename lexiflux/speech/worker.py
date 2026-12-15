@@ -3,14 +3,15 @@
 import asyncio
 import logging
 import platform
-import queue
 import sys
 import threading
 import time
+from collections import deque
 from collections.abc import Callable
 
 from lexiflux.anki import loop, registry
 from lexiflux.anki.store import WordKey
+from lexiflux.speech import recording_cache
 from lexiflux.speech.qwen_runtime import MIN_MACOS_MAJOR
 from lexiflux.speech.speech_routing import EXPECTED_FAILURES, SpeechRouter, configured_speech
 from lexiflux.speech.voice_provisioning import PINNED_VOICES
@@ -18,6 +19,7 @@ from lexiflux.speech.voice_provisioning import PINNED_VOICES
 logger = logging.getLogger(__name__)
 
 HAND_OFF_TIMEOUT_SECONDS = 600.0
+PLAY_WAIT_SECONDS = 60.0
 
 Job = tuple[str, str, str]
 
@@ -67,20 +69,45 @@ async def _hand_off(account: str, key: WordKey, audio: bytes) -> None:
 
 class SpeechWorker:
     def __init__(self) -> None:
-        self._jobs: queue.Queue[Job] = queue.Queue()
+        self._jobs: deque[Job] = deque()
         self._keys: set[Job] = set()
         self._idle = threading.Condition()
         self._thread: threading.Thread | None = None
 
     def queue(self, account: str, key: WordKey) -> None:
         """Queue a word's recording unless the same word is already queued or running."""
-        if not has_voice(key.language):
+        self._add((account, key.language, key.term), first=False)
+
+    def queue_first(self, job: Job) -> None:
+        self._add(job, first=True)
+
+    def speak_now(self, language: str, term: str, timeout: float) -> bytes | None:
+        """None if not ready in time."""
+        audio = recording_cache.read(language, term)
+        if audio is not None:
+            return audio
+        job = ("", language, term)
+        self.queue_first(job)
+        deadline = time.monotonic() + timeout
+        with self._idle:
+            while job in self._keys:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                self._idle.wait(remaining)
+        return recording_cache.read(language, term)
+
+    def _add(self, job: Job, *, first: bool) -> None:
+        if not has_voice(job[1]):
             return
-        job = (account, key.language, key.term)
         with self._idle:
             if job in self._keys:
                 return
             self._keys.add(job)
+            if first:
+                self._jobs.appendleft(job)
+            else:
+                self._jobs.append(job)
             if self._thread is None or not self._thread.is_alive():
                 self._thread = threading.Thread(
                     target=self._run,
@@ -88,7 +115,7 @@ class SpeechWorker:
                     daemon=True,
                 )
                 self._thread.start()
-        self._jobs.put(job)
+            self._idle.notify_all()
 
     def drain(self, timeout: float) -> bool:
         """Wait until no job is queued or running; False on timeout."""
@@ -104,16 +131,15 @@ class SpeechWorker:
     def clear(self) -> None:
         with self._idle:
             self._keys.clear()
-            while True:
-                try:
-                    self._jobs.get_nowait()
-                except queue.Empty:
-                    break
+            self._jobs.clear()
             self._idle.notify_all()
 
     def _run(self) -> None:
         while True:
-            job = self._jobs.get()
+            with self._idle:
+                while not self._jobs:
+                    self._idle.wait()
+                job = self._jobs.popleft()
             try:
                 self._process(job)
             except EXPECTED_FAILURES as exc:
@@ -128,8 +154,12 @@ class SpeechWorker:
 
     def _process(self, job: Job) -> None:
         account, language, term = job
-        audio = asyncio.run(record(router_factory(), language, term))
-        loop.run(_hand_off(account, WordKey(language, term), audio), HAND_OFF_TIMEOUT_SECONDS)
+        audio = recording_cache.read(language, term)
+        if audio is None:
+            audio = asyncio.run(record(router_factory(), language, term))
+            recording_cache.write(language, term, audio)
+        if account:
+            loop.run(_hand_off(account, WordKey(language, term), audio), HAND_OFF_TIMEOUT_SECONDS)
 
 
 WORKER = SpeechWorker()

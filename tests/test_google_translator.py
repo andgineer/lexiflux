@@ -351,6 +351,7 @@ def _dictionary_popup(client, user, book, endpoint):
 @allure.epic("Translators")
 @allure.feature("Google")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 def test_google_popup_shows_alternatives_and_the_history_holds_the_translation_while_the_llm_fails(
     client, user, book
 ):
@@ -363,6 +364,7 @@ def test_google_popup_shows_alternatives_and_the_history_holds_the_translation_w
         "article": "весна\n"
         "*noun:* весна, пружина, рессора, источник, родник, ключ, упругость, прыжок\n"
         "*verb:* возникать, пружинить",
+        "pronounce": True,
     }
     entry = TranslationHistory.objects.get(user=user)
     assert (entry.translation, entry.translation_from_llm) == ("весна", False)

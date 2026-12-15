@@ -19,6 +19,7 @@ from tests.conftest import USER_PASSWORD
 @allure.epic("Pages endpoints")
 @allure.feature("Reader")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 @patch("lexiflux.views.lexical_views.get_translator")
 def test_translate_view_success(mock_get_translator, client, user, book):
     client.force_login(user)
@@ -42,7 +43,7 @@ def test_translate_view_success(mock_get_translator, client, user, book):
     )
 
     assert response.status_code == 200
-    assert response.json() == {"article": "Hola"}
+    assert response.json() == {"article": "Hola", "pronounce": True}
     mock_get_translator.assert_called_once_with(
         "LLMTranslation",
         book.language.name,
@@ -186,6 +187,7 @@ def test_translate_keeps_the_whole_error_alert_despite_its_hr(client, user, book
 @allure.epic("Pages endpoints")
 @allure.feature("Reader")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 @patch("lexiflux.views.lexical_views.generate_article", return_value="AI answer<hr>more")
 def test_translate_inline_ai_goes_through_generate_article(mock_generate, client, user, book):
     client.force_login(user)
@@ -207,7 +209,7 @@ def test_translate_inline_ai_goes_through_generate_article(mock_generate, client
     )
 
     assert response.status_code == 200
-    assert response.json() == {"article": "AI answer"}
+    assert response.json() == {"article": "AI answer", "pronounce": True}
     req = mock_generate.call_args.args[0]
     assert req.article_type == "Translate"
     assert (req.model, req.effort, req.tier) == ("gpt-mini", "low", None)
@@ -253,6 +255,7 @@ READERS = [("owner", 200), ("other-private", 403), ("other-public", 200)]
 @allure.epic("Pages endpoints")
 @allure.feature("Reader")
 @pytest.mark.django_db
+@pytest.mark.usefixtures("speech_platform")
 @pytest.mark.parametrize("reader, status", READERS)
 @patch("lexiflux.views.lexical_views.get_translator")
 def test_translate_checks_the_book_can_be_read(
@@ -276,7 +279,7 @@ def test_translate_checks_the_book_can_be_read(
         assert "ECHO" not in response.content.decode()
         mock_get_translator.return_value.translate.assert_not_called()
     else:
-        assert response.json() == {"article": "ECHO:Content of page 1"}
+        assert response.json() == {"article": "ECHO:Content of page 1", "pronounce": True}
 
 
 @allure.epic("Pages endpoints")
@@ -687,7 +690,11 @@ def test_translate_ai_error_saves_no_history(client, user, book):
     with patch("lexiflux.views.lexical_views.generate_article", side_effect=_no_keys_error()):
         response = _get_inline(client, book)
 
-    assert response.json() == {"article": "<div>Set GROQ_API_KEY</div>", "error": True}
+    assert response.json() == {
+        "article": "<div>Set GROQ_API_KEY</div>",
+        "error": True,
+        "pronounce": False,
+    }
     assert not TranslationHistory.objects.filter(user=user).exists()
 
 
