@@ -257,6 +257,10 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
   throwaway recording cache, one recording per language and looked-up text, shared by all
   users: the voice does not depend on the reader. A word is synthesized once whether it was
   first heard in the popup or first written to cards.
+- The cache is a plain folder of recordings with no size limit: a recording is 19–47 KB, about
+  35 MB per 1,000 words. Deleting it at any time is safe; anything missing is recorded again.
+  A word first recorded while Qwen was failing keeps its Piper recording until the cache is
+  deleted; its cards keep that recording either way.
 - A press goes ahead of the Anki backlog: it waits only for the recording already in
   progress (and presses made after it), not for the words queued behind it. A press while that same word is being recorded
   waits for that recording instead of making a second one. With Instant Anki on and AnkiWeb

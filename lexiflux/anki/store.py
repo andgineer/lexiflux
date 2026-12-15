@@ -1,7 +1,6 @@
 """Headless Anki collection storage and safe, debounced AnkiWeb synchronization.
 
-Ported from echo-words' `anki.py`; the changes for lexiflux are listed in
-`specs/plans/20261209-instant-anki.md`, "What is ported as is, what changes".
+Ported from echo-words' `anki.py`; lexiflux's rules for it are in `specs/anki.md`.
 """
 
 import asyncio
