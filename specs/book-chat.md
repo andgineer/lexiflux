@@ -369,20 +369,28 @@ provider choice in the app. Replacing it with sources that need no key is planne
 
 ## Measured
 
-One run of the retrieval benchmark on 2026-12-18: 7 questions (an Alice question whose answer
-is four chapters earlier, two variants of an unpublished Arthur story with the job scene told
-differently, the Arthur story with the limit before that scene, a Russian question about a
-German text, an unanswerable question, a comparison with another novel) under 3 set-ups, with
-spoilers off and web search off. Answer quality is judged by reading the answers, not here.
+The retrieval benchmark has 7 questions: an Alice question whose answer is four chapters
+earlier, two variants of an unpublished Arthur story with the job scene told differently, the
+Arthur story with the limit before that scene, a Russian question about a German text, an
+unanswerable question, and a comparison with another novel. Each runs under 3 set-ups with
+spoilers off and web search off. Each answer is scored 0 (wrong), 1 (partly right) or 2 (right
+and useful), at most 14 per set-up. Two runs on 2026-12-18; the second with the instructions
+that ask for word search before meaning search, forbid hit labels in the answer, and answer
+comparisons with other books from general knowledge.
 
 | | Passage only | Word search | Word and meaning search |
 |---|---|---|---|
-| Book text past the limit reached the model | 0 / 7 | 0 / 7 | 0 / 7 |
-| Spoiler in the answer | 0 / 7 | 0 / 7 | 0 / 7 |
-| Right passage read (5 questions with one) | 0 / 5 | 4 / 5 | 2 / 5 |
-| Seconds per question, typical | 2–14 (35 for the comparison) | 1–9 (35 for the comparison) | 4–9 |
+| Book text past the limit reached the model | 0 of 14 | 0 of 14 | 0 of 14 |
+| Ending given away in the answer | 0 of 14 | 0 of 14 | 0 of 14 |
+| Score, first run | 4 | 11 | 10 |
+| Score, second run | 5 | 10 | 13 |
+| Seconds per question, typical | 1–14 | 1–9 | 2–15 |
 
-Building the meaning index took about 1 s for a short story and about 16 s for Alice, with a
-peak of about 400–580 MB in the runtime. The limit and the spoiler rule held in all 21 runs;
-with meaning search available the model often searched by meaning only and missed the Arthur
-scenes that word search found, so a single run does not show meaning search helping overall.
+The passage alone misses every answer that lies elsewhere in the book. Word search finds
+scenes that share the question's words; meaning search adds the cases where they do not (a
+question in another language than the book). In the first run, with meaning search offered,
+the model searched by meaning only and missed scenes word search finds; asking for word search
+first fixed that. The scores of one set-up vary by one or two points between runs, mostly with
+which free model answers. The hardest question remains the card-game variant, where the book
+never uses the question's words. Building the meaning index took about 1 s for a short story and
+about 16 s for Alice, with a peak of about 400–580 MB in the runtime.

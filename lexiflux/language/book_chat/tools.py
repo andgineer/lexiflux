@@ -428,8 +428,9 @@ READ_PASSAGE = Tool(
 SEARCH_BOOK = Tool(
     name="search_book",
     description=(
-        "Find passages by meaning, in any language: suits questions whose exact words in the"
-        " book are unknown. Returns the closest passages with their IDs, page, chapter and text;"
+        "Find passages by meaning, in any language: for when find_text with the question's"
+        " names and words finds nothing, or the question is in another language. Returns the"
+        " closest passages with their IDs, page, chapter and text;"
         " they may be unrelated."
     ),
     parameters={

@@ -21,8 +21,9 @@ SPOILERS_OFF = (
     " event, explain what is known so far, and do not say whether a later reveal exists."
 )
 MEANING_SEARCH = (
-    "- search_book finds passages by meaning, in any language: use it when you do not know the"
-    " exact words the book uses. Its hits have IDs too, for read_passage.\n"
+    "- search_book finds passages by meaning, in any language. Try find_text first with the"
+    " names and words of the question; use search_book when find_text finds nothing useful or"
+    " the question is not in the book's language. Its hits have IDs too, for read_passage.\n"
 )
 WEB_SEARCH = (
     "- web_search searches the web once per question, with a query of at most 100 characters."

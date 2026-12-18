@@ -1096,7 +1096,7 @@ class TestTool:
         ]
         system = after["messages"][0]["content"]
         assert "search_book finds passages by meaning, in any language" in system
-        assert "do not know the exact words" in system
+        assert "Try find_text first" in system
 
     def test_questions_during_a_build_are_answered_with_the_other_tools(
         self, client, arthur_book, asking
