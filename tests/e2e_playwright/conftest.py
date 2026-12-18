@@ -9,9 +9,11 @@ from django.conf import settings
 from django.test import Client
 from playwright.sync_api import Page
 
-from lexiflux.models import LanguagePreferences
-from tests.e2e_playwright.fakes import FakeArticleStream
+from lexiflux.language.book_chat.meaning import index
+from lexiflux.models import Book, BookPage, Language, LanguagePreferences
+from tests.e2e_playwright.fakes import FakeArticleStream, FakeBookChatPool, FakeFollowUpPool
 from tests.e2e_playwright.pages import ReaderPage
+from tests.meaning_fakes import HashingEmbedder
 
 # Playwright's sync API keeps an event loop in the main thread, which trips Django's
 # async-safety check on every ORM call the tests make.
@@ -41,6 +43,22 @@ def fake_stream() -> Iterator[FakeArticleStream]:
     with patch("lexiflux.views.lexical_views.stream_article", side_effect=fake):
         yield fake
         # A gate left closed would hold the single-threaded live server for the next test.
+        fake.release_all()
+
+
+@pytest.fixture
+def fake_follow_up_pool() -> Iterator[FakeFollowUpPool]:
+    fake = FakeFollowUpPool()
+    with patch("lexiflux.language.follow_up.llms_for", return_value=fake):
+        yield fake
+        fake.release_all()
+
+
+@pytest.fixture
+def fake_book_chat_pool() -> Iterator[FakeBookChatPool]:
+    fake = FakeBookChatPool()
+    with patch("lexiflux.language.book_chat.chat.llms_for", return_value=fake):
+        yield fake
         fake.release_all()
 
 
@@ -90,3 +108,46 @@ def reader(logged_in_page: Page, server_url: str, book) -> ReaderPage:
 @pytest.fixture
 def language_preferences(approved_user, book) -> LanguagePreferences:
     return LanguagePreferences.get_or_create_language_preferences(approved_user, book.language)
+
+
+LONG_PAGE_WORDS = 900
+WORDS_PER_PARAGRAPH = 30
+LONG_BOOK_PAGES = 3
+
+
+def long_page_text(page: int, special: dict[int, str] | None = None) -> str:
+    words = [(special or {}).get(index, f"p{page}w{index}") for index in range(LONG_PAGE_WORDS)]
+    paragraphs = [
+        " ".join(words[start : start + WORDS_PER_PARAGRAPH])
+        for start in range(0, LONG_PAGE_WORDS, WORDS_PER_PARAGRAPH)
+    ]
+    return "".join(f"<p>{paragraph}</p>" for paragraph in paragraphs)
+
+
+@pytest.fixture
+def long_book(db_init, approved_user, author) -> Book:
+    """Pages longer than the screen, then a page without words."""
+    book = Book.objects.create(
+        title="The Long Book",
+        author=author,
+        language=Language.objects.get(name="English"),
+        code="long-book-code",
+        owner=approved_user,
+    )
+    for number in range(1, LONG_BOOK_PAGES + 1):
+        special = {100: "lighthouse"} if number == 1 else None
+        BookPage.objects.create(book=book, number=number, content=long_page_text(number, special))
+    BookPage.objects.create(book=book, number=LONG_BOOK_PAGES + 1, content="<p>   </p>")
+    return book
+
+
+@pytest.fixture
+def meaning_embedder(monkeypatch) -> Iterator[HashingEmbedder]:
+    """Builds run on the builder's own thread; the fake embedder holds them at its gates."""
+    embedder = HashingEmbedder()
+    builder = index.IndexBuilder()
+    monkeypatch.setattr(index, "BUILDER", builder)
+    monkeypatch.setattr(index, "embedder_factory", lambda: embedder)
+    yield embedder
+    embedder.release_all()
+    assert builder.drain(30), "a meaning-search build was still running after the test"

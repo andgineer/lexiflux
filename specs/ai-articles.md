@@ -87,7 +87,9 @@ Each AI article on a paid model has two knobs, with per-model defaults:
   of the paid models' providers. The list comes from llmbroker, and so does each key's hint: how
   to get the key, with its link, and the sign-up effort in plain words (such as "Free signup").
   llmbroker's other notes, such as its own rating of the provider, are not shown. lexiflux
-  writes no provider instructions of its own.
+  writes no provider instructions of its own. The one exception is book chat's web search key, which
+  llmbroker does not know: lexiflux lists it and writes its hint (rules in
+  [book-chat.md](book-chat.md)).
 - A user's key pays for that user's calls only. In single-user mode, for a key the user has not
   entered, a call spends the server's key: the environment first, then `.env` in the repository
   root; in Docker the container's environment variables. The server's keys are never shown.
@@ -167,6 +169,38 @@ rare and accepted. The previous lexiflux prompt scored 3.17/5 with 15 serious er
 
 - Panels whose prompts lay the answer out with line breaks keep them.
 - Markdown bold and italic in an answer are shown as bold and italic.
+
+## Follow-up questions
+
+Under every AI article that finished without an error stands a question field with a Send
+button, as in any chat; Site and Dictionary panels have none, and neither has an article that
+failed. Ported from echo-words' follow-up questions on word cards
+(`../echo-words/spec/functional-description.md`, measured in
+`../echo-words/spec/decision-llm-backend.md`).
+
+- A question is about anything in that panel, answered in the user language: the model is given
+  the selection, its sentence, the article's text as the reader sees it (markup removed, a table
+  read row by row) under the panel's own title, the questions already answered in that panel in
+  order, and the question. The page sends the article and the earlier turns with each question,
+  so nothing about the conversation is kept on the server.
+- The prompt is echo-words' minimal one: a tutor line, the material, the question, and two
+  instructions: answer in the user language, in plain text. No rules about ambiguous
+  references, scope or length; echo-words measured those and they bought nothing.
+- Only the free pool answers, whatever model wrote the article: explaining what is already on
+  screen is not worth a paid call. It races two models and waits up to 25 s, as the articles do.
+- The question shows at once and the reply streams in under it, both as plain text; the
+  exchanges stack above the field. One question is answered at a time per panel.
+- A reply cut off by a lost connection or the provider, a question sent with no connection, and
+  a pool that could not answer all leave the question in place, marked as such, with a Retry
+  beside it that fills that same place. A pool failure shows the same alert an article would
+  (busy, no keys), linking to the AI keys page. Only finished replies are given to the next
+  question.
+- A question longer than 1000 characters, or a panel and conversation that would make a prompt
+  over 32 000 characters, is refused with its limit before any model is asked; the refusal shows
+  under the field and the question goes back into it, ahead of anything typed there since.
+- The conversation belongs to the selection: a new selection or a page change ends every
+  panel's conversation and cancels a reply on its way. Replies are not cached, and asking
+  touches neither the article, its cache nor the translation history.
 
 ## Default articles
 

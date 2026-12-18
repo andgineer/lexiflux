@@ -52,4 +52,5 @@ nav:
   - quickstart.md
   - docker.md
   - aimodels.md
+  - bookchat.md
   - anki.md

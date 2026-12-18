@@ -111,6 +111,7 @@ beforeEach(() => {
     <div id="lexicalPanelContent">
       <div class="tab-pane active" id="lexical-article-1">
         <div id="lexical-content-1" class="lexical-content"></div>
+        <div id="lexical-chat-1" class="lexical-chat"></div>
         <iframe id="lexical-frame-1"></iframe>
       </div>
       <div class="tab-pane" id="lexical-article-2">
@@ -372,5 +373,39 @@ describe('inline popup', () => {
     const text = document.querySelector('.translation-text') as HTMLElement;
     expect(text.querySelector('.alert p')?.textContent).toBe('No key');
     expect(text.textContent).not.toContain('<div');
+  });
+});
+
+describe('follow-up questions in the sidebar', () => {
+  const chatField = () => document.querySelector('#lexical-chat-1 .follow-up-field');
+
+  test('a finished AI article gets a question field; a new selection takes it away', async () => {
+    const translate = loadTranslate();
+    selectWords(translate);
+    await flush();
+    streams[0].push(line({ event: 'delta', text: 'Article' }));
+    await flush();
+    expect(chatField()).toBeNull();
+
+    streams[0].push(line({ event: 'done' }));
+    streams[0].end();
+    await flush();
+    expect(chatField()).not.toBeNull();
+
+    selectWords(translate);
+    await flush();
+    expect(chatField()).toBeNull();
+  });
+
+  test('an article that failed gets no question field', async () => {
+    const translate = loadTranslate();
+    selectWords(translate);
+    await flush();
+    streams[0].push(line({ event: 'error', kind: 'busy', html: '<div class="alert">busy</div>' }));
+    streams[0].push(line({ event: 'done' }));
+    streams[0].end();
+    await flush();
+
+    expect(chatField()).toBeNull();
   });
 });

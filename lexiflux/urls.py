@@ -7,6 +7,7 @@ from django.urls import include, path
 
 import lexiflux.views.ai_keys_views
 import lexiflux.views.anki_views
+import lexiflux.views.book_chat_views
 import lexiflux.views.calibre_views
 import lexiflux.views.import_views
 import lexiflux.views.language_preferences_views
@@ -50,6 +51,18 @@ urlpatterns = [
         "translate/stream",
         lexiflux.views.lexical_views.translate_stream,
         name="translate_stream",
+    ),
+    path("translate/ask", lexiflux.views.lexical_views.ask_follow_up, name="ask_follow_up"),
+    path("book/ask", lexiflux.views.book_chat_views.ask_book_chat, name="ask_book_chat"),
+    path(
+        "book/meaning-search",
+        lexiflux.views.book_chat_views.meaning_search_status,
+        name="meaning_search_status",
+    ),
+    path(
+        "book/meaning-search/retry",
+        lexiflux.views.book_chat_views.retry_meaning_search,
+        name="retry_meaning_search",
     ),
     # lexical
     path(

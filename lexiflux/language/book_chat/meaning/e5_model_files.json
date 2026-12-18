@@ -1,0 +1,10 @@
+{
+  "onnx/model_quantized.onnx": {
+    "size": 118308185,
+    "sha256": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+  },
+  "sentencepiece.bpe.model": {
+    "size": 5069051,
+    "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+  }
+}

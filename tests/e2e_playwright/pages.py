@@ -9,8 +9,9 @@ class ReaderPage:
         self.page = page
         self.server_url = server_url
 
-    def open(self, book_code: str) -> "ReaderPage":
-        self.page.goto(f"{self.server_url}{reverse('reader')}?book-code={book_code}")
+    def open(self, book_code: str, page: int | None = None) -> "ReaderPage":
+        at_page = "" if page is None else f"&book-page-number={page}"
+        self.page.goto(f"{self.server_url}{reverse('reader')}?book-code={book_code}{at_page}")
         expect(self.page.locator("#words-container span.word").first).to_be_visible()
         return self
 

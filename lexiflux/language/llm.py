@@ -159,7 +159,7 @@ def clear_cache() -> None:
 
 
 @lru_cache(maxsize=32)
-def _template(article_type: str) -> str:
+def prompt_template(article_type: str) -> str:
     path = PROMPTS_DIR / f"{article_type}.txt"
     if not path.is_file():
         raise ValueError(f"No prompt for the article type `{article_type}`")
@@ -191,7 +191,7 @@ def build_prompt(req: ArticleRequest) -> str:
     # The pool takes one prompt string, so a custom AI article joins its two messages here.
     if req.article_type == CUSTOM_AI_TYPE:
         return f"{_fill(req.prompt or '', req)}\n\n{_custom_input(req)}"
-    return _fill(_template(req.article_type), req)
+    return _fill(prompt_template(req.article_type), req)
 
 
 def build_messages(req: ArticleRequest) -> list[dict[str, str]] | None:
@@ -288,7 +288,7 @@ def generate_article(req: ArticleRequest) -> str:
 
 def inline_translation_prompt(req: InlineTranslationRequest) -> str:
     return _substitute(
-        _template(INLINE_TRANSLATION),
+        prompt_template(INLINE_TRANSLATION),
         text_language=req.text_language,
         user_language=req.user_language,
         passage=req.passage,

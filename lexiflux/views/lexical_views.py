@@ -1,6 +1,7 @@
 """Views for the translation and lexical sidebar."""
 
 import html
+import itertools
 import json
 import logging
 import threading
@@ -14,13 +15,21 @@ from django.conf import settings
 from django.db import connection
 from django.http import HttpRequest, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.template.loader import render_to_string
-from pydantic import Field
+from django.views.decorators.http import require_POST
+from pydantic import BaseModel, Field, ValidationError
 
 from lexiflux.anki import instant
 from lexiflux.anki.store import nfc
 from lexiflux.api import ViewGetParamsModel, get_params
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
+from lexiflux.language.follow_up import (
+    Exchange,
+    FollowUpRefusedError,
+    follow_up_prompt,
+    follow_up_request,
+    stream_follow_up,
+)
 from lexiflux.language.llm import (
     POOL_UNAVAILABLE_ERRORS,
     ArticleError,
@@ -53,6 +62,10 @@ logger = logging.getLogger(__name__)
 
 HISTORY_CONTEXT_WORDS = 10
 NDJSON_CONTENT_TYPE = "application/x-ndjson"
+# Transport guards only, well above the limits the reader is told about.
+MAX_ARTICLE_INPUT = 100_000
+MAX_QUESTION_INPUT = 10_000
+MAX_EXCHANGES_INPUT = 200
 
 
 class TranslateGetParams(ViewGetParamsModel):
@@ -535,6 +548,28 @@ def translate_stream(request: HttpRequest, params: TranslateGetParams) -> HttpRe
         language_preferences,
         user,
     )
+    return ndjson_response(events)
+
+
+class FollowUpExchangeBody(BaseModel):
+    question: str = Field(max_length=MAX_QUESTION_INPUT)
+    answer: str = Field(max_length=MAX_ARTICLE_INPUT)
+
+
+class FollowUpBody(BaseModel):
+    book_code: str = Field(min_length=1)
+    book_page_number: int = Field(ge=1)
+    word_ids: str = Field(min_length=1)
+    lexical_article: int = Field(ge=1)
+    article: str = Field(max_length=MAX_ARTICLE_INPUT)
+    exchanges: list[FollowUpExchangeBody] = Field(
+        default_factory=list,
+        max_length=MAX_EXCHANGES_INPUT,
+    )
+    question: str = Field(max_length=MAX_QUESTION_INPUT)
+
+
+def ndjson_response(events: Iterator[dict[str, Any]]) -> StreamingHttpResponse:
     response = StreamingHttpResponse(
         (_ndjson_line(event) for event in events),
         content_type=NDJSON_CONTENT_TYPE,
@@ -542,6 +577,52 @@ def translate_stream(request: HttpRequest, params: TranslateGetParams) -> HttpRe
     response["Cache-Control"] = "no-cache"
     response["X-Accel-Buffering"] = "no"
     return response
+
+
+@smart_login_required
+@require_POST  # type: ignore[misc]
+def ask_follow_up(request: HttpRequest) -> HttpResponse:
+    try:
+        body = FollowUpBody.model_validate_json(request.body)
+        word_ids = [int(_id) for _id in body.word_ids.split(".")]
+    except (ValidationError, ValueError):
+        return JsonResponse(
+            {"error": "The question could not be read. Reload the page."},
+            status=400,
+        )
+    user = get_custom_user(request)
+    book = Book.get_if_can_be_read(user, code=body.book_code)
+    book_page = BookPage.objects.get(book=book, number=body.book_page_number)
+    language_preferences = LanguagePreferences.get_or_create_language_preferences(
+        user,
+        book.language,  # type: ignore[arg-type]
+    )
+    if error := _languages_error(book_page, language_preferences):
+        return JsonResponse({"error": error}, status=400)
+    articles = list(language_preferences.get_lexical_articles())
+    if not 0 < body.lexical_article <= len(articles):
+        return JsonResponse({"error": "Lexical article not found"}, status=404)
+    article = articles[body.lexical_article - 1]
+    if not article.takes_follow_ups:
+        return JsonResponse({"error": "Only AI articles take questions"}, status=400)
+    context = term_context(book_page, word_ids)
+    req = follow_up_request(
+        word=context.word,
+        sentence=context.sentence,
+        text_language=book_page.book.language.name,
+        user_language=language_preferences.user_language.name,
+        article_title=article.title,
+        article=body.article,
+        question=body.question,
+        exchanges=[Exchange(turn.question, turn.answer) for turn in body.exchanges],
+        user=user,
+    )
+    try:
+        prompt = follow_up_prompt(req)
+    except FollowUpRefusedError as exc:
+        return JsonResponse({"error": str(exc)}, status=413 if exc.too_large else 400)
+    events = (event.to_dict() for event in stream_follow_up(req, prompt))
+    return ndjson_response(itertools.chain(events, [{"event": "done"}]))
 
 
 def get_context_for_translation_history(book_page: BookPage, term_word_ids: list[int]) -> str:

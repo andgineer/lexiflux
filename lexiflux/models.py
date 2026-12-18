@@ -74,6 +74,10 @@ LINE_BREAK_ARTICLE_TYPES = frozenset(
     {"AI dictionary", "In depth", "Translate", "Sentence", "Explain"},
 )
 
+AI_ARTICLE_TYPES = frozenset(
+    {"AI dictionary", "In depth", "Translate", "Sentence", "Explain", "Lexical", "Origin", "AI"},
+)
+
 LEXICAL_ARTICLE_PARAMETERS = {
     "Dictionary": ["dictionary"],
     "Site": ["url", "window"],
@@ -616,6 +620,10 @@ class LexicalArticle(models.Model):  # type: ignore
     @property
     def keeps_line_breaks(self) -> bool:
         return self.type in LINE_BREAK_ARTICLE_TYPES
+
+    @property
+    def takes_follow_ups(self) -> bool:
+        return self.type in AI_ARTICLE_TYPES
 
     def clean(self) -> None:
         if self.type == "Site":
@@ -1187,3 +1195,18 @@ class WiktionaryPage(models.Model):  # type: ignore
     def __str__(self) -> str:
         """Return the page URL."""
         return self.url  # type: ignore
+
+
+class BookMeaningIndex(models.Model):  # type: ignore
+    """A book's passages as meaning vectors, shared by every reader of the book."""
+
+    book = models.OneToOneField(Book, on_delete=models.CASCADE, related_name="meaning_index")
+    model_revision = models.CharField(max_length=64)
+    chunking_version = models.PositiveIntegerField()
+    # Each chunk's first and last word: [first page, first word, last page, last word].
+    chunks = models.JSONField(default=list)
+    # Row-major float32 matrix, one row per chunk.
+    vectors = models.BinaryField()
+
+    def __str__(self) -> str:
+        return f"Meaning index of {self.book.title}"

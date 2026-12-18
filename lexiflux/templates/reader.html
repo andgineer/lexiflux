@@ -152,6 +152,17 @@
             <div class="card h-100 d-flex flex-column">
                 <div class="card-header">
                     <ul class="nav nav-tabs card-header-tabs flex-nowrap flex-md-wrap" id="lexicalPanelTabs" role="tablist">
+                        <li class="nav-item text-nowrap" role="presentation">
+                            <button class="nav-link text-nowrap {% if not lexical_articles %}active{% endif %}"
+                                    id="book-chat-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#book-chat"
+                                    type="button" role="tab"
+                                    aria-controls="book-chat"
+                                    aria-selected="{% if lexical_articles %}false{% else %}true{% endif %}">
+                                <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Book chat
+                            </button>
+                        </li>
                         {% for article in lexical_articles %}
                         <li class="nav-item text-nowrap" role="presentation">
                             <button class="nav-link text-nowrap {% if forloop.first %}active{% endif %}"
@@ -168,12 +179,48 @@
                     </ul>
                 </div>
                 <div class="tab-content card-body flex-grow-1 overflow-auto" id="lexicalPanelContent">
+                    <div class="tab-pane fade {% if not lexical_articles %}show active{% endif %}"
+                         id="book-chat"
+                         role="tabpanel"
+                         aria-labelledby="book-chat-tab">
+                        <div class="book-chat-turns"></div>
+                        <button type="button" class="btn btn-link btn-sm p-0 book-chat-back" hidden>Back to where you were</button>
+                        <p class="book-chat-subject small mb-1"></p>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input book-chat-spoilers" type="checkbox" id="book-chat-spoilers" autocomplete="off">
+                            <label class="form-check-label" for="book-chat-spoilers">Allow spoilers</label>
+                        </div>
+                        <p class="book-chat-limit small text-muted mb-1"></p>
+                        <p class="book-chat-meaning small text-muted mb-1" hidden>
+                            <span class="spinner-border spinner-border-sm text-primary book-chat-meaning-spinner" role="status" hidden></span>
+                            <span class="book-chat-meaning-text"></span>
+                            <button type="button" class="btn btn-outline-secondary btn-sm book-chat-meaning-retry" hidden>Retry</button>
+                        </p>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input book-chat-web" type="checkbox" id="book-chat-web" autocomplete="off">
+                            <label class="form-check-label" for="book-chat-web">Search the web</label>
+                        </div>
+                        <p class="book-chat-web-warning small text-warning-emphasis mb-1" hidden>The AI may know how this book ends, and web pages may reveal it.</p>
+                        <p class="book-chat-web-no-key small text-danger mb-1" hidden>Web search needs a Brave Search key — add one on <a href="{% url 'ai-keys' %}" target="_blank" rel="noopener">the AI keys page</a></p>
+                        <p class="book-chat-web-refused small text-danger mb-1" hidden>Brave refused the search key — replace it on <a href="{% url 'ai-keys' %}" target="_blank" rel="noopener">the AI keys page</a></p>
+                        <form class="book-chat-form">
+                            <input type="text" class="form-control form-control-sm book-chat-field" autocomplete="off"
+                                   maxlength="1000" enterkeyhint="send" placeholder="Ask about the book" aria-label="Ask about the book">
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                <button type="submit" class="btn btn-primary btn-sm book-chat-send" disabled>Send</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm book-chat-stop" disabled>Stop</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap book-chat-new">New chat</button>
+                            </div>
+                        </form>
+                        <p class="book-chat-refusal text-danger small mt-1 mb-0" hidden></p>
+                    </div>
                     {% for article in lexical_articles %}
                     <div class="tab-pane fade {% if forloop.first %}show active{% endif %}"
                          id="lexical-article-{{ forloop.counter }}"
                          role="tabpanel"
                          aria-labelledby="lexical-tab-{{ forloop.counter }}">
                         <div id="lexical-content-{{ forloop.counter }}" class="lexical-content{% if article.keeps_line_breaks %} keep-line-breaks{% endif %}"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
+                        {% if article.takes_follow_ups %}<div id="lexical-chat-{{ forloop.counter }}" class="lexical-chat"></div>{% endif %}
                         <iframe id="lexical-frame-{{ forloop.counter }}" src="" style="width:100%; height:100%; border:none;"></iframe>
                     </div>
                     {% endfor %}

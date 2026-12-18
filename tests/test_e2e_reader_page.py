@@ -134,7 +134,13 @@ def test_e2e_reader_page_default_sidebar_articles(
         reader_page.wait_for_page_load()
 
         with allure.step("The sidebar has the default tabs"):
-            assert reader_page.sidebar_tab_titles() == ["Article", "In depth", "Sentence", "glosbe"]
+            assert reader_page.sidebar_tab_titles() == [
+                "Book chat",
+                "Article",
+                "In depth",
+                "Sentence",
+                "glosbe",
+            ]
 
         with allure.step("Article streams from the free pool"):
             reader_page.click_word("page")

@@ -1,6 +1,10 @@
-import { viewport } from './viewport';
+import { viewport, JUMPED_EVENT, PAGE_LOADED_EVENT } from './viewport';
 import { log, showModal, closeModal } from './utils';
-import { sendTranslationRequest, lexicalPanelSwitched, clearLexicalPanel, hideTranslation } from './translate';
+import {
+    sendTranslationRequest, lexicalPanelSwitched, clearLexicalPanel, hideTranslation,
+    getPopupSelection, onPopupSelectionChange,
+} from './translate';
+import { BookChat, WordRange, fetchMeaningStatus, retryMeaningSearch } from './bookChat';
 import { initializeReaderSettings, initializeReaderEventListeners } from './readerSettings';
 
 const CLICK_TIMEOUT_MS = 200;
@@ -251,6 +255,54 @@ function reInitDom(): void {
     initializeReaderEventListeners();
 }
 
+function wordsText(range: WordRange): string {
+    const first = viewport.word(range.first);
+    const last = viewport.word(range.last);
+    if (!first || !last) {
+        return '';
+    }
+    const words = document.createRange();
+    words.setStartBefore(first);
+    words.setEndAfter(last);
+    return words.toString();
+}
+
+function initBookChat(): void {
+    const root = document.getElementById('book-chat');
+    if (!root) {
+        return;
+    }
+    const chat = new BookChat(root, {
+        bookCode: () => viewport.bookCode,
+        page: () => viewport.pageNumber,
+        visibleRange: () => viewport.visibleRange(),
+        popupSelection: () => {
+            const ids = getPopupSelection();
+            return ids && ids.length ? { first: ids[0], last: ids[ids.length - 1] } : null;
+        },
+        wordText: index => viewport.word(index)?.textContent || '',
+        rangeText: wordsText,
+        saveExactPlace: () => viewport.saveExactPlace(),
+        jump: (page, word) => viewport.jump(page, word),
+        back: () => viewport.jumpBack(),
+        meaningStatus: () => fetchMeaningStatus(viewport.bookCode),
+        retryMeaning: () => retryMeaningSearch(viewport.bookCode),
+    });
+    const refresh = () => chat.refresh();
+    onPopupSelectionChange(refresh);
+    viewport.bookPageScroller.addEventListener('scroll', refresh);
+    document.addEventListener(PAGE_LOADED_EVENT, refresh);
+    window.addEventListener('resize', refresh);
+    const sidebar = document.getElementById('lexical-panel');
+    sidebar?.addEventListener('shown.bs.collapse', refresh);
+    sidebar?.addEventListener('hidden.bs.collapse', refresh);
+    document.querySelectorAll('#lexicalPanelTabs button[data-bs-toggle="tab"]').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', refresh);
+    });
+    document.getElementById('book-chat-tab')?.addEventListener('shown.bs.tab', () => void chat.checkMeaning());
+    document.addEventListener(JUMPED_EVENT, () => chat.jumped());
+}
+
 export { handleMouseUpEvent };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -258,6 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
     viewport.loadPage(viewport.pageNumber, topWord).then(() => {
         reInitDom();
         initializeReaderSettings();
+        initBookChat();
     }).catch((error: Error) => {
         console.error('Failed to load page:', error);
     });

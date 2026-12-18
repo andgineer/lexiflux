@@ -544,7 +544,11 @@ def no_real_speech(request, tmp_path, monkeypatch):
     from lexiflux.speech.speech_routing import SpeechRouter  # noqa: PLC0415
 
     monkeypatch.setattr(paths, "SPEECH_HOME", tmp_path / ".speech")
-    if not request.node.get_closest_marker("real_tts"):
+    # The real E5 runtime is built from the private Python and downloads its model.
+    if not any(
+        request.node.get_closest_marker(name)
+        for name in ("real_tts", "real_e5", "book_chat_benchmark")
+    ):
         monkeypatch.setattr(paths, "speech_env_file", lambda: tmp_path / "no-such.env")
         for name in (paths.SHARED_CACHE_ENV, paths.SHARED_DATA_ENV):
             monkeypatch.delenv(name, raising=False)
@@ -589,6 +593,34 @@ def no_real_speech(request, tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_meaning_search(request, tmp_path, monkeypatch, no_real_speech):
+    """Hashed n-grams stand in for the E5 runtime; builds run only when a test asks for them."""
+    from pathlib import Path  # noqa: PLC0415
+
+    from lexiflux.language.book_chat.meaning import index, runtime  # noqa: PLC0415
+    from tests.meaning_fakes import HashingEmbedder  # noqa: PLC0415
+
+    if request.node.get_closest_marker("real_e5") or request.node.get_closest_marker(
+        "book_chat_benchmark"
+    ):
+        yield
+        return
+    monkeypatch.setattr(index, "BUILDER", index.IndexBuilder(autostart=False))
+    monkeypatch.setattr(index, "embedder_factory", HashingEmbedder)
+    monkeypatch.setattr(runtime, "supported", lambda: True)
+    allowed = tmp_path.resolve()
+    original = runtime.run_bounded
+
+    async def guarded(program, *args, **kwargs):
+        if not Path(program).resolve().is_relative_to(allowed):
+            raise RuntimeError(f"a test ran {program}; use a program inside tmp_path")
+        return await original(program, *args, **kwargs)
+
+    monkeypatch.setattr(runtime, "run_bounded", guarded)
+    yield
+
+
+@pytest.fixture(autouse=True)
 def no_real_kaikki_calls():
     def refuse(request: httpx.Request) -> httpx.Response:
         raise RuntimeError(f"a test reached kaikki.org ({request.url}); use tests.kaikki.Kaikki")
@@ -596,6 +628,42 @@ def no_real_kaikki_calls():
     client = httpx.Client(transport=httpx.MockTransport(refuse))
     with patch("lexiflux.language.wiktionary.http_client", return_value=client):
         yield
+
+
+@pytest.fixture(autouse=True)
+def no_real_brave_calls(request, tmp_path, monkeypatch):
+    """Tests never reach Brave Search and never read the developer's Brave key."""
+    from lexiflux.language.book_chat import web_search  # noqa: PLC0415
+
+    reached: list[str] = []
+
+    def refuse(outgoing: httpx.Request) -> httpx.Response:
+        # Raised on the search's own thread, where it would only read as a failed search.
+        reached.append(str(outgoing.url))
+        raise RuntimeError(f"a test reached Brave ({outgoing.url}); use tests.brave.FakeBrave")
+
+    monkeypatch.setattr(
+        web_search,
+        "http_client",
+        lambda: httpx.Client(transport=httpx.MockTransport(refuse)),
+    )
+    monkeypatch.delenv(web_search.BRAVE_KEY_REF, raising=False)
+    if "server_keys" not in request.fixturenames:
+        monkeypatch.setattr(web_search, "env_file", lambda: tmp_path / "no-such.env")
+    yield reached
+    if reached:
+        pytest.fail(f"a test reached Brave: {reached}; use the `brave` fixture")
+
+
+@pytest.fixture
+def brave(monkeypatch, no_real_brave_calls):
+    """A fake Brave Search; set `.script` to choose its replies."""
+    from lexiflux.language.book_chat import web_search  # noqa: PLC0415
+    from tests.brave import FakeBrave  # noqa: PLC0415
+
+    fake = FakeBrave()
+    monkeypatch.setattr(web_search, "http_client", fake.client)
+    return fake
 
 
 @pytest.fixture(autouse=True)

@@ -13,9 +13,9 @@ export interface ChunkReader {
 
 export const CUT_OFF_ERROR = 'cut_off';
 
-export async function readNdjson(
+export async function readNdjson<Event = ArticleStreamEvent>(
   reader: ChunkReader,
-  onEvent: (event: ArticleStreamEvent) => void,
+  onEvent: (event: Event) => void,
 ): Promise<void> {
   const decoder = new TextDecoder();
   let pending = '';
@@ -26,7 +26,7 @@ export async function readNdjson(
     pending = done ? '' : (lines.pop() as string);
     for (const line of lines) {
       if (line.trim()) {
-        onEvent(JSON.parse(line) as ArticleStreamEvent);
+        onEvent(JSON.parse(line) as Event);
       }
     }
     if (done) {

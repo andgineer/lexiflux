@@ -8,6 +8,7 @@ from llmbroker import curated_providers
 
 from lexiflux.language import key_store
 from lexiflux.language.ai_models import OFFERED_MODELS, is_available
+from lexiflux.language.book_chat.web_search import BRAVE_KEY_REF
 from lexiflux.language.broker import pool_keys, server_refs
 
 OWN = "own"
@@ -21,6 +22,15 @@ _EFFORT = {
     "verify": "Signup with a phone or card check",
     "console": "Set up in a cloud console",
     "waitlist": "Access after approval",
+}
+# llmbroker does not know book chat's web search key, so lexiflux writes its hint.
+BRAVE_KEY = {
+    "name": "Brave Search",
+    "hint": (
+        "Brave Search API key, Search plan: https://brave.com/search/api/ — Brave gives $5 of"
+        " free credit a month, about 1,000 searches"
+    ),
+    "effort": _EFFORT["verify"],
 }
 # A shorter key shows no characters: its last 4 would reveal most of it.
 _MIN_LENGTH_FOR_LAST4 = 9
@@ -38,6 +48,7 @@ class AIKeyInfo:
     hint: str
     pool: bool
     effort: str = ""
+    web: bool = False
 
 
 def hint_html(text: str, link_class: str = "") -> str:
@@ -86,6 +97,16 @@ def ai_keys() -> list[AIKeyInfo]:
                 pool=False,
             ),
         )
+    keys.append(
+        AIKeyInfo(
+            ref=BRAVE_KEY_REF,
+            name=BRAVE_KEY["name"],
+            hint=BRAVE_KEY["hint"],
+            pool=False,
+            effort=BRAVE_KEY["effort"],
+            web=True,
+        ),
+    )
     return keys
 
 
@@ -111,6 +132,7 @@ def key_rows(
                 "ref": key.ref,
                 "name": key.name,
                 "pool": key.pool,
+                "web": key.web,
                 "hint_html": hint_html(key.hint, link_class),
                 "effort": key.effort,
                 "source": source,

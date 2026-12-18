@@ -304,3 +304,162 @@ input:focus::placeholder {
     margin: 0 auto;      /* Center the container */
     max-width: 800px;    /* Limit maximum width for better readability */
 }
+
+.lexical-chat:not(:empty) {
+  margin-top: 1rem;
+  border-top: 1px solid var(--bs-border-color);
+  padding-top: 0.75rem;
+}
+
+.follow-up-turn + .follow-up-turn {
+  margin-top: 0.75rem;
+}
+
+.follow-up-question {
+  margin: 0 0 0 auto;
+  width: fit-content;
+  max-width: 85%;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.75rem;
+  background: var(--bs-secondary-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.follow-up-answer {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.follow-up-waiting {
+  margin-top: 0.5rem;
+}
+
+.follow-up-cut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.follow-up-cut .alert {
+  margin-bottom: 0;
+  flex-basis: 100%;
+}
+
+.follow-up-cut-note {
+  color: var(--bs-warning-text-emphasis);
+}
+
+.follow-up-form {
+  margin-top: 0.75rem;
+}
+
+/* Only the turns scroll: the question field and its buttons stay in view. */
+#book-chat.active {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.book-chat-turns {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.book-chat-turn + .book-chat-turn {
+  margin-top: 0.75rem;
+}
+
+.book-chat-question {
+  margin: 0 0 0 auto;
+  width: fit-content;
+  max-width: 85%;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.75rem;
+  background: var(--bs-secondary-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.book-chat-answer {
+  margin: 0.5rem 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.book-chat-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.book-chat-meaning:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.book-chat-cut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.book-chat-cut .alert {
+  margin-bottom: 0;
+  flex-basis: 100%;
+}
+
+.book-chat-note {
+  color: var(--bs-warning-text-emphasis);
+}
+
+.book-chat-back {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+.book-chat-subject {
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.book-chat-form {
+  margin-top: 0.5rem;
+}
+
+/* Phones: the chat's controls alone fill the articles' 40vh, so Book chat gets more room. */
+@media (max-width: 575px) {
+  #lexical-panel:has(#book-chat.active) {
+    height: 60vh;
+    max-height: 60vh;
+  }
+}
+
+/* A narrow sidebar (small windows, phones held sideways) leaves the field too short with the usual padding. */
+@media (max-width: 991px) {
+  #lexicalPanelContent:has(#book-chat.active) {
+    padding: 0.5rem;
+  }
+}
+
+/* Too short to pin the controls under the turns: the whole tab scrolls, the field at its end. */
+@media (max-height: 499px) {
+  #book-chat.active {
+    display: block;
+    height: auto;
+  }
+
+  .book-chat-turns {
+    overflow-y: visible;
+  }
+}

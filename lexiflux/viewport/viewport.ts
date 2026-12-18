@@ -2,6 +2,23 @@ import { log, getElement, closeModal } from './utils';
 import { clearLexicalPanel, releasePronunciations } from './translate';
 import { spanManager } from './TranslationSpanManager';
 
+export interface WordRange {
+    first: number;
+    last: number;
+}
+
+interface Box {
+    top: number;
+    left: number;
+    bottom: number;
+    right: number;
+}
+
+export const PAGE_LOADED_EVENT = 'lexiflux:page-loaded';
+export const JUMPED_EVENT = 'lexiflux:jumped';
+// Sub-pixel scroll rounding must not make the word at the top edge count as cut.
+const EDGE_TOLERANCE_PX = 1;
+
 export class Viewport {
     static pageBookScrollerId = 'book-page-scroller';
     static wordsContainerId = 'words-container';
@@ -165,6 +182,7 @@ export class Viewport {
                         }
                     }
                     this.addLinkClickListeners();
+                    document.dispatchEvent(new Event(PAGE_LOADED_EVENT));
                     resolve();
                 })
                 .catch(error => {
@@ -257,6 +275,77 @@ export class Viewport {
         // log('return low:', low);
         return low;
     }  // getFirstVisibleWord
+
+    private textArea(): Box {
+        const rect = this.bookPageScroller.getBoundingClientRect();
+        return {
+            top: Math.max(rect.top, 0),
+            left: Math.max(rect.left, 0),
+            bottom: Math.min(rect.bottom, window.innerHeight),
+            right: Math.min(rect.right, window.innerWidth),
+        };
+    }
+
+    private wholeWordVisible(rect: Box, area: Box, covers: Box | null): boolean {
+        const inside = rect.top >= area.top - EDGE_TOLERANCE_PX
+            && rect.bottom <= area.bottom + EDGE_TOLERANCE_PX
+            && rect.left >= area.left - EDGE_TOLERANCE_PX
+            && rect.right <= area.right + EDGE_TOLERANCE_PX;
+        if (!inside || !covers) {
+            return inside;
+        }
+        return rect.right <= covers.left || rect.left >= covers.right
+            || rect.bottom <= covers.top || rect.top >= covers.bottom;
+    }
+
+    private sidebarRect(): Box | null {
+        const sidebar = document.getElementById('lexical-panel');
+        if (!sidebar) {
+            return null;
+        }
+        const rect = sidebar.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 ? rect : null;
+    }
+
+    // The first index in [0, count) whose word lies below `y` (by `edge`), or `count`.
+    private firstWordBelow(count: number, y: number, edge: 'top' | 'bottom'): number {
+        let low = 0;
+        let high = count;
+        while (low < high) {
+            const mid = Math.floor((low + high) / 2);
+            const word = this.word(mid);
+            if (word && word.getBoundingClientRect()[edge] > y) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low;
+    }
+
+    public visibleRange(): WordRange | null {
+        const count = this.calculateTotalWords();
+        const area = this.textArea();
+        if (count === 0 || area.bottom <= area.top || area.right <= area.left) {
+            return null;
+        }
+        const covers = this.sidebarRect();
+        const visible = (index: number): boolean => {
+            const word = this.word(index);
+            return !!word && this.wholeWordVisible(word.getBoundingClientRect(), area, covers);
+        };
+        const start = this.firstWordBelow(count, area.top - EDGE_TOLERANCE_PX, 'bottom');
+        const end = this.firstWordBelow(count, area.bottom + EDGE_TOLERANCE_PX, 'top') - 1;
+        let first = start;
+        while (first <= end && !visible(first)) {
+            first++;
+        }
+        let last = end;
+        while (last >= first && !visible(last)) {
+            last--;
+        }
+        return first <= last ? { first, last } : null;
+    }
 
     public reportReadingLocation(): void {
         const firstVisibleWord = this.getFirstVisibleWord();
@@ -408,7 +497,7 @@ export class Viewport {
         this.reportReadingLocation();
     }  // scrollDown
 
-    async jump(pageNum: number, topWord: number): Promise<void> {
+    private async recordJump(pageNum: number, topWord: number): Promise<boolean> {
         const response = await fetch('/jump', {
             method: 'POST',
             headers: {
@@ -417,17 +506,30 @@ export class Viewport {
             },
             body: `book-code=${this.bookCode}&book-page-number=${pageNum}&top-word=${topWord}`,
         });
-        if (response.ok) {
-            const data = await response.json();
-            if (data.success) {
-                await this.loadPage(pageNum, topWord);
-                this.updateJumpButtons();
-            } else {
-                console.error('Jump failed:', data.error);
-            }
-        } else {
+        if (!response.ok) {
             console.error('Network error during jump');
+            return false;
         }
+        const data = await response.json();
+        if (!data.success) {
+            console.error('Jump failed:', data.error);
+        }
+        return !!data.success;
+    }
+
+    async jump(pageNum: number, topWord: number): Promise<boolean> {
+        if (!(await this.recordJump(pageNum, topWord))) {
+            return false;
+        }
+        await this.loadPage(pageNum, topWord);
+        this.updateJumpButtons();
+        document.dispatchEvent(new Event(JUMPED_EVENT));
+        return true;
+    }
+
+    // The place Back returns to: Back otherwise goes to the last place jumped to, not the one read.
+    async saveExactPlace(): Promise<boolean> {
+        return this.recordJump(this.pageNumber, Math.max(this.getFirstVisibleWord(), 0));
     }
 
     async jumpBack(): Promise<void> {
@@ -444,6 +546,7 @@ export class Viewport {
             if (data.success) {
                 await this.loadPage(data.page_number, data.word);
                 this.updateJumpButtons();
+                document.dispatchEvent(new Event(JUMPED_EVENT));
             } else {
                 console.error('Jump back failed:', data.error);
             }
@@ -466,6 +569,7 @@ export class Viewport {
             if (data.success) {
                 await this.loadPage(data.page_number, data.word);
                 this.updateJumpButtons();
+                document.dispatchEvent(new Event(JUMPED_EVENT));
             } else {
                 console.error('Jump forward failed:', data.error);
             }
@@ -523,6 +627,7 @@ export class Viewport {
             if (data.success) {
                 await this.loadPage(data.page_number, data.word);
                 this.updateJumpButtons();
+                document.dispatchEvent(new Event(JUMPED_EVENT));
             } else {
                 console.error('Error processing link click:', data.error);
             }

@@ -2,6 +2,7 @@ import { log } from './utils';
 import { viewport } from './viewport';
 import { spanManager, TranslationSpan } from './TranslationSpanManager';
 import { ArticleStreamEvent, CUT_OFF_ERROR, escapeHtml, markdownEmphasis, readNdjson } from './articleStream';
+import { closeAllFollowUps, closeFollowUps, openFollowUps } from './followUps';
 
 
 interface TranslationResponse {
@@ -22,6 +23,10 @@ let currentSelection: {
 };
 
 let dictionaryWindows: { [key: string]: Window | null } = {};
+
+// The words of the latest selection while its popup is open; book chat asks about them.
+let popupSelection: number[] | null = null;
+const popupSelectionListeners: (() => void)[] = [];
 
 let panelStreams: { [articleId: string]: AbortController } = {};
 
@@ -68,6 +73,7 @@ function sendTranslationRequest(selectedRange: Range | null = null): void {
     });
 
     handleInTextTranslation(selectedRange, extendedWordIds);
+    setPopupSelection(extendedWordIds);
   }
 
   currentSelection.wordIds = extendedWordIds;
@@ -78,6 +84,20 @@ function sendTranslationRequest(selectedRange: Range | null = null): void {
       handleLexicalArticleUpdate(activePanelId, extendedWordIds);
     }
   }
+}
+
+function setPopupSelection(wordIds: number[] | null): void {
+  if (popupSelection === wordIds) return;
+  popupSelection = wordIds;
+  popupSelectionListeners.forEach(listener => listener());
+}
+
+function getPopupSelection(): number[] | null {
+  return popupSelection;
+}
+
+function onPopupSelectionChange(listener: () => void): void {
+  popupSelectionListeners.push(listener);
 }
 
 function getWordIds(selectedRange: Range | null): number[] | null {
@@ -158,6 +178,7 @@ function abortAllPanelStreams(): void {
 
 async function streamLexicalArticle(articleId: string, params: URLSearchParams): Promise<void> {
   abortPanelStream(articleId);
+  closeFollowUps(articleId);
   const controller = new AbortController();
   panelStreams[articleId] = controller;
   const contentDiv = document.getElementById(`lexical-content-${articleId}`) as HTMLElement;
@@ -193,6 +214,9 @@ async function streamLexicalArticle(articleId: string, params: URLSearchParams):
         sawDone = true;
         if (!failed) {
           currentSelection.updatedPanels.add(articleId);
+          if (!sawSite) {
+            openFollowUps(articleId, params, buffer);
+          }
         }
         break;
     }
@@ -588,6 +612,9 @@ function adjustTranslationWidth(translationSpan: HTMLSpanElement, translationTex
 function hideTranslation(translationSpan: HTMLElement): void {
   const spanId = parseInt(translationSpan.id.replace('translation-word-', ''), 10);
   spanManager.removeSpan(spanId);
+  if (popupSelection && popupSelection[0] === spanId) {
+    setPopupSelection(null);
+  }
   releasePronunciations(translationSpan);
 
   const parent = translationSpan.parentNode;
@@ -742,6 +769,8 @@ function lexicalPanelSwitched(tabId: string): void {
 
 function clearLexicalPanel(): void {
   abortAllPanelStreams();
+  closeAllFollowUps();
+  setPopupSelection(null);
   currentSelection.wordIds = null;
   currentSelection.updatedPanels.clear();
 
@@ -762,4 +791,7 @@ function clearLexicalPanel(): void {
   });
 }
 
-export { sendTranslationRequest, TranslationResponse, lexicalPanelSwitched, clearLexicalPanel, hideTranslation };
+export {
+  sendTranslationRequest, TranslationResponse, lexicalPanelSwitched, clearLexicalPanel, hideTranslation,
+  getPopupSelection, onPopupSelectionChange,
+};
