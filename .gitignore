@@ -22,3 +22,9 @@ test-koyeb.db
 .anki/
 experiments/.context-bench/broker-home/
 .speech/
+
+# Local leftovers
+docs/codemie/
+.ipynb_checkpoints/
+*.py-e
+tests/debug.log
