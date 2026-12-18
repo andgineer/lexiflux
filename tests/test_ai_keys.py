@@ -11,18 +11,12 @@ from lexiflux.language.ai_keys import NONE, OWN, SERVER, hint_html, key_rows
 
 @allure.epic("AI keys")
 @allure.feature("Keys from llmbroker")
-def test_the_keys_are_the_curated_pool_keys_then_the_paid_providers_then_web_search():
+def test_the_keys_are_the_curated_pool_keys_then_the_paid_providers():
     pool_refs = list(llmbroker.curated_pool().keys)
     keys = ai_keys.ai_keys()
 
-    assert [key.ref for key in keys] == [
-        *pool_refs,
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "BRAVE_API_KEY",
-    ]
-    assert [key.pool for key in keys] == [True] * len(pool_refs) + [False, False, False]
-    assert [key.web for key in keys] == [False] * (len(pool_refs) + 2) + [True]
+    assert [key.ref for key in keys] == [*pool_refs, "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
+    assert [key.pool for key in keys] == [True] * len(pool_refs) + [False, False]
 
 
 @allure.epic("AI keys")
@@ -32,8 +26,6 @@ def test_every_hint_is_llmbrokers_own_key_help():
     providers = {p.api_key_ref: p for p in llmbroker.curated_providers()}
 
     for key in ai_keys.ai_keys():
-        if key.web:
-            continue
         expected = pool[key.ref].help if key.pool else providers[key.ref].key_help
         assert key.hint == expected
         assert key.hint.strip()

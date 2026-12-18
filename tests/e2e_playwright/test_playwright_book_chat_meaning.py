@@ -67,7 +67,7 @@ def test_questions_during_preparation_are_answered_with_the_other_tools(
     expect(chat.answer(1)).to_have_text("Answer 2")
     for call in fake_book_chat_pool.calls:
         names = [spec["function"]["name"] for spec in call["tools"]]
-        assert names == ["find_text", "read_passage"]
+        assert names == ["find_text", "read_passage", "find_book"]
     gate.set()
     expect(meaning_line(chat)).to_be_hidden(timeout=REFRESH_TIMEOUT_MS)
 

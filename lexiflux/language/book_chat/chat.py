@@ -15,7 +15,14 @@ from lexiflux.language.book_chat.prompt import (
     TurnPrompt,
     messages_size,
 )
-from lexiflux.language.book_chat.tools import Tool, ToolArgumentError, ToolContext, offered_tools
+from lexiflux.language.book_chat.tools import (
+    BOOK_OPTION,
+    SEARCH_BOOK,
+    Tool,
+    ToolArgumentError,
+    ToolContext,
+    offered_tools,
+)
 from lexiflux.language.broker import llms_for
 from lexiflux.language.llm import POOL_FASTEST_OF, ArticleEvent, llm_error
 
@@ -63,9 +70,8 @@ def _key_problem(exc: BaseException) -> bool:
     return isinstance(exc, (MissingKeyError, AuthError))
 
 
-def _error_event(exc: BaseException, user: Any, ctx: ToolContext) -> dict[str, Any]:
-    event = ArticleEvent.error(llm_error(exc, POOL, BOOK_CHAT, user, had_text=False)).to_dict()
-    return {**event, "web_key_refused": ctx.web_key_refused}
+def _error_event(exc: BaseException, user: Any) -> dict[str, Any]:
+    return ArticleEvent.error(llm_error(exc, POOL, BOOK_CHAT, user, had_text=False)).to_dict()
 
 
 def _arguments(call: dict[str, Any]) -> tuple[str, dict[str, Any]]:
@@ -93,24 +99,33 @@ def _run_calls(question: _Question, calls: list[dict[str, Any]]) -> Iterator[dic
                     f"there is no tool `{name}`; tools: {', '.join(question.tools)}",
                 )
             value = tool.parse(args)
+            options = tool.parse_options(args)
+            book = options.get(BOOK_OPTION)
+            if book is not None and book not in question.ctx.books:
+                raise ToolArgumentError(
+                    f"book {book} was not returned by find_book in this question",
+                )
         except ToolArgumentError as exc:
             message["content"] = f"Not run: {exc}."
             question.convo.append(message)
             continue
-        if refused := tool.not_run(question.ctx):
+        if refused := tool.not_run(question.ctx, value, options):
             message["content"] = refused
             question.convo.append(message)
             continue
-        text = tool.progress.format(value)
-        if not question.ctx.spoilers and tool.progress_spoilers_off is not None:
-            text = tool.progress_spoilers_off
+        text = tool.progress_line(question.ctx, value, options)
         yield {"event": "progress", "tool": name, "text": text}
-        result = tool.run(question.ctx, value)
-        found = f"{name}({json.dumps(value, ensure_ascii=False)}):\n{result.text}"
+        result = tool.run(question.ctx, value, **options)
+        shown = json.dumps(value, ensure_ascii=False)
+        if options:
+            shown += ", " + json.dumps(options, ensure_ascii=False)
+        found = f"{name}({shown}):\n{result.text}"
         message["content"] = result.text
         if question.fits(message, found):
-            question.ctx.evidence.commit(result)
+            question.ctx.commit(result)
             question.found.append(found)
+            if question.ctx.books and question.ctx.meaning_supported:
+                question.tools.setdefault(SEARCH_BOOK.name, SEARCH_BOOK)
         else:
             message["content"] = NO_ROOM
         question.convo.append(message)
@@ -121,7 +136,7 @@ def _answer_event(text: str, ctx: ToolContext) -> dict[str, Any]:
         "event": "answer",
         "text": text,
         "passages_read": [entry.to_dict() for entry in ctx.evidence.read],
-        "web_key_refused": ctx.web_key_refused,
+        "offers": [offer.to_dict() for offer in ctx.evidence.offers],
     }
 
 
@@ -137,15 +152,17 @@ def ask_book(req: BookChatRequest, prompt: TurnPrompt) -> Iterator[dict[str, Any
             text=req.scope.text,
             evidence=Evidence(),
             remaining=lambda: deadline - _now(),
-            web_key=req.web_key if req.web_offered else None,
+            editions=req.editions if req.web else (),
             spoilers=req.scope.spoilers,
+            user=req.user,
+            meaning_supported=req.meaning_supported,
         ),
         convo=prompt.messages(),
-        tools=offered_tools(req.meaning_search, req.web_offered),
+        tools=offered_tools(req.meaning_search, req.web),
     )
     llms = llms_for(req.user)
-    specs = [tool.spec() for tool in question.tools.values()]
     for _ in range(MAX_TOOL_ROUNDS):
+        specs = [tool.spec(question.ctx) for tool in question.tools.values()]
         remaining = deadline - _now()
         if remaining <= 0 or messages_size(question.convo) > MAX_PROMPT_CHARS:
             break
@@ -159,7 +176,7 @@ def ask_book(req: BookChatRequest, prompt: TurnPrompt) -> Iterator[dict[str, Any
             )
         except Exception as exc:  # noqa: BLE001
             if _key_problem(exc):
-                yield _error_event(exc, req.user, question.ctx)
+                yield _error_event(exc, req.user)
                 return
             break
         if not reply.tool_calls:
@@ -183,6 +200,6 @@ def ask_book(req: BookChatRequest, prompt: TurnPrompt) -> Iterator[dict[str, Any
         if not (reply.text or "").strip():
             raise EmptyAnswerError("the model gave no answer")
     except Exception as exc:  # noqa: BLE001
-        yield _error_event(exc, req.user, question.ctx)
+        yield _error_event(exc, req.user)
         return
     yield _answer_event(reply.text, question.ctx)

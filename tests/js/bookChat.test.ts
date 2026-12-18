@@ -4,8 +4,9 @@ import { TextDecoder, TextEncoder } from 'util';
 import fetchMock from 'jest-fetch-mock';
 import { ControlledStream } from './controlledStream';
 import {
-  BookChat, ChatEnv, ChatTurn, MeaningStatus, WordRange, answerHtml, fetchMeaningStatus, limitLine, meaningLine,
-  passageLine, retryMeaningSearch, sentTurns, subjectLine, subjectSelection,
+  BookChat, ChatEnv, ChatTurn, LookInsideStatus, MeaningStatus, WordRange, answerHtml, fetchLookInside,
+  fetchMeaningStatus, limitLine, meaningLine, passageLine, retryMeaningSearch, sentTurns, startLookInside,
+  subjectLine, subjectSelection,
 } from '../../lexiflux/viewport/bookChat';
 
 Object.assign(global, { TextDecoder, TextEncoder });
@@ -96,7 +97,7 @@ async function answered(question: string, answer = `Answer to ${question}`, last
   submit(question);
   await flush();
   stream.send(
-    { event: 'scope', last_word: lastWord, spoilers: spoilers().checked, web: web().checked },
+    { event: 'scope', last_word: lastWord, spoilers: spoilers().checked },
     { event: 'answer', text: answer, passages_read: [] },
     { event: 'done' },
   );
@@ -232,27 +233,21 @@ describe('answer and passages read', () => {
   });
 });
 
-describe('web search', () => {
-  const webPassage = {
-    kind: 'web' as const,
-    domain: 'example.org',
-    title: 'How it ends',
-    url: 'https://example.org/a?b=1&c="x"',
-    preview: 'The butler did it.',
+describe('Search Wikipedia', () => {
+  const article = {
+    kind: 'wikipedia' as const,
+    edition: 'de',
+    title: 'Der Schimmelreiter',
+    url: 'https://de.wikipedia.org/wiki/Der_Schimmelreiter?a=1&b="x"',
+    preview: 'Der Deichgraf opfert sich.',
   };
-  const noKey = () => el<HTMLElement>('.book-chat-web-no-key');
-  const refused = () => el<HTMLElement>('.book-chat-web-refused');
 
-  async function ask(
-    question: string,
-    scopeWeb: boolean,
-    answer: Record<string, unknown> = {},
-  ): Promise<void> {
+  async function ask(question: string, answer: Record<string, unknown> = {}): Promise<void> {
     const stream = streamReply();
     submit(question);
     await flush();
     stream.send(
-      { event: 'scope', last_word: null, spoilers: spoilers().checked, web: scopeWeb },
+      { event: 'scope', last_word: null, spoilers: spoilers().checked },
       { event: 'answer', text: 'Ok.', passages_read: [], ...answer },
       { event: 'done' },
     );
@@ -260,17 +255,24 @@ describe('web search', () => {
     await flush();
   }
 
-  test('a web line shows domain, title and preview; with spoilers off only the domain', () => {
-    expect(passageLine(webPassage, true)).toBe('Web · example.org — How it ends — The butler did it.');
-    expect(passageLine(webPassage, false)).toBe('Web · example.org');
-    expect(passageLine(webPassage)).toBe('Web · example.org');
-    expect(passageLine({ ...webPassage, preview: '' }, true)).toBe('Web · example.org — How it ends');
+  test('the checkbox reads Search Wikipedia and no key lines are left under it', () => {
+    expect(root().querySelector('label[for="book-chat-web"]')!.textContent).toBe('Search Wikipedia');
+    expect(root().querySelector('.book-chat-web-no-key')).toBeNull();
+    expect(root().querySelector('.book-chat-web-refused')).toBeNull();
+    expect(root().innerHTML).not.toMatch(/brave|ai-keys|AI keys page/i);
   });
 
-  async function askWithWebEntry(spoilersOn: boolean, passage: object = webPassage): Promise<HTMLElement> {
+  test('an article line shows edition, title and preview; with spoilers off no preview', () => {
+    expect(passageLine(article, true)).toBe('Wikipedia (de) · Der Schimmelreiter — Der Deichgraf opfert sich.');
+    expect(passageLine(article, false)).toBe('Wikipedia (de) · Der Schimmelreiter');
+    expect(passageLine(article)).toBe('Wikipedia (de) · Der Schimmelreiter');
+    expect(passageLine({ ...article, preview: '' }, true)).toBe('Wikipedia (de) · Der Schimmelreiter');
+  });
+
+  async function askWithArticle(spoilersOn: boolean, passage: object = article): Promise<HTMLElement> {
     spoilers().checked = spoilersOn;
     web().checked = true;
-    await ask('Who?', true, {
+    await ask('Who?', {
       passages_read: [
         { kind: 'hit', id: 'H1', page: 1, word: 3, chapter: null, preview: 'first' },
         passage,
@@ -279,33 +281,33 @@ describe('web search', () => {
     return root().querySelector('.book-chat-web-passage') as HTMLElement;
   }
 
-  test('with spoilers on the web entry is a link opening a new tab', async () => {
-    const link = await askWithWebEntry(true);
+  test('with spoilers on the article entry is a link opening a new tab without a referrer', async () => {
+    const link = await askWithArticle(true);
     const lines = Array.from(root().querySelectorAll('.book-chat-passages li')).map(item => item.textContent);
-    expect(lines).toEqual(['p. 1 — first', 'Web · example.org — How it ends — The butler did it.']);
+    expect(lines).toEqual(['p. 1 — first', 'Wikipedia (de) · Der Schimmelreiter — Der Deichgraf opfert sich.']);
     expect(link.tagName).toBe('A');
-    expect(link.getAttribute('href')).toBe(webPassage.url);
+    expect(link.getAttribute('href')).toBe(article.url);
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     expect(link.attributes).toHaveLength(4);
   });
 
-  test('with spoilers off the web entry is a button that keeps the URL out of the page', async () => {
+  test('with spoilers off the article entry is a button that keeps the URL out of the page', async () => {
     const open = jest.spyOn(window, 'open').mockImplementation(() => null);
-    const button = await askWithWebEntry(false);
+    const button = await askWithArticle(false);
     expect(button.tagName).toBe('BUTTON');
-    expect(button.textContent).toBe('Web · example.org');
+    expect(button.textContent).toBe('Wikipedia (de) · Der Schimmelreiter');
     expect(button.hasAttribute('href')).toBe(false);
-    expect(root().innerHTML).not.toContain('example.org/a');
+    expect(root().innerHTML).not.toContain('wikipedia.org');
     button.click();
     expect(open).toHaveBeenCalledTimes(1);
-    expect(open).toHaveBeenCalledWith(webPassage.url, '_blank', 'noopener,noreferrer');
+    expect(open).toHaveBeenCalledWith(article.url, '_blank', 'noopener,noreferrer');
     open.mockRestore();
   });
 
-  test.each([true, false])('opening a web entry saves no place and shows no way back (spoilers %s)', async spoilersOn => {
+  test.each([true, false])('opening an article saves no place and shows no way back (spoilers %s)', async spoilersOn => {
     const open = jest.spyOn(window, 'open').mockImplementation(() => null);
-    const entry = await askWithWebEntry(spoilersOn);
+    const entry = await askWithArticle(spoilersOn);
     entry.addEventListener('click', event => event.preventDefault());
     entry.click();
     await flush();
@@ -314,108 +316,27 @@ describe('web search', () => {
     open.mockRestore();
   });
 
-  test.each([true, false])('a web entry shows its title, preview and domain as text, never HTML (spoilers %s)', async spoilersOn => {
+  test.each([true, false])('an article entry shows its edition, title and preview as text, never HTML (spoilers %s)', async spoilersOn => {
     const evil = '<img src=x onerror="window.hacked=1">';
-    const entry = await askWithWebEntry(spoilersOn, {
-      ...webPassage, domain: `d${evil}`, title: `t${evil}`, preview: `p${evil}`,
+    const entry = await askWithArticle(spoilersOn, {
+      ...article, edition: `e${evil}`, title: `t${evil}`, preview: `p${evil}`,
     });
     expect(root().querySelector('.book-chat-passages img')).toBeNull();
-    const expected = spoilersOn ? `Web · d${evil} — t${evil} — p${evil}` : `Web · d${evil}`;
-    expect(entry.textContent).toBe(expected);
-  });
-
-  test('a question sent with web on whose scope says web off shows the no-key line until unticked', async () => {
-    expect(noKey().hidden).toBe(true);
-    web().checked = true;
-    await ask('One', false);
-    expect(noKey().hidden).toBe(false);
-    expect(noKey().textContent).toBe('Web search needs a Brave Search key — add one on the AI keys page');
-    expect(noKey().querySelector('a')!.textContent).toBe('the AI keys page');
-
-    await ask('Two', false);
-    expect(noKey().hidden).toBe(false);
-    web().checked = false;
-    web().dispatchEvent(new Event('change'));
-    expect(noKey().hidden).toBe(true);
-    web().checked = true;
-    web().dispatchEvent(new Event('change'));
-    expect(noKey().hidden).toBe(true);
-  });
-
-  test('the no-key line goes once a later scope has web on', async () => {
-    web().checked = true;
-    await ask('One', false);
-    expect(noKey().hidden).toBe(false);
-    await ask('Two', true);
-    expect(noKey().hidden).toBe(true);
-  });
-
-  test('a question sent with web off never shows the no-key line', async () => {
-    await ask('One', false);
-    expect(noKey().hidden).toBe(true);
-  });
-
-  test('a refused key shows its line from the answer event until unticked', async () => {
-    web().checked = true;
-    await ask('One', true, { web_key_refused: true });
-    expect(refused().hidden).toBe(false);
-    expect(noKey().hidden).toBe(true);
-    expect(refused().textContent).toBe('Brave refused the search key — replace it on the AI keys page');
-    expect(refused().querySelector('a')!.textContent).toBe('the AI keys page');
-    web().checked = false;
-    web().dispatchEvent(new Event('change'));
-    expect(refused().hidden).toBe(true);
-  });
-
-  test('the refused line goes once a later scope has web on', async () => {
-    web().checked = true;
-    await ask('One', true, { web_key_refused: true });
-    expect(refused().hidden).toBe(false);
-    await ask('Two', true);
-    expect(refused().hidden).toBe(true);
-  });
-
-  test.each([true, false])('an error event ending the question carries the refused key too (%s)', async isRefused => {
-    web().checked = true;
-    const stream = streamReply();
-    submit('One');
-    await flush();
-    stream.send(
-      { event: 'scope', last_word: null, spoilers: false, web: true },
-      { event: 'error', html: '<div class="alert">Busy</div>', web_key_refused: isRefused },
-      { event: 'done' },
-    );
-    stream.end();
-    await flush();
-    expect(turns()[0].dataset.state).toBe('failed');
-    expect(refused().hidden).toBe(!isRefused);
-  });
-
-  test('both key lines link to the AI keys page in a new tab, so the chat stays', () => {
-    for (const line of [noKey(), refused()]) {
-      const link = line.querySelector('a') as HTMLAnchorElement;
-      expect(link.getAttribute('target')).toBe('_blank');
-      expect(link.getAttribute('rel')).toContain('noopener');
-    }
+    const name = `Wikipedia (e${evil}) · t${evil}`;
+    expect(entry.textContent).toBe(spoilersOn ? `${name} — p${evil}` : name);
   });
 
   test.each([
-    [false, true, 'Web · example.org'],
-    [true, false, 'Web · example.org — How it ends — The butler did it.'],
+    [false, true, 'Wikipedia (de) · Der Schimmelreiter'],
+    [true, false, 'Wikipedia (de) · Der Schimmelreiter — Der Deichgraf opfert sich.'],
   ])('"spoilers off" is the setting the question was sent with (sent %s, now %s)', async (sentWith, now, line) => {
     spoilers().checked = sentWith;
     web().checked = true;
-    await ask('Who?', true, { passages_read: [webPassage] });
+    await ask('Who?', { passages_read: [article] });
     spoilers().checked = now;
     spoilers().dispatchEvent(new Event('change'));
-    await ask('Again?', true, { passages_read: [] });
+    await ask('Again?', { passages_read: [] });
     expect(root().querySelector('.book-chat-web-passage')!.textContent).toBe(line);
-  });
-
-  test('a key that was not refused shows no refused line', async () => {
-    web().checked = true;
-    await ask('One', true, { web_key_refused: false });
-    expect(refused().hidden).toBe(true);
   });
 });
 
@@ -554,7 +475,7 @@ describe('question field and buttons', () => {
 
   test('the web warning shows only with spoilers off and web on', () => {
     const warning = el<HTMLElement>('.book-chat-web-warning');
-    expect(warning.textContent).toBe('The AI may know how this book ends, and web pages may reveal it.');
+    expect(warning.textContent).toBe('The AI may know how this book ends, and Wikipedia articles may reveal it.');
     expect(warning.hidden).toBe(true);
     web().checked = true;
     web().dispatchEvent(new Event('change'));
@@ -604,7 +525,7 @@ describe('sending', () => {
     expect(asking.querySelector('.book-chat-question')!.textContent).toBe('How did he get the job?');
     expect(asking.querySelector('.spinner-border')).not.toBeNull();
 
-    stream.send({ event: 'scope', last_word: { page: 3, word: 40 }, spoilers: false, web: false });
+    stream.send({ event: 'scope', last_word: { page: 3, word: 40 }, spoilers: false });
     stream.send({ event: 'progress', tool: 'find_text', text: 'Searching the book for "job"…' });
     stream.send({ event: 'progress', tool: 'read_passage', text: 'Reading the passage around H1…' });
     await flush();
@@ -1018,7 +939,7 @@ describe('meaning search line', () => {
     submit('Who?');
     await jest.advanceTimersByTimeAsync(0);
     expect(checks).toBe(1);
-    stream.send({ event: 'scope', last_word: null, spoilers: false, web: false });
+    stream.send({ event: 'scope', last_word: null, spoilers: false });
     await jest.advanceTimersByTimeAsync(0);
     expect(checks).toBe(2);
     expect(lineText()).toBe('Preparing meaning search for this book… 0%');
@@ -1044,5 +965,211 @@ describe('meaning search requests', () => {
     fetchMock.mockReject(new TypeError('Failed to fetch'));
     await expect(fetchMeaningStatus('x')).resolves.toBeNull();
     await expect(retryMeaningSearch('x')).resolves.toBeNull();
+  });
+});
+
+
+describe('other books', () => {
+  const OFFER = { calibre_id: 9, title: 'Ocean Song', author: 'Ada Bell' };
+  let starts: { id: number; add: boolean }[];
+  let statuses: (LookInsideStatus | null)[];
+  let first: LookInsideStatus | null;
+  const offer = () => el<HTMLElement>('.book-chat-offer');
+  const offerText = () => offer().querySelector('.book-chat-offer-line')!.textContent;
+  const lookInside = () => offer().querySelector<HTMLButtonElement>('.book-chat-look-inside');
+  const addBox = () => offer().querySelector<HTMLInputElement>('.book-chat-offer-add');
+  const status = (state: string, percent = 0): LookInsideStatus => ({ state, percent });
+
+  function mountWithCalibre(): void {
+    starts = [];
+    document.body.innerHTML = `<div id="book-chat">${PANE}</div>`;
+    chat = new BookChat(root(), {
+      ...env,
+      lookInside: async (id, add) => {
+        starts.push({ id, add });
+        return first;
+      },
+      lookInsideStatus: async () => (statuses.length ? statuses.shift()! : null),
+    });
+  }
+
+  async function answeredWithOffer(question = 'Is it like Ocean Song?', offers = [OFFER]): Promise<void> {
+    const stream = streamReply();
+    submit(question);
+    await jest.advanceTimersByTimeAsync(0);
+    stream.send(
+      { event: 'scope', last_word: null, spoilers: false },
+      { event: 'answer', text: 'From what I know…', passages_read: [], offers },
+      { event: 'done' },
+    );
+    stream.end();
+    await jest.advanceTimersByTimeAsync(0);
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    statuses = [];
+    first = status('reading');
+    mountWithCalibre();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test('another book\'s passage is a text line with its title, not a link', async () => {
+    const passage = { kind: 'hit' as const, id: 'H3', page: 2, word: 5, chapter: 'Two', preview: 'the violin', book: 'Ocean Café' };
+    expect(passageLine(passage)).toBe('Ocean Café · Two — the violin');
+    expect(passageLine({ ...passage, chapter: null })).toBe('Ocean Café — the violin');
+    const stream = streamReply();
+    submit('Where?');
+    await jest.advanceTimersByTimeAsync(0);
+    stream.send({ event: 'answer', text: 'There.', passages_read: [passage] });
+    await jest.advanceTimersByTimeAsync(0);
+    const item = el<HTMLElement>('.book-chat-passages li');
+    expect(item.textContent).toBe('Ocean Café · Two — the violin');
+    expect(item.querySelector('a, button')).toBeNull();
+  });
+
+  test('an offer under the answer: the book, Look inside and an unticked "Also add"', async () => {
+    await answeredWithOffer('Is it like Ocean Song?', [OFFER, { ...OFFER, calibre_id: 10, title: 'Sea', author: '' }]);
+    const offers = Array.from(root().querySelectorAll('.book-chat-offer'));
+    expect(offers).toHaveLength(2);
+    expect(offerText()).toBe('“Ocean Song” by Ada Bell is in your Calibre library.');
+    expect(lookInside()!.textContent).toBe('Look inside');
+    expect(addBox()!.checked).toBe(false);
+    expect(offer().textContent).toContain('Also add to the lexiflux library');
+  });
+
+  test('Look inside reads, prepares, then asks the same question again marked with the book', async () => {
+    await answeredWithOffer();
+    addBox()!.checked = true;
+    addBox()!.dispatchEvent(new Event('change'));
+    statuses = [status('preparing', 35), status('downloading'), status('ready')];
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(starts).toEqual([{ id: 9, add: true }]);
+    expect(offerText()).toBe('Reading “Ocean Song” from Calibre…');
+    expect(lookInside()).toBeNull();
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(offerText()).toBe('Preparing meaning search for “Ocean Song”… 35%');
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(offerText()).toBe('Downloading the meaning-search model (about 120 MB) once…');
+    const again = streamReply();
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(asks).toHaveLength(2);
+    expect(asks[1].body.question).toBe('Is it like Ocean Song?');
+    expect(offerText()).toBe('Read — asked again below');
+    const last = turns()[turns().length - 1];
+    expect(last.querySelector('.book-chat-asked-again')!.textContent).toBe('Asked again with “Ocean Song”');
+    again.end();
+  });
+
+  test('the question is asked again with the checkboxes as they are now', async () => {
+    await answeredWithOffer();
+    first = status('ready');
+    spoilers().checked = true;
+    streamReply();
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(asks[1].body.spoilers).toBe(true);
+  });
+
+  test('the re-ask waits until a reply in progress ends', async () => {
+    await answeredWithOffer();
+    statuses = [status('ready')];
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(0);
+    const other = streamReply();
+    submit('Another question');
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(asks.map(ask => ask.body.question)).toEqual(['Is it like Ocean Song?', 'Another question']);
+    const again = streamReply();
+    other.send({ event: 'answer', text: 'Done.', passages_read: [] });
+    other.end();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(asks.map(ask => ask.body.question)).toEqual([
+      'Is it like Ocean Song?', 'Another question', 'Is it like Ocean Song?',
+    ]);
+    again.end();
+  });
+
+  test('a failure replaces the offer with "Couldn\'t read this book."', async () => {
+    await answeredWithOffer();
+    first = status('failed');
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(offerText()).toBe("Couldn't read this book.");
+    expect(asks).toHaveLength(1);
+  });
+
+  test('a failed status check keeps the progress line and checks again', async () => {
+    await answeredWithOffer();
+    statuses = [status('preparing', 35), null, null, status('preparing', 70)];
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(offerText()).toBe('Preparing meaning search for “Ocean Song”… 35%');
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(offerText()).toBe('Preparing meaning search for “Ocean Song”… 35%');
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(offerText()).toBe('Preparing meaning search for “Ocean Song”… 35%');
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(offerText()).toBe('Preparing meaning search for “Ocean Song”… 70%');
+  });
+
+  test('a start request that got no answer keeps reading and checks the status', async () => {
+    await answeredWithOffer();
+    first = null;
+    statuses = [status('failed')];
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(offerText()).toBe('Reading “Ocean Song” from Calibre…');
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(offerText()).toBe("Couldn't read this book.");
+  });
+
+  test('New chat while a reply is coming drops the re-ask of a book that becomes ready', async () => {
+    await answeredWithOffer();
+    statuses = [status('reading'), status('ready')];
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(0);
+    const other = streamReply();
+    submit('Another question');
+    await jest.advanceTimersByTimeAsync(2_000);
+    el<HTMLButtonElement>('.book-chat-new').click();
+    other.end();
+    await jest.advanceTimersByTimeAsync(5_000);
+    expect(asks.map(ask => ask.body.question)).toEqual(['Is it like Ocean Song?', 'Another question']);
+  });
+
+  test('New chat drops a pending re-ask', async () => {
+    await answeredWithOffer();
+    statuses = [status('ready')];
+    lookInside()!.click();
+    await jest.advanceTimersByTimeAsync(0);
+    el<HTMLButtonElement>('.book-chat-new').click();
+    await jest.advanceTimersByTimeAsync(5_000);
+    expect(asks).toHaveLength(1);
+    expect(turns()).toHaveLength(0);
+  });
+
+  test('requests: start posts the book and the checkbox with the CSRF token; status reads it', async () => {
+    jest.useRealTimers();
+    fetchMock.resetMocks();
+    fetchMock.mockResponse(JSON.stringify({ state: 'reading', percent: 0 }));
+    expect(await startLookInside(9, true)).toEqual({ state: 'reading', percent: 0 });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/book/look-inside');
+    expect((init.headers as Record<string, string>)['X-CSRFToken']).toBe('the token');
+    expect(String(init.body)).toBe('calibre-id=9&add=1');
+    expect(await fetchLookInside(9)).toEqual({ state: 'reading', percent: 0 });
+    expect(fetchMock.mock.calls[1][0]).toBe('/book/look-inside/status?calibre-id=9');
+    fetchMock.mockResponse('', { status: 404 });
+    expect(await fetchLookInside(9)).toEqual({ state: 'failed', percent: 0 });
+    expect(await startLookInside(9, false)).toEqual({ state: 'failed', percent: 0 });
+    fetchMock.mockResponse('', { status: 500 });
+    expect(await fetchLookInside(9)).toBeNull();
+    fetchMock.mockReject(new TypeError('Failed to fetch'));
+    expect(await fetchLookInside(9)).toBeNull();
   });
 });

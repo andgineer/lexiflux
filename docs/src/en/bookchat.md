@@ -44,19 +44,57 @@ What it cannot guarantee:
 
 - **The AI may know the book from elsewhere.** For a famous book it may know how it ends and let
   it slip, although it is told not to.
-- **Web pages may reveal the ending** when Search the web is on. With spoilers off, the
-  progress line does not show what the AI searched for, and a web source shows only its site,
-  not its title; the page itself, once you open it, may still give the ending away.
+- **Wikipedia articles may reveal the ending** when Search Wikipedia is on. With spoilers off,
+  the progress line does not show what the AI searched for, and an article shows only its title,
+  without its opening lines; the article itself, once you open it, may still give the ending
+  away.
 
-## Search the web
+The limit covers only the book you are reading. Another book your question names is read
+whole: if you ask about it, you have most likely read it.
 
-With **Search the web** on, the AI may make one web search per question, for other works,
-authors and background; the reader's copy, not the web, settles what happens in this book.
-Web sources join the passages read ("Web · site — title — …"); tap one to open it in a new tab.
+## Other books
 
-Web search needs a Brave Search key (see [Keys](aimodels.md#keys)). Without one the chat says
-"Web search needs a Brave Search key" and answers from the book alone. Brave gives $5 of free
-credit a month, about 1,000 searches.
+Ask about another book ("Is Marta's story in *The Keeper of Skerry Light* like this one?") and
+the AI looks for it among your books ("Looking for “The Keeper of Skerry Light” in your
+books…"):
+
+- **Your Lexiflux library**: every book you can open, archived ones included. The AI searches
+  such a book like the one you are reading ("Searching “Title” for "…"…"), and its passages join
+  the passages read as "Title · Chapter — …". They are not links: opening that book would move
+  your place in it.
+- **Your Calibre library**, when you run Lexiflux for yourself alone on the computer where
+  Calibre is (Lexiflux finds the library Calibre uses, with no setting; it never changes it).
+  Lexiflux in Docker or in multi-user mode does not look in Calibre.
+
+A book only in Calibre is answered from what the AI knows about it, and under the answer you
+get an offer: "“Title” by Author is in your Calibre library." with **Look inside** and **Also
+add to the lexiflux library** (unticked).
+
+- **Look inside** reads the book's file from Calibre ("Reading “Title” from Calibre…", then
+  "Preparing meaning search for “Title”… 35%" where meaning search works) and then asks your
+  question again by itself, marked "Asked again with “Title”"; the offer then reads "Read —
+  asked again below". Formats other than EPUB, HTML and plain text are converted with Calibre's
+  own converter when Calibre is installed. If the book cannot be read, the offer says "Couldn't
+  read this book."
+- With **Also add to the lexiflux library** unticked, the book is kept **archived**: hidden in
+  your library, but found by the next question about it without asking again. Ticked, it
+  becomes an ordinary book of your library.
+
+## Archived books
+
+Every book you own has an **Archived** setting in its book settings (the library's edit
+dialog). An archived book is hidden from your library unless you tick **Show archived** there
+(remembered in this browser); then it shows with an "Archived" mark. Otherwise an archived book
+is an ordinary book: it opens, reads and is searched by Book chat as usual. Archiving does not
+hide a public book from other readers; making it private does.
+
+## Search Wikipedia
+
+With **Search Wikipedia** on, the AI may search Wikipedia twice per question, for other works,
+authors and background; your copy, not Wikipedia, settles what happens in this book. It
+searches the Wikipedia of the book's language, of your language, or English. Articles join the
+passages read ("Wikipedia (de) · Title — …"); tap one to open it in a new tab. Search Wikipedia
+is off whenever you open a book and needs no key or account.
 
 ## Meaning search
 
@@ -80,8 +118,9 @@ on Windows. Elsewhere Book chat works without it, and the tab says nothing about
 
 | Who | What it receives |
 |---|---|
-| The free pool (the AI) | The book's title, author and language, how far you have read, the passage on your screen (at most its last 500 words), your question, the earlier questions and answers of this chat that are not marked "Not sent to the AI", the book excerpts its searches return, and the web results when Search the web is on |
-| Brave Search | Only the short search query the AI writes (at most 100 characters), with your Brave key |
+| The free pool (the AI) | The book's title, author and language, how far you have read, the passage on your screen (at most its last 500 words), your question, the earlier questions and answers of this chat that are not marked "Not sent to the AI", the book excerpts its searches return (also from your other books), and the Wikipedia articles when Search Wikipedia is on |
+| Wikipedia | Only the short search query the AI writes (at most 100 characters) and which language's Wikipedia to search; nothing about you |
+| Your other books and Calibre | Nothing leaves your computer except the excerpts the AI's searches return, as above |
 | Meaning search | Nothing leaves your computer: the model runs locally, and the book is never sent to a remote service to build its index |
 
 Book chat uses the free pool only, never a paid model; it needs at least one free key (see

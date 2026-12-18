@@ -1,0 +1,61 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 5,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "ns": 0,
+    "title": "The Wonderful Wizard of Oz (1910 film)",
+    "index": 5,
+    "extract": "The Wonderful Wizard of Oz, also known as The Wizard of Oz, is a 1910 American silent fantasy film and the earliest surviving film version of L. Frank Baum's 1900 novel The Wonderful Wizard of Oz. The film was made by the Selig Polyscope Company without Baum's direct input. It was created to fulfill a contractual obligation associated with Baum's personal bankruptcy caused by the failure of his theatrical production The Fairylogue and Radio-Plays. It was partly based on the 1902 stage musical The Wizard of Oz, though much of the film deals with the Wicked Witch of the West like character, who does not appear in the musical.\nIt was the beginning of a series of film sequels, also released in 1910 and based on Baum's books, but the sequels are thought to be lost films.",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "fullurl": "https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz_(1910_film)",
+    "canonicalurl": "https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz_(1910_film)"
+   },
+   {
+    "ns": 0,
+    "title": "Wizard of Oz (character)",
+    "index": 4,
+    "extract": "Oscar Zoroaster Phadrig Isaac Norman Henkle Emmannuel Ambroise Diggs, better known as the \"Wizard of Oz,\" is a fictional character in the Land of Oz created by American author L. Frank Baum. He debuted in Baum's 1900 book The Wonderful Wizard of Oz, and was further popularized by a stage play and several films, including the 1939 MGM musical film.\nIn his first appearance in The Wonderful Wizard of Oz, the Wizard rules the Land of Oz from his palace in the Emerald City. He is exposed at the end of the novel as a conman and circus magician, but in further books of the series, he becomes a trusted and valued friend to the Oz characters.",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "fullurl": "https://en.wikipedia.org/wiki/Wizard_of_Oz_(character)",
+    "canonicalurl": "https://en.wikipedia.org/wiki/Wizard_of_Oz_(character)"
+   },
+   {
+    "ns": 0,
+    "title": "Adaptations of The Wonderful Wizard of Oz",
+    "index": 3,
+    "extract": "The Wonderful Wizard of Oz is a 1900 children's novel written by American author L. Frank Baum. Since its first publication in 1900, it has been adapted many times by L. Frank Baum and others: for film, television, theatre, books, comics, games, and other media.\nBaum was responsible for many early adaptations, including the 1902 musical The Wizard of Oz,  which was an enormous success on Broadway. The casting of comedians Fred Stone as the Scarecrow and David C. Montgomery as the Tin Woodman was especially praised. Baum featured the two characters in his second Oz book, The Marvelous Land of Oz (1904), with the hopes of turning that into a stage play as well, with Stone and Montgomery in the lead roles. When the two actors declined to participate, Baum rewrote the story as The Woggle-Bug in 1905, which was a critical and commercial failure.\nFollowing this, Baum was responsible for several more adaptations of the Oz series. His 1906 multimedia presentation, The Fairylogue and Radio-Plays, toured for two months. A further musical, The Tik-Tok Man of Oz, was staged in 1913. Baum also began a short-lived film company, The Oz Manufacturing Company, and released three short films, beginning...",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "fullurl": "https://en.wikipedia.org/wiki/Adaptations_of_The_Wonderful_Wizard_of_Oz",
+    "canonicalurl": "https://en.wikipedia.org/wiki/Adaptations_of_The_Wonderful_Wizard_of_Oz"
+   },
+   {
+    "ns": 0,
+    "title": "Political interpretations of The Wonderful Wizard of Oz",
+    "index": 2,
+    "extract": "Political interpretations of The Wonderful Wizard of Oz include treatments of the modern fairy tale (written by L. Frank Baum and first published in 1900) as an allegory or metaphor for the political, economic, and social events of America in the 1890s. Scholars have examined four quite different versions of Oz: the novel of 1900, the Broadway play of 1902, the Hollywood film of 1939, and the numerous follow-up Oz novels written after 1900 by Baum and others.\nThe political interpretations focus on the first three, and emphasize the close relationship between the visual images and the storyline to the political interests of the day. Biographers report that Baum had been a political activist in the 1890s with a special interest in the money question of gold and silver (bimetallism), and the illustrator William Wallace Denslow was a full-time editorial cartoonist for a major daily newspaper. For the 1902 Broadway production, Baum inserted explicit references to prominent political characters such as then-president Theodore Roosevelt.",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "fullurl": "https://en.wikipedia.org/wiki/Political_interpretations_of_The_Wonderful_Wizard_of_Oz",
+    "canonicalurl": "https://en.wikipedia.org/wiki/Political_interpretations_of_The_Wonderful_Wizard_of_Oz"
+   },
+   {
+    "ns": 0,
+    "title": "The Wonderful Wizard of Oz",
+    "index": 1,
+    "extract": "The Wonderful Wizard of Oz is a 1900 children's fantasy novel written by the American author L. Frank Baum and illustrated by W. W. Denslow. It is the first novel in the Oz series of books. A Kansas farm girl named Dorothy ends up in the magical Land of Oz after she and her pet dog Toto are swept away from their home by a cyclone. Upon her arrival in the magical world of Oz, she learns she cannot return home until she has destroyed the Wicked Witch of the West.\nThe book was first published in the United States in September 1900 by the George M. Hill Company. It had sold three million copies by the time it entered the public domain in 1956. It was often reprinted under the title The Wizard of Oz, which is the title of the successful 1902 Broadway musical adaptation as well as the iconic 1939 live-action film.\nThe ground-breaking success of both the original 1900 novel and the 1902 musical prompted Baum to write thirteen additional Oz books, which serve as official sequels to the first story. Over a century later, the book is one of the best-known stories in American literature, and the Library of Congress has declared the work to be \"America's greatest and best-loved homegrown fairytale...",
+    "contentmodel": "wikitext",
+    "pagelanguage": "en",
+    "fullurl": "https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz",
+    "canonicalurl": "https://en.wikipedia.org/wiki/The_Wonderful_Wizard_of_Oz"
+   }
+  ]
+ }
+}

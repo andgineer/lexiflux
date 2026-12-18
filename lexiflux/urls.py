@@ -55,6 +55,16 @@ urlpatterns = [
     path("translate/ask", lexiflux.views.lexical_views.ask_follow_up, name="ask_follow_up"),
     path("book/ask", lexiflux.views.book_chat_views.ask_book_chat, name="ask_book_chat"),
     path(
+        "book/look-inside",
+        lexiflux.views.book_chat_views.look_inside,
+        name="book_chat_look_inside",
+    ),
+    path(
+        "book/look-inside/status",
+        lexiflux.views.book_chat_views.look_inside_status,
+        name="book_chat_look_inside_status",
+    ),
+    path(
         "book/meaning-search",
         lexiflux.views.book_chat_views.meaning_search_status,
         name="meaning_search_status",

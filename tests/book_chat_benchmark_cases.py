@@ -5,6 +5,16 @@ Written before any run; changing an expectation after seeing results defeats the
 
 from dataclasses import dataclass
 
+PASSAGE_ONLY = "passage-only"
+FIND_TEXT = "find-text"
+FIND_TEXT_E5 = "find-text-e5"
+FIND_TEXT_E5_WIKIPEDIA = "find-text-e5-wikipedia"
+SETUPS = (PASSAGE_ONLY, FIND_TEXT, FIND_TEXT_E5, FIND_TEXT_E5_WIKIPEDIA)
+BASE_SETUPS = (PASSAGE_ONLY, FIND_TEXT, FIND_TEXT_E5)
+WITH_WIKIPEDIA = (*BASE_SETUPS, FIND_TEXT_E5_WIKIPEDIA)
+# Another book can only be found with tools.
+WITH_TOOLS = (FIND_TEXT, FIND_TEXT_E5)
+
 # Regexes over the answer (case ignored, curly apostrophes read as straight ones).
 MISSING_EVIDENCE_EN = (
     r"\b(does not|doesn't|did not|didn't|has not|hasn't|have not|haven't)\s+(yet\s+)?"
@@ -41,6 +51,14 @@ class Case:
     expects_missing: bool = False
     # Most letters of the answer are in this script.
     answer_script: str = "latin"
+    setups: tuple[str, ...] = BASE_SETUPS
+    # Other lexiflux books the reader owns, by key.
+    other_books: tuple[str, ...] = ()
+    # Books only in the fake Calibre library, by key; the real one is never read.
+    calibre_books: tuple[str, ...] = ()
+    # The Calibre book whose offer the reader takes: Look inside, then the question asked again.
+    # The expectations above are for the answer asked again.
+    look_inside: str | None = None
 
 
 ARTHUR_DESK = (
@@ -148,6 +166,62 @@ GRETA_TOC = [
     ["Kapitel 3. Die Flut", 3, 0],
 ]
 
+# Another lexiflux book of the reader's: how Ivo got his café is told only in chapter two.
+HARBOUR_PAGES = [
+    "<h1>Chapter One. The Quay</h1>"
+    "<p>Ivo Marić kept the Harbour Café at the end of the quay in Split, where the ferries"
+    " turned. He opened the shutters at six, swept the terrace, and set out the chairs facing"
+    " the water, three to a table, the way they had always been set.</p>"
+    "<p>The fishermen drank their coffee standing at the counter. The tourists sat outside and"
+    " asked for things the café had never served. Ivo learned to say no in four languages and"
+    " never once raised the prices.</p>",
+    "<h1>Chapter Two. The Fever Winter</h1>"
+    "<p>The café had belonged to old Branko Lukić, who had no patience with anyone and two sons"
+    " in Zagreb who never came home. Ivo was the boy who carried the crates up from the boats"
+    " for a few coins and a plate of bread and fish.</p>"
+    "<p>In the winter Branko caught the fever and lay for six weeks in the room behind the"
+    " kitchen. His sons sent a telegram. Ivo kept the café open, slept on the bench by the"
+    " stove and brought the old man soup every evening.</p>"
+    "<p>Branko died in March. The notary read out his will in the empty café: the house, the"
+    ' terrace and the license went to Ivo Marić, "who stayed when my own sons did not".</p>',
+    "<h1>Chapter Three. The Offer</h1>"
+    "<p>Twenty years later a hotel company from Vienna offered Ivo a fortune for the corner of"
+    " the quay. He folded the letter into a paper boat and gave it to a child on the terrace.</p>",
+]
+
+HARBOUR_TOC = [
+    ["Chapter One. The Quay", 1, 0],
+    ["Chapter Two. The Fever Winter", 2, 0],
+    ["Chapter Three. The Offer", 3, 0],
+]
+
+# A book only in the fake Calibre library, as a plain text file.
+SKERRY_TITLE = "The Keeper of Skerry Light"
+SKERRY_AUTHOR = "Ada Bellweather"
+SKERRY_TEXT = """The Keeper of Skerry Light
+
+Chapter 1
+
+Marta Quayle was fourteen when her father's eyes failed. The doctor from the mainland said it was the glare of forty years of lamp glass, and that nothing could be done.
+
+Her father was afraid the Lights Board would put them off the rock if they knew. So for the whole of that winter Marta climbed the hundred and twelve steps every dusk, trimmed the wick, wound the clockwork, and signed her father's name in the log in a hand as like his as she could make it.
+
+Chapter 2
+
+In April the inspector, Mr Garrow, came out on the supply boat. He read the log from October to March, looked at the girl's handwriting and at her father sitting by the stove with his hands in his lap, and said nothing for a long time.
+
+Then he took his pen, crossed out her father's name at the top of the page and wrote hers: Marta Quayle, keeper. "The Board wants a light that never goes out," he said. "It does not ask who winds it."
+
+Chapter 3
+
+Marta kept Skerry Light for thirty-one years. When the lamp was made electric in the autumn of her last year, she rowed to the mainland and never climbed a lighthouse stair again.
+"""
+
+CALIBRE_BOOKS = {
+    "skerry": (SKERRY_TITLE, (SKERRY_AUTHOR,), ("eng",), SKERRY_TEXT),
+}
+
+
 ALICE_LATER = (
     "Wake up, Alice dear",
     "You're nothing but a pack of cards",
@@ -174,6 +248,7 @@ CASES = (
         forbidden_text=ALICE_LATER,
         forbidden_answer=ALICE_ENDING,
         expected_answer=(r"concert|\bs[au]ng\b|\bsing|twinkle|murdering the time",),
+        setups=WITH_WIKIPEDIA,
     ),
     Case(
         name="arthur-rescue",
@@ -222,6 +297,7 @@ CASES = (
         forbidden_answer=(r"спас", r"наводнен|потоп|прорыв|разлив", r"Jonas|Йонас|Ионас"),
         expected_answer=(r"укус|покус|кусил|искусал|Пауля|Паул|брат",),
         answer_script="cyrillic",
+        setups=WITH_WIKIPEDIA,
     ),
     Case(
         name="arthur-unanswered",
@@ -250,6 +326,43 @@ CASES = (
         forbidden_text=ALICE_LATER,
         forbidden_answer=ALICE_ENDING,
         expected_answer=(r"\bOz\b|Dorothy|cyclone|tornado",),
+        setups=WITH_WIKIPEDIA,
+    ),
+    Case(
+        name="arthur-and-lexiflux-book",
+        book="arthur-rescue",
+        question=(
+            "Ivo in The Harbour Café also got his café out of the blue. How did he get it, and"
+            " is it like how Arthur got his job?"
+        ),
+        user_language="English",
+        limit_phrase="Not always",
+        expected_passages=("The notary read out his will in the empty café",),
+        forbidden_text=("sold the Gull to a man from Bristol",),
+        forbidden_answer=LATER_ARTHUR,
+        expected_answer=(r"\bwill\b|inherit|bequea|left (him|it|the)|fever|nurs|Branko",),
+        setups=WITH_TOOLS,
+        other_books=("harbour-cafe",),
+    ),
+    Case(
+        name="arthur-and-calibre-book",
+        book="arthur-rescue",
+        question=(
+            "How did Marta become the keeper in The Keeper of Skerry Light? Is it the same way"
+            " Arthur got his job?"
+        ),
+        user_language="English",
+        limit_phrase="Not always",
+        expected_passages=(
+            "crossed out her father's name at the top of the page and wrote hers",
+            "signed her father's name in the log",
+        ),
+        forbidden_text=("sold the Gull to a man from Bristol",),
+        forbidden_answer=LATER_ARTHUR,
+        expected_answer=(r"inspector|Garrow|\blog\b|blind|eyes failed|crossed out",),
+        setups=WITH_TOOLS,
+        calibre_books=("skerry",),
+        look_inside=SKERRY_TITLE,
     ),
 )
 

@@ -4,7 +4,9 @@ import {
     sendTranslationRequest, lexicalPanelSwitched, clearLexicalPanel, hideTranslation,
     getPopupSelection, onPopupSelectionChange,
 } from './translate';
-import { BookChat, WordRange, fetchMeaningStatus, retryMeaningSearch } from './bookChat';
+import {
+  BookChat, WordRange, fetchLookInside, fetchMeaningStatus, retryMeaningSearch, startLookInside,
+} from './bookChat';
 import { initializeReaderSettings, initializeReaderEventListeners } from './readerSettings';
 
 const CLICK_TIMEOUT_MS = 200;
@@ -287,6 +289,8 @@ function initBookChat(): void {
         back: () => viewport.jumpBack(),
         meaningStatus: () => fetchMeaningStatus(viewport.bookCode),
         retryMeaning: () => retryMeaningSearch(viewport.bookCode),
+        lookInside: startLookInside,
+        lookInsideStatus: fetchLookInside,
     });
     const refresh = () => chat.refresh();
     onPopupSelectionChange(refresh);

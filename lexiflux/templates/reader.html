@@ -198,11 +198,9 @@
                         </p>
                         <div class="form-check mb-0">
                             <input class="form-check-input book-chat-web" type="checkbox" id="book-chat-web" autocomplete="off">
-                            <label class="form-check-label" for="book-chat-web">Search the web</label>
+                            <label class="form-check-label" for="book-chat-web">Search Wikipedia</label>
                         </div>
-                        <p class="book-chat-web-warning small text-warning-emphasis mb-1" hidden>The AI may know how this book ends, and web pages may reveal it.</p>
-                        <p class="book-chat-web-no-key small text-danger mb-1" hidden>Web search needs a Brave Search key — add one on <a href="{% url 'ai-keys' %}" target="_blank" rel="noopener">the AI keys page</a></p>
-                        <p class="book-chat-web-refused small text-danger mb-1" hidden>Brave refused the search key — replace it on <a href="{% url 'ai-keys' %}" target="_blank" rel="noopener">the AI keys page</a></p>
+                        <p class="book-chat-web-warning small text-warning-emphasis mb-1" hidden>The AI may know how this book ends, and Wikipedia articles may reveal it.</p>
                         <form class="book-chat-form">
                             <input type="text" class="form-control form-control-sm book-chat-field" autocomplete="off"
                                    maxlength="1000" enterkeyhint="send" placeholder="Ask about the book" aria-label="Ask about the book">

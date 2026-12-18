@@ -18,6 +18,7 @@
                        class="text-decoration-none">
                         {{ book.title }}
                     </a>
+                    {% if book.archived and book.owner_id == viewer_id %}<span class="badge text-bg-secondary ms-1 book-archived">Archived</span>{% endif %}
                 </td>
                 <td>{{ book.author.name }}</td>
                 <td>{{ book.pages.count }}</td>

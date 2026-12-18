@@ -483,11 +483,11 @@ def test_a_refused_question_goes_back_into_the_field_in_red(chat: BookChatTab, f
     assert fake_book_chat_pool.calls == []
 
 
-def test_search_the_web_sets_the_flag_and_warns_only_with_spoilers_off(chat: BookChatTab):
+def test_search_wikipedia_sets_the_flag_and_warns_only_with_spoilers_off(chat: BookChatTab):
     expect(chat.web_warning).to_be_hidden()
     chat.web.check()
     expect(chat.web_warning).to_have_text(
-        "The AI may know how this book ends, and web pages may reveal it."
+        "The AI may know how this book ends, and Wikipedia articles may reveal it."
     )
     chat.spoilers.check()
     expect(chat.web_warning).to_be_hidden()

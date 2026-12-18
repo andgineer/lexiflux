@@ -21,12 +21,7 @@ new Vue({
                 {
                     title: 'Paid models',
                     note: 'Each paid model needs its provider\'s key.',
-                    keys: this.keys.filter(key => !key.pool && !key.web),
-                },
-                {
-                    title: 'Web search',
-                    note: "Book chat's Search the web uses this key.",
-                    keys: this.keys.filter(key => key.web),
+                    keys: this.keys.filter(key => !key.pool),
                 },
             ].filter(section => section.keys.length);
         },

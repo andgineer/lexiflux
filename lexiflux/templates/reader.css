@@ -419,6 +419,15 @@ input:focus::placeholder {
   flex-basis: 100%;
 }
 
+.book-chat-offer {
+  margin-top: 0.5rem;
+}
+
+.book-chat-offer .form-check-input {
+  float: none;
+  margin: 0 0.25rem 0 0.5rem;
+}
+
 .book-chat-note {
   color: var(--bs-warning-text-emphasis);
 }

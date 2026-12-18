@@ -38,6 +38,8 @@ def books_list(request: HttpRequest) -> HttpResponse:
             models.Q(owner=user) | models.Q(shared_with=user) | models.Q(public=True),
         )
 
+    if request.GET.get("show-archived") != "1":
+        books_query = books_query.exclude(archived=True, owner=user)
     books_query = (
         books_query.annotate(
             updated=models.Max(
@@ -68,7 +70,11 @@ def books_list(request: HttpRequest) -> HttpResponse:
         book.formatted_last_read = book.format_last_read(request.user)  # type: ignore[attr-defined]
         book.last_position_percent = book.reading_loc(request.user).last_position_percent  # type: ignore[attr-defined]
 
-    return render(request, "partials/books_list.html", {"books": books_page})
+    return render(
+        request,
+        "partials/books_list.html",
+        {"books": books_page, "viewer_id": user.id},
+    )
 
 
 @method_decorator(smart_login_required, name="dispatch")
@@ -90,6 +96,10 @@ class EditBookModalPartial(TemplateView):  # type: ignore
             logger.exception("Error accessing book")
             raise ValueError("An error occurred while processing your request") from e
 
+    def _owns_book(self) -> bool:
+        user = get_custom_user(self.request)
+        return self.book is not None and (user.is_superuser or self.book.owner == user)
+
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Get context data for the template."""
         context = super().get_context_data(**kwargs)
@@ -104,6 +114,7 @@ class EditBookModalPartial(TemplateView):  # type: ignore
                 "show_delete_button": show_delete_button,
                 "languages": Language.objects.all(),
                 "skip_auth": settings.lexiflux.skip_auth,
+                "can_archive": self._owns_book(),
             },
         )
         return context  # type: ignore
@@ -134,6 +145,8 @@ class EditBookModalPartial(TemplateView):  # type: ignore
             # Only update public field if not in autologin mode
             if not settings.lexiflux.skip_auth:
                 self.book.public = request.POST.get("public") == "on"
+            if self._owns_book():
+                self.book.archived = request.POST.get("archived") == "on"
 
             self.book.save()
 

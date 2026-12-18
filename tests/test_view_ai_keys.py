@@ -63,12 +63,7 @@ def test_the_page_lists_every_key_with_its_hint_and_whose_it_is(client, alice, s
     content = response.content.decode()
     keys = {row["ref"]: row for row in response.context["keys"]}
 
-    assert list(keys) == [
-        *llmbroker.curated_pool().keys,
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "BRAVE_API_KEY",
-    ]
+    assert list(keys) == [*llmbroker.curated_pool().keys, "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
     assert keys["GROQ_API_KEY"]["source"] == "server"
     assert keys["OPENAI_API_KEY"]["source"] == "none"
     assert 'href=\\"https://console.groq.com/keys\\" target=\\"_blank\\"' in content

@@ -154,9 +154,6 @@ works from your next article on.
   and more reliable.
 - **GPT-5.6 Sol and Luna**: an OpenAI key (paid).
 - **Claude Opus**: an Anthropic key (paid).
-- **Web search** for [Book chat](bookchat.md#search-the-web): a Brave Search key (Search plan,
-  [brave.com/search/api](https://brave.com/search/api/)). Brave gives $5 of free credit a month,
-  about 1,000 searches; signing up needs a phone or card check.
 
 For each key the page shows whose key your articles use: yours, the server's (single-user only), or none. A saved
 key is never shown again, only its last 4 characters; you can replace or clear it. Lexiflux keeps
@@ -165,7 +162,7 @@ changes, enter yours again.
 
 Whoever runs Lexiflux for themselves alone (single-user mode) can also give the server keys,
 used for every key not entered on the page (the free pool keys, `OPENAI_API_KEY`,
-`ANTHROPIC_API_KEY`, `BRAVE_API_KEY`). In multi-user mode the server's keys are never used: every user enters their
+`ANTHROPIC_API_KEY`). In multi-user mode the server's keys are never used: every user enters their
 own. Where to set the server's keys:
 
 - **Running from source**: in a `.env` file in the Lexiflux folder, or in the environment.

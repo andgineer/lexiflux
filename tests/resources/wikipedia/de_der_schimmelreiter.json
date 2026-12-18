@@ -1,0 +1,61 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 5,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "ns": 0,
+    "title": "Der Schimmelreiter (1984)",
+    "index": 5,
+    "extract": "Der Schimmelreiter, polnischer Titel Jeździec na siwym koniu, ist eine deutsch-polnische Literaturverfilmung von Klaus Gendries aus dem Jahr 1984. Sie beruht auf der gleichnamigen Novelle von Theodor Storm.",
+    "contentmodel": "wikitext",
+    "pagelanguage": "de",
+    "fullurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter_(1984)",
+    "canonicalurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter_(1984)"
+   },
+   {
+    "ns": 0,
+    "title": "Der Schimmelreiter (1978)",
+    "index": 4,
+    "extract": "Der Schimmelreiter ist eine deutsche Verfilmung der gleichnamigen Novelle Theodor Storms aus dem Jahre 1978 von Alfred Weidenmann. Der amerikanische Schauspieler John Phillip Law verkörperte darin den Titelhelden Hauke Haien.\n\n",
+    "contentmodel": "wikitext",
+    "pagelanguage": "de",
+    "fullurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter_(1978)",
+    "canonicalurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter_(1978)"
+   },
+   {
+    "ns": 0,
+    "title": "Schimmelreiter",
+    "index": 3,
+    "extract": "Schimmelreiter steht für:\n\nSchimmelreiter (Sagengestalt), gespenstischer Reiter auf einem weißen Pferd und eine norddeutsche Sagengestalt\nDer Schimmelreiter, Novelle (1888) von Theodor Storm\nDer Schimmelreiter (1934), deutscher Spielfilm von Hans Deppe und Curt Oertel\nDer Schimmelreiter (1978), deutscher Spielfilm von Alfred Weidenmann\nDer Schimmelreiter (1984), deutsch-polnischer Spielfilm von Klaus Gendries\nDie Schimmelreiter, deutscher Spielfilm (2008) von Lars Jessen\neine österreichische Brandstifterin, genannt Schimmelreiter Lena, siehe Magdalena Schönauer\neine Sagengestalt in Meßstetten, siehe Burg Hossingen #„Schimmelreiter und Burggarten“\nDr. Louis Schroff, eine  kopflose Sagengestalt in der Herrschaft Werenwag, siehe Schwenningen_(Heuberg) #Sagen",
+    "contentmodel": "wikitext",
+    "pagelanguage": "de",
+    "fullurl": "https://de.wikipedia.org/wiki/Schimmelreiter",
+    "canonicalurl": "https://de.wikipedia.org/wiki/Schimmelreiter"
+   },
+   {
+    "ns": 0,
+    "title": "Der Schimmelreiter (1934)",
+    "index": 2,
+    "extract": "Der Schimmelreiter ist ein 1933 gedrehter deutscher Spielfilm von Hans Deppe und Curt Oertel nach der gleichnamigen Novelle von Theodor Storm. Die männliche Hauptrolle spielt Mathias Wieman als Hauke Haien.\n\n",
+    "contentmodel": "wikitext",
+    "pagelanguage": "de",
+    "fullurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter_(1934)",
+    "canonicalurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter_(1934)"
+   },
+   {
+    "ns": 0,
+    "title": "Der Schimmelreiter",
+    "index": 1,
+    "extract": "Der Schimmelreiter ist eine  Novelle von Theodor Storm. Das  Spätwerk ist seine bekannteste Erzählung und gehört der Literaturepoche des Realismus an.\nHauptfigur ist der Deichgraf Hauke Haien, der sich gegen Widerstände für einen besseren Küstenschutz einsetzt und sich am Ende während einer Sturmflut selbst opfert. Die Erzählung basiert auf einer Sage, mit der Storm sich über Jahrzehnte befasste. Mit der Niederschrift begann er jedoch erst im Juli 1886 und beendete sie im Februar 1888. Die Novelle erschien erstmals im April 1888, wenige Wochen vor Storms Tod, in der Zeitschrift Deutsche Rundschau, Bd. 55.",
+    "contentmodel": "wikitext",
+    "pagelanguage": "de",
+    "fullurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter",
+    "canonicalurl": "https://de.wikipedia.org/wiki/Der_Schimmelreiter"
+   }
+  ]
+ }
+}

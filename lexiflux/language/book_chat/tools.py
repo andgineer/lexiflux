@@ -8,21 +8,22 @@ import numpy as np
 from django.db.models import TextField, Value
 from django.db.models.functions import Replace
 
-from lexiflux.language.book_chat import web_search as brave
+from lexiflux.language.book_chat import other_books, wikipedia
 from lexiflux.language.book_chat.book_text import UNSPACED_SCRIPT, BookText, WordPos
 from lexiflux.language.book_chat.evidence import (
     HIT_PREFIX,
+    CalibreOffer,
     Evidence,
     Hit,
     PassageRead,
     ToolResult,
-    WebRead,
+    WikipediaRead,
 )
 from lexiflux.language.book_chat.meaning import index as meaning_index
 from lexiflux.language.book_chat.meaning.index import MeaningIndex, load_index
 from lexiflux.language.book_chat.meaning.runtime import QUERY_PREFIX
 from lexiflux.language.word_extractor import parse_words
-from lexiflux.models import BookPage, html_to_text, normalize_for_search
+from lexiflux.models import Book, BookPage, html_to_text, normalize_for_search
 
 MAX_HITS = 8
 HIT_CONTEXT_WORDS = 15
@@ -32,8 +33,15 @@ MAX_MEANING_QUERY_CHARS = 300
 MAX_MEANING_HITS = 5
 MEANING_HIT_CHARS = 1_000
 MEANING_QUERY_SECONDS = 20.0
-MAX_WEB_QUERY_CHARS = 100
-ONE_WEB_SEARCH = "Not run: one web search per question; answer with what you have."
+MAX_WIKIPEDIA_QUERY_CHARS = 100
+MAX_WIKIPEDIA_SEARCHES = 2
+NO_MORE_WIKIPEDIA = "Not run: two Wikipedia searches per question; answer with what you have."
+WIKIPEDIA_TOO_LONG = (
+    f"Not run: a Wikipedia search is at most {MAX_WIKIPEDIA_QUERY_CHARS} characters."
+)
+EDITION_OPTION = "edition"
+BOOK_PREFIX = "B"
+BOOK_OPTION = "book"
 INVISIBLE_MARKS = frozenset("\u00ad\u200b\u200c\u200d\u2060\ufeff")
 
 
@@ -49,10 +57,33 @@ class ToolContext:
     remaining: Callable[[], float] = lambda: math.inf
     # Loaded at the question's first meaning search.
     index: MeaningIndex | None = field(default=None, repr=False)
-    web_key: str | None = field(default=None, repr=False)
-    web_searched: bool = False
-    web_key_refused: bool = False
+    # Wikipedia editions the model may search; empty when Search Wikipedia is off.
+    editions: tuple[str, ...] = ()
+    wikipedia_searches: int = 0
     spoilers: bool = False
+    user: Any = field(default=None, repr=False)
+    # Meaning search runs on this platform, so other books can be searched by meaning.
+    meaning_supported: bool = False
+    # Other books the find tool returned in this question, by ID.
+    books: dict[str, BookText] = field(default_factory=dict, repr=False)
+    other_indexes: dict[str, MeaningIndex] = field(default_factory=dict, repr=False)
+
+    def text_of(self, book: str | None) -> BookText:
+        return self.text if book is None else self.books[book]
+
+    def commit(self, result: ToolResult) -> None:
+        self.evidence.commit(result)
+        for book_id, book in result.books:
+            if book_id not in self.books:
+                text = BookText(book, None)
+                text.limit = text.last_word()
+                self.books[book_id] = text
+
+    def known_book(self, book: Book) -> str | None:
+        for book_id, text in self.books.items():
+            if text.book.pk == book.pk:
+                return book_id
+        return None
 
 
 @dataclass(frozen=True)
@@ -62,19 +93,30 @@ class Tool:
     parameters: dict[str, Any]
     progress: str
     argument: str
-    run: Callable[[ToolContext, str], ToolResult]
+    run: Callable[..., ToolResult]
+    # Optional string arguments, passed to `run` by name.
+    options: tuple[str, ...] = ()
+    # The progress line when the call names another book.
+    progress_in_book: str | None = None
     # The reply to a call refused before it runs; such a call shows no progress line.
-    not_run: Callable[[ToolContext], str | None] = lambda _ctx: None
+    not_run: Callable[[ToolContext, str, dict[str, str]], str | None] = (
+        lambda _ctx, _value, _options: None
+    )
+    # The parameters when they depend on the question.
+    parameters_for: Callable[[ToolContext], dict[str, Any]] | None = None
     # The progress line with spoilers off, when the argument itself could give the ending away.
     progress_spoilers_off: str | None = None
 
-    def spec(self) -> dict[str, Any]:
+    def spec(self, ctx: ToolContext | None = None) -> dict[str, Any]:
+        parameters = self.parameters
+        if self.parameters_for is not None and ctx is not None:
+            parameters = self.parameters_for(ctx)
         return {
             "type": "function",
             "function": {
                 "name": self.name,
                 "description": self.description,
-                "parameters": self.parameters,
+                "parameters": parameters,
             },
         }
 
@@ -84,6 +126,21 @@ class Tool:
         if not isinstance(value, str) or not value.strip():
             raise ToolArgumentError(f"`{self.argument}` must be a non-empty string")
         return " ".join(value.split())
+
+    def parse_options(self, args: dict[str, Any]) -> dict[str, str]:
+        return {
+            name: " ".join(args[name].split())
+            for name in self.options
+            if isinstance(args.get(name), str) and args[name].strip()
+        }
+
+    def progress_line(self, ctx: ToolContext, value: str, options: dict[str, str]) -> str:
+        book = options.get(BOOK_OPTION)
+        if book is not None and self.progress_in_book is not None:
+            return self.progress_in_book.format(title=ctx.books[book].book.title, value=value)
+        if not ctx.spoilers and self.progress_spoilers_off is not None:
+            return self.progress_spoilers_off
+        return self.progress.format(value, **options)
 
 
 def _lang_code(text: BookText) -> str:
@@ -164,26 +221,38 @@ def _page_runs(
     ]
 
 
-def _hit_line(hit: Hit) -> str:
-    where = f"{hit.id} (page {hit.first.page}, word {hit.first.word}"
+def _hit_where(hit: Hit) -> str:
+    where = f"{hit.id} ("
+    if hit.title is not None:
+        where += f"“{hit.title}”, "
+    where += f"page {hit.first.page}, word {hit.first.word}"
     if hit.chapter:
         where += f', chapter "{hit.chapter}"'
-    return f"{where}): {hit.context}"
+    return f"{where})"
+
+
+def _hit_line(hit: Hit) -> str:
+    return f"{_hit_where(hit)}: {hit.context}"
 
 
 def _new_hits(
     ctx: ToolContext,
     ranges: list[tuple[WordPos, WordPos]],
     context: Callable[[WordPos, WordPos], str],
+    book: str | None = None,
 ) -> list[Hit]:
+    text = ctx.text_of(book)
+    title = None if book is None else text.book.title
     hits = []
     new = 0
     for first, last in ranges:
-        hit_id = ctx.evidence.known_id(first, last)
+        hit_id = ctx.evidence.known_id(first, last, book)
         if hit_id is None:
             new += 1
             hit_id = f"{HIT_PREFIX}{len(ctx.evidence.hits) + new}"
-        hits.append(Hit(hit_id, first, last, ctx.text.chapter(first), context(first, last)))
+        hits.append(
+            Hit(hit_id, first, last, text.chapter(first), context(first, last), book, title),
+        )
     return hits
 
 
@@ -197,13 +266,19 @@ def _listed(header: Callable[[int], str], hits: list[Hit]) -> ToolResult | None:
     return None
 
 
-def find_text(ctx: ToolContext, query: str) -> ToolResult:
-    text = ctx.text
+def _nothing_to_search(ctx: ToolContext, book: str | None) -> str:
+    if book is None:
+        return "The reader has not reached any text of the book yet: nothing to search."
+    return f"“{ctx.books[book].book.title}” has no text to search."
+
+
+def find_text(ctx: ToolContext, query: str, book: str | None = None) -> ToolResult:
+    text = ctx.text_of(book)
     words = query_words(query, _lang_code(text))
     if not words:
         return ToolResult(f'"{query}" has no words to search for.')
     if text.limit is None:
-        return ToolResult("The reader has not reached any text of the book yet: nothing to search.")
+        return ToolResult(_nothing_to_search(ctx, book))
     # A zero-width space is a space in the normalized page text, so spaces are ignored here.
     pages = (
         BookPage.objects.filter(book=text.book, number__lte=text.limit.page)
@@ -223,6 +298,8 @@ def find_text(ctx: ToolContext, query: str) -> ToolResult:
         text.cache(page)
         runs.extend(_page_runs(text, page, words, _unspaced(query)))
     if not runs:
+        if book is not None:
+            return ToolResult(f'No match for "{query}" in “{text.book.title}”.')
         return ToolResult(f'No match for "{query}" in the text the reader may see.')
     total = len(runs)
     if total > MAX_HITS:
@@ -235,12 +312,14 @@ def find_text(ctx: ToolContext, query: str) -> ToolResult:
             text.step_back(first, HIT_CONTEXT_WORDS),
             text.step_forward(last, HIT_CONTEXT_WORDS),
         ),
+        book,
     )
-    listed = _listed(lambda count: f'{total} hit(s) for "{query}"; {count} listed:', hits)
+    where = "" if book is None else f" in “{text.book.title}”"
+    listed = _listed(lambda count: f'{total} hit(s) for "{query}"{where}; {count} listed:', hits)
     if listed is not None:
         return listed
     return ToolResult(
-        f'{total} hit(s) for "{query}"; 0 listed: the first hit alone is too long to list.',
+        f'{total} hit(s) for "{query}"{where}; 0 listed: the first hit alone is too long to list.',
     )
 
 
@@ -257,22 +336,42 @@ class _NotSearchedError(Exception):
     pass
 
 
-def _rows_before_limit(ctx: ToolContext) -> tuple[MeaningIndex, list[int]]:
-    if ctx.index is None:
-        ctx.index = load_index(ctx.text.book)
-    if ctx.index is None:
-        raise _NotSearchedError("Meaning search is not available for this book.")
-    limit = ctx.text.limit
+def _other_index(ctx: ToolContext, book: str) -> MeaningIndex:
+    if book not in ctx.other_indexes:
+        other = ctx.books[book].book
+        loaded = load_index(other) if meaning_index.ready(other) else None
+        if loaded is None and meaning_index.BUILDER.status(other)["state"] == meaning_index.FAILED:
+            raise _NotSearchedError(f"Meaning search is not available for “{other.title}”.")
+        if loaded is None:
+            meaning_index.BUILDER.request(other)
+            raise _NotSearchedError(
+                f"Meaning search for “{other.title}” is being prepared: use find_text for it.",
+            )
+        ctx.other_indexes[book] = loaded
+    return ctx.other_indexes[book]
+
+
+def _rows_before_limit(
+    ctx: ToolContext,
+    book: str | None = None,
+) -> tuple[MeaningIndex, list[int]]:
+    if book is not None:
+        index = _other_index(ctx, book)
+    else:
+        if ctx.index is None:
+            ctx.index = load_index(ctx.text.book)
+        if ctx.index is None:
+            raise _NotSearchedError("Meaning search is not available for this book.")
+        index = ctx.index
+    limit = ctx.text_of(book).limit
     rows = (
         []
         if limit is None
-        else [row for row, (_first, last) in enumerate(ctx.index.chunks) if last <= limit]
+        else [row for row, (_first, last) in enumerate(index.chunks) if last <= limit]
     )
     if not rows:
-        raise _NotSearchedError(
-            "The reader has not reached any text of the book yet: nothing to search.",
-        )
-    return ctx.index, rows
+        raise _NotSearchedError(_nothing_to_search(ctx, book))
+    return index, rows
 
 
 def _query_vector(ctx: ToolContext, query: str) -> np.ndarray:
@@ -304,25 +403,27 @@ def _closest(
     return ranges
 
 
-def search_book(ctx: ToolContext, query: str) -> ToolResult:
+def search_book(ctx: ToolContext, query: str, book: str | None = None) -> ToolResult:
     if len(query) > MAX_MEANING_QUERY_CHARS:
         return ToolResult(
             f"Not searched: a meaning search is at most {MAX_MEANING_QUERY_CHARS} characters.",
         )
     try:
-        index, rows = _rows_before_limit(ctx)
+        index, rows = _rows_before_limit(ctx, book)
         ranges = _closest(index, rows, _query_vector(ctx, query))
     except _NotSearchedError as exc:
         return ToolResult(str(exc))
-    text = ctx.text
+    text = ctx.text_of(book)
     hits = _new_hits(
         ctx,
         ranges,
         lambda first, last: _cut_at_word_end(text.text(first, last), MEANING_HIT_CHARS),
+        book,
     )
+    where = "" if book is None else f" in “{text.book.title}”"
     listed = _listed(
         lambda count: (
-            f'The {count} passage(s) closest in meaning to "{query}", closest first.'
+            f'The {count} passage(s){where} closest in meaning to "{query}", closest first.'
             " These are the closest passages by meaning and may be unrelated to the question:"
         ),
         hits,
@@ -340,50 +441,120 @@ def read_passage(ctx: ToolContext, hit_id: str) -> ToolResult:
         return ToolResult(
             f"{hit_id} was not returned in this question: use an ID that a search gave you.",
         )
-    text = ctx.text
+    text = ctx.text_of(hit.book)
     words = READ_PASSAGE_WORDS
     while words > 0:
         start = text.step_back(hit.first, words)
         end = text.step_forward(hit.last, words)
-        result = f"Passage around {_hit_line(hit).split(':', 1)[0]}:\n{text.text(start, end)}"
+        result = f"Passage around {_hit_where(hit)}:\n{text.text(start, end)}"
         if len(result) <= MAX_TOOL_RESULT_CHARS:
             return ToolResult(result, (PassageRead("passage", hit),))
         words = words * 3 // 4
     return ToolResult(f"The passage around {hit.id} is too long to read.")
 
 
-def _web_line(result: brave.WebResult) -> str:
-    return f"{result.title}\n{result.url}\n{result.text}".rstrip()
+def _article_line(article: wikipedia.Article) -> str:
+    return f"{article.title}\n{article.url}\n{article.text}".rstrip()
 
 
-def web_search(ctx: ToolContext, query: str) -> ToolResult:
-    if len(query) > MAX_WEB_QUERY_CHARS:
-        return ToolResult(
-            f"Not searched: a web search is at most {MAX_WEB_QUERY_CHARS} characters.",
-        )
-    if ctx.web_key is None:
-        return ToolResult("Not run: web search is not available in this question.")
-    seconds = min(brave.SEARCH_SECONDS, ctx.remaining())
+def search_wikipedia(ctx: ToolContext, query: str, edition: str = wikipedia.ENGLISH) -> ToolResult:
+    where = f'Wikipedia ({edition}) search for "{query}"'
+    seconds = min(wikipedia.SEARCH_SECONDS, ctx.remaining())
     if seconds <= 0:
-        return ToolResult(f'Web search for "{query}": {brave.TIMED_OUT}.')
-    ctx.web_searched = True
+        return ToolResult(f"{where}: {wikipedia.TIMED_OUT}.")
+    ctx.wikipedia_searches += 1
     try:
-        results = brave.search(ctx.web_key, query, seconds)
-    except brave.WebSearchError as exc:
-        ctx.web_key_refused = ctx.web_key_refused or exc.reason == brave.KEY_REFUSED
-        return ToolResult(f'Web search for "{query}": {exc.reason}.')
-    while results:
-        text = f'{len(results)} web result(s) for "{query}":\n\n' + "\n\n".join(
-            _web_line(result) for result in results
+        articles = wikipedia.search(edition, query, seconds)
+    except wikipedia.WikipediaError as exc:
+        return ToolResult(f"{where}: {exc.reason}.")
+    while articles:
+        text = f'{len(articles)} Wikipedia ({edition}) article(s) for "{query}":\n\n' + (
+            "\n\n".join(_article_line(article) for article in articles)
         )
         if len(text) <= MAX_TOOL_RESULT_CHARS:
             return ToolResult(
                 text,
-                tuple(WebRead(r.url, r.domain, r.title, r.text) for r in results),
+                tuple(WikipediaRead(a.edition, a.title, a.url, a.text) for a in articles),
             )
-        results.pop()
-    return ToolResult(f'Web results for "{query}": the first alone is too long to list.')
+        articles.pop()
+    return ToolResult(f"{where}: the first article alone is too long to list.")
 
+
+def _wikipedia_refused(ctx: ToolContext, query: str, options: dict[str, str]) -> str | None:
+    if ctx.wikipedia_searches >= MAX_WIKIPEDIA_SEARCHES:
+        return NO_MORE_WIKIPEDIA
+    if len(query) > MAX_WIKIPEDIA_QUERY_CHARS:
+        return WIKIPEDIA_TOO_LONG
+    if options.get(EDITION_OPTION) not in ctx.editions:
+        return f"Not run: `edition` must be one of {', '.join(ctx.editions)}."
+    return None
+
+
+def find_book(ctx: ToolContext, title: str, author: str | None = None) -> ToolResult:
+    matches = other_books.find_books(ctx.user, ctx.text.book, title, author)
+    wanted = f'"{title}"' + (f' by "{author}"' if author else "")
+    if not matches:
+        return ToolResult(f"No book matching {wanted} in the reader's books.")
+    lines = []
+    books: list[tuple[str, Book]] = []
+    offers = []
+    new = 0
+    for match in matches:
+        name = f"“{match.title}” by {match.author}" if match.author else f"“{match.title}”"
+        if match.book is not None:
+            book_id = ctx.known_book(match.book)
+            if book_id is None:
+                new += 1
+                book_id = f"{BOOK_PREFIX}{len(ctx.books) + new}"
+            books.append((book_id, match.book))
+            lines.append(
+                f"{book_id}: {name}, in the reader's lexiflux library."
+                " Search it whole with find_text"
+                f'{" or search_book" if ctx.meaning_supported else ""} and book="{book_id}".',
+            )
+        else:
+            offers.append(CalibreOffer(match.calibre_id or 0, match.title, match.author))
+            lines.append(
+                f"{name} is in the reader's Calibre library; its text is not available yet."
+                " Answer from what you know about it and tell the reader you can look inside"
+                " this book.",
+            )
+    return ToolResult(
+        f"Books matching {wanted}:\n" + "\n".join(lines),
+        offers=tuple(offers),
+        books=tuple(books),
+    )
+
+
+_BOOK_PARAMETER = {
+    "type": "string",
+    "description": (
+        "Optional: the ID of another book that find_book returned, such as B1, to search it"
+        " instead of the book the reader is reading."
+    ),
+}
+
+FIND_BOOK = Tool(
+    name="find_book",
+    description=(
+        "Find another book the reader has, by title and optionally author: in the reader's"
+        " lexiflux library or the reader's Calibre library. Use it when the question names"
+        " another book, author or series. Returns each match with an ID such as B1 for"
+        " searching it."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "title": {"type": "string", "description": "Words of the book's title."},
+            "author": {"type": "string", "description": "Optional: words of the author's name."},
+        },
+        "required": ["title"],
+    },
+    progress="Looking for “{}” in your books…",
+    argument="title",
+    options=("author",),
+    run=find_book,
+)
 
 FIND_TEXT = Tool(
     name="find_text",
@@ -400,11 +571,14 @@ FIND_TEXT = Tool(
                 "type": "string",
                 "description": "Whole words as written in the book, in the book's language.",
             },
+            BOOK_OPTION: _BOOK_PARAMETER,
         },
         "required": ["text"],
     },
     progress='Searching the book for "{}"…',
+    progress_in_book='Searching “{title}” for "{value}"…',
     argument="text",
+    options=(BOOK_OPTION,),
     run=find_text,
 )
 
@@ -442,44 +616,62 @@ SEARCH_BOOK = Tool(
                     "What the passage is about, in any language; at most 300 characters."
                 ),
             },
+            BOOK_OPTION: _BOOK_PARAMETER,
         },
         "required": ["query"],
     },
     progress='Searching the book by meaning for "{}"…',
+    progress_in_book='Searching “{title}” by meaning for "{value}"…',
     argument="query",
+    options=(BOOK_OPTION,),
     run=search_book,
 )
 
-WEB_SEARCH = Tool(
-    name="web_search",
-    description=(
-        "Search the web once per question: for other works, authors and background, never for"
-        " this book's events. Returns each page's title, URL and text."
-    ),
-    parameters={
+
+def _wikipedia_parameters(editions: tuple[str, ...]) -> dict[str, Any]:
+    return {
         "type": "object",
         "properties": {
             "query": {
                 "type": "string",
-                "description": f"A web search query of at most {MAX_WEB_QUERY_CHARS} characters.",
+                "description": (
+                    "A title, author or character name; at most"
+                    f" {MAX_WIKIPEDIA_QUERY_CHARS} characters."
+                ),
+            },
+            EDITION_OPTION: {
+                "type": "string",
+                "enum": list(editions),
+                "description": "The Wikipedia language edition to search.",
             },
         },
-        "required": ["query"],
-    },
-    progress='Searching the web for "{}"…',
-    progress_spoilers_off="Searching the web…",
+        "required": ["query", EDITION_OPTION],
+    }
+
+
+SEARCH_WIKIPEDIA = Tool(
+    name="search_wikipedia",
+    description=(
+        "Search Wikipedia, at most twice per question: for other works, authors and background,"
+        " never for this book's events. Returns each article's title, URL and opening section."
+    ),
+    parameters=_wikipedia_parameters((wikipedia.ENGLISH,)),
+    parameters_for=lambda ctx: _wikipedia_parameters(ctx.editions),
+    progress='Searching Wikipedia ({edition}) for "{}"…',
+    progress_spoilers_off="Searching Wikipedia…",
     argument="query",
-    run=web_search,
-    not_run=lambda ctx: ONE_WEB_SEARCH if ctx.web_searched else None,
+    options=(EDITION_OPTION,),
+    run=search_wikipedia,
+    not_run=_wikipedia_refused,
 )
 
 TOOLS: dict[str, Tool] = {
-    tool.name: tool for tool in (FIND_TEXT, READ_PASSAGE, SEARCH_BOOK, WEB_SEARCH)
+    tool.name: tool for tool in (FIND_TEXT, READ_PASSAGE, SEARCH_BOOK, FIND_BOOK, SEARCH_WIKIPEDIA)
 }
 
 
-def offered_tools(meaning: bool, web: bool = False) -> dict[str, Tool]:
+def offered_tools(meaning: bool, wiki: bool = False) -> dict[str, Tool]:
     left_out = {SEARCH_BOOK.name} if not meaning else set()
-    if not web:
-        left_out.add(WEB_SEARCH.name)
+    if not wiki:
+        left_out.add(SEARCH_WIKIPEDIA.name)
     return {name: tool for name, tool in TOOLS.items() if name not in left_out}

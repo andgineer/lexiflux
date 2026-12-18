@@ -621,6 +621,31 @@ def no_real_meaning_search(request, tmp_path, monkeypatch, no_real_speech):
 
 
 @pytest.fixture(autouse=True)
+def no_real_calibre(request, tmp_path, monkeypatch):
+    """Tests never read the developer's Calibre library or run Calibre's converter."""
+    from pathlib import Path  # noqa: PLC0415
+
+    from lexiflux.language.book_chat import calibre, look_inside  # noqa: PLC0415
+
+    if request.node.get_closest_marker("real_calibre"):
+        yield
+        return
+    monkeypatch.setenv(calibre.CONFIG_DIR_ENV, str(tmp_path / "no-calibre-config"))
+    monkeypatch.setattr(calibre, "converter", lambda: None)
+    monkeypatch.setattr(look_inside, "JOBS", look_inside.Jobs(autostart=False))
+    allowed = tmp_path.resolve()
+    original = calibre.run_converter
+
+    def guarded(program, source, target):
+        if not Path(program).resolve().is_relative_to(allowed):
+            raise RuntimeError(f"a test ran {program}; use a converter inside tmp_path")
+        return original(program, source, target)
+
+    monkeypatch.setattr(calibre, "run_converter", guarded)
+    yield
+
+
+@pytest.fixture(autouse=True)
 def no_real_kaikki_calls():
     def refuse(request: httpx.Request) -> httpx.Response:
         raise RuntimeError(f"a test reached kaikki.org ({request.url}); use tests.kaikki.Kaikki")
@@ -631,38 +656,35 @@ def no_real_kaikki_calls():
 
 
 @pytest.fixture(autouse=True)
-def no_real_brave_calls(request, tmp_path, monkeypatch):
-    """Tests never reach Brave Search and never read the developer's Brave key."""
-    from lexiflux.language.book_chat import web_search  # noqa: PLC0415
+def no_real_wikipedia_calls(monkeypatch):
+    """Tests never reach Wikipedia."""
+    from lexiflux.language.book_chat import wikipedia  # noqa: PLC0415
 
     reached: list[str] = []
 
     def refuse(outgoing: httpx.Request) -> httpx.Response:
         # Raised on the search's own thread, where it would only read as a failed search.
         reached.append(str(outgoing.url))
-        raise RuntimeError(f"a test reached Brave ({outgoing.url}); use tests.brave.FakeBrave")
+        raise RuntimeError(f"a test reached Wikipedia ({outgoing.url}); use the `wiki` fixture")
 
     monkeypatch.setattr(
-        web_search,
+        wikipedia,
         "http_client",
         lambda: httpx.Client(transport=httpx.MockTransport(refuse)),
     )
-    monkeypatch.delenv(web_search.BRAVE_KEY_REF, raising=False)
-    if "server_keys" not in request.fixturenames:
-        monkeypatch.setattr(web_search, "env_file", lambda: tmp_path / "no-such.env")
     yield reached
     if reached:
-        pytest.fail(f"a test reached Brave: {reached}; use the `brave` fixture")
+        pytest.fail(f"a test reached Wikipedia: {reached}; use the `wiki` fixture")
 
 
 @pytest.fixture
-def brave(monkeypatch, no_real_brave_calls):
-    """A fake Brave Search; set `.script` to choose its replies."""
-    from lexiflux.language.book_chat import web_search  # noqa: PLC0415
-    from tests.brave import FakeBrave  # noqa: PLC0415
+def wiki(monkeypatch, no_real_wikipedia_calls):
+    """A fake Wikipedia; set `.script` to choose its replies."""
+    from lexiflux.language.book_chat import wikipedia  # noqa: PLC0415
+    from tests.wikipedia import FakeWikipedia  # noqa: PLC0415
 
-    fake = FakeBrave()
-    monkeypatch.setattr(web_search, "http_client", fake.client)
+    fake = FakeWikipedia()
+    monkeypatch.setattr(wikipedia, "http_client", fake.client)
     return fake
 
 

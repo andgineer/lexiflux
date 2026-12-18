@@ -16,7 +16,6 @@ from llmbroker import (
     ProviderError,
 )
 
-from lexiflux.language import key_store
 from lexiflux.language.book_chat import chat, tools
 from lexiflux.language.book_chat.book_text import ScopeRefusedError, WordPos
 from lexiflux.language.book_chat.chat import NO_ROOM, ask_book
@@ -778,7 +777,7 @@ class TestRounds:
                 "event": "answer",
                 "text": "Он стал ночным портье.",
                 "passages_read": [],
-                "web_key_refused": False,
+                "offers": [],
             }
         ]
         assert fake["llms"].calls[0]["tools"]
@@ -812,7 +811,7 @@ class TestRounds:
         run_question(make_request(scope_at_cutoff(arthur_book)))
 
         names = [spec["function"]["name"] for spec in fake["llms"].calls[0]["tools"]]
-        assert names == ["find_text", "read_passage"]
+        assert names == ["find_text", "read_passage", "find_book"]
 
     def test_after_3_rounds_one_call_without_tools_answers_with_everything_found(
         self, arthur_book, fake
@@ -1284,9 +1283,9 @@ def tool_runs(monkeypatch):
     ran = []
     for name, tool in list(tools.TOOLS.items()):
 
-        def run(ctx, value, real=tool.run, name=name):
+        def run(ctx, value, real=tool.run, name=name, **options):
             ran.append((name, value))
-            return real(ctx, value)
+            return real(ctx, value, **options)
 
         monkeypatch.setitem(tools.TOOLS, name, tool.__class__(**{**tool.__dict__, "run": run}))
     return ran
@@ -1353,7 +1352,6 @@ class TestEndpoint:
     def test_the_reply_streams_scope_progress_answer_and_done(
         self, client, user, arthur_book, asking
     ):
-        key_store.save_own_key(user, "BRAVE_API_KEY", "brave-own-key-1234")
         asking["llms"] = FakeChatLLMs(
             [reply(calls=[call("find_text", "c1", text="job")]), reply("Гримбл нанял его.")]
         )
@@ -1382,7 +1380,6 @@ class TestEndpoint:
             "event": "scope",
             "last_word": {"page": 2, "word": cutoff(arthur_book)},
             "spoilers": False,
-            "web": True,
         }
         assert events[1]["text"] == 'Searching the book for "job"…'
         assert events[2]["text"] == "Гримбл нанял его."

@@ -89,6 +89,13 @@
             <label class="form-check-label" for="bookPublic">Public (visible to all users)</label>
           </div>
           {% endif %}
+
+          {% if can_archive %}
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="bookArchived" name="archived" {% if book.archived %}checked{% endif %}>
+            <label class="form-check-label" for="bookArchived">Archived</label>
+          </div>
+          {% endif %}
         </div>
 
         <div class="modal-footer justify-content-between">

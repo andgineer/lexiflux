@@ -1087,12 +1087,14 @@ class TestTool:
         assert [spec["function"]["name"] for spec in before["tools"]] == [
             "find_text",
             "read_passage",
+            "find_book",
         ]
         assert "search_book" not in before["messages"][0]["content"]
         assert [spec["function"]["name"] for spec in after["tools"]] == [
             "find_text",
             "read_passage",
             "search_book",
+            "find_book",
         ]
         system = after["messages"][0]["content"]
         assert "search_book finds passages by meaning, in any language" in system

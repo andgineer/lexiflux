@@ -225,6 +225,8 @@ class Book(models.Model):  # type: ignore
             "anchor -> {`page`: .., `item_id``: .., item_name``: ..}"
         ),
     )
+    # Hidden from the library unless the reader asks to see archived books.
+    archived = models.BooleanField(default=False)
 
     @property
     def current_reading_by_count(self) -> int:

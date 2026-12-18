@@ -5,6 +5,7 @@ from lexiflux.language.book_chat.book_text import WordPos
 
 HIT_PREFIX = "H"
 PREVIEW_CHARS = 200
+MAX_OFFERS = 3
 
 
 @dataclass(frozen=True)
@@ -14,6 +15,9 @@ class Hit:
     last: WordPos
     chapter: str | None
     context: str
+    # Another book's ID in this question and its title; None for the open book.
+    book: str | None = None
+    title: str | None = None
 
 
 def _preview(text: str) -> str:
@@ -29,7 +33,7 @@ class PassageRead:
     hit: Hit
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        entry = {
             "kind": self.kind,
             "id": self.hit.id,
             "page": self.hit.first.page,
@@ -37,19 +41,22 @@ class PassageRead:
             "chapter": self.hit.chapter,
             "preview": _preview(self.hit.context),
         }
+        if self.hit.title is not None:
+            entry["book"] = self.hit.title
+        return entry
 
 
 @dataclass(frozen=True)
-class WebRead:
-    url: str
-    domain: str
+class WikipediaRead:
+    edition: str
     title: str
+    url: str
     text: str
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "kind": "web",
-            "domain": self.domain,
+            "kind": "wikipedia",
+            "edition": self.edition,
             "title": self.title,
             "url": self.url,
             "preview": _preview(self.text),
@@ -57,9 +64,22 @@ class WebRead:
 
 
 @dataclass(frozen=True)
+class CalibreOffer:
+    calibre_id: int
+    title: str
+    author: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"calibre_id": self.calibre_id, "title": self.title, "author": self.author}
+
+
+@dataclass(frozen=True)
 class ToolResult:
     text: str
-    read: tuple[PassageRead | WebRead, ...] = ()
+    read: tuple[PassageRead | WikipediaRead, ...] = ()
+    offers: tuple[CalibreOffer, ...] = ()
+    # Other books the model may now search: (ID in this question, book).
+    books: tuple[tuple[str, Any], ...] = ()
 
 
 @dataclass
@@ -67,17 +87,22 @@ class Evidence:
     """What reached the model in this question: its hits by ID and the passages read."""
 
     hits: dict[str, Hit] = field(default_factory=dict)
-    read: list[PassageRead | WebRead] = field(default_factory=list)
+    read: list[PassageRead | WikipediaRead] = field(default_factory=list)
+    offers: list[CalibreOffer] = field(default_factory=list)
 
-    def known_id(self, first: WordPos, last: WordPos) -> str | None:
+    def known_id(self, first: WordPos, last: WordPos, book: str | None = None) -> str | None:
         for hit in self.hits.values():
-            if (hit.first, hit.last) == (first, last):
+            if (hit.first, hit.last, hit.book) == (first, last, book):
                 return hit.id
         return None
 
     def commit(self, result: ToolResult) -> None:
+        for offer in result.offers:
+            known = {old.calibre_id for old in self.offers}
+            if offer.calibre_id not in known and len(self.offers) < MAX_OFFERS:
+                self.offers.append(offer)
         for entry in result.read:
-            if isinstance(entry, WebRead):
+            if isinstance(entry, WikipediaRead):
                 self.read.append(entry)
                 continue
             self.hits.setdefault(entry.hit.id, entry.hit)

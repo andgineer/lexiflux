@@ -34,7 +34,24 @@
                             </button>
                         </div>
 
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="showArchived"
+                                   name="show-archived" value="1">
+                            <label class="form-check-label" for="showArchived">Show archived</label>
+                        </div>
+                        <script>
+                            (function () {
+                                const box = document.getElementById('showArchived');
+                                box.checked = localStorage.getItem('lexiflux-show-archived') === '1';
+                                box.addEventListener('change', function () {
+                                    localStorage.setItem('lexiflux-show-archived', box.checked ? '1' : '0');
+                                    htmx.trigger(document.getElementById('booksList'), 'refresh');
+                                });
+                            })();
+                        </script>
+
                         <div id="booksList"
+                             hx-include="#showArchived"
                              hx-get="{% url 'books_list' %}"
                              hx-trigger="load, refresh from:body">
                             <!-- Books list will be loaded here -->

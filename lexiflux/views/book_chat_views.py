@@ -11,7 +11,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
-from lexiflux.language.book_chat import web_search
+from lexiflux.language.book_chat import calibre
+from lexiflux.language.book_chat import look_inside as look_inside_jobs
 from lexiflux.language.book_chat.book_text import ScopeRefusedError, WordPos
 from lexiflux.language.book_chat.chat import ask_book
 from lexiflux.language.book_chat.meaning import index as meaning_index
@@ -70,7 +71,6 @@ def _scope_event(req: BookChatRequest) -> dict[str, Any]:
         "event": "scope",
         "last_word": None if last_word is None else last_word.to_dict(),
         "spoilers": req.scope.spoilers,
-        "web": req.web_offered,
     }
 
 
@@ -127,8 +127,10 @@ def _chat_request(user: Any, body: BookChatBody) -> BookChatRequest:
             if turn.question.strip() and turn.answer.strip()
         ),
         web=body.web,
-        web_key=web_search.brave_key(user.id) if body.web else None,
+        text_language_code=book.language.google_code,  # type: ignore[union-attr]
+        user_language_code=preferences.user_language.google_code,
         meaning_search=meaning_runtime.supported() and meaning_index.ready(book),
+        meaning_supported=meaning_runtime.supported(),
         user=user,
     )
 
@@ -182,3 +184,39 @@ def retry_meaning_search(request: HttpRequest) -> HttpResponse:
         return JsonResponse({"error": str(exc)}, status=exc.status)
     meaning_index.BUILDER.retry(book)
     return JsonResponse(meaning_index.BUILDER.status(book))
+
+
+def _calibre_id(value: str | None) -> int | None:
+    try:
+        return int(value or "")
+    except ValueError:
+        return None
+
+
+@smart_login_required
+@require_POST  # type: ignore[misc]
+def look_inside(request: HttpRequest) -> HttpResponse:
+    calibre_id = _calibre_id(request.POST.get("calibre-id"))
+    record = calibre.book(calibre_id) if calibre.available() and calibre_id is not None else None
+    if record is None:
+        return JsonResponse({"error": "This book is not in your Calibre library."}, status=404)
+    job = look_inside_jobs.JOBS.start(
+        record,
+        get_custom_user(request),
+        add=request.POST.get("add") == "1",
+    )
+    return JsonResponse(job.to_dict())
+
+
+@smart_login_required
+@require_GET  # type: ignore[misc]
+def look_inside_status(request: HttpRequest) -> HttpResponse:
+    calibre_id = _calibre_id(request.GET.get("calibre-id"))
+    job = (
+        look_inside_jobs.JOBS.get(calibre_id)
+        if calibre.available() and calibre_id is not None
+        else None
+    )
+    if job is None:
+        return JsonResponse({"error": "This book is not being read."}, status=404)
+    return JsonResponse(job.to_dict())

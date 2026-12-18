@@ -18,17 +18,19 @@ export interface BookPassage {
   word: number;
   chapter: string | null;
   preview: string;
+  // Another book's title; such an entry is text only.
+  book?: string;
 }
 
-export interface WebPassage {
-  kind: 'web';
-  domain: string;
+export interface WikipediaPassage {
+  kind: 'wikipedia';
+  edition: string;
   title: string;
   url: string;
   preview: string;
 }
 
-export type Passage = BookPassage | WebPassage;
+export type Passage = BookPassage | WikipediaPassage;
 
 interface Snapshot {
   question: string;
@@ -38,6 +40,26 @@ interface Snapshot {
 }
 
 type TurnState = 'asking' | 'done' | 'stopped' | 'failed' | 'no-reply';
+
+export interface CalibreOffer {
+  calibre_id: number;
+  title: string;
+  author: string;
+}
+
+export interface LookInsideStatus {
+  state: string;
+  percent: number;
+}
+
+type OfferState = 'offered' | 'reading' | 'preparing' | 'downloading' | 'ready' | 'failed' | 'asked';
+
+export interface OfferView {
+  offer: CalibreOffer;
+  state: OfferState;
+  percent: number;
+  add: boolean;
+}
 
 export interface ChatTurn {
   id: number;
@@ -51,6 +73,9 @@ export interface ChatTurn {
   spoilers: boolean;
   web: boolean;
   jumpFailed: boolean;
+  offers?: OfferView[];
+  // The title of the book whose reading asked this question again.
+  askedAgainWith?: string;
 }
 
 interface BookChatEvent {
@@ -58,9 +83,8 @@ interface BookChatEvent {
   last_word?: WordPos | null;
   text?: string;
   passages_read?: Passage[];
+  offers?: CalibreOffer[];
   html?: string;
-  web?: boolean;
-  web_key_refused?: boolean;
 }
 
 export interface MeaningStatus {
@@ -84,12 +108,20 @@ export interface ChatEnv {
   // Meaning search's build state for this book; null when it cannot be read.
   meaningStatus?(): Promise<MeaningStatus | null>;
   retryMeaning?(): Promise<MeaningStatus | null>;
+  // Reading a book from the reader's Calibre library; null when no answer came.
+  lookInside?(calibreId: number, add: boolean): Promise<LookInsideStatus | null>;
+  lookInsideStatus?(calibreId: number): Promise<LookInsideStatus | null>;
 }
 
 export const BOOK_CHAT_URL = '/book/ask';
 export const MEANING_URL = '/book/meaning-search';
 export const MEANING_RETRY_URL = '/book/meaning-search/retry';
 export const MEANING_POLL_MS = 3000;
+export const LOOK_INSIDE_URL = '/book/look-inside';
+export const LOOK_INSIDE_STATUS_URL = '/book/look-inside/status';
+export const LOOK_INSIDE_POLL_MS = 1000;
+const LOOK_INSIDE_PENDING = new Set(['reading', 'preparing', 'downloading']);
+const COULD_NOT_READ = "Couldn't read this book.";
 const MEANING_PENDING = new Set(['waiting', 'downloading', 'preparing']);
 export const MAX_SENT_TURNS = 50;
 const LIMIT_WORDS = 5;
@@ -188,18 +220,57 @@ export async function retryMeaningSearch(bookCode: string): Promise<MeaningStatu
   }
 }
 
-// With spoilers off a web page shows only its domain: its title can give the ending away.
+// With spoilers off an article shows no preview: its opening section can give the ending away.
 export function passageLine(passage: Passage, spoilers = false): string {
-  if (passage.kind === 'web') {
-    if (!spoilers) return `Web · ${passage.domain}`;
-    return ['Web · ' + passage.domain, passage.title, passage.preview].filter(part => part).join(' — ');
+  if (passage.kind === 'wikipedia') {
+    const name = `Wikipedia (${passage.edition}) · ${passage.title}`;
+    return spoilers && passage.preview ? `${name} — ${passage.preview}` : name;
   }
   const chapter = passage.chapter ? ` · ${passage.chapter}` : '';
+  if (passage.book) return `${passage.book}${chapter} — ${passage.preview}`;
   return `p. ${passage.page}${chapter} — ${passage.preview}`;
 }
 
+export function offerLine(view: OfferView): string {
+  const { title, author } = view.offer;
+  switch (view.state) {
+    case 'reading': return `Reading “${title}” from Calibre…`;
+    case 'preparing': return `Preparing meaning search for “${title}”… ${view.percent || 0}%`;
+    case 'downloading': return 'Downloading the meaning-search model (about 120 MB) once…';
+    case 'failed': return COULD_NOT_READ;
+    case 'asked': return 'Read — asked again below';
+    default: return `“${title}”${author ? ` by ${author}` : ''} is in your Calibre library.`;
+  }
+}
+
+// A refused request (the book or the read is unknown) is a failure; any other error is no answer.
+async function lookInsideJson(response: Response): Promise<LookInsideStatus | null> {
+  if (response.status === 404) return { state: 'failed', percent: 0 };
+  return response.ok ? (await response.json()) as LookInsideStatus : null;
+}
+
+export async function startLookInside(calibreId: number, add: boolean): Promise<LookInsideStatus | null> {
+  try {
+    return await lookInsideJson(await fetch(LOOK_INSIDE_URL, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken() },
+      body: new URLSearchParams({ 'calibre-id': String(calibreId), add: add ? '1' : '0' }),
+    }));
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchLookInside(calibreId: number): Promise<LookInsideStatus | null> {
+  try {
+    return await lookInsideJson(await fetch(`${LOOK_INSIDE_STATUS_URL}?calibre-id=${calibreId}`));
+  } catch {
+    return null;
+  }
+}
+
 // With spoilers off the URL is kept out of an href, so hover or long press does not show it.
-function webEntryHtml(passage: WebPassage, index: number, spoilers: boolean): string {
+function wikipediaEntryHtml(passage: WikipediaPassage, index: number, spoilers: boolean): string {
   const line = escapeHtml(passageLine(passage, spoilers));
   const classes = 'btn btn-link btn-sm p-0 text-start book-chat-web-passage';
   if (!spoilers) {
@@ -226,8 +297,6 @@ interface Elements {
   meaningRetry: HTMLButtonElement;
   web: HTMLInputElement;
   webWarning: HTMLElement;
-  webNoKey: HTMLElement;
-  webRefused: HTMLElement;
   form: HTMLFormElement;
   field: HTMLInputElement;
   send: HTMLButtonElement;
@@ -242,6 +311,9 @@ export class BookChat {
   private nextTurnId = 1;
   private el: Elements;
   private meaningTimer: ReturnType<typeof setTimeout> | null = null;
+  private reasks: { view: OfferView; question: string }[] = [];
+  // Bumped by New chat, so reads started before it no longer touch the chat.
+  private generation = 0;
 
   constructor(root: HTMLElement, private env: ChatEnv) {
     const find = <T extends HTMLElement>(selector: string): T => root.querySelector(selector) as T;
@@ -258,8 +330,6 @@ export class BookChat {
       meaningRetry: find('.book-chat-meaning-retry'),
       web: find('.book-chat-web'),
       webWarning: find('.book-chat-web-warning'),
-      webNoKey: find('.book-chat-web-no-key'),
-      webRefused: find('.book-chat-web-refused'),
       form: find('.book-chat-form'),
       field: find('.book-chat-field'),
       send: find('.book-chat-send'),
@@ -272,10 +342,7 @@ export class BookChat {
     this.el.web.checked = false;
     bindQuestionField(this.el.form, this.el.field, () => this.updateButtons(), () => void this.ask());
     this.el.spoilers.addEventListener('change', () => this.refresh());
-    this.el.web.addEventListener('change', () => {
-      if (!this.el.web.checked) this.showWebKeyLine(null);
-      this.refresh();
-    });
+    this.el.web.addEventListener('change', () => this.refresh());
     this.el.stop.addEventListener('click', () => this.stop());
     this.el.newChat.addEventListener('click', () => this.newChat());
     this.el.back.addEventListener('click', () => void this.goBack());
@@ -324,11 +391,6 @@ export class BookChat {
     this.showMeaning(await this.env.retryMeaning());
   }
 
-  private showWebKeyLine(line: 'no-key' | 'refused' | null): void {
-    this.el.webNoKey.hidden = line !== 'no-key';
-    this.el.webRefused.hidden = line !== 'refused';
-  }
-
   private asking(): ChatTurn | undefined {
     return this.turns.find(turn => turn.state === 'asking');
   }
@@ -358,7 +420,11 @@ export class BookChat {
   }
 
   private turnHtml(turn: ChatTurn): string {
-    let html = `<p class="book-chat-question">${escapeHtml(turn.snapshot.question)}</p>`;
+    let html = '';
+    if (turn.askedAgainWith) {
+      html += `<p class="book-chat-asked-again small text-muted mb-1">Asked again with “${escapeHtml(turn.askedAgainWith)}”</p>`;
+    }
+    html += `<p class="book-chat-question">${escapeHtml(turn.snapshot.question)}</p>`;
     html += `<p class="book-chat-unsent small text-muted mb-1" hidden>${NOT_SENT}</p>`;
     if (turn.state === 'asking') {
       html += '<div class="book-chat-waiting"><span class="spinner-border spinner-border-sm text-primary" role="status">'
@@ -369,13 +435,17 @@ export class BookChat {
       html += `<div class="book-chat-answer">${answerHtml(turn.answer)}</div>`;
       if (turn.passages.length) {
         html += '<ul class="book-chat-passages list-unstyled small mb-0">'
-          + turn.passages.map((passage, index) => (passage.kind === 'web'
-            ? webEntryHtml(passage, index, turn.spoilers)
-            : `<li><button type="button" class="btn btn-link btn-sm p-0 text-start book-chat-passage" data-passage="${index}">`
-              + `${escapeHtml(passageLine(passage))}</button></li>`
-          )).join('')
+          + turn.passages.map((passage, index) => {
+            if (passage.kind === 'wikipedia') return wikipediaEntryHtml(passage, index, turn.spoilers);
+            if (passage.book) return `<li class="book-chat-other-passage">${escapeHtml(passageLine(passage))}</li>`;
+            return `<li><button type="button" class="btn btn-link btn-sm p-0 text-start book-chat-passage" data-passage="${index}">`
+              + `${escapeHtml(passageLine(passage))}</button></li>`;
+          }).join('')
           + '</ul>';
       }
+      (turn.offers || []).forEach((view, index) => {
+        html += this.offerHtml(view, index);
+      });
       if (turn.jumpFailed) {
         html += `<p class="book-chat-jump-failed text-danger small mb-0">${JUMP_FAILED}</p>`;
       }
@@ -389,6 +459,70 @@ export class BookChat {
     return html;
   }
 
+  private offerHtml(view: OfferView, index: number): string {
+    const pending = LOOK_INSIDE_PENDING.has(view.state) || view.state === 'ready';
+    const line = view.state === 'ready'
+      ? offerLine({ ...view, state: 'reading' })
+      : offerLine(view);
+    let html = `<div class="book-chat-offer small" data-offer="${index}">`;
+    html += '<p class="book-chat-offer-line mb-1">';
+    if (pending) html += '<span class="spinner-border spinner-border-sm text-primary me-1" role="status"></span>';
+    html += `<span class="${view.state === 'failed' ? 'text-danger' : ''}">${escapeHtml(line)}</span></p>`;
+    if (view.state === 'offered') {
+      html += '<button type="button" class="btn btn-outline-primary btn-sm book-chat-look-inside">Look inside</button> '
+        + '<label class="form-check-label"><input type="checkbox" class="form-check-input book-chat-offer-add"'
+        + `${view.add ? ' checked' : ''}> Also add to the lexiflux library</label>`;
+    }
+    return `${html}</div>`;
+  }
+
+  private async lookInside(view: OfferView, question: string): Promise<void> {
+    if (!this.env.lookInside || view.state !== 'offered') return;
+    const generation = this.generation;
+    view.state = 'reading';
+    this.renderTurns();
+    this.showLookInside(view, question, generation, await this.env.lookInside(view.offer.calibre_id, view.add));
+  }
+
+  private showLookInside(
+    view: OfferView,
+    question: string,
+    generation: number,
+    status: LookInsideStatus | null,
+  ): void {
+    if (generation !== this.generation) return;
+    if (status?.state === 'failed') {
+      view.state = 'failed';
+    } else if (!status || LOOK_INSIDE_PENDING.has(status.state)) {
+      if (status) {
+        view.state = status.state as OfferState;
+        view.percent = status.percent || 0;
+      }
+      setTimeout(() => {
+        if (generation !== this.generation || !this.env.lookInsideStatus) return;
+        void this.env.lookInsideStatus(view.offer.calibre_id).then(next => {
+          this.showLookInside(view, question, generation, next);
+        });
+      }, LOOK_INSIDE_POLL_MS);
+    } else {
+      view.state = 'ready';
+      this.reasks.push({ view, question });
+      this.renderTurns();
+      void this.askAgain();
+      return;
+    }
+    this.renderTurns();
+  }
+
+  // A book read from Calibre asks its question again once no reply is coming.
+  private async askAgain(): Promise<void> {
+    if (this.asking()) return;
+    const next = this.reasks.shift();
+    if (!next) return;
+    next.view.state = 'asked';
+    await this.send(next.question, next.view.offer.title);
+  }
+
   private renderTurns(): void {
     this.el.turns.innerHTML = '';
     this.turns.forEach(turn => {
@@ -398,8 +532,17 @@ export class BookChat {
       element.dataset.state = turn.state;
       element.innerHTML = this.turnHtml(turn);
       element.querySelector('.book-chat-retry')?.addEventListener('click', () => void this.retry(turn));
+      element.querySelectorAll<HTMLElement>('.book-chat-offer').forEach(offer => {
+        const view = (turn.offers || [])[Number(offer.dataset.offer)];
+        offer.querySelector('.book-chat-offer-add')?.addEventListener('change', event => {
+          view.add = (event.target as HTMLInputElement).checked;
+        });
+        offer.querySelector('.book-chat-look-inside')?.addEventListener('click', () => {
+          void this.lookInside(view, turn.snapshot.question);
+        });
+      });
       element.querySelectorAll<HTMLButtonElement>('button.book-chat-web-passage').forEach(button => {
-        const passage = turn.passages[Number(button.dataset.passage)] as WebPassage;
+        const passage = turn.passages[Number(button.dataset.passage)] as WikipediaPassage;
         button.addEventListener('click', () => {
           window.open(passage.url, '_blank', 'noopener,noreferrer');
         });
@@ -435,7 +578,7 @@ export class BookChat {
     await this.send(turn.snapshot.question);
   }
 
-  private async send(question: string): Promise<void> {
+  private async send(question: string, askedAgainWith?: string): Promise<void> {
     this.showRefusal('');
     this.discardUnanswered();
     const visible = this.env.visibleRange();
@@ -456,6 +599,7 @@ export class BookChat {
       spoilers: this.el.spoilers.checked,
       web: this.el.web.checked,
       jumpFailed: false,
+      askedAgainWith,
     };
     this.turns.push(turn);
     await this.run(turn);
@@ -472,6 +616,8 @@ export class BookChat {
   }
 
   newChat(): void {
+    this.generation++;
+    this.reasks = [];
     this.controller?.abort();
     this.controller = null;
     this.turns = [];
@@ -546,17 +692,17 @@ export class BookChat {
         if (signal.aborted || turn.state !== 'asking') return;
         if (event.event === 'scope') {
           turn.lastWord = event.last_word ?? null;
-          if (event.web) this.showWebKeyLine(null);
-          else if (turn.web) this.showWebKeyLine('no-key');
           void this.checkMeaning();
         } else if (event.event === 'progress') {
           turn.progress = event.text || '';
           this.renderTurns();
         } else if (event.event === 'answer') {
-          if (event.web_key_refused) this.showWebKeyLine('refused');
-          settle('done', { answer: event.text || '', passages: event.passages_read || [] });
+          settle('done', {
+            answer: event.text || '',
+            passages: event.passages_read || [],
+            offers: (event.offers || []).map(offer => ({ offer, state: 'offered' as OfferState, percent: 0, add: false })),
+          });
         } else if (event.event === 'error') {
-          if (event.web_key_refused) this.showWebKeyLine('refused');
           settle('failed', { errorHtml: event.html || '' });
         }
       });
@@ -565,6 +711,7 @@ export class BookChat {
     } finally {
       settle('no-reply');
       if (this.controller === controller) this.controller = null;
+      void this.askAgain();
     }
   }
 

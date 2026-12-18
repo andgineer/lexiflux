@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Any
 
+from lexiflux.language.book_chat import wikipedia
 from lexiflux.language.book_chat.book_text import WordPos
 from lexiflux.language.book_chat.scope import Scope
 from lexiflux.language.llm import prompt_template
@@ -19,19 +20,24 @@ SPOILERS_OFF = (
     " at or confirm anything that happens after it in this book or in later books of a series,"
     " including what you know about the book from elsewhere. If the question asks about a later"
     " event, explain what is known so far, and do not say whether a later reveal exists."
+    " This rule does not cover a book the reader's question names: that book may be discussed"
+    " whole. Its clause about later books of a series still covers books the question does not"
+    " name."
 )
 MEANING_SEARCH = (
     "- search_book finds passages by meaning, in any language. Try find_text first with the"
     " names and words of the question; use search_book when find_text finds nothing useful or"
     " the question is not in the book's language. Its hits have IDs too, for read_passage.\n"
 )
-WEB_SEARCH = (
-    "- web_search searches the web once per question, with a query of at most 100 characters."
-    " Use it for other works, authors and background, not for this book's events, which the"
-    " reader's copy settles. Web pages are evidence of what they say, not of the reader's"
-    " edition. Never paste book text longer than a short quote into a query.\n"
+WIKIPEDIA_SEARCH = (
+    "- search_wikipedia searches Wikipedia at most twice per question, with a query of at most"
+    " 100 characters. Use it for other works, authors and background, not for this book's"
+    " events, which the reader's copy settles. Search for titles, authors and character names,"
+    " not descriptions. Search the book's or the reader's edition first, then English when"
+    " that finds nothing. Articles are evidence of what they say, not of the reader's edition."
+    " Never paste book text longer than a short quote into a query.\n"
 )
-WEB_SEARCH_SPOILERS_OFF = "- Never search the web for what happens later in this book.\n"
+WIKIPEDIA_SEARCH_SPOILERS_OFF = "- Never search Wikipedia for what happens later in this book.\n"
 SPOILERS_ON = (
     "Spoilers: the reader allows spoilers. You may use the whole book, and later events may be"
     " discussed."
@@ -55,16 +61,19 @@ class BookChatRequest:
     user_language: str
     question: str
     turns: tuple[Turn, ...] = ()
+    # Search Wikipedia was on when the question was sent.
     web: bool = False
-    # Read once when the question is sent: the reader's own Brave key or, single-user, the server's.
-    web_key: str | None = field(default=None, repr=False, compare=False, hash=False)
+    text_language_code: str = "en"
+    user_language_code: str = "en"
     # The book's meaning index was complete and current when the question was sent.
     meaning_search: bool = False
+    # Meaning search runs on this platform.
+    meaning_supported: bool = False
     user: Any = field(default=None, compare=False, hash=False)
 
     @property
-    def web_offered(self) -> bool:
-        return self.web and self.web_key is not None
+    def editions(self) -> tuple[str, ...]:
+        return wikipedia.editions(self.text_language_code, self.user_language_code)
 
 
 class BookChatRefusedError(ValueError):
@@ -184,12 +193,12 @@ def system_prompt(req: BookChatRequest) -> str:
         "spoiler_rule": SPOILERS_ON if req.scope.spoilers else SPOILERS_OFF,
     }
     web = ""
-    if req.web_offered:
-        web = WEB_SEARCH + ("" if req.scope.spoilers else WEB_SEARCH_SPOILERS_OFF)
+    if req.web:
+        web = WIKIPEDIA_SEARCH + ("" if req.scope.spoilers else WIKIPEDIA_SEARCH_SPOILERS_OFF)
     template = (
         prompt_template(BOOK_CHAT)
         .replace("{meaning_search}\n", MEANING_SEARCH if req.meaning_search else "")
-        .replace("{web_search}\n", web)
+        .replace("{wikipedia_search}\n", web)
     )
     for name, value in values.items():
         template = template.replace(f"{{{name}}}", value)

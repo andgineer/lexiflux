@@ -87,9 +87,7 @@ Each AI article on a paid model has two knobs, with per-model defaults:
   of the paid models' providers. The list comes from llmbroker, and so does each key's hint: how
   to get the key, with its link, and the sign-up effort in plain words (such as "Free signup").
   llmbroker's other notes, such as its own rating of the provider, are not shown. lexiflux
-  writes no provider instructions of its own. The one exception is book chat's web search key, which
-  llmbroker does not know: lexiflux lists it and writes its hint (rules in
-  [book-chat.md](book-chat.md)).
+  writes no provider instructions of its own.
 - A user's key pays for that user's calls only. In single-user mode, for a key the user has not
   entered, a call spends the server's key: the environment first, then `.env` in the repository
   root; in Docker the container's environment variables. The server's keys are never shown.
