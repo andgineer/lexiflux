@@ -43,9 +43,13 @@ The numbers come from echo-words' measurements of its "Подробнее" artic
 
 ### Free pool members
 
-- lexiflux names no free model. The free pool is exactly what llmbroker's curated free-tier list
-  holds, and every key that list uses serves the pool. lexiflux names only the paid models it
-  offers.
+- Every free-pool call goes to llmbroker's "fast" selection of its curated free-tier list: a
+  reader is waiting for each of these answers, and in echo-words' measurements the slow free
+  models took over 30 s for a whole answer. When the fast models are busy, the call says so
+  rather than falling back to a slow one.
+- lexiflux names no free model. The free pool is exactly that selection, and every key it uses
+  serves the pool; a key that serves only llmbroker's other free models is neither listed nor
+  asked for. lexiflux names only the paid models it offers.
 - llmbroker refreshes that list from its catalog once a day while lexiflux runs, so free models
   are renamed, replaced and dropped without a lexiflux release. A free model named in lexiflux
   silently stops matching: keeping it out then does nothing, and the model that replaced it joins

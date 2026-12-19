@@ -67,7 +67,7 @@ Open [127.0.0.1:8001](http://127.0.0.1:8001). `inv init-db` initializes the
 database with sample data; `inv run` enables local auto-login.
 For AI articles, enter your API keys on the AI Keys page (in the menu). Keys for everyone who
 has not entered their own go in `.env` in the repository root:
-`llmbroker env freetier >> .env` appends the free-pool key names with links to get them.
+`llmbroker env freetier --preset fast >> .env` appends the free-pool key names with links to get them.
 Fill in at least one of them.
 
 Run checks from the activated environment:

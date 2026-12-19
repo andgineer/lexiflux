@@ -8,7 +8,6 @@ import os
 import re
 import urllib.error
 import urllib.request
-from collections import Counter
 from dataclasses import dataclass
 from email.message import Message
 from importlib import resources
@@ -184,11 +183,17 @@ def pay(monkeypatch):
 
 
 @pytest.fixture
-def lone_pool_entry() -> llmbroker.LLMConfig:
-    # A key that pays for exactly one pool entry, so the race has one lane and no replacement.
-    configs = llmbroker.curated_pool().configs
-    per_ref = Counter(entry.api_key_ref for entry in configs)
-    return next(entry for entry in configs if per_ref[entry.api_key_ref] == 1)
+def lone_pool_entry(wire, settings) -> llmbroker.LLMConfig:
+    # Every other model is switched off, so the race has one lane and no replacement.
+    lone, *others = fast_pool().configs
+    verdicts = settings.LLMBROKER_HOME / "store" / "disabled.yml"
+    verdicts.parent.mkdir(parents=True)
+    verdicts.write_text("".join(f"{entry.name}: true\n" for entry in others))
+    return lone
+
+
+def fast_pool() -> llmbroker.ModelList:
+    return llmbroker.curated_pool().for_preset("fast")
 
 
 def article(
@@ -311,8 +316,8 @@ def test_a_pool_without_keys_shows_the_no_key_message_and_sends_nothing(wire):
 
     assert (event["event"], event["kind"]) == ("error", ArticleError.NO_KEYS)
     assert "You have no free pool key of your own, and the server has none." in event["html"]
-    assert llmbroker.curated_pool().keys
-    for info in llmbroker.curated_pool().keys.values():
+    assert fast_pool().keys
+    for info in fast_pool().keys.values():
         (link,) = re.findall(r"\]\((https?://[^)]+)\)", info.help)
         assert link in event["html"]
     assert wire.sent == []
@@ -320,15 +325,30 @@ def test_a_pool_without_keys_shows_the_no_key_message_and_sends_nothing(wire):
 
 @allure.epic("AI articles")
 @allure.feature("llmbroker contract")
-def test_every_curated_pool_model_stays_in_the_race(wire, pay):
+def test_every_fast_pool_model_and_no_other_is_in_the_race(wire, pay):
     pay(*llmbroker.curated_pool().keys)
 
     events = [event.to_dict() for event in stream_article(article(POOL))]
+    fast = fast_pool().configs
 
     assert events and all(event["event"] == "delta" for event in events)
-    snapshot = lexiflux_broker.get_broker().snapshot()
-    assert {entry.name for entry in llmbroker.curated_pool().configs} <= set(snapshot)
+    assert wire.sent and {sent.model for sent in wire.sent} <= {entry.model for entry in fast}
+    snapshot = lexiflux_broker.llms_for(SimpleNamespace(id=7)).snapshot()
+    assert set(snapshot) == {entry.name for entry in fast}
     assert not [name for name, entry in snapshot.items() if entry.disabled]
+
+
+@allure.epic("AI articles")
+@allure.feature("llmbroker contract")
+def test_a_key_that_serves_no_fast_model_does_not_open_the_pool(wire, pay):
+    slow_only = set(llmbroker.curated_pool().keys) - set(fast_pool().keys)
+    assert slow_only
+    pay(*slow_only)
+
+    (event,) = [event.to_dict() for event in stream_article(article(POOL))]
+
+    assert event["kind"] == ArticleError.NO_KEYS
+    assert wire.sent == []
 
 
 @allure.epic("AI articles")

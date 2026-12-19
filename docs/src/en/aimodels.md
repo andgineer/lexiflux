@@ -166,7 +166,7 @@ used for every key not entered on the page (the free pool keys, `OPENAI_API_KEY`
 own. Where to set the server's keys:
 
 - **Running from source**: in a `.env` file in the Lexiflux folder, or in the environment.
-  `llmbroker env freetier` prints the free keys with a link to get each one.
+  `llmbroker env freetier --preset fast` prints the free keys with a link to get each one.
 - **Docker**: pass them to `docker run`, see [Docker](docker.md#ai-keys).
 
 If a key is missing or refused, the article says whose key it was, yours or (single-user only) the server's, and

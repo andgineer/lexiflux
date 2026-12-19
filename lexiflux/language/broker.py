@@ -17,6 +17,8 @@ from lexiflux.language.ai_models import OFFERED_MODELS
 
 logger = logging.getLogger(__name__)
 
+POOL_PRESET = "fast"
+
 _lock = threading.Lock()
 _broker: "RebuildableBroker | None" = None
 
@@ -95,7 +97,8 @@ def direct_aliases() -> list[str]:
 
 
 def pool_keys() -> dict[str, Any]:
-    return dict(llmbroker.curated_pool(home=settings.LLMBROKER_HOME).keys)
+    pool = llmbroker.curated_pool(home=settings.LLMBROKER_HOME)
+    return dict(pool.for_preset(POOL_PRESET).keys)
 
 
 def get_broker() -> llmbroker.Broker:
@@ -124,4 +127,4 @@ def refresh_keys() -> None:
 
 
 def llms_for(user: Any) -> llmbroker.LLMs:
-    return get_broker().for_scope(key_store.scope_of(user.id))
+    return get_broker().for_scope(key_store.scope_of(user.id)).for_preset(POOL_PRESET)

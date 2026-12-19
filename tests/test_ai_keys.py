@@ -5,14 +5,14 @@ import llmbroker
 import pytest
 from django.contrib.auth import get_user_model
 
-from lexiflux.language import ai_keys, key_store
+from lexiflux.language import ai_keys, broker, key_store
 from lexiflux.language.ai_keys import NONE, OWN, SERVER, hint_html, key_rows
 
 
 @allure.epic("AI keys")
 @allure.feature("Keys from llmbroker")
-def test_the_keys_are_the_curated_pool_keys_then_the_paid_providers():
-    pool_refs = list(llmbroker.curated_pool().keys)
+def test_the_keys_are_the_fast_pool_keys_then_the_paid_providers():
+    pool_refs = list(llmbroker.curated_pool().for_preset("fast").keys)
     keys = ai_keys.ai_keys()
 
     assert [key.ref for key in keys] == [*pool_refs, "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
@@ -61,13 +61,18 @@ def test_an_unknown_or_missing_effort_is_not_shown(extra, effort):
 @allure.epic("AI keys")
 @allure.feature("Keys from llmbroker")
 def test_names_come_from_the_provider_label_or_the_hints_link():
-    names = {key.ref: key.name for key in ai_keys.ai_keys()}
+    unlabelled = llmbroker.KeyInfo(
+        api_key_ref="NEW_API_KEY", help="Get a key at [newcomer](https://new.io/keys).", extra={}
+    )
+    keys = {**broker.pool_keys(), "NEW_API_KEY": unlabelled}
+    with patch("lexiflux.language.ai_keys.pool_keys", return_value=keys):
+        names = {key.ref: key.name for key in ai_keys.ai_keys()}
 
     assert names["OPENAI_API_KEY"] == "OpenAI"
     assert names["ANTHROPIC_API_KEY"] == "Anthropic (Claude)"
     assert names["GEMINI_API_KEY"] == "Google (Gemini)"
     assert names["GROQ_API_KEY"] == "Groq"
-    assert names["ZAI_API_KEY"] == "Z.ai"
+    assert names["NEW_API_KEY"] == "Newcomer"
 
 
 @allure.epic("AI keys")
@@ -130,7 +135,7 @@ def test_rows_say_whose_key_it_is_and_carry_only_the_last_4_characters(server_ke
 
     assert (rows["OPENAI_API_KEY"]["source"], rows["OPENAI_API_KEY"]["last4"]) == (OWN, "wxyz")
     assert (rows["GROQ_API_KEY"]["source"], rows["GROQ_API_KEY"]["last4"]) == (OWN, "abcd")
-    assert (rows["ZAI_API_KEY"]["source"], rows["ZAI_API_KEY"]["last4"]) == (NONE, "")
+    assert (rows["GEMINI_API_KEY"]["source"], rows["GEMINI_API_KEY"]["last4"]) == (NONE, "")
     assert "secret-value" not in str(rows)
 
     key_store.clear_own_key(user, "GROQ_API_KEY")

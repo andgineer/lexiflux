@@ -409,9 +409,9 @@ class TestErrorMessages:
         assert error.kind == ArticleError.BUSY
         assert "retry in 30 s" in error.html or "retry in 29 s" in error.html
 
-    def test_no_keys_lists_every_curated_pool_key(self):
+    def test_no_keys_lists_every_fast_pool_key(self):
         error = self.error_for(NoLLMAvailableError("none", reason="no_keys"))
-        for info in llmbroker.curated_pool().keys.values():
+        for info in llmbroker.curated_pool().for_preset("fast").keys.values():
             (link,) = re.findall(r"\]\((https?://[^)]+)\)", info.help)
             assert link in error.html
 

@@ -101,10 +101,12 @@ def test_koyeb_environment_uses_database_url(database_url):
 
 @allure.epic("AI articles")
 @allure.feature("Broker")
-def test_llms_for_scopes_by_user(fresh_broker):
+def test_llms_for_scopes_by_user_and_routes_over_the_fast_models(fresh_broker):
     llms = broker.llms_for(SimpleNamespace(id=42))
-    fresh_broker.cls.return_value.for_scope.assert_called_once_with("u-42")
-    assert llms is fresh_broker.cls.return_value.for_scope.return_value
+    for_scope = fresh_broker.cls.return_value.for_scope
+    for_scope.assert_called_once_with("u-42")
+    for_scope.return_value.for_preset.assert_called_once_with("fast")
+    assert llms is for_scope.return_value.for_preset.return_value
 
 
 @allure.epic("AI articles")
@@ -116,11 +118,24 @@ def test_get_broker_disables_no_pool_model(fresh_broker):
 
 @allure.epic("AI articles")
 @allure.feature("Broker")
-def test_pool_keys_are_every_key_of_the_curated_pool():
-    keys = dict.fromkeys(("OPENROUTER_API_KEY", "GROQ_API_KEY", "SHARED_API_KEY"), "help")
-    pool = SimpleNamespace(configs=[], keys=keys)
+def test_pool_keys_are_the_keys_of_the_fast_models_only():
+    def entry(name, ref, presets):
+        return llmbroker.LLMConfig(
+            name=name, base_url="https://x.io/v1", model=name, api_key_ref=ref, presets=presets
+        )
+
+    pool = llmbroker.ModelList(
+        configs=[
+            entry("quick", "QUICK_API_KEY", ("balanced", "fast")),
+            entry("slow", "SLOW_API_KEY", ("balanced", "quality")),
+        ],
+        keys={
+            ref: llmbroker.KeyInfo(api_key_ref=ref, help="help", extra={})
+            for ref in ("QUICK_API_KEY", "SLOW_API_KEY")
+        },
+    )
     with patch("lexiflux.language.broker.llmbroker.curated_pool", return_value=pool) as curated:
-        assert broker.pool_keys() == keys
+        assert list(broker.pool_keys()) == ["QUICK_API_KEY"]
     curated.assert_called_once_with(home=settings.LLMBROKER_HOME)
 
 
