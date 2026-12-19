@@ -277,6 +277,7 @@ function initBookChat(): void {
     const chat = new BookChat(root, {
         bookCode: () => viewport.bookCode,
         page: () => viewport.pageNumber,
+        textEndPage: () => viewport.textEndPage,
         visibleRange: () => viewport.visibleRange(),
         popupSelection: () => {
             const ids = getPopupSelection();

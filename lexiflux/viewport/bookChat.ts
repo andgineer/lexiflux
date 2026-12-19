@@ -96,6 +96,8 @@ export interface MeaningStatus {
 export interface ChatEnv {
   bookCode(): string;
   page(): number;
+  // The nearest earlier page with words; null when there is none.
+  textEndPage(): number | null;
   visibleRange(): WordRange | null;
   // The words of the selection while its translation popup is open.
   popupSelection(): WordRange | null;
@@ -136,6 +138,7 @@ export function limitLine(
   spoilers: boolean,
   page: number,
   visible: WordRange | null,
+  textEndPage: number | null,
   wordText: (index: number) => string,
 ): string {
   if (spoilers) return 'Reads the whole book';
@@ -146,7 +149,7 @@ export function limitLine(
     }
     return `Reads up to page ${page}: “…${words.join(' ')}”`;
   }
-  return page > 1 ? `Reads up to the end of page ${page - 1}` : 'Reads nothing yet';
+  return textEndPage ? `Reads up to the end of page ${textEndPage}` : 'Reads nothing yet';
 }
 
 export function subjectSelection(selection: WordRange | null, visible: WordRange | null): WordRange | null {
@@ -408,7 +411,9 @@ export class BookChat {
     const page = this.env.page();
     const visible = this.env.visibleRange();
     const spoilers = this.el.spoilers.checked;
-    this.el.limit.textContent = limitLine(spoilers, page, visible, index => this.env.wordText(index));
+    this.el.limit.textContent = limitLine(
+      spoilers, page, visible, this.env.textEndPage(), index => this.env.wordText(index),
+    );
     const subject = subjectSelection(this.env.popupSelection(), visible);
     this.el.subject.textContent = subjectLine(subject ? this.env.rangeText(subject) : null);
     this.el.webWarning.hidden = spoilers || !this.el.web.checked;

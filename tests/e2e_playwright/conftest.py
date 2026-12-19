@@ -138,6 +138,7 @@ def long_book(db_init, approved_user, author) -> Book:
         special = {100: "lighthouse"} if number == 1 else None
         BookPage.objects.create(book=book, number=number, content=long_page_text(number, special))
     BookPage.objects.create(book=book, number=LONG_BOOK_PAGES + 1, content="<p>   </p>")
+    BookPage.objects.create(book=book, number=LONG_BOOK_PAGES + 2, content="<p> </p>")
     return book
 
 

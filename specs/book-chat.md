@@ -164,8 +164,8 @@ the book, the reader or the limit.
 ### What the question is about
 
 - **Limit line**: "Reads up to page 12: “…he took the job”" (the page and the last 5 words
-  ending at the last visible word); with no visible word "Reads up to the end of page 11", or
-  "Reads nothing yet" on the first page; with spoilers on "Reads the whole book".
+  ending at the last visible word); with no visible word "Reads up to the end of page 11", naming
+  the nearest earlier page with words, or "Reads nothing yet" when no earlier page has words; with spoilers on "Reads the whole book".
 - **Subject**: the selection while its translation popup is open and all its words are visible
   (the words the popup shows, merged with a neighbouring popup); otherwise the screen. The
   subject line shows "About: …" with the selected words cut to 80 characters, or "About: the

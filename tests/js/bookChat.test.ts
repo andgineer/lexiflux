@@ -56,6 +56,7 @@ const unsentMarks = () => turns().map(turn => !(turn.querySelector('.book-chat-u
 const env: ChatEnv = {
   bookCode: () => 'the-book',
   page: () => screen.page,
+  textEndPage: () => (screen.page > 1 ? screen.page - 1 : null),
   visibleRange: () => screen.visible,
   popupSelection: () => screen.selection,
   wordText: index => `w${index}`,
@@ -149,21 +150,22 @@ describe('limit line', () => {
   const text = (index: number) => `w${index}`;
 
   test('names the page and the last 5 words ending at the last visible word', () => {
-    expect(limitLine(false, 12, { first: 3, last: 40 }, text)).toBe('Reads up to page 12: “…w36 w37 w38 w39 w40”');
+    expect(limitLine(false, 12, { first: 3, last: 40 }, 11, text)).toBe('Reads up to page 12: “…w36 w37 w38 w39 w40”');
   });
 
   test('takes fewer words when the page starts closer than 5 words before', () => {
-    expect(limitLine(false, 2, { first: 0, last: 2 }, text)).toBe('Reads up to page 2: “…w0 w1 w2”');
+    expect(limitLine(false, 2, { first: 0, last: 2 }, 1, text)).toBe('Reads up to page 2: “…w0 w1 w2”');
   });
 
-  test('without a visible word reads up to the end of the page before, or nothing on the first page', () => {
-    expect(limitLine(false, 12, null, text)).toBe('Reads up to the end of page 11');
-    expect(limitLine(false, 1, null, text)).toBe('Reads nothing yet');
+  test('without a visible word reads up to the end of the nearest earlier page with words, or nothing', () => {
+    expect(limitLine(false, 12, null, 11, text)).toBe('Reads up to the end of page 11');
+    expect(limitLine(false, 12, null, 9, text)).toBe('Reads up to the end of page 9');
+    expect(limitLine(false, 3, null, null, text)).toBe('Reads nothing yet');
   });
 
   test('with spoilers on reads the whole book', () => {
-    expect(limitLine(true, 12, { first: 3, last: 40 }, text)).toBe('Reads the whole book');
-    expect(limitLine(true, 1, null, text)).toBe('Reads the whole book');
+    expect(limitLine(true, 12, { first: 3, last: 40 }, 11, text)).toBe('Reads the whole book');
+    expect(limitLine(true, 1, null, null, text)).toBe('Reads the whole book');
   });
 });
 

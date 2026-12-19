@@ -30,8 +30,8 @@ around the book, and is gone when you reload the page or open another book.
 **Allow spoilers** is off whenever you open a book. Under it a line says how far the AI may read:
 
 - "Reads up to page 12: “…he took the job”": up to the last word fully visible on your screen.
-- "Reads up to the end of page 11", when no word is fully visible (a picture fills the screen),
-  or "Reads nothing yet" on the first page.
+- "Reads up to the end of page 11", when no word is fully visible (a picture fills the screen):
+  the nearest earlier page with text; "Reads nothing yet" when no earlier page has text.
 - "Reads the whole book", with spoilers allowed.
 
 What the limit guarantees, with spoilers off:

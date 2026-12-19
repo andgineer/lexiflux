@@ -32,6 +32,8 @@ export class Viewport {
 
     bookCode: string;
     pageNumber: number;
+    // The nearest earlier page with words, as the server counts it; null when there is none.
+    textEndPage: number | null = null;
     totalPages: number;
     totalWords: number = 0;
 
@@ -166,6 +168,7 @@ export class Viewport {
 
                     this.bookCode = data.data.bookCode;
                     this.pageNumber = parseInt(data.data.pageNumber);
+                    this.textEndPage = data.data.textEndPage ?? null;
                     this.updateReadingProgress();
                     clearLexicalPanel();
                     this.bookPageScroller.scrollTop = 0;  // to calculate words positions

@@ -83,3 +83,21 @@ def test_render_page(content, expected_output, book):
         content=content,
     )
     assert render_page(page) == expected_output
+
+
+@allure.epic("Pages endpoints")
+@allure.feature("Reader")
+@pytest.mark.django_db
+def test_page_view_names_the_nearest_earlier_page_with_words(client, user, book):
+    client.force_login(user)
+    last = book.pages.count()
+    BookPage.objects.create(book=book, number=last + 1, content="<p> </p>")
+    BookPage.objects.create(book=book, number=last + 2, content="<p> </p>")
+
+    def text_end(number):
+        response = client.get(reverse("page") + f"?book-code={book.code}&book-page-number={number}")
+        return response.json()["data"]["textEndPage"]
+
+    assert text_end(last + 2) == last
+    assert text_end(2) == 1
+    assert text_end(1) is None

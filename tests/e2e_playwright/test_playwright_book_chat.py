@@ -287,6 +287,15 @@ def test_a_page_without_words_has_no_visible_range(chat: BookChatTab):
     expect(chat.answer(0)).to_have_text("Answer 1")
 
 
+def test_after_two_pages_without_words_the_limit_names_the_last_page_with_words(
+    chat: BookChatTab,
+):
+    page = chat.page
+    page.evaluate(f"jump({LONG_BOOK_PAGES + 2}, 0)")
+    expect(page.locator("#page-number")).to_have_text(str(LONG_BOOK_PAGES + 2))
+    expect(chat.limit).to_have_text(f"Reads up to the end of page {LONG_BOOK_PAGES}")
+
+
 def test_the_subject_is_the_open_popup_while_its_words_are_on_screen(chat: BookChatTab):
     reader, page = chat.reader, chat.page
     expect(chat.subject).to_have_text("About: the text on screen")

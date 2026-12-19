@@ -157,9 +157,8 @@ class BookText:
         return None
 
     def end_before(self, number: int) -> WordPos | None:
-        for page in BookPage.objects.filter(book=self.book, number__lt=number).order_by(
-            "-number",
-        ):
+        earlier = BookPage.objects.filter(book=self.book, number__lt=number).order_by("-number")
+        for page in earlier.iterator(chunk_size=8):
             if page.words:
                 self.cache(page)
                 return WordPos(page.number, len(page.words) - 1)

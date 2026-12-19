@@ -15,6 +15,7 @@ from pagesmith import etree_to_str, parse_partial_html
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
 from lexiflux.ebook.book_loader_base import BookLoaderBase, normalize_path
+from lexiflux.language.book_chat.book_text import BookText
 from lexiflux.models import (
     Book,
     BookImage,
@@ -202,6 +203,12 @@ def reader(request: HttpRequest) -> HttpResponse:
     )
 
 
+def _text_end_page(book: Book, page_number: int) -> int | None:
+    # Book chat's limit when no word is on screen: the nearest earlier page with words.
+    end = BookText(book, None).end_before(page_number)
+    return None if end is None else end.page
+
+
 @smart_login_required  # type: ignore
 def page(request: HttpRequest) -> HttpResponse:
     """Book page."""
@@ -240,6 +247,7 @@ def page(request: HttpRequest) -> HttpResponse:
             "data": {
                 "bookCode": book_code,
                 "pageNumber": page_number,
+                "textEndPage": _text_end_page(book, page_number),
             },
         },
     )
