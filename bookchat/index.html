@@ -1,0 +1,716 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Andrey Sorokin">
+      
+      
+        <link rel="canonical" href="https://lexiflux.sorokin.engineer/bookchat/">
+      
+      
+        <link rel="prev" href="../aimodels/">
+      
+      
+        <link rel="next" href="../anki/">
+      
+      
+        
+          <link rel="alternate" href="/lexiflux/" hreflang="en">
+        
+          <link rel="alternate" href="/lexiflux/ru/" hreflang="ru">
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.41">
+    
+    
+      
+        <title>Book chat - lexiflux</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.fba56155.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#book-chat" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="lexiflux" class="md-header__button md-logo" aria-label="lexiflux" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            lexiflux
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Book chat
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-languages" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="/lexiflux/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="/lexiflux/ru/" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/andgineer/lexiflux" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lexiflux
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="lexiflux" class="md-nav__button md-logo" aria-label="lexiflux" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+
+    </a>
+    lexiflux
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/andgineer/lexiflux" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lexiflux
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lexiflux reader
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lexiflux in Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aimodels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  AI Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Book chat
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Book chat
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The tab
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spoilers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Spoilers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-books" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other books
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#archived-books" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Archived books
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#search-wikipedia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Search Wikipedia
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#meaning-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Meaning search
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-sent-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What is sent where
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anki/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Anki
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="book-chat">Book chat</h1>
+<p>Book chat answers questions about the book you are reading: who "he" is in the passage on
+screen, how a character got where he is, whether this plot is like another novel's. It works
+from your own copy of the book, so it also works for a book the AI has never seen.</p>
+<h2 id="the-tab">The tab</h2>
+<p><strong>Book chat</strong> is the first tab of the <code>Sidebar</code> (the chat-bubble icon). It is there for every
+book, also with nothing selected. It opens by default when you have no AI articles; otherwise
+the first article opens, and Book chat is one tap away.</p>
+<p>Type a question (up to 1,000 characters) and press Enter or <strong>Send</strong>. The AI gets the passage
+on your screen and decides itself whether that is enough or whether to search the book. While
+it searches, the question shows what it is doing ("Searching the book for "job"…"). <strong>Stop</strong>
+drops the answer that is coming; <strong>Retry</strong> asks the same question again from where you are now.
+<strong>New chat</strong> starts an empty chat. The chat stays while you turn pages, select words or jump
+around the book, and is gone when you reload the page or open another book.</p>
+<ul>
+<li><strong>About:</strong> says what the question is about: the words selected in the translation popup, or
+  "the text on screen".</li>
+<li>Under each answer, <strong>the passages read</strong> list what the AI read in the book, one line each
+  ("p. 12 · Chapter 3 — …"). Tap one to jump there; <strong>Back to where you were</strong> returns to your
+  place.</li>
+<li>An earlier question marked <strong>Not sent to the AI</strong> was asked further on in the book (or with
+  spoilers allowed, which are now off): it stays visible but is not sent with new questions.</li>
+</ul>
+<h2 id="spoilers">Spoilers</h2>
+<p><strong>Allow spoilers</strong> is off whenever you open a book. Under it a line says how far the AI may read:</p>
+<ul>
+<li>"Reads up to page 12: “…he took the job”": up to the last word fully visible on your screen.</li>
+<li>"Reads up to the end of page 11", when no word is fully visible (a picture fills the screen):
+  the nearest earlier page with text; "Reads nothing yet" when no earlier page has text.</li>
+<li>"Reads the whole book", with spoilers allowed.</li>
+</ul>
+<p>What the limit guarantees, with spoilers off:</p>
+<ul>
+<li><strong>No book text past the limit is ever sent to the AI</strong>: not the passage on screen, not a
+  search result, not a chapter title. Searches only look at the text before the limit.</li>
+<li>The AI is told not to reveal or hint at anything later.</li>
+</ul>
+<p>What it cannot guarantee:</p>
+<ul>
+<li><strong>The AI may know the book from elsewhere.</strong> For a famous book it may know how it ends and let
+  it slip, although it is told not to.</li>
+<li><strong>Wikipedia articles may reveal the ending</strong> when Search Wikipedia is on. With spoilers off,
+  the progress line does not show what the AI searched for, and an article shows only its title,
+  without its opening lines; the article itself, once you open it, may still give the ending
+  away.</li>
+</ul>
+<p>The limit covers only the book you are reading. Another book your question names is read
+whole: if you ask about it, you have most likely read it.</p>
+<h2 id="other-books">Other books</h2>
+<p>Ask about another book ("Is Marta's story in <em>The Keeper of Skerry Light</em> like this one?") and
+the AI looks for it among your books ("Looking for “The Keeper of Skerry Light” in your
+books…"):</p>
+<ul>
+<li><strong>Your Lexiflux library</strong>: every book you can open, archived ones included. The AI searches
+  such a book like the one you are reading ("Searching “Title” for "…"…"), and its passages join
+  the passages read as "Title · Chapter — …". They are not links: opening that book would move
+  your place in it.</li>
+<li><strong>Your Calibre library</strong>, when you run Lexiflux for yourself alone on the computer where
+  Calibre is (Lexiflux finds the library Calibre uses, with no setting; it never changes it).
+  Lexiflux in Docker or in multi-user mode does not look in Calibre.</li>
+</ul>
+<p>A book only in Calibre is answered from what the AI knows about it, and under the answer you
+get an offer: "“Title” by Author is in your Calibre library." with <strong>Look inside</strong> and <strong>Also
+add to the lexiflux library</strong> (unticked).</p>
+<ul>
+<li><strong>Look inside</strong> reads the book's file from Calibre ("Reading “Title” from Calibre…", then
+  "Preparing meaning search for “Title”… 35%" where meaning search works) and then asks your
+  question again by itself, marked "Asked again with “Title”"; the offer then reads "Read —
+  asked again below". Formats other than EPUB, HTML and plain text are converted with Calibre's
+  own converter when Calibre is installed. If the book cannot be read, the offer says "Couldn't
+  read this book."</li>
+<li>With <strong>Also add to the lexiflux library</strong> unticked, the book is kept <strong>archived</strong>: hidden in
+  your library, but found by the next question about it without asking again. Ticked, it
+  becomes an ordinary book of your library.</li>
+</ul>
+<h2 id="archived-books">Archived books</h2>
+<p>Every book you own has an <strong>Archived</strong> setting in its book settings (the library's edit
+dialog). An archived book is hidden from your library unless you tick <strong>Show archived</strong> there
+(remembered in this browser); then it shows with an "Archived" mark. Otherwise an archived book
+is an ordinary book: it opens, reads and is searched by Book chat as usual. Archiving does not
+hide a public book from other readers; making it private does.</p>
+<h2 id="search-wikipedia">Search Wikipedia</h2>
+<p>With <strong>Search Wikipedia</strong> on, the AI may search Wikipedia twice per question, for other works,
+authors and background; your copy, not Wikipedia, settles what happens in this book. It
+searches the Wikipedia of the book's language, of your language, or English. Articles join the
+passages read ("Wikipedia (de) · Title — …"); tap one to open it in a new tab. Search Wikipedia
+is off whenever you open a book and needs no key or account.</p>
+<h2 id="meaning-search">Meaning search</h2>
+<p>Book chat can also find a scene when you do not know the words the book uses ("how did he get
+this job?" when the book says "the post was his"), in any language. For that it prepares a
+search index of each book once, on your computer (or your server), with a small model that runs
+there too:</p>
+<ul>
+<li>The first time on this installation, Lexiflux downloads the model (about 120 MB) and the
+  program that runs it, once, into its own folder. Book chat shows "Downloading the
+  meaning-search model (about 120 MB) once…".</li>
+<li>Then, at the first question about a book, it prepares that book: "Preparing meaning search
+  for this book… 35%". The model runs at the lowest priority on at most two CPU threads.</li>
+<li>Questions sent meanwhile are answered anyway, with the ordinary search.</li>
+<li>If preparing fails, the line says why, with <strong>Retry</strong>.</li>
+</ul>
+<p>Meaning search works on Apple silicon Macs with macOS 14 or later, on Linux (also in Docker) and
+on Windows. Elsewhere Book chat works without it, and the tab says nothing about it.</p>
+<h2 id="what-is-sent-where">What is sent where</h2>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>What it receives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The free pool (the AI)</td>
+<td>The book's title, author and language, how far you have read, the passage on your screen (at most its last 500 words), your question, the earlier questions and answers of this chat that are not marked "Not sent to the AI", the book excerpts its searches return (also from your other books), and the Wikipedia articles when Search Wikipedia is on</td>
+</tr>
+<tr>
+<td>Wikipedia</td>
+<td>Only the short search query the AI writes (at most 100 characters) and which language's Wikipedia to search; nothing about you</td>
+</tr>
+<tr>
+<td>Your other books and Calibre</td>
+<td>Nothing leaves your computer except the excerpts the AI's searches return, as above</td>
+</tr>
+<tr>
+<td>Meaning search</td>
+<td>Nothing leaves your computer: the model runs locally, and the book is never sent to a remote service to build its index</td>
+</tr>
+</tbody>
+</table>
+<p>Book chat uses the free pool only, never a paid model; it needs at least one free key (see
+<a href="../aimodels/#keys">Keys</a>). The chat itself is kept only in your browser.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["toc.integrate","navigation.tracking","content.code.copy"],"search":"../assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.dbc0afdc.min.js"></script>
+      
+    
+  </body>
+</html>
