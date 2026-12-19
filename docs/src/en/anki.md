@@ -57,10 +57,13 @@ their cards. Cards appear at once; the recording starts as soon as you look the 
 added a little later. The same recording plays from the button in the translation popup (see
 [Inline translation](aimodels.md#inline-translation)), so a word is recorded only once.
 
-- **English** uses the Qwen3-TTS voice Aiden when Lexiflux runs on an Apple silicon Mac with
-  macOS 14 or later. It downloads 3.1 GB once and needs about 4 MB/s: on a slower connection the
-  download never finishes, English uses Piper and every English word tries the download again.
-- **Every other language**, and English everywhere else, uses Piper. Each Piper voice is about
+- **English, German, Spanish, French, Italian, Portuguese, Russian, Korean and Chinese** use
+  Qwen3-TTS when Lexiflux runs on an Apple silicon Mac with macOS 14 or later. One model serves
+  them all: it downloads 3.1 GB once and needs about 4 MB/s. On a slower connection the download
+  never finishes, these languages use Piper and every word tries the download again.
+- **Serbian** on the same Macs uses StyleTTS2, which stresses words better than Piper. It
+  downloads about 300 MB once, plus the software that runs it.
+- **Every other language**, and all languages everywhere else, use Piper. Each Piper voice is about
   60 MB, downloaded once, the first time a word of its language is looked up.
 - A language Piper has no voice for, such as Japanese or Amharic, gets cards without
   audio.
@@ -69,10 +72,8 @@ added a little later. The same recording plays from the button in the translatio
 - With Docker, the container downloads Piper and its voices once into itself; nothing on your
   computer is used or changed.
 
-If [phrase-gym](https://github.com/andgineer/phrase-gym) already runs on your Mac, Lexiflux
-can use its downloads and download nothing: set
-
-    LEXIFLUX_SPEECH_CACHE=~/Library/Caches/io.github.andgineer.Phrase-Gym-Coach
-    LEXIFLUX_SPEECH_DATA=~/Library/Application Support/io.github.andgineer.Phrase-Gym-Coach
-
-in the environment or in `.env`. Lexiflux only reads these folders and never writes into them.
+If [phrase-gym](https://github.com/andgineer/phrase-gym) already runs on your Mac, Lexiflux finds
+its folder and uses the models and voices in it, so it does not download them again. It only reads
+that folder and never writes into it. If yours are elsewhere, name the folders in the environment
+or in `.env`: `LEXIFLUX_SPEECH_CACHE` for models and voices, `LEXIFLUX_SPEECH_DATA` for the
+software that runs them.

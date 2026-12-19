@@ -118,7 +118,7 @@ class QwenModel(PinnedModel):
     revision: ClassVar[str] = REVISION
     name: ClassVar[str] = "Qwen"
     announcement: ClassVar[str] = (
-        "Coach is downloading the Qwen English voice ({megabytes:.0f} MB) once."
+        "Coach is downloading the Qwen multilingual voice ({megabytes:.0f} MB) once."
     )
 
     directory: Path = field(default_factory=lambda: speech_cache_dir() / f"qwen-{REVISION}")

@@ -102,10 +102,10 @@ The speaker button in the popup says the word or phrase you selected aloud, with
 as your [Anki cards](anki.md#pronunciation). It appears for the 55 languages that have a voice
 there, and not where Lexiflux cannot speak (a language without a voice, Lexiflux running
 directly on an Intel Mac or on macOS before 14). In a Wiktionary entry it sits beside the word.
-The first press of a word takes about a second (up to about 6 seconds for English with the
-Qwen3-TTS voice); later presses, and words already recorded for Anki, play at once. Until the
+The first press of a word takes about a second (up to about 10 seconds with the Qwen3-TTS
+and Serbian StyleTTS2 voices, longer for the very first word); later presses, and words already recorded for Anki, play at once. Until the
 sound is ready the button shows a spinner, then the sound plays by itself, however long that
-takes, for example while Lexiflux downloads the English voice for the first time. Pressing another
+takes, for example while Lexiflux downloads a voice for the first time. Pressing another
 word's button plays that word instead; press the first word again to hear it.
 
 Every word you look up goes to your vocabulary (the words export and Anki) with one

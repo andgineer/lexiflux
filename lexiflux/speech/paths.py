@@ -10,6 +10,7 @@ from lexiflux.language import broker
 SPEECH_HOME = Path(settings.BASE_DIR) / ".speech"
 SHARED_CACHE_ENV = "LEXIFLUX_SPEECH_CACHE"
 SHARED_DATA_ENV = "LEXIFLUX_SPEECH_DATA"
+PHRASE_GYM_APP = "io.github.andgineer.Phrase-Gym-Coach"
 
 
 def speech_env_file() -> Path:
@@ -31,7 +32,14 @@ def speech_temp_dir() -> Path:
     return folder
 
 
-def _shared(name: str) -> Path | None:
+def phrase_gym_dir() -> Path | None:
+    """phrase-gym's own speech folder on a Mac; elsewhere only the variables name one."""
+    if sys.platform != "darwin":
+        return None
+    return Path.home() / "Library" / "Application Support" / PHRASE_GYM_APP
+
+
+def _configured(name: str) -> Path | None:
     value = os.environ.get(name, "").strip()
     if not value:
         try:
@@ -42,14 +50,19 @@ def _shared(name: str) -> Path | None:
     return Path(value).expanduser() if value else None
 
 
+def _found(inside: str) -> Path | None:
+    folder = phrase_gym_dir()
+    return folder / inside if folder is not None and (folder / inside).is_dir() else None
+
+
 def shared_data_dir() -> Path | None:
-    """phrase-gym's data folder, read only: its runtimes are used in place."""
-    return _shared(SHARED_DATA_ENV)
+    """phrase-gym's runtimes, read only: used in place."""
+    return _configured(SHARED_DATA_ENV) or _found(".")
 
 
 def shared_cache_dir() -> Path | None:
-    """phrase-gym's cache folder, read only: its Qwen model and voices are used in place."""
-    return _shared(SHARED_CACHE_ENV)
+    """phrase-gym's models and voices, read only: used in place."""
+    return _configured(SHARED_CACHE_ENV) or _found("models")
 
 
 def runtime_python(root: Path) -> Path:

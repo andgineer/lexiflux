@@ -259,16 +259,16 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
   first heard in the popup or first written to cards.
 - The cache is a plain folder of recordings with no size limit: a recording is 19–47 KB, about
   35 MB per 1,000 words. Deleting it at any time is safe; anything missing is recorded again.
-  A word first recorded while Qwen was failing keeps its Piper recording until the cache is
+  A word first recorded while Qwen or StyleTTS2 was failing keeps its Piper recording until the cache is
   deleted; its cards keep that recording either way.
 - A press goes ahead of the Anki backlog: it waits only for the recording already in
   progress (and presses made after it), not for the words queued behind it. A press while that same word is being recorded
   waits for that recording instead of making a second one. With Instant Anki on and AnkiWeb
   connected, recording starts at lookup, so a press usually finds the word recorded or in progress.
-- **Measured** (2026-12-15, Apple silicon Mac, warm): Piper 0.95–1.17 s for a French word or a
-  three-word phrase; Qwen English 4.45–6.05 s. A press on a recorded word answers at once.
+- **Measured** (Apple silicon Mac): Piper 0.95–1.17 s for a word or a three-word phrase; Qwen
+  4.4–9.2 s in its nine languages; StyleTTS2 Serbian 6–7.4 s, 23 s for the first word. A press on a recorded word answers at once.
 - A press whose recording is not ready keeps the button's spinner until the recording is
-  ready, then plays it. The first English press on a fresh install waits for the Qwen download
+  ready, then plays it. The first press in a Qwen language on a fresh install waits for the Qwen download
   (3.1 GB) this way. The server answers each request
   within a minute and the popup asks again, with a one-second pause between requests so that a
   recording that fails at once does not flood the server; each request tries a failed recording

@@ -3,23 +3,28 @@ from dataclasses import dataclass
 
 from lexiflux.speech.languages import LearningLanguage
 from lexiflux.speech.piper_speech import configured_piper
-from lexiflux.speech.qwen_runtime import supports_qwen
+from lexiflux.speech.qwen_profiles import PROFILES
 from lexiflux.speech.qwen_speech import QwenSpeech
 from lexiflux.speech.reference_wav import validate_wav
 from lexiflux.speech.speech_backend import CoachSpeechBackend, Speak, SpeechBackend
+from lexiflux.speech.speech_platform import supports_native_speech
+from lexiflux.speech.styletts_speech import StyleTTSSpeech
 
 EXPECTED_FAILURES = (OSError, ValueError, RuntimeError)
-QWEN_UNSUPPORTED = "Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later."
+QWEN_UNSUPPORTED = "Qwen needs an Apple silicon Mac with macOS 14 or later."
 
 
 @dataclass
 class SpeechRouter:
     piper: SpeechBackend
     qwen: SpeechBackend | None = None
+    serbian: SpeechBackend | None = None
 
     async def provide_voice(self, language: LearningLanguage, backend: CoachSpeechBackend) -> Speak:
-        # Qwen voices English only; every other language uses its Piper voice.
-        if language != "en" or backend == "piper":
+        name, voice = self._preferred(language)
+        if voice is None and name == "Qwen" and backend == "qwen":
+            raise RuntimeError(QWEN_UNSUPPORTED)
+        if voice is None or backend == "piper":
             print(
                 f"Coach is using Piper for {language} reference audio.",
                 file=sys.stderr,
@@ -27,17 +32,15 @@ class SpeechRouter:
             )
             return await self.piper.provide_voice(language)
         try:
-            if self.qwen is None:
-                raise RuntimeError(QWEN_UNSUPPORTED)
-            speak = await self.qwen.provide_voice(language)
+            speak = await voice.provide_voice(language)
         except EXPECTED_FAILURES as error:
             if backend == "qwen":
                 raise
-            return await self._fallback(language, "setup", error)
+            return await self._fallback(language, f"{name} setup", error)
 
-        print(f"Coach is using Qwen for {language} reference audio.", file=sys.stderr, flush=True)
+        print(f"Coach is using {name} for {language} reference audio.", file=sys.stderr, flush=True)
 
-        async def speak_english(text: str) -> bytes:
+        async def speak_reference(text: str) -> bytes:
             try:
                 audio = await speak(text)
                 validate_wav(audio)
@@ -45,14 +48,21 @@ class SpeechRouter:
             except EXPECTED_FAILURES as error:
                 if backend == "qwen":
                     raise
-                piper = await self._fallback(language, "synthesis", error)
+                piper = await self._fallback(language, f"{name} synthesis", error)
                 return await piper(text)
 
-        return speak_english
+        return speak_reference
+
+    def _preferred(self, language: LearningLanguage) -> tuple[str, SpeechBackend | None]:
+        if language == "sr":
+            return "StyleTTS2", self.serbian
+        if language in PROFILES:
+            return "Qwen", self.qwen
+        return "Piper", None
 
     async def _fallback(self, language: LearningLanguage, step: str, error: Exception) -> Speak:
         print(
-            f"Coach is using Piper after Qwen {step} was unavailable: {error}",
+            f"Coach is using Piper after {step} was unavailable: {error}",
             file=sys.stderr,
             flush=True,
         )
@@ -61,5 +71,6 @@ class SpeechRouter:
 
 def configured_speech() -> SpeechRouter:
     piper = configured_piper()
-    qwen = QwenSpeech() if not piper.fake and supports_qwen() else None
-    return SpeechRouter(piper, qwen)
+    if piper.fake or not supports_native_speech():
+        return SpeechRouter(piper)
+    return SpeechRouter(piper, QwenSpeech(), StyleTTSSpeech())

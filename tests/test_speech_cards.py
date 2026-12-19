@@ -21,6 +21,7 @@ from lexiflux.speech import paths, recording_cache, worker
 from lexiflux.speech.piper_speech import PiperSpeech
 from lexiflux.speech.qwen_model import REVISION, QwenModel
 from lexiflux.speech.qwen_speech import QwenSpeech
+from lexiflux.speech.reference_wav import pcm_wav
 from lexiflux.speech.speech_routing import SpeechRouter, configured_speech
 from lexiflux.speech.voice_file import configured_voice_file
 from lexiflux.speech.voice_provisioning import VoiceProvisioner
@@ -47,6 +48,7 @@ from tests.speech_fakes import (
 pytestmark = [allure.epic("Instant Anki"), allure.feature("Pronunciation")]
 
 ACCOUNT = "reader@example.com"
+GERMAN_AUDIO = pcm_wav(b"\x03\x00" * 48, 24_000)
 NO_CHANGES = SyncCollectionResponse.NO_CHANGES
 FULL_SYNC = SyncCollectionResponse.FULL_SYNC
 
@@ -393,6 +395,8 @@ def test_qwen_setup_failing_once_gives_the_next_english_word_qwen(account, voice
 def test_english_and_german_hand_each_play_their_own_recording(account, voices):
     voices.qwen = FakeVoice("Qwen", voices.calls, QWEN_AUDIO)
     english = account.add("Hand", language="en", translation="рука")
+    drain()
+    voices.qwen.audio = GERMAN_AUDIO
     german = account.add("Hand", language="de", translation="рука")
     drain()
     account.translate(english, "кисть")
@@ -405,7 +409,7 @@ def test_english_and_german_hand_each_play_their_own_recording(account, voices):
     assert carries(account.notes(english), english_file) == [True, True, True]
     assert carries(account.notes(german), german_file) == [True, True, True]
     assert account.media(english_file) == QWEN_AUDIO
-    assert account.media(german_file) == PIPER_AUDIO
+    assert account.media(german_file) == GERMAN_AUDIO
 
 
 @pytest.mark.parametrize("phrase", ["x" * 250, ("очень длинная фраза " * 12).strip()])

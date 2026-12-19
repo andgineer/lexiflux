@@ -5,7 +5,7 @@ from pathlib import Path
 import allure
 import pytest
 
-from lexiflux.speech import qwen_runtime
+from lexiflux.speech import qwen_runtime, speech_platform
 from lexiflux.speech.bounded_process import ProcessResult
 from lexiflux.speech.paths import runtime_python
 from lexiflux.speech.qwen_model import QwenModel
@@ -168,7 +168,7 @@ def test_a_wrong_runtime_cannot_activate(
 def test_qwen_needs_native_apple_silicon(
     system: str, arch: str, version: str, supported: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(qwen_runtime.sys, "platform", system)
-    monkeypatch.setattr(qwen_runtime.platform, "machine", lambda: arch)
-    monkeypatch.setattr(qwen_runtime.platform, "mac_ver", lambda: (version, ("", "", ""), arch))
-    assert qwen_runtime.supports_qwen() is supported
+    monkeypatch.setattr(speech_platform.sys, "platform", system)
+    monkeypatch.setattr(speech_platform.platform, "machine", lambda: arch)
+    monkeypatch.setattr(speech_platform.platform, "mac_ver", lambda: (version, ("", "", ""), arch))
+    assert speech_platform.supports_native_speech() is supported

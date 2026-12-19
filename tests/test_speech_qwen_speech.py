@@ -7,7 +7,9 @@ import pytest
 
 from lexiflux.speech import qwen_speech
 from lexiflux.speech.bounded_process import OutputLimitError, ProcessResult
-from lexiflux.speech.qwen_speech import QwenSpeech, delivery_instruction, token_budget
+from lexiflux.speech.languages import LEARNING_LANGUAGES
+from lexiflux.speech.qwen_profiles import PROFILES, delivery_instruction
+from lexiflux.speech.qwen_speech import QwenSpeech, token_budget
 from lexiflux.speech.reference_wav import pcm_wav
 from tests.speech_fakes import run_async
 
@@ -16,6 +18,17 @@ pytestmark = [allure.epic("Instant Anki"), allure.feature("Pronunciation")]
 RELEASE = "How are things shaping up for the release?"
 DEADLINE = "I don't think we'll meet the deadline with this approach."
 PCM = b"\x01\x00" * 24
+VOICES = {
+    "en": ("english", "Aiden"),
+    "de": ("german", "Aiden"),
+    "es": ("spanish", "Aiden"),
+    "fr": ("french", "Aiden"),
+    "it": ("italian", "Aiden"),
+    "ko": ("korean", "Sohee"),
+    "pt": ("portuguese", "Aiden"),
+    "ru": ("russian", "Aiden"),
+    "zh-CN": ("chinese", "Vivian"),
+}
 
 
 def test_short_audition_budgets_and_long_budget_bound() -> None:
@@ -77,6 +90,38 @@ def test_qwen_rejects_failed_or_incomplete_child_output(
     with pytest.raises(error, match=message):
         run_async(
             QwenSpeech().synthesize(
-                RELEASE, executable=tmp_path / "python", model=tmp_path / "model"
+                RELEASE,
+                executable=tmp_path / "python",
+                model=tmp_path / "model",
+                language="en",
             )
         )
+
+
+def test_qwen_voices_are_lexiflux_languages_with_a_piper_fallback() -> None:
+    assert set(PROFILES) == set(VOICES) <= set(LEARNING_LANGUAGES)
+
+
+@pytest.mark.parametrize("language", VOICES)
+def test_each_language_and_speaker_reaches_the_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, language: str
+) -> None:
+    async def launch(_program, args, **_kwargs):
+        supplied = json.loads(Path(args[-1]).read_text(encoding="utf-8"))
+        assert (supplied["language"], supplied["speaker"]) == VOICES[language]
+        assert supplied["instruction"] == delivery_instruction("verbatim text?", language)
+        assert ("American English" in supplied["instruction"]) == (language == "en")
+        return ProcessResult(0, PCM, b"")
+
+    monkeypatch.setattr(qwen_speech, "run_bounded", launch)
+    voice = QwenSpeech(
+        Mock(provide=AsyncMock(return_value=tmp_path / "python")),
+        Mock(provide=Mock(return_value=tmp_path)),
+    )
+    speak = run_async(voice.provide_voice(language))
+    assert run_async(speak("verbatim text?")) == pcm_wav(PCM, 24_000)
+
+
+def test_qwen_refuses_a_language_it_has_no_voice_for() -> None:
+    with pytest.raises(RuntimeError, match="no voice for sr"):
+        run_async(QwenSpeech().provide_voice("sr"))

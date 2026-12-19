@@ -97,9 +97,12 @@ this is accepted for a reader's own server (see Risks).
 ## Pronunciation
 
 - The word or phrase the reader looked up is spoken on its cards. phrase-gym's speech code is
-  ported and decides the voice: English uses Qwen3-TTS (Aiden) on an Apple silicon Mac with
-  macOS 14 or later, otherwise Piper; every other language of phrase-gym's catalog (55
-  languages, each with one pinned Piper voice) uses Piper; a Qwen failure falls back to Piper.
+  ported and decides the voice. On an Apple silicon Mac with macOS 14 or later, English,
+  German, Spanish, French, Italian, Portuguese, Russian (speaker Aiden), Korean (Sohee) and
+  Chinese (Vivian) use Qwen3-TTS, and Serbian uses StyleTTS2 (the `businessman` voice), because
+  Piper's Serbian stress and sounds are wrong. Every other language of phrase-gym's catalog (55
+  languages, each with one pinned Piper voice), and every language on other hosts, uses Piper.
+  A Qwen or StyleTTS2 failure falls back to Piper, so a word is never left silent.
   A voice is downloaded the first time a word of its language is recorded. Languages without a
   pinned voice get cards without audio.
 - Cards never wait for speech: they are written at once, and one speech worker records words
@@ -121,9 +124,10 @@ this is accepted for a reader's own server (see Risks).
   14) no recording is attempted; in Docker, which is Linux, Piper works.
 - Speech writes only into lexiflux's own folder; nothing goes into the user's caches, the
   system temp folder or phrase-gym's folders. The speech runtimes use their own private Python
-  3.13; lexiflux's own Python is unchanged. lexiflux can use phrase-gym's downloaded model,
-  voices and runtimes read-only (`LEXIFLUX_SPEECH_CACHE`, `LEXIFLUX_SPEECH_DATA`), so a Mac
-  that already runs phrase-gym downloads nothing.
+  3.13; lexiflux's own Python is unchanged. On a Mac, lexiflux finds phrase-gym's folder by
+  itself and uses its models, voices and runtimes in place, read-only, so what phrase-gym has
+  already downloaded is not downloaded again. `LEXIFLUX_SPEECH_CACHE` (models and voices) and
+  `LEXIFLUX_SPEECH_DATA` (runtimes) name other folders.
 - In Docker the container downloads its Piper runtime and voices once into its own folder; no
   host folder is mounted.
 
@@ -146,9 +150,9 @@ to run.
 - **A phone with never-synced cards when lexiflux uploads into an empty account**: "download"
   drops the phone's cards, "upload" drops lexiflux's. Mitigated by the "sync every device
   first" note.
-- **Speech downloads**: Qwen needs 3.1 GB once per Mac (none when phrase-gym's folders are
-  shared). Below about 4 MB/s the download never finishes within phrase-gym's per-file
-  deadline, English stays on Piper and each English word retries it. A fresh Docker container
+- **Speech downloads**: Qwen needs 3.1 GB once per Mac and Serbian StyleTTS2 0.3 GB plus its
+  runtime (none when phrase-gym already has them). Below about 4 MB/s the download never finishes within phrase-gym's per-file
+  deadline, Qwen's languages stay on Piper and each of their words retries it. A fresh Docker container
   installs a private Python and Piper once; words looked up meanwhile get their audio later.
 - **Anki library upgrades**: the version is pinned.
 - **Accidental lookups become cards**, as with the export; deleted cards stay deleted.

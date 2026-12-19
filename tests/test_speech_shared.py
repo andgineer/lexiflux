@@ -292,7 +292,9 @@ def test_qwen_synthesizes_in_a_temporary_folder_inside_speech(tmp_path, monkeypa
 
     monkeypatch.setattr(qwen_speech, "run_bounded", launch)
     run_async(
-        QwenSpeech().synthesize("hand", executable=tmp_path / "python", model=tmp_path / "model"),
+        QwenSpeech().synthesize(
+            "hand", executable=tmp_path / "python", model=tmp_path / "model", language="en"
+        ),
     )
     assert folders[0].parent == own() / "tmp"
 

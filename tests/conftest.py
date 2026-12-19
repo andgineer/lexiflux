@@ -550,6 +550,7 @@ def no_real_speech(request, tmp_path, monkeypatch):
         for name in ("real_tts", "real_e5", "book_chat_benchmark")
     ):
         monkeypatch.setattr(paths, "speech_env_file", lambda: tmp_path / "no-such.env")
+        monkeypatch.setattr(paths, "phrase_gym_dir", lambda: None)
         for name in (paths.SHARED_CACHE_ENV, paths.SHARED_DATA_ENV):
             monkeypatch.delenv(name, raising=False)
         # A macOS tmp_path makes the espeak data path longer than Piper's 159 bytes.

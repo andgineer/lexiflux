@@ -1,7 +1,7 @@
 """Opt-in smoke of the real speech runtimes: LEXIFLUX_REAL_TTS=1 python -m pytest -m real_tts tests
 
-On the owner's Mac, point LEXIFLUX_SPEECH_CACHE / LEXIFLUX_SPEECH_DATA at phrase-gym's folders so
-its installed runtimes, voices and Qwen model are used and nothing is downloaded.
+On a Mac, phrase-gym's installed runtimes, voices and models are used; what it does not have is
+downloaded into the test's temporary folder.
 """
 
 import io
@@ -13,7 +13,7 @@ import allure
 import pytest
 
 from lexiflux.speech import worker
-from lexiflux.speech.qwen_runtime import supports_qwen
+from lexiflux.speech.speech_platform import supports_native_speech
 from lexiflux.speech.speech_routing import SpeechRouter, configured_speech
 from tests.speech_fakes import run_async
 
@@ -56,15 +56,46 @@ def test_piper_speaks_a_word(language, word):
     assert onnxruntime_state() == before
 
 
-@pytest.mark.skipif(not supports_qwen(), reason="Qwen needs an Apple silicon Mac with macOS 14+")
-def test_qwen_speaks_an_english_word():
+@pytest.mark.skipif(
+    not supports_native_speech(), reason="Qwen needs an Apple silicon Mac with macOS 14+"
+)
+@pytest.mark.parametrize(
+    ("language", "word"),
+    [
+        ("en", "hand"),
+        ("de", "Hand"),
+        ("es", "mano"),
+        ("fr", "main"),
+        ("it", "mano"),
+        ("ko", "손"),
+        ("pt", "mão"),
+        ("ru", "рука"),
+        ("zh-CN", "手"),
+    ],
+)
+def test_qwen_speaks_a_word(language, word):
     router = configured_speech()
     assert router.qwen is not None
 
     async def speak() -> bytes:
-        voice = await router.qwen.provide_voice("en")
-        return await voice("hand")
+        voice = await router.qwen.provide_voice(language)
+        return await voice(word)
 
     audio = run_async(speak())
 
     assert sample_rate(audio) == 24_000
+
+
+@pytest.mark.skipif(
+    not supports_native_speech(), reason="StyleTTS2 needs an Apple silicon Mac with macOS 14+"
+)
+@pytest.mark.parametrize("phrase", ["vidimo se sutra", "рука"])
+def test_styletts_speaks_serbian(phrase):
+    router = configured_speech()
+    assert router.serbian is not None
+
+    async def speak() -> bytes:
+        voice = await router.serbian.provide_voice("sr")
+        return await voice(phrase)
+
+    assert sample_rate(run_async(speak())) == 24_000

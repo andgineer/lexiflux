@@ -307,3 +307,19 @@ def test_a_failed_download_is_retryable_while_the_other_language_keeps_working(
     assert (
         json.loads(voice_file.read_text(encoding="utf-8"))["voices"]["de"]["voice"] == "de_DE-test"
     )
+
+
+def test_phrase_gyms_own_folder_is_found_without_configuration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "phrase-gym"
+    monkeypatch.setattr(paths, "phrase_gym_dir", lambda: folder)
+    assert paths.shared_cache_dir() is None
+    assert paths.shared_data_dir() is None
+
+    (folder / "models").mkdir(parents=True)
+    assert paths.shared_cache_dir() == folder / "models"
+    assert paths.shared_data_dir() == folder
+
+    monkeypatch.setenv(paths.SHARED_CACHE_ENV, str(tmp_path / "elsewhere"))
+    assert paths.shared_cache_dir() == tmp_path / "elsewhere"

@@ -1,0 +1,90 @@
+{
+  "serbian_tts.py": {
+    "size": 5194,
+    "sha256": "cd8bf43a2d13da76131d344878aca04bb26a2fd13457d2f96228fa7de7eb6903"
+  },
+  "acoustic.py": {
+    "size": 13019,
+    "sha256": "4e2291ad2725300c7d42a259f4b1e601923202b3a0dead7f3b1cd7b8c4e3d9d1"
+  },
+  "Modules/istftnet.py": {
+    "size": 22078,
+    "sha256": "22ad68ea744fc6ba6035948f90fefc18c42f9bc26324dd7ab23df6e2231e1512"
+  },
+  "Modules/utils.py": {
+    "size": 376,
+    "sha256": "2204d95f1d6f734437d4dfbdfa7e994ed973a6e9dafd79a05a38713b6a8b3322"
+  },
+  "prepare_serbian_tts_g2p.py": {
+    "size": 7795,
+    "sha256": "4f54d84a7ffcf0c5abb6206e432c4fc7300d5329d10ac495caf1c1ef2aad2b41"
+  },
+  "normalize_serbian_numbers.py": {
+    "size": 7619,
+    "sha256": "b5e103b97115aa84ac92cab49b884884006797f30af9697e0b63824da899ec71"
+  },
+  "config.json": {
+    "size": 664,
+    "sha256": "0af77ebf9b35c8458ae0ae2bdac3288bb8f57debed6690136f22b8c2c026b5c7"
+  },
+  "plbert.json": {
+    "size": 703,
+    "sha256": "8476521ff930f157e24aadbefc863f9268dd72c985e86f639a73665242dd094b"
+  },
+  "vocabulary.json": {
+    "size": 3721,
+    "sha256": "0b83cd41aff00853658e21f27c14b353c64fcff4404a4629a5f8de540f10816c"
+  },
+  "model.safetensors": {
+    "size": 303581848,
+    "sha256": "09f45f4dc2a103450bcd8ae95e863f101babbce4586fc88a0e4e815c2705fc03"
+  },
+  "LICENSE": {
+    "size": 11560,
+    "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+  },
+  "LICENSE-StyleTTS2": {
+    "size": 1075,
+    "sha256": "7f023c12a1d6b25583506f6fc77f5287c7c71b65c0f886922f14153bcc07dfa9"
+  },
+  "NOTICE": {
+    "size": 124,
+    "sha256": "57196ee5f5130132c8cb86ffef8927735a8c0156fe6af8853d2b2c8fd2d46aee"
+  },
+  "voices/dragana.safetensors": {
+    "size": 1104,
+    "sha256": "1319eb2b65ba536a8b4becad1fd12601b26a18cf1d18a50861c20ad6b61aeaa6"
+  },
+  "voices/student.safetensors": {
+    "size": 1104,
+    "sha256": "1c90177c4c29445e2631141c0d1703c49cc1ab04ec65ce91346583a4e440259c"
+  },
+  "voices/librarian.safetensors": {
+    "size": 1104,
+    "sha256": "818a5fafa5ec95c63d4fc91070a8970a9e07a3fdb8cda114bf1d554f9948d60a"
+  },
+  "voices/fisherman.safetensors": {
+    "size": 1104,
+    "sha256": "744f32bcd30001ab8d55d0976a4b1fc8be114f70edb6a993013480ebf9ddd060"
+  },
+  "voices/businessman.safetensors": {
+    "size": 1104,
+    "sha256": "5009d74df6765a6e3a15e454c3731182183b9c5b83cf22c61bb7b6299ecb3d5a"
+  },
+  "voices/girl.safetensors": {
+    "size": 1104,
+    "sha256": "e7a3bc3c861549531d867fc78930c7ed3776ecd5b7223ad9496548790159986a"
+  },
+  "voices/instructor.safetensors": {
+    "size": 1104,
+    "sha256": "9b2993e85b0da65fbcc927b5e90e6a9df364a2cc1ab49657a564fdb271f9deea"
+  },
+  "voices/vendor.safetensors": {
+    "size": 1104,
+    "sha256": "39a6f3c04aeef406006268564399b2101a1a7ee6dddf41a9ba097eee5b442e9b"
+  },
+  "voices/presenter.safetensors": {
+    "size": 1104,
+    "sha256": "6e161ed54349568f8c2bf4d83ead86fe563e65c446a6720be9c632e854e281f3"
+  }
+}

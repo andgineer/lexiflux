@@ -21,40 +21,48 @@ def record(speech: SpeechRouter, language: str, text: str) -> bytes:
 
 
 @pytest.mark.parametrize(
-    ("language", "qwen_host", "chosen"),
+    ("language", "supported_host", "chosen"),
     [
         ("en", True, "Qwen"),
         ("en", False, "Piper"),
-        ("de", True, "Piper"),
+        ("de", True, "Qwen"),
         ("de", False, "Piper"),
+        ("zh-CN", True, "Qwen"),
+        ("sr", True, "StyleTTS2"),
+        ("sr", False, "Piper"),
+        ("uk", True, "Piper"),
     ],
 )
 def test_the_router_picks_one_voice_and_sets_it_up_once(
-    language: str, qwen_host: bool, chosen: str
+    language: str, supported_host: bool, chosen: str
 ) -> None:
     calls: list[tuple[str, str]] = []
     piper = FakeVoice("Piper", calls)
-    qwen = FakeVoice("Qwen", calls, QWEN_AUDIO) if qwen_host else None
+    qwen = FakeVoice("Qwen", calls, QWEN_AUDIO) if supported_host else None
+    serbian = FakeVoice("StyleTTS2", calls, QWEN_AUDIO) if supported_host else None
 
-    audio = record(SpeechRouter(piper, qwen), language, "Hand")
+    audio = record(SpeechRouter(piper, qwen, serbian), language, "Hand")
 
     assert calls == [(f"{chosen} setup", language), (chosen, "Hand")]
-    assert audio == (QWEN_AUDIO if chosen == "Qwen" else PIPER_AUDIO)
+    assert audio == (PIPER_AUDIO if chosen == "Piper" else QWEN_AUDIO)
 
 
+@pytest.mark.parametrize("language", ["en", "de", "sr"])
 @pytest.mark.parametrize("failure", ["setup", "synthesis", "truncated"])
-def test_automatic_qwen_failure_falls_back_to_piper(
-    capsys: pytest.CaptureFixture[str], failure: str
+def test_a_local_model_failure_falls_back_to_piper(
+    capsys: pytest.CaptureFixture[str], failure: str, language: str
 ) -> None:
     calls: list[tuple[str, str]] = []
-    speech = SpeechRouter(FakeVoice("Piper", calls), FakeVoice("Qwen", calls, QWEN_AUDIO, failure))
+    name = "StyleTTS2" if language == "sr" else "Qwen"
+    voice = FakeVoice(name, calls, QWEN_AUDIO, failure)
+    speech = SpeechRouter(FakeVoice("Piper", calls), voice, voice)
 
-    assert record(speech, "en", "sign off") == PIPER_AUDIO
+    assert record(speech, language, "sign off") == PIPER_AUDIO
 
     assert calls[-1] == ("Piper", "sign off")
-    assert calls.count(("Piper setup", "en")) == 1
+    assert calls.count(("Piper setup", language)) == 1
     step = "setup" if failure == "setup" else "synthesis"
-    assert f"using Piper after Qwen {step}" in capsys.readouterr().err
+    assert f"using Piper after {name} {step}" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("failure", ["setup", "synthesis"])

@@ -1,7 +1,5 @@
 import json
 import os
-import platform
-import sys
 import tempfile
 from collections.abc import Callable
 from contextlib import suppress
@@ -19,7 +17,6 @@ RUNTIME_FOLDER = f"qwen-mlx-audio-{MLX_AUDIO_VERSION}"
 INSTALL_TIMEOUT = 300
 CHECK_TIMEOUT = 30
 OUTPUT_LIMIT = 64 * 1024
-MIN_MACOS_MAJOR = 14
 # --isolated ignores PIP_NO_CACHE_DIR, so only the option keeps pip's user cache unwritten.
 PIP = [
     "-I",
@@ -30,17 +27,6 @@ PIP = [
     "--no-input",
     "--no-cache-dir",
 ]
-
-
-def supports_qwen() -> bool:
-    macos_major = platform.mac_ver()[0].partition(".")[0]
-    # The runtime runs on lexiflux's private 3.13, so lexiflux's own Python version does not matter.
-    return (
-        sys.platform == "darwin"
-        and platform.machine() == "arm64"
-        and macos_major.isdecimal()
-        and int(macos_major) >= MIN_MACOS_MAJOR
-    )
 
 
 async def _run(program: Path, args: list[str], cwd: Path, timeout: float) -> ProcessResult:

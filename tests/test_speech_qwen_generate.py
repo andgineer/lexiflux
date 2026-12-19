@@ -38,7 +38,7 @@ def test_a_full_budget_triggers_one_retry_and_reuses_the_verbatim_text(
 ) -> None:
     generate, synthesize, numpy = runner
     synthesize.side_effect = [result(65), result(28)]
-    assert generate(tmp_path, TEXT, INSTRUCTION, 65) == PCM
+    assert generate(tmp_path, TEXT, INSTRUCTION, 65, "english", "Aiden") == PCM
     kwargs = [call.kwargs for call in synthesize.call_args_list]
     assert kwargs == [
         dict(
@@ -66,7 +66,7 @@ def test_two_capped_takes_are_rejected(runner, tmp_path: Path) -> None:
     generate, synthesize, _ = runner
     synthesize.side_effect = [result(384), result(768)]
     with pytest.raises(RuntimeError, match="token limit twice"):
-        generate(tmp_path, TEXT, INSTRUCTION, 384)
+        generate(tmp_path, TEXT, INSTRUCTION, 384, "english", "Aiden")
     assert synthesize.call_count == 2
 
 
@@ -74,4 +74,17 @@ def test_qwen_refuses_a_result_at_the_wrong_sample_rate(runner, tmp_path: Path) 
     generate, synthesize, _ = runner
     synthesize.return_value = result(20, 22_050)
     with pytest.raises(RuntimeError, match="invalid speech samples"):
-        generate(tmp_path, TEXT, INSTRUCTION, 65)
+        generate(tmp_path, TEXT, INSTRUCTION, 65, "english", "Aiden")
+
+
+@pytest.mark.parametrize(
+    "language,speaker", [("german", "Aiden"), ("korean", "Sohee"), ("chinese", "Vivian")]
+)
+def test_generate_forwards_the_language_and_the_speaker(
+    runner, tmp_path: Path, language: str, speaker: str
+) -> None:
+    generate, synthesize, _ = runner
+    synthesize.return_value = result(20)
+    assert generate(tmp_path, TEXT, INSTRUCTION, 65, language, speaker) == PCM
+    assert synthesize.call_args.kwargs["language"] == language
+    assert synthesize.call_args.kwargs["speaker"] == speaker

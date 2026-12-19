@@ -12,7 +12,7 @@ from collections.abc import Callable
 from lexiflux.anki import loop, registry
 from lexiflux.anki.store import WordKey
 from lexiflux.speech import recording_cache
-from lexiflux.speech.qwen_runtime import MIN_MACOS_MAJOR
+from lexiflux.speech.speech_platform import MIN_MACOS_MAJOR
 from lexiflux.speech.speech_routing import EXPECTED_FAILURES, SpeechRouter, configured_speech
 from lexiflux.speech.voice_provisioning import PINNED_VOICES
 
