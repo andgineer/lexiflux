@@ -1,0 +1,6 @@
+2026-12-12 08:23:02,990 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-12 08:23:03,147 INFO lexical_views Selected text: springs
+2026-12-12 08:23:03,158 INFO apps Lexiflux 2.9.8 is ready.
+2026-12-12 08:23:03,214 INFO apps Lexiflux 2.9.8 is ready.
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 08:23:03,219 WARNING worker could not record 'springs': No fake voice for en

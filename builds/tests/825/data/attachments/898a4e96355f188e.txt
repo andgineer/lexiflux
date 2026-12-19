@@ -1,0 +1,99 @@
+ERROR    lexiflux.speech.worker:worker.py:123 could not record 'Hand'
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 118, in _run
+    self._process(job)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 132, in _process
+    loop.run(_hand_off(account, WordKey(language, term), audio), HAND_OFF_TIMEOUT_SECONDS)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/loop.py", line 34, in run
+    return future.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 65, in _hand_off
+    await store.add_recording(key, audio)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 421, in add_recording
+    filename = await _to_thread_uncancellable(self._add_recording_blocking, key, audio)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 1022, in _to_thread_uncancellable
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 749, in _add_recording_blocking
+    self.persistence.save_row(row)
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_speech_cards.py", line 587, in locked_for_hand
+    raise OperationalError("database is locked")
+django.db.utils.OperationalError: database is locked
+ERROR    lexiflux.speech.worker:worker.py:123 could not record 'Hand'
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 118, in _run
+    self._process(job)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 132, in _process
+    loop.run(_hand_off(account, WordKey(language, term), audio), HAND_OFF_TIMEOUT_SECONDS)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/loop.py", line 34, in run
+    return future.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 65, in _hand_off
+    await store.add_recording(key, audio)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 421, in add_recording
+    filename = await _to_thread_uncancellable(self._add_recording_blocking, key, audio)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 1022, in _to_thread_uncancellable
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 749, in _add_recording_blocking
+    self.persistence.save_row(row)
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_speech_cards.py", line 587, in locked_for_hand
+    raise OperationalError("database is locked")
+django.db.utils.OperationalError: database is locked
+ERROR    lexiflux.speech.worker:worker.py:123 could not record 'Hand'
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 118, in _run
+    self._process(job)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 132, in _process
+    loop.run(_hand_off(account, WordKey(language, term), audio), HAND_OFF_TIMEOUT_SECONDS)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/loop.py", line 34, in run
+    return future.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/speech/worker.py", line 65, in _hand_off
+    await store.add_recording(key, audio)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 421, in add_recording
+    filename = await _to_thread_uncancellable(self._add_recording_blocking, key, audio)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 1022, in _to_thread_uncancellable
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 749, in _add_recording_blocking
+    self.persistence.save_row(row)
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_speech_cards.py", line 587, in locked_for_hand
+    raise OperationalError("database is locked")
+django.db.utils.OperationalError: database is locked

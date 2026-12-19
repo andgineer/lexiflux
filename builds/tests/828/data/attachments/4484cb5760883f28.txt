@@ -1,0 +1,4 @@
+2026-12-14 14:05:11,382 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-14 14:05:11,472 INFO lexical_views Selected text: page
+2026-12-14 14:05:11,473 WARNING llm AI article failed: AuthError('rejected') model=pool type=Inline translation
+2026-12-14 14:05:11,474 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

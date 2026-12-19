@@ -1,0 +1,10 @@
+2026-12-15 13:24:55,569 INFO timing Loading from https://example.com/metadata-test completed in 0.000 seconds
+2026-12-15 13:24:55,570 INFO timing Extract metadata completed in 0.001 seconds
+2026-12-15 13:24:55,570 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-15 13:24:55,574 INFO timing Extracting readable HTML completed in 0.004 seconds
+2026-12-15 13:24:55,574 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-15 13:24:55,574 INFO timing Adding source info completed in 0.000 seconds
+2026-12-15 13:24:55,575 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-15 13:24:55,577 INFO book_loader_url No images found in the content
+2026-12-15 13:24:55,580 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-15 13:24:55,580 INFO book_loader_url No images to download

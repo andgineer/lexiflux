@@ -1,0 +1,17 @@
+2026-12-18 13:48:40,881 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:48:40,890 INFO store Anki [account] added the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+2026-12-18 13:48:40,891 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,894 WARNING worker could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+2026-12-18 13:48:40,895 INFO store Anki [account] updated the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,896 WARNING worker could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+2026-12-18 13:48:40,897 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,898 WARNING worker could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,900 WARNING worker could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+2026-12-18 13:48:40,908 INFO store Anki [account] took over 3 existing notes of 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase'
+2026-12-18 13:48:40,909 INFO store Anki [account] added the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+2026-12-18 13:48:40,909 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:40,927 INFO store Anki [account] closed the collection

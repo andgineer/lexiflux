@@ -1,0 +1,2 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)
+INFO     lexiflux.views.words_export:words_export.py:248 For language 4 last export datetime: 2026-12-19 16:41:43.057457+00:00

@@ -1,0 +1,5 @@
+2026-12-15 14:09:55,284 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-15 14:09:55,286 INFO store Anki [account] closed the collection
+2026-12-15 14:09:55,288 INFO store Anki [account] opened the collection
+2026-12-15 14:09:55,292 INFO store Anki [account] added the notes of en 'receive' in 'Lexiflux English'
+2026-12-15 14:09:55,294 INFO store Anki [account] closed the collection

@@ -1,0 +1,1 @@
+2026-12-12 08:22:05,225 WARNING book_loader_url Image too small, skipping: https://example.com/test.jpg

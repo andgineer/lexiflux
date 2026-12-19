@@ -1,0 +1,15 @@
+2026-12-18 13:48:42,108 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:48:42,113 INFO store Anki [account] added the notes of en 'hand' in 'Deck en'
+2026-12-18 13:48:42,114 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:42,117 INFO store Anki [account] updated the notes of en 'hand' in 'Deck en'
+2026-12-18 13:48:42,119 INFO store Anki [account] next sync in 300 s
+Coach is using Qwen for en reference audio.
+2026-12-18 13:48:42,156 INFO store Anki [account] added the recording lexiflux-en-hand-9621a244.wav
+2026-12-18 13:48:42,158 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:42,166 INFO store Anki [account] added the notes of en 'foot' in 'Deck en'
+2026-12-18 13:48:42,168 INFO store Anki [account] updated the notes of en 'foot' in 'Deck en'
+2026-12-18 13:48:42,173 INFO store Anki [account] next sync in 300 s
+Coach is using Qwen for en reference audio.
+2026-12-18 13:48:42,209 INFO store Anki [account] added the recording lexiflux-en-foot-32cb9138.wav
+2026-12-18 13:48:42,212 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:42,222 INFO store Anki [account] closed the collection

@@ -1,0 +1,2 @@
+2026-12-15 18:01:31,858 INFO signals Successfully created language preferences for user testuser (ID: 1)
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.

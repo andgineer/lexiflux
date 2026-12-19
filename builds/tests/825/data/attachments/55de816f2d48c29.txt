@@ -1,0 +1,5 @@
+2026-12-12 08:22:17,244 INFO signals Successfully created language preferences for user key-user (ID: 1)
+2026-12-12 08:22:17,246 WARNING llm AI article failed: MissingKeyError('no key') model=gpt-mini type=In depth
+2026-12-12 08:22:17,246 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-12 08:22:17,249 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-12 08:22:17,251 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

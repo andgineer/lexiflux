@@ -1,0 +1,21 @@
+2026-12-12 14:22:05,147 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 14:22:05,304 INFO signals Successfully created language preferences for user testuser (ID: 17)
+2026-12-12 14:22:05,413 INFO lexical_views Selected text: springs
+2026-12-12 14:22:05,428 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:05,441 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-12 14:22:05,442 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:05,445 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 14:22:05,445 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:05,448 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 14:22:05,541 INFO lexical_views Selected text: broken
+2026-12-12 14:22:05,554 INFO store Anki [d108b279434fe1d5] added the notes of en 'broken' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:05,557 WARNING worker could not record 'broken': No fake voice for en
+2026-12-12 14:22:05,560 INFO store Anki [d108b279434fe1d5] closed the collection
+2026-12-12 14:22:05,567 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:05,577 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:05,578 WARNING worker could not record 'broken': No fake voice for en
+2026-12-12 14:22:05,585 INFO store Anki [d108b279434fe1d5] closed the collection

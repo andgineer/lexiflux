@@ -1,0 +1,9 @@
+2026-12-19 16:45:27,253 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-19 16:45:27,259 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-19 16:45:27,259 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-19 16:45:27,261 WARNING recording_cache could not cache the recording of 'Hand': [Errno 20] Not a directory: '/tmp/pytest-of-runner/pytest-0/popen-gw0/test_an_unwritable_cache_still0/.speech/recordings/en'
+2026-12-19 16:45:27,262 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-19 16:45:27,268 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-19 16:45:27,270 INFO store Anki [account] next sync in 300 s
+2026-12-19 16:45:27,279 INFO store Anki [account] closed the collection

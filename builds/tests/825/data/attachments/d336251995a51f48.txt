@@ -1,0 +1,2 @@
+2026-12-12 08:22:20,478 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-12 08:22:20,492 WARNING log Bad Request: /api/manage-lexical-article/

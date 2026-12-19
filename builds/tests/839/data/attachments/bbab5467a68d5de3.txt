@@ -1,0 +1,2 @@
+2026-12-18 18:41:04,129 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 18:41:04,294 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Follow-up question

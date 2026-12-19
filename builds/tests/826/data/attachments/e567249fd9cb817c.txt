@@ -1,0 +1,2 @@
+2026-12-12 14:21:22,084 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-12 14:21:22,096 INFO reader_views Rendering page 5 of book some-book-code

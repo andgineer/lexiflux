@@ -1,0 +1,1 @@
+2026-12-15 17:12:51,212 ERROR anki_connect Failed to parse AnkiConnect response: Invalid JSON: line 1 column 1 (char 0)

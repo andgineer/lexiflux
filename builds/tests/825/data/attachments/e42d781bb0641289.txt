@@ -1,0 +1,4 @@
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper synthesis failed
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper synthesis failed
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper synthesis failed
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper synthesis failed

@@ -1,0 +1,2 @@
+2026-12-19 17:42:53,641 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 17:42:53,667 WARNING log Not Found: /translate/ask

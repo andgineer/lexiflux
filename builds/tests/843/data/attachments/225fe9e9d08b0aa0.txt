@@ -1,0 +1,3 @@
+2026-12-19 16:40:06,290 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 16:40:06,308 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-19 16:40:06,312 WARNING index could not prepare meaning search for book 1: no model

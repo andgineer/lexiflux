@@ -1,0 +1,11 @@
+2026-12-18 13:25:25,389 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 13:25:25,409 INFO _client HTTP Request: GET https://api.search.brave.com/res/v1/llm/context?q=Grimble&maximum_number_of_urls=5 "HTTP/1.1 429 Too Many Requests"
+2026-12-18 13:25:25,425 WARNING llm AI article failed: ProviderError('down') model=pool type=Book chat
+2026-12-18 13:25:25,425 ERROR llm AI article failed with an unexpected error
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/chat.py", line 177, in ask_book
+    reply = llms.chat(
+            ^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_book_chat.py", line 152, in chat
+    raise item
+llmbroker.exceptions.ProviderError: down

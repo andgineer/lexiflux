@@ -1,0 +1,2 @@
+2026-12-19 17:42:13,569 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 17:42:13,617 WARNING look_inside could not read Calibre book 1: the conversion failed: Command '['/tmp/pytest-of-runner/pytest-0/popen-gw1/test_a_book_that_cannot_be_rea1/bin/ebook-convert', '/tmp/pytest-of-runner/pytest-0/popen-gw1/test_a_book_that_cannot_be_rea1/calibre/Calibre Library/Ada Bell/Ocean Song (1)/Ocean Song - Ada Bell.mobi', '/tmp/lexiflux-calibre-b2utsn03/converted.epub']' returned non-zero exit status 1.

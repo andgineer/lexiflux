@@ -1,0 +1,2 @@
+2026-12-15 10:38:32,661 INFO nltk_tokenizer Downloaded NLTK data: punkt
+2026-12-15 10:38:32,663 WARNING nltk_tokenizer NLTK punkt tokenizer not available for en. Using default.

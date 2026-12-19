@@ -1,0 +1,5 @@
+2026-12-18 13:43:59,178 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 13:43:59,189 INFO models Jumping to 2#30
+2026-12-18 13:43:59,190 INFO models Jumping to 4#50
+2026-12-18 13:43:59,193 INFO models Reading location updated for some-book-code: 5(5):10/100.0
+[{'page_number': 2, 'word': 30}, {'page_number': 5, 'word': 10}]/1

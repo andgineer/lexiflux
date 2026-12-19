@@ -1,0 +1,5 @@
+2026-12-18 18:42:41,690 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 18:42:41,692 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 18:42:41,697 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 18:42:41,713 INFO apps Lexiflux 2.11.2 is ready.
+2026-12-18 18:42:41,715 INFO _client HTTP Request: POST https://api.anthropic.com/v1/chat/completions "HTTP/1.1 200 OK"

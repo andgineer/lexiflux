@@ -1,0 +1,4 @@
+INFO     lexiflux.anki.store:store.py:376 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:698 Anki [account] added the notes of en 'Haus' in 'Lexiflux English'
+INFO     lexiflux.anki.store:store.py:519 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:410 Anki [account] closed the collection

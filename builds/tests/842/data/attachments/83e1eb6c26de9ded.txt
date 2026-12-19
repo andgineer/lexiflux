@@ -1,0 +1,1 @@
+INFO     lexiflux.anki.store:store.py:376 Anki [account] opened the collection, downloading it from AnkiWeb

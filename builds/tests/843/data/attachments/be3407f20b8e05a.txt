@@ -1,0 +1,12 @@
+2026-12-19 16:45:16,574 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 16:45:16,576 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 16:45:16,887 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-19 16:45:16,893 INFO signals Successfully created language preferences for user alice (ID: 87)
+2026-12-19 16:45:17,117 INFO signals Successfully created language preferences for user bob (ID: 88)
+2026-12-19 16:45:17,120 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 16:45:17,125 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 16:45:17,127 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 16:45:17,132 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 16:45:17,134 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 16:45:17,149 INFO apps Lexiflux 2.12.0 is ready.
+2026-12-19 16:45:17,151 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"

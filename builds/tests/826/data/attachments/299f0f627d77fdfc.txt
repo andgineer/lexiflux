@@ -1,0 +1,6 @@
+2026-12-12 14:22:19,143 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:19,147 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:19,147 INFO store Anki [account] next sync in 300 s
+2026-12-12 14:22:19,149 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:19,150 INFO store Anki [account] next sync in 300 s
+2026-12-12 14:22:19,156 INFO store Anki [account] closed the collection

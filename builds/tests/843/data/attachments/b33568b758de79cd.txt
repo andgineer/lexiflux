@@ -1,0 +1,9 @@
+2026-12-19 16:45:27,442 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-19 16:45:27,447 INFO store Anki [account] added the notes of de 'Hand' in 'Deck de'
+2026-12-19 16:45:27,447 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for de reference audio.
+2026-12-19 16:45:27,451 INFO store Anki [account] updated the notes of de 'Hand' in 'Deck de'
+2026-12-19 16:45:27,452 INFO store Anki [account] next sync in 300 s
+2026-12-19 16:45:27,492 INFO store Anki [account] added the recording lexiflux-de-hand-c65d489c.wav
+2026-12-19 16:45:27,495 INFO store Anki [account] next sync in 300 s
+2026-12-19 16:45:27,508 INFO store Anki [account] closed the collection

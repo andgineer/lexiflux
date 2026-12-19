@@ -1,0 +1,5 @@
+2026-12-18 18:44:51,984 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-18 18:44:52,189 INFO signals Successfully created language preferences for user testuser (ID: 76)
+2026-12-18 18:44:52,203 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 18:44:52,205 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 18:44:52,627 WARNING log Forbidden (CSRF cookie not set.): /api/ai-keys/OPENAI_API_KEY/

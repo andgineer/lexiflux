@@ -1,0 +1,4 @@
+2026-12-12 08:25:01,170 ERROR webdriver_augmented Failed to enable CDP logging: Message: HTTP method not allowed
+
+2026-12-12 08:25:01,278 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 08:25:01,530 INFO signals Successfully created language preferences for user testuser2 (ID: 91)

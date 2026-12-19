@@ -1,0 +1,10 @@
+2026-12-12 14:22:19,388 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:19,392 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:19,393 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:19,394 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:19,395 INFO store Anki [account] next sync in 300 s
+2026-12-12 14:22:19,397 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-12 14:22:19,404 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-12 14:22:19,406 INFO store Anki [account] next sync in 300 s
+2026-12-12 14:22:19,411 INFO store Anki [account] closed the collection

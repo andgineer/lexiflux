@@ -1,0 +1,12 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'Hand' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:824 Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+WARNING  lexiflux.anki.store:store.py:868 note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+WARNING  lexiflux.anki.store:store.py:832 the recording of 'Hand' waits for the note type
+WARNING  lexiflux.anki.store:store.py:868 note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+WARNING  lexiflux.anki.store:store.py:441 could not write the Anki notes of 'Hand': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+INFO     lexiflux.anki.store:store.py:699 Anki [account] updated the notes of en 'Hand' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

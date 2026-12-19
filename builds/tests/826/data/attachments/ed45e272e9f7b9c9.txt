@@ -1,0 +1,16 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'Hand' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper setup failed
+INFO     lexiflux.anki.store:store.py:699 Anki [account] updated the notes of en 'Hand' in 'Deck en'
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper setup failed
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper setup failed
+WARNING  lexiflux.speech.worker:worker.py:120 could not record 'Hand': Piper setup failed
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'Fuß' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:824 Anki [account] added the recording lexiflux-en-fuss-85de1e03.wav
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:824 Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

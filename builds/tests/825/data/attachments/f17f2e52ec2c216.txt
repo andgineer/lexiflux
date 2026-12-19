@@ -1,0 +1,1 @@
+2026-12-12 08:22:16,197 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=AI dictionary

@@ -1,0 +1,2 @@
+2026-12-19 09:08:59,260 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 09:08:59,265 WARNING calibre_views Language unknown_lang_code not found in database

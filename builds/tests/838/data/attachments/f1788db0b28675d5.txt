@@ -1,0 +1,23 @@
+2026-12-18 13:48:51,157 INFO store AnkiWeb [login] login ...
+2026-12-18 13:48:51,277 INFO store AnkiWeb [login] login: ok in 0.1 s
+2026-12-18 13:48:51,293 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:48:51,294 INFO store AnkiWeb [account] sync ...
+2026-12-18 13:48:51,307 INFO store AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+2026-12-18 13:48:51,308 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:51,314 INFO store Anki [account] added the notes of en 'Hand' in 'Lexiflux English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:51,318 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-18 13:48:51,320 INFO store AnkiWeb [account] media sync: idle
+2026-12-18 13:48:51,322 INFO store Anki [account] closed the collection
+2026-12-18 13:48:51,329 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:48:51,330 INFO store AnkiWeb [account] sync ...
+2026-12-18 13:48:51,335 INFO store AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+2026-12-18 13:48:51,340 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:51,340 INFO store AnkiWeb [account] sync ...
+2026-12-18 13:48:51,341 INFO store AnkiWeb [account] sync: FULL_UPLOAD in 0.0 s
+2026-12-18 13:48:51,341 INFO store AnkiWeb [account] full upload ...
+2026-12-18 13:48:51,351 INFO store AnkiWeb [account] full upload: ok in 0.0 s
+2026-12-18 13:48:51,353 INFO store AnkiWeb [account] sync ...
+2026-12-18 13:48:51,356 INFO store AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+2026-12-18 13:48:51,357 INFO store AnkiWeb [account] media sync: idle
+2026-12-18 13:48:51,367 INFO store Anki [account] closed the collection

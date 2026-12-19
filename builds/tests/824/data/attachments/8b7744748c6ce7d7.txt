@@ -1,0 +1,12 @@
+2026-12-12 06:29:16,941 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 06:29:17,125 INFO signals Successfully created language preferences for user testuser (ID: 10)
+2026-12-12 06:29:17,257 INFO lexical_views Selected text: springs
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 06:29:17,290 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 06:29:17,292 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 06:29:17,422 INFO lexical_views Selected text: springs
+2026-12-12 06:29:17,430 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-12 06:29:17,433 WARNING instant could not write the Anki notes of 'springs': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 06:29:17,448 WARNING worker could not record 'springs': No fake voice for en

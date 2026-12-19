@@ -1,0 +1,9 @@
+2026-12-12 14:22:36,469 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 14:22:36,625 INFO signals Successfully created language preferences for user testuser (ID: 65)
+2026-12-12 14:22:36,647 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:22:36,651 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-12 14:22:36,673 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'a\\b'
+2026-12-12 14:22:36,674 INFO store Anki [d108b279434fe1d5] added the notes of en 'a\\b' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:36,677 WARNING worker could not record 'a\\b': No fake voice for en
+2026-12-12 14:22:36,684 INFO store Anki [d108b279434fe1d5] closed the collection

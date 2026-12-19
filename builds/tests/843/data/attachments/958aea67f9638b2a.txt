@@ -1,0 +1,3 @@
+2026-12-19 16:41:43,293 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 16:41:43,311 INFO words_export Words exported for English: 1 words
+2026-12-19 16:41:43,312 INFO words_export Words exported for English: 1 words using ankiConnect

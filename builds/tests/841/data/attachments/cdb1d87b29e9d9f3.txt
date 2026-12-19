@@ -1,0 +1,2 @@
+2026-12-19 10:41:35,995 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 10:41:36,123 INFO lexical_views Selected text: Content of page 1

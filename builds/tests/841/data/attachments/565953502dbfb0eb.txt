@@ -1,0 +1,2 @@
+2026-12-19 10:41:10,410 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 10:41:10,531 WARNING log Request Entity Too Large: /translate/ask

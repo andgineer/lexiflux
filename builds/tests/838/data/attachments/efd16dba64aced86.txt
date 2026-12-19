@@ -1,0 +1,7 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)
+WARNING  lexiflux.language.llm:llm.py:405 AI article failed: EmptyAnswerError('the model gave no answer') model=pool type=Book chat
+ERROR    lexiflux.language.llm:llm.py:430 AI article failed with an unexpected error
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/chat.py", line 184, in ask_book
+    raise EmptyAnswerError("the model gave no answer")
+lexiflux.language.book_chat.chat.EmptyAnswerError: the model gave no answer

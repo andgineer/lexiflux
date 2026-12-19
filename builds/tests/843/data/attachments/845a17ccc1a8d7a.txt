@@ -1,0 +1,1 @@
+2026-12-19 16:40:54,888 WARNING llm AI article failed: UnknownModelError('gone') model=gpt-mini type=In depth

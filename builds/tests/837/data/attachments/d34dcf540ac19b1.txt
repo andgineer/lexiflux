@@ -1,0 +1,4 @@
+2026-12-18 13:25:59,371 WARNING llm AI article failed: MissingKeyError('no key') model=gpt-mini type=In depth
+2026-12-18 13:25:59,372 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 13:25:59,375 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 13:25:59,377 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

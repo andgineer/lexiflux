@@ -1,0 +1,3 @@
+2026-12-19 09:08:35,321 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 09:08:35,410 INFO lexical_views Selected text: page
+2026-12-19 09:08:35,411 WARNING lexical_views Dictionary article failed: network: ConnectTimeout

@@ -1,0 +1,11 @@
+2026-12-19 14:57:05,328 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-19 14:57:05,479 INFO signals Successfully created language preferences for user testuser (ID: 119)
+2026-12-19 14:57:05,497 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-19 14:57:05,502 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for de reference audio.
+2026-12-19 14:57:05,516 WARNING worker could not record 'Hotel': No fake voice for de
+2026-12-19 14:57:05,523 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'Hotel'
+2026-12-19 14:57:05,523 INFO store Anki [d108b279434fe1d5] added the notes of de 'Hotel' in 'Lexiflux - German'
+Coach is using Piper for de reference audio.
+2026-12-19 14:57:05,526 WARNING worker could not record 'Hotel': No fake voice for de
+2026-12-19 14:57:05,534 INFO store Anki [d108b279434fe1d5] closed the collection

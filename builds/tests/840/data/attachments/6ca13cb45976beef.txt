@@ -1,0 +1,5 @@
+2026-12-19 09:08:10,837 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 09:08:10,852 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Book chat
+2026-12-19 09:08:10,852 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 09:08:10,853 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 09:08:10,854 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

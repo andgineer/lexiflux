@@ -1,0 +1,2 @@
+ERROR    root:webdriver_augmented.py:88 Failed to enable CDP logging: Unrecognised command executeCdpCommand
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)

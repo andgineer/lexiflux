@@ -1,0 +1,20 @@
+2026-12-12 14:21:59,545 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-12 14:21:59,718 INFO signals Successfully created language preferences for user testuser (ID: 5)
+2026-12-12 14:21:59,832 INFO lexical_views Selected text: springs
+2026-12-12 14:21:59,845 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-12 14:21:59,857 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-12 14:21:59,859 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:21:59,861 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2026-12-12 14:21:59,862 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:21:59,865 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 14:21:59,968 INFO lexical_views Selected text: broken
+2026-12-12 14:21:59,993 INFO store Anki [d108b279434fe1d5] added the notes of en 'broken' in 'My English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:00,001 WARNING worker could not record 'broken': No fake voice for en
+2026-12-12 14:22:00,092 INFO lexical_views Selected text: springs
+2026-12-12 14:22:00,101 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-12 14:22:00,104 WARNING worker could not record 'springs': No fake voice for en
+2026-12-12 14:22:00,111 INFO store Anki [d108b279434fe1d5] closed the collection

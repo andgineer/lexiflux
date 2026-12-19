@@ -1,0 +1,2 @@
+2026-12-18 13:13:18,581 ERROR webdriver_augmented Failed to enable CDP logging: Unrecognised command executeCdpCommand
+2026-12-18 13:13:18,829 INFO signals Successfully created language preferences for user testuser (ID: 1)

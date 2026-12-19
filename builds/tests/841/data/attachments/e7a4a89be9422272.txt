@@ -1,0 +1,28 @@
+2026-12-19 10:41:05,368 INFO timing Loading from https://example.com completed in 0.000 seconds
+2026-12-19 10:41:05,369 INFO timing Extract metadata completed in 0.000 seconds
+2026-12-19 10:41:05,369 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-19 10:41:05,374 INFO timing Extracting readable HTML completed in 0.005 seconds
+2026-12-19 10:41:05,374 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-19 10:41:05,374 INFO timing Adding source info completed in 0.000 seconds
+2026-12-19 10:41:05,375 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-19 10:41:05,377 INFO timing Loading from https://example.com/article completed in 0.000 seconds
+2026-12-19 10:41:05,377 INFO timing Extract metadata completed in 0.000 seconds
+2026-12-19 10:41:05,377 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-19 10:41:05,382 INFO timing Extracting readable HTML completed in 0.005 seconds
+2026-12-19 10:41:05,382 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-19 10:41:05,383 INFO timing Adding source info completed in 0.000 seconds
+2026-12-19 10:41:05,383 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-19 10:41:05,385 INFO timing Loading from https://blog.example.com/post/123 completed in 0.000 seconds
+2026-12-19 10:41:05,385 INFO timing Extract metadata completed in 0.000 seconds
+2026-12-19 10:41:05,386 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-19 10:41:05,390 INFO timing Extracting readable HTML completed in 0.004 seconds
+2026-12-19 10:41:05,390 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-19 10:41:05,390 INFO timing Adding source info completed in 0.000 seconds
+2026-12-19 10:41:05,391 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-19 10:41:05,393 INFO timing Loading from https://example.com/document.pdf completed in 0.000 seconds
+2026-12-19 10:41:05,393 INFO timing Extract metadata completed in 0.000 seconds
+2026-12-19 10:41:05,393 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-19 10:41:05,398 INFO timing Extracting readable HTML completed in 0.005 seconds
+2026-12-19 10:41:05,399 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-19 10:41:05,399 INFO timing Adding source info completed in 0.000 seconds
+2026-12-19 10:41:05,399 INFO timing Cleared HTML completed in 0.000 seconds

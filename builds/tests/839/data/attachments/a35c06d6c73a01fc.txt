@@ -1,0 +1,1 @@
+INFO     lexiflux.speech.worker:worker.py:65 no open Anki collection for 'window'; its recording is discarded

@@ -1,0 +1,4 @@
+2026-12-15 13:52:39,679 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-15 13:52:39,684 INFO signals Successfully created language preferences for user key-owner (ID: 77)
+2026-12-15 13:52:39,688 INFO apps Lexiflux 2.10.0 is ready.
+2026-12-15 13:52:39,691 INFO apps Lexiflux 2.10.0 is ready.

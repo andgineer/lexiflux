@@ -1,0 +1,6 @@
+2026-12-15 13:26:25,317 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-15 13:26:25,318 INFO store Anki [account] next sync in 300 s
+2026-12-15 13:26:25,322 INFO store Anki [account] added the notes of en 'x_y' in 'Lexiflux English'
+2026-12-15 13:26:25,325 INFO store Anki [account] took over 3 existing notes of 'x_y'
+2026-12-15 13:26:25,325 INFO store Anki [account] added the notes of en 'x_y' in 'Lexiflux English'
+2026-12-15 13:26:25,327 INFO store Anki [account] closed the collection

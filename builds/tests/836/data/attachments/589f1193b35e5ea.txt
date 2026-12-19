@@ -1,0 +1,2 @@
+2026-12-18 13:11:49,660 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 13:11:49,673 INFO _client HTTP Request: GET https://api.search.brave.com/res/v1/llm/context?q=Grimble&maximum_number_of_urls=5 "HTTP/1.1 403 Forbidden"

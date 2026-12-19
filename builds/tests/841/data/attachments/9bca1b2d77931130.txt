@@ -1,0 +1,15 @@
+2026-12-19 10:42:43,702 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-19 10:42:43,706 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-19 10:42:43,706 INFO store Anki [account] next sync in 300 s
+Coach is using Qwen for en reference audio.
+2026-12-19 10:42:43,709 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-19 10:42:43,710 INFO store Anki [account] next sync in 300 s
+2026-12-19 10:42:43,713 INFO store Anki [account] added the notes of de 'Hand' in 'Deck de'
+2026-12-19 10:42:43,719 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+Coach is using Piper for de reference audio.
+2026-12-19 10:42:43,725 INFO store Anki [account] added the recording lexiflux-de-hand-c65d489c.wav
+2026-12-19 10:42:43,726 INFO store Anki [account] next sync in 300 s
+2026-12-19 10:42:43,729 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-19 10:42:43,730 INFO store Anki [account] next sync in 300 s
+2026-12-19 10:42:43,731 INFO store Anki [account] updated the notes of de 'Hand' in 'Deck de'
+2026-12-19 10:42:43,741 INFO store Anki [account] closed the collection

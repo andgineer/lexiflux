@@ -1,0 +1,9 @@
+2026-12-14 14:06:17,500 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-14 14:06:17,505 INFO store Anki [account] added the notes of en 'очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза' in 'Deck en'
+2026-12-14 14:06:17,506 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-14 14:06:17,508 INFO store Anki [account] updated the notes of en 'очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза' in 'Deck en'
+2026-12-14 14:06:17,509 INFO store Anki [account] next sync in 300 s
+2026-12-14 14:06:17,520 INFO store Anki [account] added the recording lexiflux-en-очень-длинная-фраза-очень-длинная-фраза-очень-длинн-7689cea0.wav
+2026-12-14 14:06:17,523 INFO store Anki [account] next sync in 300 s
+2026-12-14 14:06:17,531 INFO store Anki [account] closed the collection

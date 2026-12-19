@@ -1,0 +1,7 @@
+2026-12-15 13:52:22,819 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-15 13:52:22,827 INFO store Anki [account] added the notes of en 'window' in 'Deck en'
+2026-12-15 13:52:22,827 INFO store Anki [account] next sync in 300 s
+2026-12-15 13:52:22,830 INFO store Anki [account] updated the notes of en 'window' in 'Deck en'
+2026-12-15 13:52:22,836 INFO store Anki [account] added the recording lexiflux-en-window-320ad267.wav
+2026-12-15 13:52:22,838 INFO store Anki [account] next sync in 300 s
+2026-12-15 13:52:22,844 INFO store Anki [account] closed the collection

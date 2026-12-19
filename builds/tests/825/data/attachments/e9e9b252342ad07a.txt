@@ -1,0 +1,2 @@
+2026-12-12 08:21:50,705 INFO signals Successfully created language preferences for user lexiflux (ID: 1)
+2026-12-12 08:21:50,706 INFO auth Created default user: lexiflux@example.com

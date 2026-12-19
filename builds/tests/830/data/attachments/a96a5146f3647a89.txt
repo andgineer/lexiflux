@@ -1,0 +1,2 @@
+2026-12-15 13:25:03,956 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 13:25:03,969 INFO calibre_views Successfully imported book from Calibre: Alice in Wonderland

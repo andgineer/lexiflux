@@ -1,0 +1,2 @@
+2026-12-15 17:11:28,477 INFO signals Successfully created language preferences for user lexiflux (ID: 1)
+2026-12-15 17:11:28,478 INFO apps Lexiflux 2.11.1 is ready.

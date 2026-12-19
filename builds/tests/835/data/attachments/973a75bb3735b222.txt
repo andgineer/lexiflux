@@ -1,0 +1,2 @@
+2026-12-15 18:01:00,462 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 18:01:00,478 INFO anki_connect result {'result': [1, 2, 3, 4, 5, 6]}

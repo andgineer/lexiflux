@@ -1,0 +1,2 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)
+WARNING  lexiflux.language.book_chat.look_inside:look_inside.py:123 could not read Calibre book 1: the conversion failed: Command '['/tmp/pytest-of-runner/pytest-0/popen-gw1/test_a_book_that_cannot_be_rea1/bin/ebook-convert', '/tmp/pytest-of-runner/pytest-0/popen-gw1/test_a_book_that_cannot_be_rea1/calibre/Calibre Library/Ada Bell/Ocean Song (1)/Ocean Song - Ada Bell.mobi', '/tmp/lexiflux-calibre-ro2jrwei/converted.epub']' returned non-zero exit status 1.

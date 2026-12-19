@@ -1,0 +1,10 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user stranger (ID: 2)
+INFO     root:reader_views.py:151 Opening book ocean-tales at page 1 for user testuser
+INFO     root:models.py:888 Reading location updated for ocean-tales: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+INFO     root:reader_views.py:179 Jump status: book ocean-tales, is_first_jump True, is_last_jump True
+INFO     root:reader_views.py:151 Opening book ocean-tales at page 1 for user stranger
+INFO     root:models.py:888 Reading location updated for ocean-tales: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+INFO     root:reader_views.py:179 Jump status: book ocean-tales, is_first_jump True, is_last_jump True

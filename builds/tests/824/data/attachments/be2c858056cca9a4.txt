@@ -1,0 +1,1 @@
+2026-12-12 06:29:28,931 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Back') and templates ('Card 1', 'Wrong'); expected ('Front', 'Back') and ('Card 1',)

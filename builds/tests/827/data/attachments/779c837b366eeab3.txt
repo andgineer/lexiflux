@@ -1,0 +1,4 @@
+2026-12-14 13:35:40,634 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-14 13:35:40,641 INFO user_modal   - Serbian -> English (ID: 1)
+2026-12-14 13:35:40,642 INFO user_modal New language: Russian (ru)
+2026-12-14 13:35:40,642 INFO user_modal Old user language: None

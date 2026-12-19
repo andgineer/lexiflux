@@ -1,0 +1,4 @@
+2026-12-19 09:09:32,306 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 09:09:32,307 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-19 09:09:32,319 INFO apps Lexiflux 2.11.2 is ready.
+2026-12-19 09:09:32,319 WARNING llm AI article failed: MissingKeyError("api_key_ref 'OPENAI_API_KEY' for model 'gpt-mini' could not be resolved — set the env var or configure a secrets backend. Create a key at https://platform.openai.com/api-keys (paid).") model=gpt-mini type=AI dictionary

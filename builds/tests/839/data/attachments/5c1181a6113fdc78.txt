@@ -1,0 +1,2 @@
+2026-12-18 18:41:27,237 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 18:41:27,249 INFO models Jumping to 2#30

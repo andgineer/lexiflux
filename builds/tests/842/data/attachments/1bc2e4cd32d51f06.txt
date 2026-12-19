@@ -1,0 +1,4 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user key-owner (ID: 1)
+INFO     root:apps.py:36 Lexiflux 2.12.0 is ready.
+INFO     root:apps.py:36 Lexiflux 2.12.0 is ready.
+INFO     root:apps.py:36 Lexiflux 2.12.0 is ready.

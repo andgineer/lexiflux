@@ -1,0 +1,7 @@
+2026-12-15 18:02:50,254 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-15 18:02:50,260 INFO signals Successfully created language preferences for user alice (ID: 34)
+2026-12-15 18:02:50,284 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2026-12-15 18:02:50,308 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-15 18:02:50,311 INFO apps Lexiflux 2.11.2 is ready.
+2026-12-15 18:02:50,319 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2026-12-15 18:02:50,333 INFO store Anki [ff8d9819fc0e12bf] closed the collection
