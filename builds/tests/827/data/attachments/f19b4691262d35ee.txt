@@ -1,2 +1,0 @@
-2026-12-14 13:36:15,977 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
-2026-12-14 13:36:15,979 INFO store Anki [account] closed the collection

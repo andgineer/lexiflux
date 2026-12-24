@@ -1,0 +1,32 @@
+2026-12-24 20:37:55,094 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-24 20:37:55,339 INFO signals Successfully created language preferences for user testuser (ID: 95)
+2026-12-24 20:37:55,495 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,506 WARNING worker could not record 'springs': No fake voice for en
+2026-12-24 20:37:55,514 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-24 20:37:55,531 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-24 20:37:55,533 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,538 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2026-12-24 20:37:55,538 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,543 WARNING worker could not record 'springs': No fake voice for en
+2026-12-24 20:37:55,680 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,691 WARNING worker could not record 'springs': No fake voice for en
+2026-12-24 20:37:55,692 INFO apps Lexiflux 2.12.1 is ready.
+2026-12-24 20:37:55,694 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,700 WARNING worker could not record 'springs': No fake voice for en
+2026-12-24 20:37:55,836 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,845 WARNING worker could not record 'springs': No fake voice for en
+2026-12-24 20:37:55,848 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,854 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,864 WARNING worker could not record 'springs': No fake voice for en
+2026-12-24 20:37:55,866 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper for en reference audio.
+2026-12-24 20:37:55,871 WARNING worker could not record 'springs': No fake voice for en
+2026-12-24 20:37:55,882 INFO store Anki [d108b279434fe1d5] closed the collection

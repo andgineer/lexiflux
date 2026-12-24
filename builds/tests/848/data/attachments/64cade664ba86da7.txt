@@ -1,0 +1,2 @@
+2026-12-24 20:31:22,188 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 20:31:22,203 WARNING look_inside could not read Calibre book 1: no format lexiflux reads and no Calibre converter

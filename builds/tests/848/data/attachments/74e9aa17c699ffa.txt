@@ -1,0 +1,3 @@
+2026-12-24 20:37:18,736 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-24 20:37:18,738 INFO store Anki [account] next sync in 300 s
+2026-12-24 20:37:18,744 INFO store Anki [account] closed the collection

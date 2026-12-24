@@ -1,3 +1,0 @@
-2026-12-14 13:35:01,254 INFO signals Successfully created language preferences for user testuser (ID: 1)
-2026-12-14 13:35:01,263 INFO models Jumping to 2#30
-2026-12-14 13:35:01,264 INFO models Jumping to 4#50

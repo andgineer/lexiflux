@@ -1,0 +1,5 @@
+2026-12-24 20:32:51,865 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 20:32:51,903 INFO reader_views Opening book some-book-code at page 3 for user testuser
+2026-12-24 20:32:51,914 INFO models Reading location updated for some-book-code: 3(3):7/50.0
+[{'page_number': 3, 'word': 7}]/0
+2026-12-24 20:32:51,915 INFO reader_views Jump status: book some-book-code, is_first_jump True, is_last_jump True

@@ -1,0 +1,5 @@
+2026-12-24 20:31:31,456 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 20:31:31,475 INFO reader_views Opening book the-porter at page 1 for user testuser
+2026-12-24 20:31:31,487 INFO models Reading location updated for the-porter: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-24 20:31:31,488 INFO reader_views Jump status: book the-porter, is_first_jump True, is_last_jump True

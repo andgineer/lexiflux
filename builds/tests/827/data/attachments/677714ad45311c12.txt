@@ -1,3 +1,0 @@
-2026-12-14 13:36:13,528 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
-2026-12-14 13:36:13,534 WARNING store Anki sync failed: temporary outage
-2026-12-14 13:36:13,540 INFO store Anki [account] closed the collection

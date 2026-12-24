@@ -1,0 +1,6 @@
+2026-12-24 20:37:19,726 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-24 20:37:19,727 INFO store Anki [account] next sync in 300 s
+2026-12-24 20:37:19,733 INFO store Anki [account] added the notes of en 'nc:x' in 'Lexiflux English'
+2026-12-24 20:37:19,735 INFO store Anki [account] took over 3 existing notes of 'nc:x'
+2026-12-24 20:37:19,736 INFO store Anki [account] added the notes of en 'nc:x' in 'Lexiflux English'
+2026-12-24 20:37:19,737 INFO store Anki [account] closed the collection

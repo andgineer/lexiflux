@@ -1,0 +1,7 @@
+2026-12-24 20:33:28,782 INFO signals Successfully created language preferences for user alice (ID: 1)
+2026-12-24 20:33:29,034 INFO signals Successfully created language preferences for user bob (ID: 2)
+2026-12-24 20:33:29,067 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2026-12-24 20:33:29,095 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-24 20:33:29,104 INFO apps Lexiflux 2.12.1 is ready.
+2026-12-24 20:33:29,110 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2026-12-24 20:33:29,136 INFO store Anki [ff8d9819fc0e12bf] closed the collection

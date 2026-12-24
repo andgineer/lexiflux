@@ -1,3 +1,0 @@
-2026-12-14 13:35:34,150 INFO signals Successfully created language preferences for user testuser (ID: 1)
-2026-12-14 13:35:34,283 INFO lexical_views Selected text: page
-2026-12-14 13:35:34,294 INFO lexical_views Selected text: page

@@ -1,0 +1,7 @@
+2026-12-24 20:36:28,013 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-24 20:36:28,343 INFO signals Successfully created language preferences for user testuser (ID: 61)
+2026-12-24 20:36:28,413 INFO reader_views Opening book the-old-armchair at page 1 for user testuser
+2026-12-24 20:36:28,429 INFO models Reading location updated for the-old-armchair: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-24 20:36:28,431 INFO reader_views Jump status: book the-old-armchair, is_first_jump True, is_last_jump True
+2026-12-24 20:36:29,034 INFO lexical_views Selected text: springs

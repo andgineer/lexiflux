@@ -1,3 +1,0 @@
-2026-12-14 13:35:15,674 WARNING llm AI article failed: ProviderError('upstream exploded') model=pool type=AI dictionary
-2026-12-14 13:35:15,674 ERROR llm AI article failed with an unexpected error
-llmbroker.exceptions.ProviderError: upstream exploded

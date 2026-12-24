@@ -1,6 +1,0 @@
-2026-12-14 13:34:56,844 INFO signals Successfully created language preferences for user testuser (ID: 1)
-2026-12-14 13:34:56,855 INFO reader_views Location changed: book test-book-links, page 1, top word 0
-2026-12-14 13:34:56,859 INFO models Reading location updated for test-book-links: 1(1):0/0.0
-[{'page_number': 1, 'word': 0}]/0
-2026-12-14 13:34:56,862 INFO reader_views Link clicked: page2.xhtml#section1, page_info: {'page': 2, 'item_id': 'item_1', 'item_name': 'page2.xhtml'}
-2026-12-14 13:34:56,866 INFO models Jumping to 2#0

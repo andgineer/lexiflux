@@ -1,4 +1,0 @@
-2026-12-14 13:35:10,696 INFO signals Successfully created language preferences for user alice (ID: 1)
-2026-12-14 13:35:10,701 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
-2026-12-14 13:35:10,703 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
-2026-12-14 13:35:10,704 WARNING log Bad Request: /api/ai-keys/OPENAI_API_KEY/
