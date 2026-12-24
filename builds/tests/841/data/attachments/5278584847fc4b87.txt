@@ -1,0 +1,2 @@
+2026-12-19 10:40:51,513 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 10:40:51,533 INFO _client HTTP Request: GET https://de.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=Der+Schimmelreiter&gsrlimit=5&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=5 "HTTP/1.1 200 OK"

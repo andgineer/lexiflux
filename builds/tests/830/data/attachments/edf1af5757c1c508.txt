@@ -1,0 +1,2 @@
+2026-12-15 13:24:39,429 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 13:24:39,443 ERROR anki_connect Failed to connect to AnkiConnect: Connection refused

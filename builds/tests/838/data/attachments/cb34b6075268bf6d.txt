@@ -1,0 +1,7 @@
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:52,334 INFO worker no open Anki collection for 'one'; its recording is discarded
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:52,336 INFO worker no open Anki collection for 'two'; its recording is discarded
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:52,338 INFO worker no open Anki collection for 'three'; its recording is discarded

@@ -1,0 +1,4 @@
+2026-12-19 14:54:30,367 INFO signals Successfully created language preferences for user key-owner (ID: 1)
+2026-12-19 14:54:30,373 INFO apps Lexiflux 2.12.0 is ready.
+2026-12-19 14:54:30,375 INFO apps Lexiflux 2.12.0 is ready.
+2026-12-19 14:54:30,377 INFO apps Lexiflux 2.12.0 is ready.

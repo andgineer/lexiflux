@@ -1,0 +1,2 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)
+INFO     httpx:_client.py:1025 HTTP Request: GET https://api.search.brave.com/res/v1/llm/context?q=Grimble&maximum_number_of_urls=5 "HTTP/1.1 200 OK"

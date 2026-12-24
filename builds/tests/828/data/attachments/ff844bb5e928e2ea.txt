@@ -1,0 +1,5 @@
+2026-12-14 14:06:05,666 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-14 14:06:05,814 INFO signals Successfully created language preferences for user testuser (ID: 22)
+2026-12-14 14:06:05,838 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-14 14:06:05,849 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-14 14:06:05,852 INFO store Anki [d108b279434fe1d5] closed the collection

@@ -1,0 +1,5 @@
+2026-12-15 13:52:15,586 INFO store Anki [acc] opened the collection, downloading it from AnkiWeb
+2026-12-15 13:52:15,590 INFO store Anki [acc] opened the collection, downloading it from AnkiWeb
+2026-12-15 13:52:15,593 INFO store Anki [acc] opened the collection, downloading it from AnkiWeb
+2026-12-15 13:52:15,596 INFO store Anki [acc] opened the collection, downloading it from AnkiWeb
+2026-12-15 13:52:15,597 INFO store Anki [acc] closed the collection

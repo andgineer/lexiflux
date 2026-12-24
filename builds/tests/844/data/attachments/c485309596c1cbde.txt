@@ -1,0 +1,6 @@
+2026-12-19 17:48:11,059 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-19 17:48:11,060 INFO store Anki [account] next sync in 300 s
+2026-12-19 17:48:11,065 INFO store Anki [account] added the notes of en 're:a.b' in 'Lexiflux English'
+2026-12-19 17:48:11,067 INFO store Anki [account] took over 3 existing notes of 're:a.b'
+2026-12-19 17:48:11,067 INFO store Anki [account] added the notes of en 're:a.b' in 'Lexiflux English'
+2026-12-19 17:48:11,070 INFO store Anki [account] closed the collection

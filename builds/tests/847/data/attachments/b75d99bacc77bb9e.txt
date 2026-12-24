@@ -1,0 +1,2 @@
+2026-12-24 17:16:39,449 INFO anki_connect result {'result': [123]}
+2026-12-24 17:16:39,449 ERROR anki_connect Unexpected error when adding notes to Anki: Mismatch between number of notes and response

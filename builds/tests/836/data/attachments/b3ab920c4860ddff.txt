@@ -1,0 +1,9 @@
+2026-12-18 13:16:52,819 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:16:52,832 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-18 13:16:52,832 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:16:52,834 WARNING recording_cache could not cache the recording of 'Hand': [Errno 20] Not a directory: '/tmp/pytest-of-runner/pytest-0/popen-gw1/test_an_unwritable_cache_still0/.speech/recordings/en'
+2026-12-18 13:16:52,836 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-18 13:16:52,837 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:16:53,072 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-18 13:16:53,292 INFO store Anki [account] closed the collection

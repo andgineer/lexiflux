@@ -1,0 +1,2 @@
+2026-12-18 18:40:17,990 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 18:40:19,458 INFO timing Iterate over pages and save them completed in 1.398 seconds

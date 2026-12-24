@@ -1,0 +1,3 @@
+2026-12-18 13:12:40,330 INFO signals Successfully created language preferences for user alice (ID: 1)
+2026-12-18 13:12:40,334 WARNING log Method Not Allowed (GET): /api/ai-keys/OPENAI_API_KEY/
+2026-12-18 13:12:40,334 WARNING log Method Not Allowed: /api/ai-keys/OPENAI_API_KEY/

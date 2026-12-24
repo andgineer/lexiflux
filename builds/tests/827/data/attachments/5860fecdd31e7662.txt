@@ -1,0 +1,11 @@
+2026-12-14 13:35:05,910 INFO timing Loading from https://example.com/error-test completed in 0.000 seconds
+2026-12-14 13:35:05,910 INFO timing Extract metadata completed in 0.000 seconds
+2026-12-14 13:35:05,910 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-14 13:35:05,916 INFO timing Extracting readable HTML completed in 0.006 seconds
+2026-12-14 13:35:05,917 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-14 13:35:05,917 INFO timing Adding source info completed in 0.000 seconds
+2026-12-14 13:35:05,917 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-14 13:35:05,919 INFO book_loader_url No images found in the content
+2026-12-14 13:35:05,921 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-14 13:35:05,922 INFO book_loader_url No images to download
+2026-12-14 13:35:05,922 ERROR book_loader_url Error fetching URL https://example.com/error-test: Network error

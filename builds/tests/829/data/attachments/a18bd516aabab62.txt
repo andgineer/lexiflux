@@ -1,0 +1,9 @@
+2026-12-15 10:38:26,764 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-15 10:38:26,764 INFO store Anki [account] next sync in 300 s
+2026-12-15 10:38:26,768 INFO store Anki [account] added the notes of en 'one' in 'Lexiflux English'
+2026-12-15 10:38:26,771 INFO store Anki [account] added the notes of en 'two' in 'Lexiflux English'
+2026-12-15 10:38:26,771 INFO store Anki [account] next sync in 300 s
+2026-12-15 10:38:26,773 INFO store Anki [account] closed the collection
+2026-12-15 10:38:26,775 INFO store Anki [account] opened the collection
+2026-12-15 10:38:26,778 INFO store Anki [account] added the notes of en 'three' in 'Lexiflux English'
+2026-12-15 10:38:26,828 INFO store Anki [account] closed the collection

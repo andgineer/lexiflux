@@ -1,0 +1,4 @@
+2026-12-19 10:41:49,580 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 10:41:49,587 INFO user_modal   - Serbian -> English (ID: 1)
+2026-12-19 10:41:49,588 INFO user_modal New language: Afrikaans (af)
+2026-12-19 10:41:49,588 INFO user_modal Old user language: English

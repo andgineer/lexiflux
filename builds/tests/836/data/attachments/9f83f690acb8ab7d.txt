@@ -1,0 +1,5 @@
+2026-12-18 13:12:24,125 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 13:12:24,141 WARNING log Not Found: /book/meaning-search
+2026-12-18 13:12:24,301 INFO signals Successfully created language preferences for user stranger (ID: 2)
+2026-12-18 13:12:24,305 WARNING log Forbidden: /book/meaning-search
+2026-12-18 13:12:24,308 WARNING log Forbidden: /book/meaning-search/retry

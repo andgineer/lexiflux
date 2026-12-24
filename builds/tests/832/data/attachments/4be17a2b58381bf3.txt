@@ -1,0 +1,2 @@
+2026-12-15 14:09:04,010 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 14:09:04,020 WARNING log Bad Request: /translate

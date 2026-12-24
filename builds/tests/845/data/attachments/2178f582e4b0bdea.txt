@@ -1,0 +1,21 @@
+2026-12-24 08:55:04,694 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-24 08:55:04,860 INFO signals Successfully created language preferences for user testuser (ID: 132)
+2026-12-24 08:55:07,302 INFO timing Loading from https://example.com/test-book.html completed in 0.000 seconds
+2026-12-24 08:55:07,304 INFO timing Extract metadata completed in 0.001 seconds
+2026-12-24 08:55:07,304 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-24 08:55:07,311 INFO timing Extracting readable HTML completed in 0.007 seconds
+2026-12-24 08:55:07,312 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-24 08:55:07,312 INFO timing Adding source info completed in 0.000 seconds
+2026-12-24 08:55:07,312 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-24 08:55:07,314 INFO book_loader_url No images found in the content
+2026-12-24 08:55:07,317 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-24 08:55:07,317 INFO book_loader_url No images to download
+2026-12-24 08:55:07,911 INFO test_e2e_import_book Book title extracted correctly
+2026-12-24 08:55:07,927 INFO test_e2e_import_book Author input field is displayed
+2026-12-24 08:55:07,966 INFO test_e2e_import_book Book saved successfully
+2026-12-24 08:55:07,991 INFO reader_views Opening book pride-prejudice-examplecom at page 1 for user testuser
+2026-12-24 08:55:08,004 INFO models Reading location updated for pride-prejudice-examplecom: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-24 08:55:08,005 INFO reader_views Jump status: book pride-prejudice-examplecom, is_first_jump True, is_last_jump True
+2026-12-24 08:55:08,058 INFO reader_views Rendering page 1 of book pride-prejudice-examplecom
+2026-12-24 08:55:08,564 INFO test_e2e_import_book Redirected to reader page

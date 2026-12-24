@@ -1,0 +1,2 @@
+2026-12-24 17:12:16,840 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 17:12:16,849 WARNING book_loader_base Anchor 'non-existent' not found in page 11 content

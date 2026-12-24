@@ -1,0 +1,3 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+ERROR    lexiflux.anki.store:store.py:542 Anki sync requires manual resolution: Anki requires a one-way full sync — resolve it manually
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

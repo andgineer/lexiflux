@@ -1,0 +1,2 @@
+2026-12-24 16:27:06,063 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 16:27:06,078 INFO _client HTTP Request: GET https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=Grimble&gsrlimit=5&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=5 "HTTP/1.1 200 OK"

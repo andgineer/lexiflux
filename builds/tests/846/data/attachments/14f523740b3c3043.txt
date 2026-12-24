@@ -1,0 +1,2 @@
+2026-12-24 16:27:07,849 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 16:27:07,873 WARNING log Not Found: /book/ask

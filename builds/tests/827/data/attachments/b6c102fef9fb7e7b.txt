@@ -1,0 +1,13 @@
+2026-12-14 13:35:55,031 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-14 13:35:55,178 INFO lexical_views Selected text: springs
+2026-12-14 13:35:55,194 INFO apps Lexiflux 2.9.8 is ready.
+2026-12-14 13:35:55,269 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-14 13:35:55,346 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-14 13:35:55,349 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-14 13:35:55,351 INFO apps Lexiflux 2.9.8 is ready.
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-14 13:35:55,354 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2026-12-14 13:35:55,356 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-14 13:35:55,359 WARNING worker could not record 'springs': No fake voice for en
+2026-12-14 13:35:55,371 INFO store Anki [d108b279434fe1d5] closed the collection

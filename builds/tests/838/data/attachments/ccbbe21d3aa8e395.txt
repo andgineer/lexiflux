@@ -1,0 +1,15 @@
+2026-12-18 13:48:40,463 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:48:40,470 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-18 13:48:40,470 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,473 WARNING worker could not record 'Hand': Piper synthesis failed
+2026-12-18 13:48:40,473 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.2026-12-18 13:48:40,475 INFO store Anki [account] next sync in 300 s
+
+2026-12-18 13:48:40,475 WARNING worker could not record 'Hand': Piper synthesis failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,478 WARNING worker could not record 'Hand': Piper synthesis failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,486 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-18 13:48:40,487 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:40,498 INFO store Anki [account] closed the collection

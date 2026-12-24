@@ -1,0 +1,17 @@
+2026-12-24 16:28:41,680 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 16:28:45,083 INFO import_views Pasted content (txt): # Test Book
+
+This is a test book created via paste.
+
+## Chapter 1
+
+Once upon a time, there was a test that needed to be run.
+
+The end....
+2026-12-24 16:28:45,229 INFO timing Iterate over pages and save them completed in 0.045 seconds
+2026-12-24 16:28:46,146 INFO reader_views Opening book pastedtext-author at page 1 for user testuser
+2026-12-24 16:28:46,165 INFO models Reading location updated for pastedtext-author: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-24 16:28:46,166 INFO reader_views Jump status: book pastedtext-author, is_first_jump True, is_last_jump True
+2026-12-24 16:28:46,260 INFO reader_views Rendering page 1 of book pastedtext-author
+2026-12-24 16:28:46,273 INFO test_e2e_import_book Redirected to reader page

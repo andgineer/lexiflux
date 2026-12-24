@@ -1,0 +1,3 @@
+2026-12-24 17:11:52,762 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 17:11:52,923 INFO signals Successfully created language preferences for user reader (ID: 2)
+2026-12-24 17:11:52,929 WARNING log Forbidden: /book/ask

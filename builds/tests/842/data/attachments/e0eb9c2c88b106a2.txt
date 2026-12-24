@@ -1,0 +1,3 @@
+2026-12-19 14:57:08,097 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-19 14:57:08,104 ERROR store Anki sync requires manual resolution: Anki requires a one-way full sync — resolve it manually
+2026-12-19 14:57:08,106 INFO store Anki [account] closed the collection

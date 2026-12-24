@@ -1,0 +1,10 @@
+2026-12-24 16:26:54,723 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 16:26:54,968 INFO signals Successfully created language preferences for user stranger (ID: 2)
+2026-12-24 16:26:54,985 INFO reader_views Opening book ocean-tales at page 1 for user testuser
+2026-12-24 16:26:54,996 INFO models Reading location updated for ocean-tales: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-24 16:26:54,997 INFO reader_views Jump status: book ocean-tales, is_first_jump True, is_last_jump True
+2026-12-24 16:26:55,018 INFO reader_views Opening book ocean-tales at page 1 for user stranger
+2026-12-24 16:26:55,030 INFO models Reading location updated for ocean-tales: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-24 16:26:55,031 INFO reader_views Jump status: book ocean-tales, is_first_jump True, is_last_jump True

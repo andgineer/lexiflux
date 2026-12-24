@@ -1,0 +1,3 @@
+2026-12-19 10:41:18,278 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 10:41:18,284 WARNING log Method Not Allowed (GET): /api/import-book/
+2026-12-19 10:41:18,284 WARNING log Method Not Allowed: /api/import-book/

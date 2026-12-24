@@ -1,0 +1,2 @@
+2026-12-19 17:43:30,237 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 17:43:30,243 INFO calibre_views Created new author: Test Author

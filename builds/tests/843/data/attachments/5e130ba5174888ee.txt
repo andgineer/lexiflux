@@ -1,0 +1,9 @@
+2026-12-19 16:42:25,325 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-19 16:42:25,584 INFO signals Successfully created language preferences for user testuser (ID: 19)
+2026-12-19 16:42:25,613 INFO reader_views Opening book long-book-code at page 3 for user testuser
+2026-12-19 16:42:25,632 INFO models Reading location updated for long-book-code: 3(3):0/50.0
+[{'page_number': 3, 'word': 0}]/0
+2026-12-19 16:42:25,633 INFO reader_views Jump status: book long-book-code, is_first_jump True, is_last_jump True
+2026-12-19 16:42:27,065 INFO models Jumping to 5#0
+2026-12-19 16:42:27,078 INFO reader_views Rendering page 5 of book long-book-code
+2026-12-19 16:42:27,122 INFO reader_views Jump status: book long-book-code, is_first_jump False, is_last_jump True

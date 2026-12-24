@@ -1,0 +1,3 @@
+2026-12-15 18:02:51,277 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-15 18:02:51,279 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Back') and templates ('Card 1', 'Wrong'); expected ('Front', 'Back') and ('Card 1',)
+2026-12-15 18:02:51,281 INFO store Anki [account] closed the collection

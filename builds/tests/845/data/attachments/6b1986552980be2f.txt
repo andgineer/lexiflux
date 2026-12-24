@@ -1,0 +1,5 @@
+2026-12-24 08:54:36,604 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-24 08:54:36,605 INFO store Anki [account] next sync in 300 s
+2026-12-24 08:54:36,608 INFO store Anki [account] added the notes of en 'очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза очень длинная фраза' in 'Lexiflux English'
+2026-12-24 08:54:36,611 INFO store Anki [account] added the recording lexiflux-en-очень-длинная-фраза-очень-длинная-фраза-очень-длинн-7689cea0.wav
+2026-12-24 08:54:36,613 INFO store Anki [account] closed the collection

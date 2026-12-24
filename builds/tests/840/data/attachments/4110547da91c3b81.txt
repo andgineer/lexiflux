@@ -1,0 +1,12 @@
+2026-12-19 09:09:44,643 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-19 09:09:44,644 INFO store Anki [account] next sync in 300 s
+2026-12-19 09:09:44,649 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-19 09:09:44,652 INFO store Anki [account] next sync in 300 s
+2026-12-19 09:09:44,659 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-19 09:09:44,659 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-19 09:09:44,659 WARNING store the recording of 'Hand' waits for the note type
+2026-12-19 09:09:44,660 INFO store Anki [account] next sync in 300 s
+2026-12-19 09:09:44,666 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-19 09:09:44,667 INFO store Anki [account] next sync in 300 s
+2026-12-19 09:09:44,678 INFO store Anki [account] closed the collection

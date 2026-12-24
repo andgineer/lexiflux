@@ -1,0 +1,9 @@
+2026-12-15 10:38:53,331 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-15 10:38:53,463 INFO signals Successfully created language preferences for user testuser (ID: 71)
+2026-12-15 10:38:53,479 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-15 10:38:53,483 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-15 10:38:53,500 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'Haus'
+2026-12-15 10:38:53,500 INFO store Anki [d108b279434fe1d5] added the notes of de 'Haus' in 'Lexiflux - German'
+Coach is using Piper for de reference audio.
+2026-12-15 10:38:53,502 WARNING worker could not record 'Haus': No fake voice for de
+2026-12-15 10:38:53,508 INFO store Anki [d108b279434fe1d5] closed the collection

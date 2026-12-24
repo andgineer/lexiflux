@@ -1,0 +1,3 @@
+INFO     lexiflux.speech.worker:worker.py:65 no open Anki collection for 'one'; its recording is discarded
+INFO     lexiflux.speech.worker:worker.py:65 no open Anki collection for 'two'; its recording is discarded
+INFO     lexiflux.speech.worker:worker.py:65 no open Anki collection for 'three'; its recording is discarded

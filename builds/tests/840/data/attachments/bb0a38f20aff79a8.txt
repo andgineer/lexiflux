@@ -1,0 +1,24 @@
+2026-12-19 09:11:58,481 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-19 09:11:58,620 INFO signals Successfully created language preferences for user testuser (ID: 109)
+2026-12-19 09:11:58,652 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-19 09:11:58,656 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for de reference audio.
+2026-12-19 09:11:58,698 WARNING worker could not record 'Haus': No fake voice for de
+2026-12-19 09:11:58,706 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'Haus'
+2026-12-19 09:11:58,706 INFO store Anki [d108b279434fe1d5] added the notes of de 'Haus' in 'Lexiflux - German'
+Coach is using Piper for de reference audio.
+2026-12-19 09:11:58,711 WARNING worker could not record 'Haus': No fake voice for de
+Coach is using Piper for de reference audio.
+2026-12-19 09:11:58,714 WARNING worker could not record 'Hund': No fake voice for de
+2026-12-19 09:11:58,719 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'Hund'
+2026-12-19 09:11:58,719 INFO store Anki [d108b279434fe1d5] added the notes of de 'Hund' in 'Lexiflux - German'
+Coach is using Piper for de reference audio.
+2026-12-19 09:11:58,725 WARNING worker could not record 'Hund': No fake voice for de
+Coach is using Piper for de reference audio.
+2026-12-19 09:11:58,727 WARNING worker could not record 'Katze': No fake voice for de
+2026-12-19 09:11:58,727 INFO apps Lexiflux 2.11.2 is ready.
+2026-12-19 09:11:58,732 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'Katze'
+2026-12-19 09:11:58,733 INFO store Anki [d108b279434fe1d5] added the notes of de 'Katze' in 'Lexiflux - German'
+Coach is using Piper for de reference audio.
+2026-12-19 09:11:58,735 WARNING worker could not record 'Katze': No fake voice for de
+2026-12-19 09:11:58,742 INFO store Anki [d108b279434fe1d5] closed the collection

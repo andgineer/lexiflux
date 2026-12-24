@@ -1,0 +1,4 @@
+WARNING  llmbroker.broker:presets.py:169 preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+WARNING  llmbroker.broker:presets.py:169 preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+INFO     root:apps.py:36 Lexiflux 2.9.8 is ready.
+WARNING  lexiflux.language.llm:llm.py:405 AI article failed: MissingKeyError("api_key_ref 'OPENAI_API_KEY' for model 'gpt-mini' could not be resolved — set the env var or configure a secrets backend. Create a key at https://platform.openai.com/api-keys (paid).") model=gpt-mini type=AI dictionary

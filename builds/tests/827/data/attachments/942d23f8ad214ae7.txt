@@ -1,0 +1,2 @@
+2026-12-14 13:35:34,613 INFO _client HTTP Request: GET https://kaikki.org/dictionary/German/meaning/G/Ge/Gehen.jsonl "HTTP/1.1 200 OK"
+2026-12-14 13:35:34,615 INFO _client HTTP Request: GET https://kaikki.org/dictionary/German/meaning/g/ge/gehen.jsonl "HTTP/1.1 200 OK"

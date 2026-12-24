@@ -1,0 +1,3 @@
+2026-12-18 18:46:53,081 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-18 18:46:53,282 INFO signals Successfully created language preferences for user testuser2 (ID: 146)
+2026-12-18 18:46:55,033 INFO language_preferences_views Set global preferences for user testuser2 to Serbian

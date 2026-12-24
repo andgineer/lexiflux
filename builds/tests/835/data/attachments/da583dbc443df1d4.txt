@@ -1,0 +1,7 @@
+2026-12-15 18:01:03,917 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 18:01:04,087 INFO lexical_views Selected text: page
+2026-12-15 18:01:04,088 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Inline translation
+2026-12-15 18:01:04,088 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-15 18:01:04,091 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-15 18:01:04,094 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-15 18:01:04,095 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

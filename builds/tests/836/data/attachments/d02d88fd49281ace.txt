@@ -1,0 +1,2 @@
+2026-12-18 13:13:02,108 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 13:13:02,114 INFO words_export No translations found for the user

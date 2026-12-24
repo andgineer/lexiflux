@@ -1,0 +1,12 @@
+2026-12-15 10:38:22,164 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-15 10:38:22,302 INFO signals Successfully created language preferences for user testuser (ID: 23)
+2026-12-15 10:38:22,395 INFO lexical_views Selected text: springs
+2026-12-15 10:38:22,406 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-15 10:38:22,416 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-15 10:38:22,417 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-15 10:38:22,419 WARNING worker could not record 'springs': No fake voice for en
+2026-12-15 10:38:22,419 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-15 10:38:22,422 WARNING worker could not record 'springs': No fake voice for en
+2026-12-15 10:38:22,464 INFO store Anki [d108b279434fe1d5] closed the collection

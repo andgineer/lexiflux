@@ -1,0 +1,2 @@
+INFO     lexiflux.anki.store:store.py:376 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:410 Anki [account] closed the collection

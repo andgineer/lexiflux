@@ -1,0 +1,3 @@
+2026-12-14 13:35:35,504 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-14 13:35:35,632 INFO lexical_views Selected text: page
+2026-12-14 13:35:35,633 WARNING lexical_views Dictionary article failed: unsupported: raw-secret-detail <b>

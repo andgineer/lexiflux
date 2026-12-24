@@ -1,0 +1,2 @@
+2026-12-15 18:01:32,904 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 18:01:32,922 WARNING log Bad Request: /api/save-inline-translation/

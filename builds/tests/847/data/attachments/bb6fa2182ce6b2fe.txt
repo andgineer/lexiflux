@@ -1,0 +1,2 @@
+2026-12-24 17:11:40,127 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 17:11:40,173 WARNING look_inside could not read Calibre book 1: the conversion made no file

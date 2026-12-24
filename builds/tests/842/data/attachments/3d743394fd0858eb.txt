@@ -1,0 +1,2 @@
+2026-12-19 14:53:14,824 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 14:53:14,843 WARNING log Bad Request: /book/ask

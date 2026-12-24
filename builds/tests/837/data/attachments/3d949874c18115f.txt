@@ -1,0 +1,4 @@
+2026-12-18 13:26:17,427 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 13:26:17,640 INFO signals Successfully created language preferences for user reader (ID: 2)
+2026-12-18 13:26:17,796 INFO lexical_views Selected text: Content
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.

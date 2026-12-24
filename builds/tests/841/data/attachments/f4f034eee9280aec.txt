@@ -1,0 +1,12 @@
+INFO     lexiflux.anki.store:store.py:376 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:698 Anki [account] added the notes of de 'Hand' in 'Deck de'
+INFO     lexiflux.anki.store:store.py:519 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:698 Anki [account] updated the notes of de 'Hand' in 'Deck de'
+INFO     lexiflux.anki.store:store.py:519 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:823 Anki [account] added the recording lexiflux-de-hand-c65d489c.wav
+INFO     lexiflux.anki.store:store.py:519 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:698 Anki [account] added the notes of de 'Fuß' in 'Deck de'
+INFO     lexiflux.anki.store:store.py:519 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:823 Anki [account] added the recording lexiflux-de-fuss-85de1e03.wav
+INFO     lexiflux.anki.store:store.py:519 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:410 Anki [account] closed the collection

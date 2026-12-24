@@ -1,0 +1,2 @@
+2026-12-15 18:01:37,083 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 18:01:37,088 WARNING log Bad Request: /jump

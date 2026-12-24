@@ -1,0 +1,3 @@
+2026-12-19 16:40:46,280 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 16:40:46,301 WARNING log Method Not Allowed (GET): /translate/ask
+2026-12-19 16:40:46,301 WARNING log Method Not Allowed: /translate/ask

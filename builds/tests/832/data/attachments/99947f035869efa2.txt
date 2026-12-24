@@ -1,0 +1,4 @@
+2026-12-15 14:09:55,771 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-15 14:09:55,772 INFO store Anki [account] next sync in 300 s
+2026-12-15 14:09:55,778 INFO store Anki [account] added the notes of en 'receive' in 'Lexiflux English'
+2026-12-15 14:09:55,780 INFO store Anki [account] closed the collection

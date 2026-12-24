@@ -1,0 +1,4 @@
+2026-12-18 18:41:15,179 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Inline translation
+2026-12-18 18:41:15,180 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 18:41:15,182 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 18:41:15,184 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

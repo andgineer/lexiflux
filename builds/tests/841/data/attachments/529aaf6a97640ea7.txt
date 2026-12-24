@@ -1,0 +1,3 @@
+2026-12-19 10:40:49,924 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 10:40:49,943 WARNING log Method Not Allowed (GET): /book/ask
+2026-12-19 10:40:49,943 WARNING log Method Not Allowed: /book/ask

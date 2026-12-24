@@ -1,0 +1,2 @@
+2026-12-15 10:37:52,378 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 10:37:52,526 INFO signals Successfully created language preferences for user reader (ID: 2)

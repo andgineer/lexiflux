@@ -1,0 +1,3 @@
+2026-12-24 16:26:31,664 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 16:26:31,692 INFO calibre could not read the Calibre library: file is not a database
+2026-12-24 16:26:31,698 INFO calibre could not read the Calibre library: file is not a database

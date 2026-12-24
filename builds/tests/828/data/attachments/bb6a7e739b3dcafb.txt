@@ -1,0 +1,3 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+WARNING  lexiflux.anki.store:store.py:546 Anki sync failed: temporary outage
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

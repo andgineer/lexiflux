@@ -1,0 +1,20 @@
+2026-12-18 13:48:40,375 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:48:40,383 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-18 13:48:40,384 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,387 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-18 13:48:40,388 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-18 13:48:40,389 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,390 WARNING worker could not record 'Hand': Piper setup failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,393 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-18 13:48:40,398 INFO store Anki [account] added the notes of en 'Fuß' in 'Deck en'
+2026-12-18 13:48:40,398 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,406 INFO store Anki [account] added the recording lexiflux-en-fuss-85de1e03.wav
+2026-12-18 13:48:40,409 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:48:40,415 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-18 13:48:40,417 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:48:40,428 INFO store Anki [account] closed the collection

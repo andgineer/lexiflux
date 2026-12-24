@@ -1,0 +1,2 @@
+2026-12-15 13:25:37,865 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-15 13:25:38,008 WARNING lexical_views Dictionary article failed: not_found

@@ -1,0 +1,9 @@
+2026-12-24 08:51:54,075 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-24 08:51:54,241 INFO signals Successfully created language preferences for user testuser (ID: 4)
+2026-12-24 08:51:56,072 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-24 08:51:57,380 INFO reader_views Opening book tmp644vo7c9-author at page 1 for user testuser
+2026-12-24 08:51:57,393 INFO models Reading location updated for tmp644vo7c9-author: 1(1):0/0.0
+[{'page_number': 1, 'word': 0}]/0
+2026-12-24 08:51:57,393 INFO reader_views Jump status: book tmp644vo7c9-author, is_first_jump True, is_last_jump True
+2026-12-24 08:51:57,449 INFO reader_views Rendering page 1 of book tmp644vo7c9-author
+2026-12-24 08:51:57,527 INFO test_e2e_import_book Redirected to reader page

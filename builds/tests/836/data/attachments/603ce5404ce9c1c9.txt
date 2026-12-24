@@ -1,0 +1,21 @@
+2026-12-18 13:12:06,896 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-18 13:12:06,897 INFO timing Loading from https://example.com/internal-links-test completed in 0.000 seconds
+2026-12-18 13:12:06,898 INFO timing Extract metadata completed in 0.001 seconds
+2026-12-18 13:12:06,898 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-18 13:12:06,898 INFO book_loader_url Using original HTML
+2026-12-18 13:12:06,898 INFO timing Extracting readable HTML completed in 0.000 seconds
+2026-12-18 13:12:06,898 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-18 13:12:06,899 INFO timing Adding source info completed in 0.000 seconds
+2026-12-18 13:12:06,900 INFO timing Cleared HTML completed in 0.001 seconds
+2026-12-18 13:12:06,901 INFO book_loader_url No images found in the content
+2026-12-18 13:12:06,906 INFO timing Iterate over pages and save them completed in 0.003 seconds
+2026-12-18 13:12:06,906 INFO book_loader_url No images to download
+2026-12-18 13:12:06,913 INFO reader_views Link clicked: #section1, page_info: {'page': 2, 'item_id': 'section1', 'item_name': 'Section 1: First Topic'}
+2026-12-18 13:12:06,920 INFO models Jumping to 2#360
+2026-12-18 13:12:06,924 INFO reader_views Link clicked: #conclusion, page_info: {'page': 8, 'item_id': 'conclusion', 'item_name': 'Conclusion'}
+2026-12-18 13:12:06,930 INFO models Jumping to 8#330
+2026-12-18 13:12:06,934 INFO reader_views Link clicked: #nonexistent_anchor, page_info: None
+2026-12-18 13:12:06,937 INFO reader_views Link clicked: #introduction, page_info: {'page': 1, 'item_id': 'introduction', 'item_name': 'Introduction'}
+2026-12-18 13:12:06,944 INFO models Jumping to 1#19
+2026-12-18 13:12:06,948 INFO reader_views Link clicked: #section2, page_info: {'page': 4, 'item_id': 'section2', 'item_name': 'Section 2: Second Topic'}
+2026-12-18 13:12:06,954 INFO models Jumping to 4#320

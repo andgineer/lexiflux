@@ -1,0 +1,22 @@
+2026-12-19 16:45:04,361 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-19 16:45:04,576 INFO signals Successfully created language preferences for user testuser (ID: 62)
+2026-12-19 16:45:04,728 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-19 16:45:04,737 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 16:45:04,744 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-19 16:45:04,760 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-19 16:45:04,762 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-19 16:45:04,766 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2026-12-19 16:45:04,768 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper for en reference audio.
+2026-12-19 16:45:04,770 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 16:45:04,900 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-19 16:45:04,909 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 16:45:04,911 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2026-12-19 16:45:04,913 WARNING instant could not write the Anki notes of 'springs': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+2026-12-19 16:45:04,923 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper for en reference audio.
+2026-12-19 16:45:04,928 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 16:45:04,937 INFO store Anki [d108b279434fe1d5] closed the collection

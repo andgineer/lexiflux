@@ -1,0 +1,2 @@
+2026-12-24 08:51:37,153 INFO signals Successfully created language preferences for user testuser (ID: 1)
+Coach is using Piper for en reference audio.

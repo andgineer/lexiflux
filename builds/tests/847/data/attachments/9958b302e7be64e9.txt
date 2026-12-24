@@ -1,0 +1,2 @@
+2026-12-24 17:11:29,725 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 17:11:29,743 WARNING log Not Found: /book/look-inside

@@ -1,0 +1,2 @@
+2026-12-24 17:12:57,399 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 17:12:57,403 WARNING log Bad Request: /location

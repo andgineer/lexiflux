@@ -1,0 +1,12 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'hand' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:699 Anki [account] updated the notes of en 'hand' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:824 Anki [account] added the recording lexiflux-en-hand-9621a244.wav
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'foot' in 'Deck en'
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:824 Anki [account] added the recording lexiflux-en-foot-32cb9138.wav
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

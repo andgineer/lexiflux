@@ -1,0 +1,4 @@
+2026-12-24 16:28:38,671 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 16:28:38,930 INFO signals Successfully created language preferences for user reader (ID: 2)
+2026-12-24 16:28:39,066 INFO lexical_views Selected text: Content
+Coach is using Piper for en reference audio.

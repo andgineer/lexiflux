@@ -1,0 +1,27 @@
+2026-12-18 13:31:24,228 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-18 13:31:24,430 INFO signals Successfully created language preferences for user testuser (ID: 61)
+2026-12-18 13:31:24,618 INFO lexical_views Selected text: springs
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:31:24,628 WARNING worker could not record 'springs': No fake voice for en
+2026-12-18 13:31:24,635 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:31:24,651 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-18 13:31:24,654 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:31:24,658 WARNING worker could not record 'springs': No fake voice for en
+2026-12-18 13:31:24,658 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:31:24,663 WARNING worker could not record 'springs': No fake voice for en
+2026-12-18 13:31:24,824 INFO lexical_views Selected text: broken
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:31:24,834 WARNING worker could not record 'broken': No fake voice for en
+2026-12-18 13:31:24,843 INFO store Anki [d108b279434fe1d5] added the notes of en 'broken' in 'My English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:31:24,848 WARNING worker could not record 'broken': No fake voice for en
+2026-12-18 13:31:25,008 INFO lexical_views Selected text: springs
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:31:25,018 WARNING worker could not record 'springs': No fake voice for en
+2026-12-18 13:31:25,019 INFO apps Lexiflux 2.11.2 is ready.
+2026-12-18 13:31:25,022 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:31:25,026 WARNING worker could not record 'springs': No fake voice for en
+2026-12-18 13:31:25,037 INFO store Anki [d108b279434fe1d5] closed the collection

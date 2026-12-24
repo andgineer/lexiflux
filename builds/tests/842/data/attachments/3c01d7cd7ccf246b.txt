@@ -1,0 +1,26 @@
+2026-12-19 14:57:39,499 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-19 14:57:39,649 INFO signals Successfully created language preferences for user testuser (ID: 65)
+2026-12-19 14:57:39,748 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-19 14:57:39,753 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 14:57:39,759 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-19 14:57:39,770 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-19 14:57:39,772 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-19 14:57:39,774 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 14:57:39,774 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper for en reference audio.
+2026-12-19 14:57:39,777 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 14:57:39,864 INFO lexical_views Selected text: broken
+Coach is using Piper for en reference audio.
+2026-12-19 14:57:39,870 WARNING worker could not record 'broken': No fake voice for en
+2026-12-19 14:57:39,876 INFO store Anki [d108b279434fe1d5] added the notes of en 'broken' in 'My English'
+Coach is using Piper for en reference audio.
+2026-12-19 14:57:39,879 WARNING worker could not record 'broken': No fake voice for en
+2026-12-19 14:57:39,964 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-19 14:57:39,970 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 14:57:39,972 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+Coach is using Piper for en reference audio.
+2026-12-19 14:57:39,975 WARNING worker could not record 'springs': No fake voice for en
+2026-12-19 14:57:39,982 INFO store Anki [d108b279434fe1d5] closed the collection

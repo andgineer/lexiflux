@@ -1,0 +1,2 @@
+2026-12-24 17:11:44,562 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 17:11:44,580 WARNING llm AI article failed: NoLLMAvailableError('busy') model=pool type=Book chat

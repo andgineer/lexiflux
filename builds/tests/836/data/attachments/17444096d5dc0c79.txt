@@ -1,0 +1,22 @@
+2026-12-18 13:16:50,130 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-18 13:16:50,139 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-18 13:16:50,140 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:16:50,141 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-18 13:16:50,142 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:16:50,143 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-18 13:16:50,143 INFO store Anki [account] next sync in 300 s
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:16:50,144 WARNING worker could not record 'Hand': Piper setup failed
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:16:50,146 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-18 13:16:50,154 INFO store Anki [account] added the notes of en 'Fuß' in 'Deck en'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:16:50,156 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:16:50,164 INFO store Anki [account] added the recording lexiflux-en-fuss-85de1e03.wav
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-18 13:16:50,168 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:16:50,173 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-18 13:16:50,176 INFO store Anki [account] next sync in 300 s
+2026-12-18 13:16:50,190 INFO store Anki [account] closed the collection

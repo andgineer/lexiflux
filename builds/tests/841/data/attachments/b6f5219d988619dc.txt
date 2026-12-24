@@ -1,0 +1,2 @@
+2026-12-19 10:41:54,958 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 10:41:54,972 INFO words_export Words exported for English: 1 words using csvFile

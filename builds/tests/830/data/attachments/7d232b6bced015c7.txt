@@ -1,0 +1,6 @@
+2026-12-15 13:26:25,166 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-15 13:26:25,167 INFO store Anki [account] next sync in 300 s
+2026-12-15 13:26:25,172 INFO store Anki [account] added the notes of en 'say "hi"' in 'Lexiflux English'
+2026-12-15 13:26:25,174 INFO store Anki [account] took over 3 existing notes of 'say "hi"'
+2026-12-15 13:26:25,174 INFO store Anki [account] added the notes of en 'say "hi"' in 'Lexiflux English'
+2026-12-15 13:26:25,177 INFO store Anki [account] closed the collection

@@ -1,0 +1,7 @@
+Coach is using Piper for en reference audio.
+2026-12-24 08:54:50,707 INFO worker no open Anki collection for 'one'; its recording is discarded
+Coach is using Piper for en reference audio.
+Coach is using Piper for en reference audio.
+2026-12-24 08:54:50,709 INFO worker no open Anki collection for 'two'; its recording is discarded
+Coach is using Piper for en reference audio.
+2026-12-24 08:54:50,710 INFO worker no open Anki collection for 'three'; its recording is discarded

@@ -1,0 +1,11 @@
+2026-12-24 17:16:07,007 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-24 17:16:07,162 INFO signals Successfully created language preferences for user testuser (ID: 117)
+2026-12-24 17:16:07,182 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-24 17:16:07,187 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-24 17:16:07,201 WARNING worker could not record 'a\\b': No fake voice for en
+2026-12-24 17:16:07,209 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'a\\b'
+2026-12-24 17:16:07,209 INFO store Anki [d108b279434fe1d5] added the notes of en 'a\\b' in 'Lexiflux - English'
+Coach is using Piper for en reference audio.
+2026-12-24 17:16:07,212 WARNING worker could not record 'a\\b': No fake voice for en
+2026-12-24 17:16:07,220 INFO store Anki [d108b279434fe1d5] closed the collection

@@ -1,0 +1,2 @@
+2026-12-24 17:12:04,449 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 17:12:04,752 WARNING index could not prepare meaning search for book 1: 

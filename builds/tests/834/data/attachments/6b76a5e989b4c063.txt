@@ -1,0 +1,21 @@
+2026-12-15 17:12:37,629 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-15 17:12:37,795 INFO signals Successfully created language preferences for user testuser (ID: 10)
+2026-12-15 17:12:38,142 INFO lexical_views Selected text: Hand
+Coach is using Piper for de reference audio.
+2026-12-15 17:12:38,158 WARNING worker could not record 'Hand': No fake voice for de
+2026-12-15 17:12:38,169 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-15 17:12:38,186 INFO store Anki [d108b279434fe1d5] added the notes of de 'Hand' in 'Shared'
+2026-12-15 17:12:38,189 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for de reference audio.
+2026-12-15 17:12:38,193 WARNING worker could not record 'Hand': No fake voice for de
+2026-12-15 17:12:38,194 INFO apps Lexiflux 2.11.1 is ready.
+2026-12-15 17:12:38,195 INFO store Anki [d108b279434fe1d5] updated the notes of de 'Hand' in 'Shared'
+Coach is using Piper for de reference audio.
+2026-12-15 17:12:38,202 WARNING worker could not record 'Hand': No fake voice for de
+2026-12-15 17:12:38,357 INFO lexical_views Selected text: Hand
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-15 17:12:38,370 WARNING worker could not record 'Hand': No fake voice for en
+2026-12-15 17:12:38,376 INFO store Anki [d108b279434fe1d5] added the notes of en 'Hand' in 'Shared'
+Coach is using Piper after Qwen setup was unavailable: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
+2026-12-15 17:12:38,380 WARNING worker could not record 'Hand': No fake voice for en
+2026-12-15 17:12:38,391 INFO store Anki [d108b279434fe1d5] closed the collection

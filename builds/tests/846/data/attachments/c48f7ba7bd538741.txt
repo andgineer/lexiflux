@@ -1,0 +1,2 @@
+2026-12-24 16:28:36,987 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-24 16:28:37,235 WARNING log Not Found: /pronounce

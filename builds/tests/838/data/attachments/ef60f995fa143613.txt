@@ -1,0 +1,1 @@
+2026-12-18 13:43:16,547 WARNING book_loader_base Anchor 'section1' not found in page 2 content

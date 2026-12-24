@@ -1,0 +1,4 @@
+2026-12-18 13:12:37,805 INFO signals Successfully created language preferences for user alice (ID: 1)
+2026-12-18 13:12:37,810 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 13:12:37,812 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-18 13:12:37,815 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

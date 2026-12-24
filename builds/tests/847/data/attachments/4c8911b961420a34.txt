@@ -1,0 +1,31 @@
+2026-12-24 17:15:55,931 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-24 17:15:55,932 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-24 17:15:56,157 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-24 17:15:56,162 INFO signals Successfully created language preferences for user alice (ID: 85)
+2026-12-24 17:15:56,318 INFO signals Successfully created language preferences for user bob (ID: 86)
+2026-12-24 17:15:56,320 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-24 17:15:56,324 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-24 17:15:56,326 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-24 17:15:56,329 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-24 17:15:56,330 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-24 17:15:56,344 INFO apps Lexiflux 2.12.1 is ready.
+2026-12-24 17:15:56,345 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 401 Unauthorized"
+2026-12-24 17:15:56,345 WARNING llm AI article failed: AuthError('provider rejected the key (HTTP 401)') model=gpt-mini type=AI dictionary
+2026-12-24 17:15:56,358 INFO refresher sync freetier: applied — 0 -> 0 entries with a key
+  added: groq-gpt-oss-120b, groq-gpt-oss-20b, openrouter-nemotron-3.5-super-vl, google-gemini-3.5-flash-lite, google-gemini-3.1-flash-lite, openrouter-nemotron-3-ultra, google-gemini-3.6-flash
+  pending key GROQ_API_KEY — holds back groq-gpt-oss-120b, groq-gpt-oss-20b
+      Create a free API key at [groq](https://console.groq.com/keys) (sign in, then New API Key). Groq may retain some requests for reliability or abuse review. Check your organization's data controls.
+  pending key OPENROUTER_API_KEY — holds back openrouter-nemotron-3.5-super-vl, openrouter-nemotron-3-ultra
+      Create a free API key at [openrouter](https://openrouter.ai/keys). Free upstreams can collect prompts and responses. Check provider data policies and your privacy settings before sending sensitive data.
+  pending key GEMINI_API_KEY — holds back google-gemini-3.5-flash-lite, google-gemini-3.1-flash-lite, google-gemini-3.6-flash
+      Create a free API key at [aistudio](https://aistudio.google.com/apikey) (Google AI Studio). Google may use free-tier prompts and responses to improve its products. Check the terms for your region.
+2026-12-24 17:15:56,359 INFO apps Lexiflux 2.12.1 is ready.
+2026-12-24 17:15:56,361 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 401 Unauthorized"
+2026-12-24 17:15:56,361 WARNING llm AI article failed: AuthError('provider rejected the key (HTTP 401)') model=gpt-mini type=AI dictionary
+2026-12-24 17:15:56,371 INFO apps Lexiflux 2.12.1 is ready.
+2026-12-24 17:15:56,374 ERROR catalog pool cannot serve any request: no provider has a key — no key for GROQ_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY
+2026-12-24 17:15:56,374 INFO catalog api_key_ref 'GROQ_API_KEY' not resolved — groq-gpt-oss-120b, groq-gpt-oss-20b inactive until the env var / secret is set; this is normal, the pool routes over whatever keys are present — Create a free API key at [groq](https://console.groq.com/keys) (sign in, then New API Key). Groq may retain some requests for reliability or abuse review. Check your organization's data controls.
+2026-12-24 17:15:56,375 INFO catalog api_key_ref 'OPENROUTER_API_KEY' not resolved — openrouter-nemotron-3.5-super-vl, openrouter-nemotron-3-ultra inactive until the env var / secret is set; this is normal, the pool routes over whatever keys are present — Create a free API key at [openrouter](https://openrouter.ai/keys). Free upstreams can collect prompts and responses. Check provider data policies and your privacy settings before sending sensitive data.
+2026-12-24 17:15:56,375 INFO catalog api_key_ref 'GEMINI_API_KEY' not resolved — google-gemini-3.5-flash-lite, google-gemini-3.1-flash-lite, google-gemini-3.6-flash inactive until the env var / secret is set; this is normal, the pool routes over whatever keys are present — Create a free API key at [aistudio](https://aistudio.google.com/apikey) (Google AI Studio). Google may use free-tier prompts and responses to improve its products. Check the terms for your region.
+2026-12-24 17:15:56,375 INFO catalog api_key_ref 'ANTHROPIC_API_KEY' not resolved — opus is reached by name only, so direct() on it fails until the env var / secret is set — Create a key at https://console.anthropic.com/ (paid).
+2026-12-24 17:15:56,383 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"

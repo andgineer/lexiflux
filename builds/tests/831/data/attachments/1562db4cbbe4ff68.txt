@@ -1,0 +1,6 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'a(b)c' in 'Lexiflux English'
+INFO     lexiflux.anki.store:store.py:731 Anki [account] took over 3 existing notes of 'a(b)c'
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'a(b)c' in 'Lexiflux English'
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

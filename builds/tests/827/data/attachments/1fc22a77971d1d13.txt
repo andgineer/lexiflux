@@ -1,0 +1,5 @@
+INFO     lexiflux.anki.store:store.py:377 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:520 Anki [account] next sync in 300 s
+WARNING  lexiflux.anki.store:store.py:868 note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+INFO     lexiflux.anki.store:store.py:699 Anki [account] added the notes of en 'Haus' in 'Lexiflux English'
+INFO     lexiflux.anki.store:store.py:411 Anki [account] closed the collection

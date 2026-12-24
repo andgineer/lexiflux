@@ -1,0 +1,1 @@
+2026-12-19 14:53:59,354 INFO calibre_views Calibre handshake stage 2: {'stage': 2, 'device_name': 'Lexiflux', 'status': 'connected', 'session_id': '57499184-ebe0-4f78-9d4b-cea0732ca0cc'}

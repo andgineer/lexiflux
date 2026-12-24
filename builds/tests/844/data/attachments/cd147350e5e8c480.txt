@@ -1,0 +1,2 @@
+INFO     lexiflux.signals:signals.py:55 Successfully created language preferences for user testuser (ID: 1)
+WARNING  lexiflux.language.book_chat.look_inside:look_inside.py:123 could not read Calibre book 1: broken book

@@ -1,0 +1,2 @@
+2026-12-19 16:40:24,395 INFO signals Successfully created language preferences for user testuser (ID: 1)
+2026-12-19 16:40:24,415 WARNING log Forbidden (CSRF cookie not set.): /book/ask
