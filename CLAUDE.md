@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **CRITICAL**: ALL Python-dependent commands (invoke, pytest, manage.py, etc.) MUST be run with `source ./activate.sh && <command>` in the same shell session
 - **NEVER run invoke, pytest, or any Python commands without `source ./activate.sh &&` prefix**
 - `source ./activate.sh && invoke init-db` - Initialize development database with sample data
-- `source ./activate.sh && invoke buildjs` - Build TypeScript frontend assets using webpack
+- `source ./activate.sh && invoke buildjs` - Build the app (`webapp/`) and the webpack bundle
 - `source ./activate.sh && invoke reqs` - Update requirements and install dependencies
 
 ### Running the Application
@@ -23,7 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Testing and Quality
 - `source ./activate.sh && invoke test` - Run Python tests with pytest and generate Allure report
 - `source ./activate.sh && invoke selenium` - Run Selenium end-to-end tests
-- `source ./activate.sh && python -m pytest -m playwright tests` - Run Playwright tests of the reader's AI panels and inline popup (headless; add `--headed` to watch). Needs `invoke buildjs` and `playwright install chromium`
+- `source ./activate.sh && python -m pytest -m playwright tests` - Run Playwright tests of the reader's AI panels and inline popup (headless; add `--headed` to watch). Needs `invoke buildjs` (again after every change in `webapp/`) and `playwright install chromium webkit`
 - `source ./activate.sh && LEXIFLUX_REAL_LLM=1 python -m pytest -m real_llm tests` - Opt-in smoke of a real free-pool Article in the browser (free pool only, pool keys in `.env`)
 - `source ./activate.sh && LEXIFLUX_REAL_NET=1 python -m pytest -m real_net tests` - Opt-in smoke of the kaikki.org pages the Wiktionary translator reads (a changed layout looks like "no entry" everywhere otherwise) and one real Wikipedia search for book chat
 - `source ./activate.sh && LEXIFLUX_REAL_CALIBRE=1 python -m pytest -m real_calibre tests` - Opt-in check that book chat finds and reads one book from the real local Calibre library without changing it (read only; default tests only use a fake Calibre library)
@@ -31,6 +31,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `source ./activate.sh && LEXIFLUX_BOOK_CHAT_BENCHMARK=1 LEXIFLUX_BOOK_CHAT_BENCHMARK_REPORT=/path/report.md python -m pytest -m book_chat_benchmark tests -s` - Opt-in book chat retrieval benchmark: real free pool, E5 and Wikipedia, about 30 questions (other books from the test database and a fake Calibre library); the report goes outside the repo (default: the temp folder)
 - `source ./activate.sh && invoke pre` - Run pre-commit hooks (formatting, linting)
 - `npm test` - Run JavaScript/TypeScript tests with Jest
+- `npm --prefix webapp test` - Type check and run the app's tests with Vitest
 - `npm run build` - Build frontend bundle
 
 ### Database Operations
@@ -65,7 +66,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Inline translation**: three translators in `lexiflux/language/translation.py` (`AVAILABLE_TRANSLATORS`): `LLMTranslation` (default, free pool, 3 s limit), `Wiktionary` (online: a simplemma lemma plus the kaikki.org per-word pages, cached 30 days in the `WiktionaryPage` table; `lexiflux/language/wiktionary.py`), `Google` (JSON endpoint over httpx). No fallback between them. Rules in `specs/inline-translation.md`
 
 ### Frontend Architecture
-- **TypeScript**: Main entry point is `lexiflux/viewport/main.ts`
+- **App** (`webapp/`, Vue 3, Pinia, Vite): the library at `/` and `/library`, online and offline; built by `invoke buildjs` into `lexiflux/static/lexiflux/app/` (not in git) and served by `lexiflux/views/app_views.py` with `/sw.js`, `/api/boot`, `/api/library`, `/api/books/<code>/text`; books kept on the device in `webapp/src/books/`, reading places in `webapp/src/places/`; its build fails when the first load is over 120 KB
+- **TypeScript**: Main entry point of the Django pages is `lexiflux/viewport/main.ts`
 - **Webpack**: Bundles TypeScript to `lexiflux/static/lexiflux/bundle.js`
 - **Vue.js**: Used for interactive components (language preferences, words export, etc.)
 - **Bootstrap**: UI framework with HTMX for dynamic interactions
@@ -93,7 +95,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Testing Strategy
 - **Python Tests**: pytest with Django integration, coverage reporting
 - **JavaScript Tests**: Jest with DOM testing utilities
-- **E2E Tests**: Selenium with page object pattern; Playwright (`tests/e2e_playwright/`) for the streaming AI panels and the inline popup, with `stream_article` and the pool replaced by scripted fakes; tests never reach kaikki.org (an autouse fixture refuses it; `tests/kaikki.py` serves the recorded pages in `tests/resources/wiktionary/`)
+- **E2E Tests**: Selenium with page object pattern; Playwright (`tests/e2e_playwright/`) for the library (Chromium and WebKit), the streaming AI panels and the inline popup, with `stream_article` and the pool replaced by scripted fakes; tests never reach kaikki.org (an autouse fixture refuses it; `tests/kaikki.py` serves the recorded pages in `tests/resources/wiktionary/`)
 - **Test Data**: Sample books and fixtures in `tests/resources/`
 - **CI/CD**: GitHub Actions with Allure reporting
 

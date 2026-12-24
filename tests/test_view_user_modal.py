@@ -41,7 +41,7 @@ def test_user_modal_update_language(client, approved_user, language):
     )
 
     assert response.status_code == 200
-    assert "HX-Refresh" in response.headers
+    assert response.headers["HX-Redirect"] == reverse("library")
 
     # Verify user language was updated
     approved_user.refresh_from_db()

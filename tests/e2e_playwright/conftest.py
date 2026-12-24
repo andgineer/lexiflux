@@ -29,6 +29,19 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             item.add_marker(pytest.mark.playwright)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def built_app() -> None:
+    root = HERE.parent.parent
+    built = root / "lexiflux" / "static" / "lexiflux" / "app" / "index.html"
+    sources = [root / "webapp" / "index.html", root / "webapp" / "vite.config.ts"]
+    sources += [path for path in (root / "webapp" / "src").rglob("*") if path.is_file()]
+    newest = max(sources, key=lambda path: path.stat().st_mtime)
+    if not built.exists():
+        pytest.fail("The app is not built: run `invoke buildjs`", pytrace=False)
+    if built.stat().st_mtime < newest.stat().st_mtime:
+        pytest.fail(f"{newest} is newer than the built app: run `invoke buildjs`", pytrace=False)
+
+
 @pytest.fixture(scope="session")
 def browser(launch_browser):
     # The root conftest's Selenium `browser` fixture would shadow pytest-playwright's.

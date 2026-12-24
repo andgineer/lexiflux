@@ -6,7 +6,7 @@ name: CI
 
 env:
   PRIMARY_PYTHON_VERSION: '3.12'
-  NODE_VERSION: '21.x'
+  NODE_VERSION: '22.x'
   PRIMARY_PLATFORM: 'ubuntu-latest'
   PYTEST_CMD: >-
     python -m pytest
@@ -82,9 +82,11 @@ jobs:
       run: |
         npm install
         npm run build
+        npm --prefix webapp ci
+        npm --prefix webapp run build
 
-    - name: Install Chromium for Playwright
-      run: python -m playwright install --with-deps chromium
+    - name: Install Chromium and WebKit for Playwright
+      run: python -m playwright install --with-deps chromium webkit
 
     - name: Start SeleniumHub
       run: |

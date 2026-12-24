@@ -1,16 +1,18 @@
 """Models for the lexiflux app."""
 
+import hashlib
+import json
 import logging
 import re
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime
 from html import unescape
 from typing import Any, Optional, TypeAlias
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Manager, Q, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -192,6 +194,7 @@ class Book(models.Model):  # type: ignore
     # Type hints for auto-created Django reverse relationships
     pages: Manager["BookPage"]
     current_readers: Manager["LanguagePreferences"]
+    images: Manager["BookImage"]
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -227,6 +230,8 @@ class Book(models.Model):  # type: ignore
     )
     # Hidden from the library unless the reader asks to see archived books.
     archived = models.BooleanField(default=False)
+    # Of everything a device downloads. Blank: to be computed, after any change of the book.
+    text_hash = models.CharField(max_length=64, blank=True, default="", editable=False)
 
     @property
     def current_reading_by_count(self) -> int:
@@ -270,29 +275,6 @@ class Book(models.Model):  # type: ignore
             counter += 1
 
         return unique_code
-
-    def format_last_read(self, user: CustomUser) -> str:  # noqa: PLR0911
-        """Format the last time the book was read by the user."""
-        last_read = self.reading_loc(user).last_access
-        if not last_read:
-            return "Never"
-
-        now = timezone.now()
-        diff = now - last_read
-
-        if diff < timedelta(minutes=1):
-            return "last minute"
-        if diff < timedelta(hours=1):
-            return f"{diff.seconds // 60} minutes ago"
-        if diff < timedelta(days=1):
-            return f"{diff.seconds // 3600} hours ago"
-        if diff < timedelta(weeks=1):
-            return f"{diff.days} days ago"
-        if diff < timedelta(weeks=4):
-            return f"{diff.days // 7} weeks ago"
-        if diff < timedelta(days=365):
-            return f"{diff.days // 30} months ago"
-        return f"{diff.days // 365} years ago"
 
     def reading_loc(self, user: CustomUser) -> "ReadingLoc":
         """Get the reading location for the given user."""
@@ -347,7 +329,34 @@ class Book(models.Model):  # type: ignore
         if not isinstance(self.anchor_map, dict):
             self.anchor_map = {}
 
+        self.text_hash = ""
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "text_hash"}
         super().save(*args, **kwargs)
+
+    def current_text_hash(self) -> str:
+        if not self.text_hash:
+            self.text_hash = Book._store_text_hash(self.pk)
+        return self.text_hash  # type: ignore
+
+    @classmethod
+    def _store_text_hash(cls, book_id: int) -> str:
+        with transaction.atomic():
+            # The write locks the book, on SQLite too: what is hashed is then what it has now.
+            cls.forget_text_hash(book_id)
+            book = cls.objects.only("toc", "anchor_map").get(pk=book_id)
+            digest = hashlib.sha256(json.dumps([book.toc, book.anchor_map]).encode())
+            for number, content in book.pages.order_by("number").values_list("number", "content"):
+                digest.update(f"\0{number}\0{content}".encode())
+            for filename in book.images.order_by("id").values_list("filename", flat=True):
+                digest.update(f"\0{filename}".encode())
+            text_hash = digest.hexdigest()
+            cls.objects.filter(pk=book_id).update(text_hash=text_hash)
+        return text_hash
+
+    @classmethod
+    def forget_text_hash(cls, book_id: int) -> None:
+        cls.objects.filter(pk=book_id).update(text_hash="")
 
     def __str__(self) -> str:
         """Return the string representation of a Book."""
@@ -417,6 +426,15 @@ class BookPage(models.Model):  # type: ignore
             self.normalized_content = normalize_for_search(self.content)
         self.full_clean()
         super().save(*args, **kwargs)
+        changed = kwargs.get("update_fields")
+        # The words and sentences found while reading do not change the text.
+        if changed is None or "content" in changed:
+            Book.forget_text_hash(self.book_id)
+
+    def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
+        deleted = super().delete(*args, **kwargs)
+        Book.forget_text_hash(self.book_id)
+        return deleted
 
     @property
     def words(self) -> list[tuple[int, int]]:
@@ -458,7 +476,8 @@ class BookPage(models.Model):  # type: ignore
         parsed_words, _ = parse_words(self.content, lang_code=lang_code)
         self.word_slices = parsed_words
         if self.pk:
-            self.save(update_fields=["word_slices"])
+            # Without the validation of a save: an imported page may be empty.
+            BookPage.objects.filter(pk=self.pk).update(word_slices=parsed_words)
         # if object have not been saved to DB yet - the word slices will be saved as object save
         self._words_cache = parsed_words
 
@@ -525,6 +544,10 @@ class BookImage(models.Model):  # type: ignore
 
     def __str__(self) -> str:
         return f"Image {self.filename} for {self.book.title}"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        super().save(*args, **kwargs)
+        Book.forget_text_hash(self.book_id)
 
 
 class ReaderSettings(models.Model):  # type: ignore

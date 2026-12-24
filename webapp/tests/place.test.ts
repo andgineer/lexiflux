@@ -819,6 +819,16 @@ describe("the IndexedDB connection", () => {
     expect(version).toBe(2);
   });
 
+  it("tells why a request failed", async () => {
+    const db = new PlacesDb(new IDBFactory());
+    const add = () =>
+      db.run<void>("device", "readwrite", (store, done) => {
+        store.add("a", "id").onsuccess = () => done();
+      });
+    await add();
+    await expect(add()).rejects.toMatchObject({ name: "ConstraintError" });
+  });
+
   it("tries again after a refused open", async () => {
     const factory = new IDBFactory();
     const open = vi.spyOn(factory, "open").mockImplementationOnce(() => {

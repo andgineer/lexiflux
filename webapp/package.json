@@ -5,18 +5,22 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-size.mjs",
     "preview": "vite preview",
     "test": "vue-tsc --noEmit && vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
     "pinia": "^2.2.6",
-    "vue": "^3.5.13"
+    "vue": "^3.5.13",
+    "vue-router": "^4.6.5",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.6.0",
     "allure-js-commons": "^2.15.1",
     "allure-vitest": "^2.15.1",
     "fake-indexeddb": "^6.2.9",
@@ -24,6 +28,7 @@
     "happy-dom": "^20.9.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
+    "vite-plugin-pwa": "^0.21.2",
     "vitest": "^3.2.7",
     "vue-tsc": "^2.2.0"
   }

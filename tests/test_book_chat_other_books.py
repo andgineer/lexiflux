@@ -739,7 +739,7 @@ class TestLookInside:
         )
         assert (book.owner, book.public, book.archived) == (user, False, False)
         client.force_login(user)
-        assert "Ocean Song" in client.get(reverse("books_list")).content.decode()
+        assert archived_marks(client)["Ocean Song"] is False
 
     def test_unticked_the_book_is_imported_archived_and_private(
         self, single_user, client, user, library
@@ -892,6 +892,11 @@ def edit_form(book, **changes):
     }
 
 
+def archived_marks(client):
+    books = client.get(reverse("api_library")).json()["books"]
+    return {book["title"]: book["archived"] for book in books}
+
+
 @pytest.mark.django_db
 class TestArchivedBooks:
     def test_off_by_default_and_the_owner_switches_it_either_way(self, client, user, arthur_book):
@@ -930,12 +935,7 @@ class TestArchivedBooks:
         book.save()
         client.force_login(user)
 
-        listed = client.get(reverse("books_list")).content.decode()
-        shown = client.get(reverse("books_list"), {"show-archived": "1"}).content.decode()
-
-        assert "Ocean Tales" in listed
-        assert "Archived</span>" not in listed
-        assert "Archived</span>" not in shown
+        assert archived_marks(client)["Ocean Tales"] is False
 
     def test_an_admin_is_another_reader_for_books_they_do_not_own(self, client, user, stranger):
         lexiflux_book(stranger, "Ocean Tales", "Mira Sol", ["<p>x</p>"], archived=True)
@@ -943,36 +943,15 @@ class TestArchivedBooks:
         user.save()
         client.force_login(user)
 
-        listed = client.get(reverse("books_list")).content.decode()
+        assert archived_marks(client)["Ocean Tales"] is False
 
-        assert "Ocean Tales" in listed
-        assert "Archived</span>" not in listed
-
-    def test_the_library_hides_archived_books_unless_asked_and_marks_them(
-        self, client, user, ocean
-    ):
+    def test_the_library_marks_archived_books(self, client, user, ocean):
         archived = lexiflux_book(user, "Ocean Tales", "Mira Sol", ["<p>x</p>"], archived=True)
         client.force_login(user)
 
-        default = client.get(reverse("books_list")).content.decode()
-        shown = client.get(reverse("books_list"), {"show-archived": "1"}).content.decode()
+        marks = archived_marks(client)
 
-        assert ocean.title in default
-        assert archived.title not in default
-        assert archived.title in shown
-        assert shown.count("Archived</span>") == 1
-
-    def test_the_show_archived_option_is_sent_with_every_list_request_and_remembered(
-        self, client, user
-    ):
-        client.force_login(user)
-        page = client.get(reverse("library")).content.decode()
-
-        assert 'id="showArchived"' in page
-        assert 'name="show-archived"' in page
-        assert 'hx-include="#showArchived"' in page
-        assert "localStorage.getItem('lexiflux-show-archived')" in page
-        assert "localStorage.setItem('lexiflux-show-archived'" in page
+        assert (marks[ocean.title], marks[archived.title]) == (False, True)
 
     def test_an_archived_book_opens_and_keeps_its_public_setting(
         self, client, user, stranger, db_init

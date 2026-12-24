@@ -230,7 +230,7 @@ def reqs(c: Context):
     """Upgrade requirements including pre-commit."""
     c.run("pre-commit autoupdate")
     c.run("uv pip install -r requirements.dev.txt")
-    c.run("playwright install chromium")
+    c.run("playwright install chromium webkit")
 
 
 @task
@@ -247,8 +247,11 @@ def get_books(c: Context):
 
 @task
 def buildjs(c: Context):
-    """Bundle and minify JavaScript in Django static folder"""
+    """Build the app and the old pages' bundle in the Django static folder"""
     c.run("npm run build")
+    if not Path("webapp/node_modules").exists():
+        c.run("npm --prefix webapp ci")
+    c.run("npm --prefix webapp run build")
 
 
 @task(help={"k": "Pytest filter expression (-k)"})

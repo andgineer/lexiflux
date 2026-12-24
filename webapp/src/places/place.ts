@@ -1,4 +1,4 @@
-import { PlacesDb, type StoreName } from "./db";
+import { isNoSpaceError, PlacesDb, type StoreName } from "./db";
 import { browserEnv, type PlaceEnv } from "./env";
 import {
   append,
@@ -21,7 +21,7 @@ export type { DevicePlace, Place } from "./record";
 
 const DEVICE_KEY = "lexiflux-device";
 const PLACE_PREFIX = "lexiflux-place:";
-const RETRY_MS = [2_000, 4_000, 8_000, 16_000, 30_000];
+export const RETRY_MS = [2_000, 4_000, 8_000, 16_000, 30_000];
 const REQUEST_TIMEOUT_MS = 10_000;
 const OPEN_WAIT_MS = 1_000;
 const STORAGE_TIMEOUT_MS = 3_000;
@@ -34,6 +34,8 @@ export interface PlacesOptions {
   onChange?: (bookCode: string) => void;
   /** Neither storage took the place. */
   onCannotSave?: () => void;
+  /** Repeats a write that found no room in IndexedDB, after making some. */
+  makingRoom?: (write: () => Promise<unknown>) => Promise<unknown>;
 }
 
 export interface Opening {
@@ -48,6 +50,12 @@ export interface Opening {
    * Settles with the first answer after the opening, so not while there is no connection.
    */
   offer: Promise<DevicePlace | null>;
+}
+
+export interface OwnPlace extends Place {
+  movedAt: number;
+  seq: number;
+  ackedSeq: number;
 }
 
 interface Waiting {
@@ -165,8 +173,23 @@ export class Places {
     }
   }
 
-  async sendAll(): Promise<void> {
-    for (const bookCode of await this.#storedBooks()) void this.#send(bookCode);
+  /** True when nothing is left to send. */
+  async sendAll(): Promise<boolean> {
+    const books = await this.#storedBooks();
+    const sent = await Promise.all([...books].map((bookCode) => this.#send(bookCode)));
+    return sent.every(Boolean);
+  }
+
+  /** This device's places, without asking the server. */
+  async ownPlaces(): Promise<Map<string, OwnPlace>> {
+    const own = new Map<string, OwnPlace>();
+    for (const bookCode of await this.#storedBooks()) {
+      const record = await this.#update(bookCode);
+      if (!record) continue;
+      const { movedAt, seq, ackedSeq } = record;
+      own.set(bookCode, { ...placeOf(record), movedAt, seq, ackedSeq });
+    }
+    return own;
   }
 
   isUnsent(bookCode: string): boolean {
@@ -226,11 +249,22 @@ export class Places {
       this.#persistAsked = true;
       this.#env.persist();
     }
-    const stored = await this.#commit(bookCode, unchanged).then(
+    const { makingRoom } = this.#options;
+    const commit = () => this.#commit(bookCode, unchanged);
+    let refused = false;
+    let stored = await commit().then(
       () => true,
-      () => false,
+      (err: unknown) => {
+        refused = isNoSpaceError(err);
+        return false;
+      },
     );
     void this.#send(bookCode);
+    if (refused && makingRoom)
+      stored = await makingRoom(commit).then(
+        () => true,
+        () => false,
+      );
     if (!stored && !copied) this.#options.onCannotSave?.();
     this.#options.onChange?.(bookCode);
     return stored;
@@ -405,10 +439,11 @@ export class Places {
     return record;
   }
 
-  async #send(bookCode: string): Promise<void> {
+  /** False while something is unsent, also when an earlier call is still sending it. */
+  async #send(bookCode: string): Promise<boolean> {
     if (this.#sending.has(bookCode)) {
       this.#sendAgain.add(bookCode);
-      return;
+      return false;
     }
     this.#sending.add(bookCode);
     this.#env.clearTimeout(this.#retries.get(bookCode));
@@ -421,6 +456,7 @@ export class Places {
     this.#sending.delete(bookCode);
     if (sent) this.#failures.delete(bookCode);
     else this.#retryLater(bookCode);
+    return sent;
   }
 
   #retryLater(bookCode: string): void {

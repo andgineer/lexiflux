@@ -4,6 +4,7 @@
   </button>
   <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
     <li><a class="dropdown-item {% if current_page == 'language-preferences' %}text-secondary{% endif %}" href="{% url 'language-preferences' %}">Dictionary & AI Insights Settings</a></li>
+    <li><a class="dropdown-item" href="{% url 'my_language' %}">My language</a></li>
     <li><a class="dropdown-item {% if current_page == 'library' %}text-secondary{% endif %}" href="{% url 'library' %}">Library</a></li>
     <li><a class="dropdown-item {% if current_page == 'reader' %}text-secondary{% endif %}" href="{% url 'reader' %}">Reader</a></li>
     <li><a class="dropdown-item {% if current_page == 'ai-keys' %}text-secondary{% endif %}" href="{% url 'ai-keys' %}">AI Keys</a></li>

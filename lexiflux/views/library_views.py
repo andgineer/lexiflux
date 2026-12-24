@@ -4,12 +4,11 @@ import logging
 from typing import Any
 
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
-from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db import models
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.template.response import TemplateResponse
+from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
@@ -22,59 +21,6 @@ from lexiflux.models import Author, Book, Language
 logger = logging.getLogger(__name__)
 
 AUTHOR_SUGGESTION_PAGE_SIZE = 15
-
-
-@smart_login_required
-@require_GET  # type: ignore
-def books_list(request: HttpRequest) -> HttpResponse:
-    """Return the paginated books list partial."""
-    user = get_custom_user(request)
-    if user.is_superuser:
-        # If the user is a superuser, show all books
-        books_query = Book.objects.all()
-    else:
-        # Filter books for regular users
-        books_query = Book.objects.filter(
-            models.Q(owner=user) | models.Q(shared_with=user) | models.Q(public=True),
-        )
-
-    if request.GET.get("show-archived") != "1":
-        books_query = books_query.exclude(archived=True, owner=user)
-    books_query = (
-        books_query.annotate(
-            updated=models.Max(
-                "readingloc__last_access",
-                filter=models.Q(readingloc__user=request.user),
-            ),
-        )
-        .order_by("-updated", "title")
-        .select_related("author")
-        .distinct()
-    )
-
-    # Pagination
-    page_number = request.GET.get("page", "1")
-    paginator = Paginator(books_query, 10)  # Show 10 books per page
-
-    try:
-        books_page = paginator.page(page_number)
-    except PageNotAnInteger:
-        books_page = paginator.page(1)  # Default to the first page
-    except EmptyPage:
-        books_page = paginator.page(
-            paginator.num_pages,
-        )  # Go to the last page if the page is out of range
-
-    # Format last_read for each book
-    for book in books_page:
-        book.formatted_last_read = book.format_last_read(request.user)  # type: ignore[attr-defined]
-        book.last_position_percent = book.reading_loc(request.user).last_position_percent  # type: ignore[attr-defined]
-
-    return render(
-        request,
-        "partials/books_list.html",
-        {"books": books_page, "viewer_id": user.id},
-    )
 
 
 @method_decorator(smart_login_required, name="dispatch")
@@ -213,11 +159,24 @@ def search_authors(request: HttpRequest) -> HttpResponse:
     )
 
 
+def _dialog_page(request: HttpRequest, dialog_url: str) -> HttpResponse:
+    """A page with only the dialog in it; closing the dialog leads to the library."""
+    return TemplateResponse(request, "library_dialog.html", {"dialog_url": dialog_url})
+
+
 @smart_login_required
 @require_GET  # type: ignore
-def library_page(request: HttpRequest) -> HttpResponse:
-    """Render the main library page."""
-    user = get_custom_user(request)
-    if not user.language:
-        return TemplateResponse(request, "library.html", {"show_user_modal": True})
-    return TemplateResponse(request, "library.html")
+def add_book_page(request: HttpRequest) -> HttpResponse:
+    return _dialog_page(request, reverse("import_modal"))
+
+
+@smart_login_required
+@require_GET  # type: ignore
+def edit_book_page(request: HttpRequest, book_id: int) -> HttpResponse:
+    return _dialog_page(request, reverse("edit_book_modal", kwargs={"book_id": book_id}))
+
+
+@smart_login_required
+@require_GET  # type: ignore
+def my_language_page(request: HttpRequest) -> HttpResponse:
+    return _dialog_page(request, reverse("user-modal"))

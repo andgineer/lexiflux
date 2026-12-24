@@ -4,6 +4,7 @@ import logging
 
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from lexiflux.auth import smart_login_required
@@ -49,7 +50,7 @@ def user_modal(request: HttpRequest) -> HttpResponse:
                 # The preferences were created before the user had a language.
                 for preferences in LanguagePreferences.objects.filter(user=user):
                     add_language_pair_articles(preferences)
-            return HttpResponse(headers={"HX-Refresh": "true"})
+            return HttpResponse(headers={"HX-Redirect": reverse("library")})
         return HttpResponse(status=400)
 
     context = {"languages": Language.objects.all().order_by("name")}

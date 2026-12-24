@@ -243,6 +243,8 @@ Built on step 1 from the start.
 
 - `GET /api/boot`: user id, app version, reader settings, articles and translator per language.
 - `GET /api/library`: all books with title, author, language, archived, place, last read, text version.
+- Book pages carry no scripts: `render_page` removes `script`, `iframe`, `object`, `embed`, event handler
+  attributes and `javascript:` links, because books can be shared and the app keeps data on the device.
 - `GET /api/books/<code>/text`: title, contents, link targets (page and word, so links work offline),
   and per page the html from `render_page` and its `text_end_page`. `ETag` is the text version: a hash of
   the pages and the renderer version.
@@ -264,7 +266,8 @@ Built on step 1 from the start.
 - Database `lexiflux-books`: `books`, `pages` (key `[userId, book, page]`), `pictures`, `lookups`
   (key: user, book, page, word ids, article id and its settings). `lexiflux-places` stays separate.
 - A book counts as saved only when all its pages are stored; an interrupted download continues.
-- When space runs out, texts of the longest unopened books go first. Places never go.
+- When space runs out, texts of the longest unopened books go first. Places never go. A place that
+  IndexedDB refuses for lack of space frees a book and is written again.
 - Signing out keeps places; another user never sees them.
 
 ### Reader

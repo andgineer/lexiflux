@@ -181,7 +181,7 @@ class WebDriverAugmented(RemoteWebDriver):
             logger.warning(f"js log {len(result)} error entries found")
         return result
 
-    def login(self, user, password, wait_view="library", wait_seconds=3):
+    def login(self, user, password, wait_view="library", wait_seconds=10):
         """Perform the login process with the provided user credentials.
 
         Login redirect to reader, but no current book for the newly created user so redirect again to library.

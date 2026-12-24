@@ -1,0 +1,38 @@
+{% extends 'base_htmx.html' %}
+
+{% block content %}
+    {{ block.super }}
+
+    <nav class="navbar navbar-light bg-light">
+        <div class="container-fluid justify-content-start">
+            {% include 'hamburger.html' %}
+            <a class="ms-3" href="{% url 'library' %}">Library</a>
+        </div>
+    </nav>
+
+    <div hx-get="{{ dialog_url }}" hx-trigger="load" hx-target="#modalContainer"></div>
+
+    {% include 'partials/about_modal.html' %}
+
+    <script>
+        (function () {
+            window.afterDialog = "{% url 'library' %}";
+            let requests = 0;
+
+            // After the last dialog is closed and its request answered.
+            function leave() {
+                if (requests === 0 && !document.querySelector('.modal.show')) {
+                    window.location.href = window.afterDialog;
+                }
+            }
+
+            document.addEventListener('hidden.bs.modal', function () { setTimeout(leave); });
+            document.body.addEventListener('htmx:beforeRequest', function () { requests += 1; });
+            document.body.addEventListener('htmx:afterRequest', function (evt) {
+                requests -= 1;
+                const closed = evt.target.matches('#editBookModal form, button[hx-delete]');
+                if (closed && evt.detail.successful) setTimeout(leave);
+            });
+        })();
+    </script>
+{% endblock %}

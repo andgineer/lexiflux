@@ -2,6 +2,7 @@
 
 import logging
 import os
+from html import escape
 
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -10,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from lxml import etree
-from pagesmith import etree_to_str, parse_partial_html
+from pagesmith import parse_partial_html
 
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
@@ -25,6 +26,7 @@ from lexiflux.models import (
     ReaderSettings,
     ReadingLoc,
 )
+from lexiflux.safe_markup import remove_active_content, to_html
 
 MAX_SEARCH_RESULTS = 10
 
@@ -32,15 +34,17 @@ log = logging.getLogger()
 
 
 def rewire_epub_references(content: str, book: Book) -> str:
-    """Replace image sources / link targets with the Django view URL."""
+    """Safe markup with image sources / link targets replaced with the Django view URL."""
     root = parse_partial_html(content)
     if root is None:
-        return content
+        return escape(content)
 
+    # First: the links made below would not pass.
+    remove_active_content(root)
     rewire_epub_images(root, book)
     rewire_epub_links(root)
 
-    return etree_to_str(root)
+    return to_html(root)
 
 
 def rewire_epub_images(root: etree._Element, book: Book) -> None:
@@ -112,11 +116,6 @@ def render_page(page_db: BookPage) -> str:
     if last_end < len(content):
         result.append(content[last_end:])
     return rewire_epub_references("".join(result), page_db.book)
-
-
-def redirect_to_reader(request: HttpRequest) -> HttpResponse:  # noqa: ARG001
-    """Redirect to the 'reader' view."""
-    return redirect("reader")
 
 
 @smart_login_required  # type: ignore
@@ -260,7 +259,15 @@ def serve_book_image(request, book_code, image_filename):
     book = Book.get_if_can_be_read(user, code=book_code)
 
     image = get_object_or_404(BookImage, book=book, filename=image_filename)
-    return HttpResponse(image.image_data, content_type=image.content_type)
+    return HttpResponse(
+        image.image_data,
+        content_type=image.content_type,
+        # An SVG opened by itself is a document that can run scripts.
+        headers={
+            "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @smart_login_required

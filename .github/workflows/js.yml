@@ -36,3 +36,5 @@ jobs:
         node-version: 22
     - run: npm --prefix webapp ci
     - run: npm --prefix webapp test
+    # Fails when the first load is over its limit.
+    - run: npm --prefix webapp run build

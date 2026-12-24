@@ -23,6 +23,10 @@ export function isDisconnectError(err: unknown): boolean {
   return DISCONNECT_MESSAGES.some((re) => re.test(message ?? ""));
 }
 
+export function isNoSpaceError(err: unknown): boolean {
+  return (err as { name?: string } | null)?.name === "QuotaExceededError";
+}
+
 export class PlacesDb {
   #factory: IDBFactory | null;
   #opening: Promise<IDBDatabase> | null = null;
@@ -91,7 +95,7 @@ function runTx<T>(
     const tx = db.transaction(storeName, mode, { durability: "strict" });
     let result: T;
     tx.oncomplete = () => resolve(result);
-    tx.onerror = () => reject(tx.error);
+    // Also after a failed request; the reason is not known earlier.
     tx.onabort = () => reject(tx.error ?? new Error("transaction aborted"));
     work(tx.objectStore(storeName), (value) => {
       result = value;

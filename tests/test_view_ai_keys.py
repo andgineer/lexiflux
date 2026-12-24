@@ -95,7 +95,7 @@ def test_multi_user_page_never_mentions_the_servers_key(client, alice, server_ke
 @allure.feature("AI keys page")
 def test_the_menu_links_to_the_page(client, approved_user):
     client.force_login(approved_user)
-    content = client.get(reverse("library")).content.decode()
+    content = client.get(reverse("add_book")).content.decode()
     assert f'href="{reverse("ai-keys")}">AI Keys</a>' in content
 
 

@@ -82,8 +82,8 @@ The browser tests use the Selenium Grid defined in `docker-compose.yml` and
 require Docker. `inv test` also generates and opens the Allure report.
 
 The reader's AI panels and inline popup have Playwright tests in `tests/e2e_playwright/`. They need
-the built bundle (`inv buildjs`) and Chromium (`playwright install chromium`, done by
-`activate.sh` when it creates the environment):
+the built app and bundle (`inv buildjs`, again after every change in `webapp/`), Chromium and WebKit
+(`playwright install chromium webkit`, done by `activate.sh` when it creates the environment):
 
 ```bash
 python -m pytest -m playwright tests             # headless

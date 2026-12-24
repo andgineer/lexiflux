@@ -7,6 +7,7 @@ from django.urls import include, path
 
 import lexiflux.views.ai_keys_views
 import lexiflux.views.anki_views
+import lexiflux.views.app_views
 import lexiflux.views.book_chat_views
 import lexiflux.views.calibre_views
 import lexiflux.views.import_views
@@ -28,10 +29,14 @@ urlpatterns = [
     path("accounts/logout/", LogoutView.as_view(next_page="login"), name="logout"),
     path("accounts/signup/", SignUpView.as_view(), name="signup"),
     path("accounts/", include("django.contrib.auth.urls")),
-    # library
-    path("library", lexiflux.views.library_views.library_page, name="library"),
+    # the Vue app
+    path("", lexiflux.views.app_views.app, name="home"),
+    path("library", lexiflux.views.app_views.app, name="library"),
+    path("sw.js", lexiflux.views.app_views.service_worker, name="service_worker"),
+    path("api/boot", lexiflux.views.app_views.boot, name="boot"),
+    path("api/library", lexiflux.views.app_views.library, name="api_library"),
+    path("api/books/<str:book_code>/text", lexiflux.views.app_views.book_text, name="book_text"),
     # reader
-    path("", lexiflux.views.reader_views.redirect_to_reader, name="redirect_to_reader"),
     path("reader", lexiflux.views.reader_views.reader, name="reader"),
     path(
         "book/<str:book_code>/image/<path:image_filename>",
@@ -159,9 +164,19 @@ urlpatterns = [
     path("calibre/status/", lexiflux.views.calibre_views.calibre_status, name="calibre_status"),  # type: ignore[no-matching-overload]
 ]
 
-# library partials
+# library dialogs
 urlpatterns += [
-    path("library/books/", lexiflux.views.library_views.books_list, name="books_list"),
+    path("library/add", lexiflux.views.library_views.add_book_page, name="add_book"),
+    path(
+        "library/edit/<int:book_id>",
+        lexiflux.views.library_views.edit_book_page,
+        name="edit_book",
+    ),
+    path(
+        "library/my-language",
+        lexiflux.views.library_views.my_language_page,
+        name="my_language",
+    ),
     path("library/import/", lexiflux.views.import_views.import_modal, name="import_modal"),
     path(
         "modals/edit-book/<int:book_id>/",
