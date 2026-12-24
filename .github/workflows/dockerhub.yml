@@ -49,8 +49,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # A workflow_run checkout defaults to the branch tip, which may be a newer commit than CI tested
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3

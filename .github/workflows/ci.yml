@@ -35,6 +35,9 @@ jobs:
         python-version: [3.12, 3.13]
         # Facebook fastText does not support windows-latest
         platform: [ubuntu-latest, macos-latest]
+        # GitHub is short of macOS runners, and a job that never gets one fails the release gate.
+        exclude:
+          - {platform: macos-latest, python-version: 3.13}
     runs-on: ${{ matrix.platform }}
 
     steps:
@@ -53,12 +56,9 @@ jobs:
     - name: Test with pytest without docker
       run: "${{ env.PYTEST_CMD }} -m 'not docker and not playwright'"
 
-# Build with Docker, publishing Allure report, coverage report
+  # Collect Allure results and coverage.
   primary-build:
     runs-on: ubuntu-latest
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
 
     steps:
     - uses: actions/checkout@v4
@@ -100,31 +100,13 @@ jobs:
         npm ci
         ALLURE_LABEL_EPIC="viewport.ts" npm test
 
-    - name: Load Allure test report history
-      uses: actions/checkout@v4
-      if: always()
-      continue-on-error: true
+    - name: Upload Allure results
+      uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() && github.event_name == 'push' }}
       with:
-        ref: gh-pages
-        path: gh-pages-dir
-
-    - name: Generate Allure test report
-      uses: andgineer/allure-report@v3.6
-      id: allure-report
-      if: always()
-      with:
-        allure-results: allure-results
-        website: gh-pages-dir
-        reports-site-path: builds/tests
-
-    - name: Publish Allure test report
-      uses: peaceiris/actions-gh-pages@v3
-      if: ${{ always() && (steps.allure-report.outcome == 'success') }}
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_branch: gh-pages
-        publish_dir: ${{ steps.allure-report.outputs.reports-site }}
-        destination_dir: ${{ steps.allure-report.outputs.reports-site-path }}
+        name: allure-results
+        path: allure-results
+        overwrite: true
 
     - name: Upload coverage data to coveralls.io
       if: always()
@@ -144,3 +126,40 @@ jobs:
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         parallel-finished: true
+
+  allure:
+    needs: primary-build
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    # The docs workflow writes to gh-pages too. Without `queue: max` a pending job is cancelled.
+    concurrency:
+      group: github-pages
+      queue: max
+
+    steps:
+    - name: Download Allure results
+      uses: actions/download-artifact@v4
+      with:
+        name: allure-results
+        path: allure-results
+
+    - name: Load Allure test report history
+      uses: actions/checkout@v4
+      with:
+        ref: gh-pages
+        path: gh-pages-dir
+
+    - name: Generate Allure test report
+      uses: andgineer/allure-report@v3.6
+      with:
+        allure-results: allure-results
+        website: gh-pages-dir
+        reports-site-path: builds/tests
+
+    - name: Publish Allure test report
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_branch: gh-pages
+        publish_dir: gh-pages-dir/builds/tests
+        destination_dir: builds/tests
