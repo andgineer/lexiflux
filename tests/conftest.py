@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 import platform
 from datetime import timedelta
 import itertools
+import select
 import socket
 
 import httpx
@@ -237,11 +238,35 @@ def use_non_threaded_server():
             self.connections_override = kwargs.pop("connections_override", None)
             self.allow_reuse_address = kwargs.pop("allow_reuse_address", True)
             super().__init__(*args, **kwargs)
+            self.silent_connections = []
+
+        def serve_forever(self, poll_interval=0.02):
+            super().serve_forever(poll_interval)
 
         def process_request(self, request, client_address):
+            # Browsers open spare connections and leave them idle: reading one would block the rest.
+            self.silent_connections.append((request, client_address))
+            self.service_actions()
+
+        def service_actions(self):
             """Process each request in the same thread."""
-            self.finish_request(request, client_address)
-            self.shutdown_request(request)
+            if not self.silent_connections:
+                return
+            ready = select.select([request for request, _ in self.silent_connections], [], [], 0)[0]
+            for connection in [c for c in self.silent_connections if c[0] in ready]:
+                self.silent_connections.remove(connection)
+                try:
+                    self.finish_request(*connection)
+                except Exception:
+                    self.handle_error(*connection)
+                finally:
+                    self.shutdown_request(connection[0])
+
+        def server_close(self):
+            super().server_close()
+            for request, _ in self.silent_connections:
+                self.shutdown_request(request)
+            self.silent_connections.clear()
 
     original_server_class = LiveServerThread.server_class
     LiveServerThread.server_class = NonThreadedWSGIServer
