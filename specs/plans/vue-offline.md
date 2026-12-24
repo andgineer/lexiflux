@@ -78,7 +78,7 @@ for a page that is closed before the transaction commits.
 
 - Database `lexiflux-places`, separate from any other data, so clearing saved books can never touch
   it. Store `places`, key `[userId, bookCode]`, `durability: "strict"`.
-- Record: `v, userId, bookCode, deviceId, seq, page, word, scroll, movedAt, openedAt, history,
+- Record: `v, userId, bookCode, deviceId, moveId, knownMoves, seq, page, word, scroll, movedAt, openedAt, history,
   current, ackedSeq`. `scroll` (0–1) is used only on a page without words (`word = -1`).
 - `deviceId`: random UUID, stored in both places; restored from either. If both are lost, a new
   id is made and the old place stays listed as another device's.
@@ -127,20 +127,27 @@ the oldest. Book chat's `saveExactPlace` becomes this rule.
 - `ackedSeq` changes only on a JSON answer that names the same user, book and device and an
   accepted `seq`. A login page, a captive portal page, 401, 403, 404, 409, 5xx, a timeout and a
   connection error all leave the place unsent. No answer ever deletes a place.
-- An answer reporting a higher stored `seq` for this device with a different place (a restored phone
-  backup) makes the client renumber above it and resend.
+- Every move has a random id. The record keeps the ids the server may hold: the acknowledged one,
+  always, and this copy's latest others, sent or not (at most 100). A move renumbered between tabs gets a
+  new id and knows both tabs' moves. When the server's row for this device holds a move that is not among
+  them, this copy of the device is an old one (a restored phone backup, or a kill that lost the newest
+  record): for this book it continues under a new device id, with its unsent move still unsent. The
+  server's place stays as another device's, and the ordinary rules open, offer and list it. Nothing is
+  compared by time or renumbered for this, and sending never waits for it.
 - An answer or a read reporting a lower stored `seq` than `ackedSeq` (the server's database was
   recreated or restored) makes the place unsent again.
 
 ### Server
 
-- New model `DevicePlace`: user, book, device, device name, seq, page, word, scroll, history,
+- New model `DevicePlace`: user, book, device, device name, move id, seq, page, word, scroll, history,
   current, read_at; unique on (user, book, device).
-- `PUT /api/places/<book-code>/<device>`; body: `user, seq, age_ms, opened_age_ms, page, word,
+- `PUT /api/places/<book-code>/<device>`; body: `user, seq, move, known_moves, age_ms, opened_age_ms, page, word,
   scroll, history, current, device_name`. In one transaction with the row locked: a higher `seq`
-  replaces the row, anything else changes nothing. The answer always carries the stored `seq` and
-  place, and all devices' places.
-- `read_at = server now − max(age_ms, 0)`, so a wrong phone clock does not matter.
+  replaces the row if the row's move is among the known ones, anything else changes nothing. The answer
+  always carries the stored `seq`, move id and place, and all devices' places.
+- `read_at = server now − max(age_ms, 0)`, so a wrong phone clock does not matter. It is late by the
+  upload time (at most the 10 s timeout); two devices moved within that gap may be ordered wrongly, and
+  both places stay listed.
 - `GET /api/places/<book-code>` returns all devices' places and writes nothing.
 - `ReadingLoc` stays as the reader's current place for the library: recomputed in the same
   transaction from the place with the latest `read_at`. `last_access` is the later of `read_at` and
@@ -158,7 +165,8 @@ the oldest. Book chat's `saveExactPlace` becomes this rule.
 1. Take this device's place, and the server's if it answers within 1 s.
 2. Open the newest. If it is another device's, show "You stopped here on the computer, …" with
    "Go to page N, last read on this phone".
-3. If the server answers later with a newer place, only offer it. The text never moves by itself.
+3. If the server answers later with a place newer than the one that was opened, only offer it, also when
+   the reader has moved since. The text never moves by itself.
 4. The book menu lists every device's place (canvas: "Every device keeps its place").
 
 ### Tests
@@ -223,7 +231,8 @@ tests: a flaky one is a lost place until proven otherwise.
 | Row per device | computer and phone |
 | Age instead of clock time | clock set back |
 | Resend to a server that forgot | server database recreated |
-| Renumbering | restored phone backup |
+| New device id for an old copy | restored phone backup |
+| Renumbering | two tabs |
 | Exact place stored before a jump | jump, then Back |
 
 ## Step 2: new reader and library

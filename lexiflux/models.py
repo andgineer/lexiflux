@@ -3,7 +3,7 @@
 import logging
 import re
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 from html import unescape
 from typing import Any, Optional, TypeAlias
 
@@ -836,7 +836,12 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
             return self.page_number, self.word
         return self.page_number, self.word
 
-    def _update_reading_location(self, page_number: int, word: int) -> None:
+    def _update_reading_location(
+        self,
+        page_number: int,
+        word: int,
+        last_access: datetime | None = None,
+    ) -> None:
         """Update the current reading location.
 
         To use inside jump* methods.
@@ -844,7 +849,7 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
         """
         self.page_number = page_number
         self.word = word
-        self.last_access = timezone.now()
+        self.last_access = last_access or timezone.now()
 
         # Check and update the furthest reading point
         if page_number > self.furthest_reading_page or (
@@ -893,6 +898,24 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
         loc.save()
 
     @classmethod
+    def lock(cls, user: CustomUser, book: Book) -> "ReadingLoc":
+        """Serialize the writers of one reader's places in one book, inside a transaction."""
+        # A write first: SQLite has no row locks, and a transaction that reads first
+        # fails with "database is locked" when another one has written meanwhile.
+        cls.objects.bulk_create(
+            [cls(user=user, book=book, page_number=1, word=0)],
+            ignore_conflicts=True,
+        )
+        return cls.objects.select_for_update().get(user=user, book=book)  # type: ignore
+
+    def follow_newest_place(self, opened_at: datetime) -> None:
+        """Take the place read last on any device."""
+        newest = DevicePlace.objects.filter(user=self.user, book=self.book).latest("read_at", "id")
+        last_access = max(filter(None, (self.last_access, newest.read_at, opened_at)))
+        self._update_reading_location(newest.page, newest.word, last_access)
+        self.save()
+
+    @classmethod
     def get_or_create_reading_loc(cls, user: CustomUser, book: Book) -> "ReadingLoc":
         """Get or create a reading location."""
         loc, _ = cls.objects.get_or_create(
@@ -901,6 +924,37 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
             defaults={"page_number": 1, "word": 0},
         )
         return loc  # type: ignore
+
+
+class DevicePlace(models.Model):  # type: ignore
+    """Where one device stopped in a book, and its Back/Forward history."""
+
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="device_places")
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name="device_places")
+    device = models.UUIDField()
+    device_name = models.CharField(max_length=100, blank=True, default="")
+    # A random id of the move: a copy of the device that does not know it may not replace it.
+    move = models.UUIDField()
+    # The device numbers its moves; only a higher number replaces the place.
+    seq = models.BigIntegerField()
+    page = models.PositiveIntegerField()
+    word = models.IntegerField(help_text="First word on screen. -1 for no words on the page.")
+    scroll = models.FloatField(default=0.0, help_text="0-1, for a page without words.")
+    history = models.JSONField(default=list)
+    current = models.IntegerField(default=-1)
+    read_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "book", "device"],
+                name="device_place_user_book_device",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Return the reader, the device and the place."""
+        return f"{self.user.username} - {self.device_name} - {self.page}:{self.word}"
 
 
 class TranslationHistory(models.Model):  # type: ignore

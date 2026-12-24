@@ -1,0 +1,2611 @@
+[
+  {
+    "name": "first place of a device",
+    "stored": [],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 5000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 5000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000001"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 5000
+      }
+    ],
+    "expected_location": { "page": 2, "word": 30, "last_access_age_ms": 5000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000001",
+      "seq": 1,
+      "page": 2,
+      "word": 30,
+      "scroll": 0,
+      "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000001",
+          "seq": 1,
+          "page": 2,
+          "word": 30,
+          "scroll": 0,
+          "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 5000
+        }
+      ]
+    }
+  },
+  {
+    "name": "a higher seq replaces the place",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000005"
+        ]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000
+      }
+    ],
+    "expected_location": { "page": 3, "word": 7, "last_access_age_ms": 2000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000005",
+      "seq": 5,
+      "page": 3,
+      "word": 7,
+      "scroll": 0,
+      "history": [
+        { "page": 1, "word": 10, "scroll": 0 },
+        { "page": 3, "word": 7, "scroll": 0 }
+      ],
+      "current": 1,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000005",
+          "seq": 5,
+          "page": 3,
+          "word": 7,
+          "scroll": 0,
+          "history": [
+            { "page": 1, "word": 10, "scroll": 0 },
+            { "page": 3, "word": 7, "scroll": 0 }
+          ],
+          "current": 1,
+          "age_ms": 2000
+        }
+      ]
+    }
+  },
+  {
+    "name": "a higher seq of a copy that does not know the stored move changes nothing",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000005"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null,
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000004",
+      "seq": 4,
+      "page": 1,
+      "word": 10,
+      "scroll": 0,
+      "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000004",
+          "seq": 4,
+          "page": 1,
+          "word": 10,
+          "scroll": 0,
+          "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        }
+      ]
+    }
+  },
+  {
+    "name": "a copy that knows no move changes nothing",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": []
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null,
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000004",
+      "seq": 4,
+      "page": 1,
+      "word": 10,
+      "scroll": 0,
+      "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000004",
+          "seq": 4,
+          "page": 1,
+          "word": 10,
+          "scroll": 0,
+          "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        }
+      ]
+    }
+  },
+  {
+    "name": "the stored move may be any of the 100 known ones",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": [
+          "11111111-0000-4000-8000-c00000000000",
+          "11111111-0000-4000-8000-c00000000001",
+          "11111111-0000-4000-8000-c00000000002",
+          "11111111-0000-4000-8000-c00000000003",
+          "11111111-0000-4000-8000-c00000000004",
+          "11111111-0000-4000-8000-c00000000005",
+          "11111111-0000-4000-8000-c00000000006",
+          "11111111-0000-4000-8000-c00000000007",
+          "11111111-0000-4000-8000-c00000000008",
+          "11111111-0000-4000-8000-c00000000009",
+          "11111111-0000-4000-8000-c00000000010",
+          "11111111-0000-4000-8000-c00000000011",
+          "11111111-0000-4000-8000-c00000000012",
+          "11111111-0000-4000-8000-c00000000013",
+          "11111111-0000-4000-8000-c00000000014",
+          "11111111-0000-4000-8000-c00000000015",
+          "11111111-0000-4000-8000-c00000000016",
+          "11111111-0000-4000-8000-c00000000017",
+          "11111111-0000-4000-8000-c00000000018",
+          "11111111-0000-4000-8000-c00000000019",
+          "11111111-0000-4000-8000-c00000000020",
+          "11111111-0000-4000-8000-c00000000021",
+          "11111111-0000-4000-8000-c00000000022",
+          "11111111-0000-4000-8000-c00000000023",
+          "11111111-0000-4000-8000-c00000000024",
+          "11111111-0000-4000-8000-c00000000025",
+          "11111111-0000-4000-8000-c00000000026",
+          "11111111-0000-4000-8000-c00000000027",
+          "11111111-0000-4000-8000-c00000000028",
+          "11111111-0000-4000-8000-c00000000029",
+          "11111111-0000-4000-8000-c00000000030",
+          "11111111-0000-4000-8000-c00000000031",
+          "11111111-0000-4000-8000-c00000000032",
+          "11111111-0000-4000-8000-c00000000033",
+          "11111111-0000-4000-8000-c00000000034",
+          "11111111-0000-4000-8000-c00000000035",
+          "11111111-0000-4000-8000-c00000000036",
+          "11111111-0000-4000-8000-c00000000037",
+          "11111111-0000-4000-8000-c00000000038",
+          "11111111-0000-4000-8000-c00000000039",
+          "11111111-0000-4000-8000-c00000000040",
+          "11111111-0000-4000-8000-c00000000041",
+          "11111111-0000-4000-8000-c00000000042",
+          "11111111-0000-4000-8000-c00000000043",
+          "11111111-0000-4000-8000-c00000000044",
+          "11111111-0000-4000-8000-c00000000045",
+          "11111111-0000-4000-8000-c00000000046",
+          "11111111-0000-4000-8000-c00000000047",
+          "11111111-0000-4000-8000-c00000000048",
+          "11111111-0000-4000-8000-c00000000049",
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-c00000000050",
+          "11111111-0000-4000-8000-c00000000051",
+          "11111111-0000-4000-8000-c00000000052",
+          "11111111-0000-4000-8000-c00000000053",
+          "11111111-0000-4000-8000-c00000000054",
+          "11111111-0000-4000-8000-c00000000055",
+          "11111111-0000-4000-8000-c00000000056",
+          "11111111-0000-4000-8000-c00000000057",
+          "11111111-0000-4000-8000-c00000000058",
+          "11111111-0000-4000-8000-c00000000059",
+          "11111111-0000-4000-8000-c00000000060",
+          "11111111-0000-4000-8000-c00000000061",
+          "11111111-0000-4000-8000-c00000000062",
+          "11111111-0000-4000-8000-c00000000063",
+          "11111111-0000-4000-8000-c00000000064",
+          "11111111-0000-4000-8000-c00000000065",
+          "11111111-0000-4000-8000-c00000000066",
+          "11111111-0000-4000-8000-c00000000067",
+          "11111111-0000-4000-8000-c00000000068",
+          "11111111-0000-4000-8000-c00000000069",
+          "11111111-0000-4000-8000-c00000000070",
+          "11111111-0000-4000-8000-c00000000071",
+          "11111111-0000-4000-8000-c00000000072",
+          "11111111-0000-4000-8000-c00000000073",
+          "11111111-0000-4000-8000-c00000000074",
+          "11111111-0000-4000-8000-c00000000075",
+          "11111111-0000-4000-8000-c00000000076",
+          "11111111-0000-4000-8000-c00000000077",
+          "11111111-0000-4000-8000-c00000000078",
+          "11111111-0000-4000-8000-c00000000079",
+          "11111111-0000-4000-8000-c00000000080",
+          "11111111-0000-4000-8000-c00000000081",
+          "11111111-0000-4000-8000-c00000000082",
+          "11111111-0000-4000-8000-c00000000083",
+          "11111111-0000-4000-8000-c00000000084",
+          "11111111-0000-4000-8000-c00000000085",
+          "11111111-0000-4000-8000-c00000000086",
+          "11111111-0000-4000-8000-c00000000087",
+          "11111111-0000-4000-8000-c00000000088",
+          "11111111-0000-4000-8000-c00000000089",
+          "11111111-0000-4000-8000-c00000000090",
+          "11111111-0000-4000-8000-c00000000091",
+          "11111111-0000-4000-8000-c00000000092",
+          "11111111-0000-4000-8000-c00000000093",
+          "11111111-0000-4000-8000-c00000000094",
+          "11111111-0000-4000-8000-c00000000095",
+          "11111111-0000-4000-8000-c00000000096",
+          "11111111-0000-4000-8000-c00000000097",
+          "11111111-0000-4000-8000-c00000000098"
+        ]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000
+      }
+    ],
+    "expected_location": { "page": 3, "word": 7, "last_access_age_ms": 2000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000005",
+      "seq": 5,
+      "page": 3,
+      "word": 7,
+      "scroll": 0,
+      "history": [
+        { "page": 1, "word": 10, "scroll": 0 },
+        { "page": 3, "word": 7, "scroll": 0 }
+      ],
+      "current": 1,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000005",
+          "seq": 5,
+          "page": 3,
+          "word": 7,
+          "scroll": 0,
+          "history": [
+            { "page": 1, "word": 10, "scroll": 0 },
+            { "page": 3, "word": 7, "scroll": 0 }
+          ],
+          "current": 1,
+          "age_ms": 2000
+        }
+      ]
+    }
+  },
+  {
+    "name": "a lower seq changes nothing",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000006",
+        "seq": 6,
+        "page": 3,
+        "word": 414,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 210,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 210, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000006",
+          "11111111-0000-4000-8000-a00000000005"
+        ]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000006",
+        "seq": 6,
+        "page": 3,
+        "word": 414,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null,
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000006",
+      "seq": 6,
+      "page": 3,
+      "word": 414,
+      "scroll": 0,
+      "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000006",
+          "seq": 6,
+          "page": 3,
+          "word": 414,
+          "scroll": 0,
+          "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        }
+      ]
+    }
+  },
+  {
+    "name": "the same seq with another place changes nothing",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000006",
+        "seq": 6,
+        "page": 3,
+        "word": 414,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-b00000000006",
+        "seq": 6,
+        "page": 2,
+        "word": 5,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 5, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000006",
+          "11111111-0000-4000-8000-b00000000006"
+        ]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000006",
+        "seq": 6,
+        "page": 3,
+        "word": 414,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null,
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000006",
+      "seq": 6,
+      "page": 3,
+      "word": 414,
+      "scroll": 0,
+      "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000006",
+          "seq": 6,
+          "page": 3,
+          "word": 414,
+          "scroll": 0,
+          "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        }
+      ]
+    }
+  },
+  {
+    "name": "the same request again changes nothing",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000006",
+        "seq": 6,
+        "page": 3,
+        "word": 414,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 9000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000006",
+        "seq": 6,
+        "page": 3,
+        "word": 414,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 9000,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000006",
+          "11111111-0000-4000-8000-a00000000006"
+        ]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000006",
+        "seq": 6,
+        "page": 3,
+        "word": 414,
+        "scroll": 0,
+        "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null,
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000006",
+      "seq": 6,
+      "page": 3,
+      "word": 414,
+      "scroll": 0,
+      "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000006",
+          "seq": 6,
+          "page": 3,
+          "word": 414,
+          "scroll": 0,
+          "history": [{ "page": 3, "word": 414, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        }
+      ]
+    }
+  },
+  {
+    "name": "a newer place of a second device becomes the current one",
+    "stored": [
+      {
+        "device": "22222222-2222-4222-8222-222222222222",
+        "device_name": "computer",
+        "move": "22222222-0000-4000-8000-a00000000009",
+        "seq": 9,
+        "page": 4,
+        "word": 40,
+        "scroll": 0,
+        "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 1000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 1000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000001"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 1000
+      },
+      {
+        "device": "22222222-2222-4222-8222-222222222222",
+        "device_name": "computer",
+        "move": "22222222-0000-4000-8000-a00000000009",
+        "seq": 9,
+        "page": 4,
+        "word": 40,
+        "scroll": 0,
+        "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": { "page": 2, "word": 30, "last_access_age_ms": 1000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000001",
+      "seq": 1,
+      "page": 2,
+      "word": 30,
+      "scroll": 0,
+      "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000001",
+          "seq": 1,
+          "page": 2,
+          "word": 30,
+          "scroll": 0,
+          "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 1000
+        },
+        {
+          "device": "22222222-2222-4222-8222-222222222222",
+          "device_name": "computer",
+          "move": "22222222-0000-4000-8000-a00000000009",
+          "seq": 9,
+          "page": 4,
+          "word": 40,
+          "scroll": 0,
+          "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        }
+      ]
+    }
+  },
+  {
+    "name": "a place read earlier is stored beside the newer one",
+    "stored": [
+      {
+        "device": "22222222-2222-4222-8222-222222222222",
+        "device_name": "computer",
+        "move": "22222222-0000-4000-8000-a00000000009",
+        "seq": 9,
+        "page": 4,
+        "word": 40,
+        "scroll": 0,
+        "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 3600000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 3600000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000001"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "22222222-2222-4222-8222-222222222222",
+        "device_name": "computer",
+        "move": "22222222-0000-4000-8000-a00000000009",
+        "seq": 9,
+        "page": 4,
+        "word": 40,
+        "scroll": 0,
+        "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      },
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 3600000
+      }
+    ],
+    "expected_location": { "page": 4, "word": 40, "last_access_age_ms": 60000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000001",
+      "seq": 1,
+      "page": 2,
+      "word": 30,
+      "scroll": 0,
+      "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "22222222-2222-4222-8222-222222222222",
+          "device_name": "computer",
+          "move": "22222222-0000-4000-8000-a00000000009",
+          "seq": 9,
+          "page": 4,
+          "word": 40,
+          "scroll": 0,
+          "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        },
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000001",
+          "seq": 1,
+          "page": 2,
+          "word": 30,
+          "scroll": 0,
+          "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 3600000
+        }
+      ]
+    }
+  },
+  {
+    "name": "a higher seq read before another device's place gives the current place back to it",
+    "stored": [
+      {
+        "device": "22222222-2222-4222-8222-222222222222",
+        "device_name": "computer",
+        "move": "22222222-0000-4000-8000-a00000000009",
+        "seq": 9,
+        "page": 4,
+        "word": 40,
+        "scroll": 0,
+        "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      },
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000003",
+        "seq": 3,
+        "page": 5,
+        "word": 1,
+        "scroll": 0,
+        "history": [{ "page": 5, "word": 1, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 30000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 90000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 2,
+        "word": 2,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 2, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 90000,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000003",
+          "11111111-0000-4000-8000-a00000000004"
+        ]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "22222222-2222-4222-8222-222222222222",
+        "device_name": "computer",
+        "move": "22222222-0000-4000-8000-a00000000009",
+        "seq": 9,
+        "page": 4,
+        "word": 40,
+        "scroll": 0,
+        "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      },
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 2,
+        "word": 2,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 2, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 90000
+      }
+    ],
+    "expected_location": { "page": 4, "word": 40, "last_access_age_ms": 60000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000004",
+      "seq": 4,
+      "page": 2,
+      "word": 2,
+      "scroll": 0,
+      "history": [{ "page": 2, "word": 2, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "22222222-2222-4222-8222-222222222222",
+          "device_name": "computer",
+          "move": "22222222-0000-4000-8000-a00000000009",
+          "seq": 9,
+          "page": 4,
+          "word": 40,
+          "scroll": 0,
+          "history": [{ "page": 4, "word": 40, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 60000
+        },
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000004",
+          "seq": 4,
+          "page": 2,
+          "word": 2,
+          "scroll": 0,
+          "history": [{ "page": 2, "word": 2, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 90000
+        }
+      ]
+    }
+  },
+  {
+    "name": "an age below zero counts as now",
+    "stored": [],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": -7200000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": -7200000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000001"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0
+      }
+    ],
+    "expected_location": { "page": 2, "word": 30, "last_access_age_ms": 0 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000001",
+      "seq": 1,
+      "page": 2,
+      "word": 30,
+      "scroll": 0,
+      "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000001",
+          "seq": 1,
+          "page": 2,
+          "word": 30,
+          "scroll": 0,
+          "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "a page without words keeps its scroll",
+    "stored": [],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 1000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": -1,
+        "scroll": 0.375,
+        "history": [{ "page": 2, "word": -1, "scroll": 0.375 }],
+        "current": 0,
+        "age_ms": 1000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000001"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": -1,
+        "scroll": 0.375,
+        "history": [{ "page": 2, "word": -1, "scroll": 0.375 }],
+        "current": 0,
+        "age_ms": 1000
+      }
+    ],
+    "expected_location": { "page": 2, "word": -1, "last_access_age_ms": 1000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000001",
+      "seq": 1,
+      "page": 2,
+      "word": -1,
+      "scroll": 0.375,
+      "history": [{ "page": 2, "word": -1, "scroll": 0.375 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000001",
+          "seq": 1,
+          "page": 2,
+          "word": -1,
+          "scroll": 0.375,
+          "history": [{ "page": 2, "word": -1, "scroll": 0.375 }],
+          "current": 0,
+          "age_ms": 1000
+        }
+      ]
+    }
+  },
+  {
+    "name": "an opening later than the move is the last access",
+    "stored": [],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 500000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000001"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000001",
+        "seq": 1,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 500000
+      }
+    ],
+    "expected_location": { "page": 2, "word": 30, "last_access_age_ms": 2000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000001",
+      "seq": 1,
+      "page": 2,
+      "word": 30,
+      "scroll": 0,
+      "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+      "current": 0,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000001",
+          "seq": 1,
+          "page": 2,
+          "word": 30,
+          "scroll": 0,
+          "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+          "current": 0,
+          "age_ms": 500000
+        }
+      ]
+    }
+  },
+  {
+    "name": "entries after the current one are kept",
+    "stored": [],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 1000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000002",
+        "seq": 2,
+        "page": 3,
+        "word": 3,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 1, "scroll": 0 },
+          { "page": 3, "word": 3, "scroll": 0 },
+          { "page": 5, "word": 5, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 1000,
+        "known_moves": ["11111111-0000-4000-8000-a00000000002"]
+      }
+    },
+    "status": 200,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000002",
+        "seq": 2,
+        "page": 3,
+        "word": 3,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 1, "scroll": 0 },
+          { "page": 3, "word": 3, "scroll": 0 },
+          { "page": 5, "word": 5, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 1000
+      }
+    ],
+    "expected_location": { "page": 3, "word": 3, "last_access_age_ms": 1000 },
+    "answer": {
+      "user": "reader",
+      "book": "some-book-code",
+      "device": "11111111-1111-4111-8111-111111111111",
+      "move": "11111111-0000-4000-8000-a00000000002",
+      "seq": 2,
+      "page": 3,
+      "word": 3,
+      "scroll": 0,
+      "history": [
+        { "page": 1, "word": 1, "scroll": 0 },
+        { "page": 3, "word": 3, "scroll": 0 },
+        { "page": 5, "word": 5, "scroll": 0 }
+      ],
+      "current": 1,
+      "places": [
+        {
+          "device": "11111111-1111-4111-8111-111111111111",
+          "device_name": "phone",
+          "move": "11111111-0000-4000-8000-a00000000002",
+          "seq": 2,
+          "page": 3,
+          "word": 3,
+          "scroll": 0,
+          "history": [
+            { "page": 1, "word": 1, "scroll": 0 },
+            { "page": 3, "word": 3, "scroll": 0 },
+            { "page": 5, "word": 5, "scroll": 0 }
+          ],
+          "current": 1,
+          "age_ms": 1000
+        }
+      ]
+    }
+  },
+  {
+    "name": "no session",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      },
+      "session": null
+    },
+    "status": 401,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "another reader is signed in",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      },
+      "session": "other"
+    },
+    "status": 409,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "the header is missing",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "status": 403,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "a form instead of JSON",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      },
+      "headers": {
+        "Content-Type": "text/plain",
+        "X-Lexiflux": "1"
+      }
+    },
+    "status": 415,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "an unknown book",
+    "stored": [],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": ["11111111-0000-4000-8000-a00000000007"]
+      },
+      "book": "no-such-book"
+    },
+    "status": 404,
+    "expected_stored": []
+  },
+  {
+    "name": "seq below 1",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000000",
+        "seq": 0,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000000"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "seq too large",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a9007199254740992",
+        "seq": 9007199254740992,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a9007199254740992"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "page below 1",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 0,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "page as text",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": "2",
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "word below -1",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": -2,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "fractional word",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 1.5,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "scroll above 1",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 1.5,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "no history",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [],
+        "current": -1,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "current outside the history",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 1,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "a broken history entry",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 1 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "age as text",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": "5",
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "no opened age",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": null,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "no device name",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 0,
+        "device_name": null,
+        "move": "11111111-0000-4000-8000-a00000000007",
+        "seq": 7,
+        "page": 2,
+        "word": 30,
+        "scroll": 0,
+        "history": [{ "page": 2, "word": 30, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 0,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000007"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ]
+  },
+  {
+    "name": "a missing move id is refused",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000005"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null
+  },
+  {
+    "name": "a broken move id is refused",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "7",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": [
+          "11111111-0000-4000-8000-a00000000004",
+          "11111111-0000-4000-8000-a00000000005"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null
+  },
+  {
+    "name": "missing known moves are refused",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null
+  },
+  {
+    "name": "a broken known move is refused",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": ["x"]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null
+  },
+  {
+    "name": "101 known moves are refused",
+    "stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "request": {
+      "device": "11111111-1111-4111-8111-111111111111",
+      "body": {
+        "user": "reader",
+        "opened_age_ms": 2000,
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000005",
+        "seq": 5,
+        "page": 3,
+        "word": 7,
+        "scroll": 0,
+        "history": [
+          { "page": 1, "word": 10, "scroll": 0 },
+          { "page": 3, "word": 7, "scroll": 0 }
+        ],
+        "current": 1,
+        "age_ms": 2000,
+        "known_moves": [
+          "11111111-0000-4000-8000-c00000000000",
+          "11111111-0000-4000-8000-c00000000001",
+          "11111111-0000-4000-8000-c00000000002",
+          "11111111-0000-4000-8000-c00000000003",
+          "11111111-0000-4000-8000-c00000000004",
+          "11111111-0000-4000-8000-c00000000005",
+          "11111111-0000-4000-8000-c00000000006",
+          "11111111-0000-4000-8000-c00000000007",
+          "11111111-0000-4000-8000-c00000000008",
+          "11111111-0000-4000-8000-c00000000009",
+          "11111111-0000-4000-8000-c00000000010",
+          "11111111-0000-4000-8000-c00000000011",
+          "11111111-0000-4000-8000-c00000000012",
+          "11111111-0000-4000-8000-c00000000013",
+          "11111111-0000-4000-8000-c00000000014",
+          "11111111-0000-4000-8000-c00000000015",
+          "11111111-0000-4000-8000-c00000000016",
+          "11111111-0000-4000-8000-c00000000017",
+          "11111111-0000-4000-8000-c00000000018",
+          "11111111-0000-4000-8000-c00000000019",
+          "11111111-0000-4000-8000-c00000000020",
+          "11111111-0000-4000-8000-c00000000021",
+          "11111111-0000-4000-8000-c00000000022",
+          "11111111-0000-4000-8000-c00000000023",
+          "11111111-0000-4000-8000-c00000000024",
+          "11111111-0000-4000-8000-c00000000025",
+          "11111111-0000-4000-8000-c00000000026",
+          "11111111-0000-4000-8000-c00000000027",
+          "11111111-0000-4000-8000-c00000000028",
+          "11111111-0000-4000-8000-c00000000029",
+          "11111111-0000-4000-8000-c00000000030",
+          "11111111-0000-4000-8000-c00000000031",
+          "11111111-0000-4000-8000-c00000000032",
+          "11111111-0000-4000-8000-c00000000033",
+          "11111111-0000-4000-8000-c00000000034",
+          "11111111-0000-4000-8000-c00000000035",
+          "11111111-0000-4000-8000-c00000000036",
+          "11111111-0000-4000-8000-c00000000037",
+          "11111111-0000-4000-8000-c00000000038",
+          "11111111-0000-4000-8000-c00000000039",
+          "11111111-0000-4000-8000-c00000000040",
+          "11111111-0000-4000-8000-c00000000041",
+          "11111111-0000-4000-8000-c00000000042",
+          "11111111-0000-4000-8000-c00000000043",
+          "11111111-0000-4000-8000-c00000000044",
+          "11111111-0000-4000-8000-c00000000045",
+          "11111111-0000-4000-8000-c00000000046",
+          "11111111-0000-4000-8000-c00000000047",
+          "11111111-0000-4000-8000-c00000000048",
+          "11111111-0000-4000-8000-c00000000049",
+          "11111111-0000-4000-8000-c00000000050",
+          "11111111-0000-4000-8000-c00000000051",
+          "11111111-0000-4000-8000-c00000000052",
+          "11111111-0000-4000-8000-c00000000053",
+          "11111111-0000-4000-8000-c00000000054",
+          "11111111-0000-4000-8000-c00000000055",
+          "11111111-0000-4000-8000-c00000000056",
+          "11111111-0000-4000-8000-c00000000057",
+          "11111111-0000-4000-8000-c00000000058",
+          "11111111-0000-4000-8000-c00000000059",
+          "11111111-0000-4000-8000-c00000000060",
+          "11111111-0000-4000-8000-c00000000061",
+          "11111111-0000-4000-8000-c00000000062",
+          "11111111-0000-4000-8000-c00000000063",
+          "11111111-0000-4000-8000-c00000000064",
+          "11111111-0000-4000-8000-c00000000065",
+          "11111111-0000-4000-8000-c00000000066",
+          "11111111-0000-4000-8000-c00000000067",
+          "11111111-0000-4000-8000-c00000000068",
+          "11111111-0000-4000-8000-c00000000069",
+          "11111111-0000-4000-8000-c00000000070",
+          "11111111-0000-4000-8000-c00000000071",
+          "11111111-0000-4000-8000-c00000000072",
+          "11111111-0000-4000-8000-c00000000073",
+          "11111111-0000-4000-8000-c00000000074",
+          "11111111-0000-4000-8000-c00000000075",
+          "11111111-0000-4000-8000-c00000000076",
+          "11111111-0000-4000-8000-c00000000077",
+          "11111111-0000-4000-8000-c00000000078",
+          "11111111-0000-4000-8000-c00000000079",
+          "11111111-0000-4000-8000-c00000000080",
+          "11111111-0000-4000-8000-c00000000081",
+          "11111111-0000-4000-8000-c00000000082",
+          "11111111-0000-4000-8000-c00000000083",
+          "11111111-0000-4000-8000-c00000000084",
+          "11111111-0000-4000-8000-c00000000085",
+          "11111111-0000-4000-8000-c00000000086",
+          "11111111-0000-4000-8000-c00000000087",
+          "11111111-0000-4000-8000-c00000000088",
+          "11111111-0000-4000-8000-c00000000089",
+          "11111111-0000-4000-8000-c00000000090",
+          "11111111-0000-4000-8000-c00000000091",
+          "11111111-0000-4000-8000-c00000000092",
+          "11111111-0000-4000-8000-c00000000093",
+          "11111111-0000-4000-8000-c00000000094",
+          "11111111-0000-4000-8000-c00000000095",
+          "11111111-0000-4000-8000-c00000000096",
+          "11111111-0000-4000-8000-c00000000097",
+          "11111111-0000-4000-8000-c00000000098",
+          "11111111-0000-4000-8000-c00000000099",
+          "11111111-0000-4000-8000-a00000000004"
+        ]
+      }
+    },
+    "status": 400,
+    "expected_stored": [
+      {
+        "device": "11111111-1111-4111-8111-111111111111",
+        "device_name": "phone",
+        "move": "11111111-0000-4000-8000-a00000000004",
+        "seq": 4,
+        "page": 1,
+        "word": 10,
+        "scroll": 0,
+        "history": [{ "page": 1, "word": 10, "scroll": 0 }],
+        "current": 0,
+        "age_ms": 60000
+      }
+    ],
+    "expected_location": null
+  }
+]

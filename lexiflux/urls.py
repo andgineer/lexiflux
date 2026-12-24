@@ -13,6 +13,7 @@ import lexiflux.views.import_views
 import lexiflux.views.language_preferences_views
 import lexiflux.views.lexical_views
 import lexiflux.views.library_views
+import lexiflux.views.place_views
 import lexiflux.views.reader_views
 import lexiflux.views.search_view
 import lexiflux.views.words_export
@@ -73,6 +74,12 @@ urlpatterns = [
         "book/meaning-search/retry",
         lexiflux.views.book_chat_views.retry_meaning_search,
         name="retry_meaning_search",
+    ),
+    path("api/places/<str:book_code>", lexiflux.views.place_views.places, name="places"),
+    path(
+        "api/places/<str:book_code>/<uuid:device>",
+        lexiflux.views.place_views.device_place,
+        name="device_place",
     ),
     # lexical
     path(

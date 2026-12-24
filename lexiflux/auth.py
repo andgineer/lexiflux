@@ -9,7 +9,7 @@ from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import AnonymousUser
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 
 from lexiflux.custom_user import get_custom_user_model
 from lexiflux.lexiflux_settings import settings
@@ -76,5 +76,17 @@ def smart_login_required(view_func: object) -> Callable[..., HttpResponse]:
                 request.user = get_default_user()
             return view_func(request, *args, **kwargs)  # type: ignore[operator]
         return login_required(view_func)(request, *args, **kwargs)  # type: ignore[arg-type,operator]
+
+    return wrapper
+
+
+def api_login_required(view_func: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
+    """Like smart_login_required, but answers 401 JSON instead of redirecting to the login page."""
+
+    @wraps(view_func)
+    def wrapper(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        if not settings.lexiflux.skip_auth and not request.user.is_authenticated:
+            return JsonResponse({"error": "Sign in first"}, status=401)
+        return smart_login_required(view_func)(request, *args, **kwargs)
 
     return wrapper
