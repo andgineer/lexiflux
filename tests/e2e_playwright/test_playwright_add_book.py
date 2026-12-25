@@ -27,7 +27,7 @@ def import_it(page: Page) -> None:
 def open_in_reader(page: Page, title: str) -> Book:
     page.locator("#editBookModal .btn-primary").click()
     expect(page).to_have_url(re.compile("/reader"))
-    expect(page.locator("#dropdownMenuButton")).to_contain_text(title)
+    expect(page.get_by_role("button", name=title)).to_be_visible()
     return Book.objects.last()
 
 

@@ -962,9 +962,9 @@ class TestArchivedBooks:
         book.refresh_from_db()
 
         assert (book.archived, book.public) == (True, True)
-        assert client.get(reverse("reader"), {"book-code": book.code}).status_code == 200
+        assert client.get(reverse("book_text", args=[book.code])).status_code == 200
         client.force_login(stranger)
-        assert client.get(reverse("reader"), {"book-code": book.code}).status_code == 200
+        assert client.get(reverse("book_text", args=[book.code])).status_code == 200
 
     def test_book_chat_finds_and_searches_archived_books(
         self, single_user, user, arthur_book, ocean

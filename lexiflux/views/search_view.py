@@ -2,14 +2,14 @@
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from html import escape
 
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
 
-from lexiflux.auth import smart_login_required
+from lexiflux.auth import api_login_required
 from lexiflux.custom_user import get_custom_user
 from lexiflux.models import Book, BookPage, html_to_text, normalize_for_search
 
@@ -22,10 +22,12 @@ MIN_CHARS_TO_SEARCH = 3
 
 @dataclass
 class SearchResult:
-    """Represent a single search result."""
+    """A match with the words around it."""
 
-    page_number: int
-    context: str
+    page: int
+    before: str
+    match: str
+    after: str
 
 
 def get_searchable_pages(
@@ -116,90 +118,38 @@ def find_matches_in_page(  # pylint: disable=too-many-locals
         if is_match:
             start = max(0, i - CONTEXT_WORDS_AROUND_MATCH)
             end = min(len(words), i + CONTEXT_WORDS_AROUND_MATCH + 1)
-            context = " ".join(words[start:end])
-            target_word = words[i]
-
-            # Create highlighted version
-            highlighted_context = escape(context).replace(
-                escape(target_word),
-                f'<span class="bg-warning">{escape(target_word)}</span>',
+            results.append(
+                SearchResult(
+                    page=page.number,
+                    before=" ".join(words[start:i]),
+                    match=words[i],
+                    after=" ".join(words[i + 1 : end]),
+                ),
             )
-
-            results.append(SearchResult(page_number=page.number, context=highlighted_context))
 
         i += 1
 
     return results
 
 
-def render_results_table(
-    results: list[SearchResult],
-    next_page: int | None,
-    search_url: str,
-    start_page: int,  # noqa: ARG001
-) -> str:
-    """Render search results as HTML table."""
-    if not results:
-        return '<tr><td colspan="2"><p class="text-muted">No results found.</p></td></tr>'
-
-    rows = "\n".join(
-        f"""
-        <tr style="cursor: pointer;"
-            onclick="goToPage({result.page_number}, 0);
-                    bootstrap.Modal.getInstance(document.getElementById('searchModal')).hide();">
-            <td>{result.page_number}</td>
-            <td>{result.context}</td>
-        </tr>
-        """
-        for result in results
-    )
-
-    response = rows
-
-    if next_page:
-        response += f"""
-            <tr id="spinner-row-{next_page}"
-                hx-post="{search_url}"
-                hx-trigger="intersect once"
-                hx-swap="outerHTML"
-                hx-include="form"
-                hx-vals='{{"start_page": "{next_page}"}}'>
-                <td colspan="2" class="text-center py-3">
-                    <div class="spinner-border spinner-border-sm text-secondary" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                </td>
-            </tr>
-        """
-
-    return response
-
-
-@smart_login_required
-@require_POST  # type: ignore
-def search(request: HttpRequest) -> HttpResponse:
+@require_POST
+@api_login_required
+def search(request: HttpRequest) -> JsonResponse:
     """Search for a term in the book."""
     user = get_custom_user(request)
     book_code = request.POST.get("book-code")
     search_term = request.POST.get("searchInput", "").strip()
     whole_words = request.POST.get("whole-words") == "on"
-    from_current = request.POST.get("from-current") == "on"
     start_page = int(request.POST.get("start_page", "1"))
 
     if not book_code:
         raise ValueError("Expected book-code")
 
     if len(search_term) < MIN_CHARS_TO_SEARCH:
-        return HttpResponse(render_results_table([], None, request.path, start_page))
+        return JsonResponse({"results": [], "next_page": None})
 
     book = get_object_or_404(Book, code=book_code)
     book.ensure_can_be_read_by(user)
-
-    # If this is the initial search and "from current" is checked,
-    # use the current page as starting point
-    if start_page == 1 and from_current:
-        current_page = int(request.POST.get("current_page", "1"))
-        start_page = current_page
 
     pages = get_searchable_pages(book, search_term, start_page, MAX_SEARCH_RESULTS + 1)
     page_list = list(pages)
@@ -213,4 +163,6 @@ def search(request: HttpRequest) -> HttpResponse:
     if len(page_list) > MAX_SEARCH_RESULTS:
         next_page = page_list[MAX_SEARCH_RESULTS].number
 
-    return HttpResponse(render_results_table(results, next_page, request.path, start_page))
+    return JsonResponse(
+        {"results": [asdict(result) for result in results], "next_page": next_page},
+    )

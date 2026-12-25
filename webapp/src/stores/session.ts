@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { ref, shallowRef } from "vue";
-import { getJson, loginUrl, signOutOfServer, SignedOut, Unreachable } from "../api";
+import { getJson, loginUrl, signOutOfServer, Refused, SignedOut, Unreachable } from "../api";
 import { Books } from "../books/books";
 import { BooksDb } from "../books/db";
 import { type Boot, forgetReader, knownReader, rememberReader } from "../books/reader";
@@ -34,6 +34,7 @@ export const useSession = defineStore("session", () => {
       userId,
       onChange: () => changes.value++,
       onNoSpace: (code) => noRoom.value.add(code),
+      request,
     });
     places = new Places({
       userId,
@@ -101,7 +102,8 @@ export const useSession = defineStore("session", () => {
       return answer;
     } catch (err) {
       if (err instanceof SignedOut) signIn();
-      else online.value = !(err instanceof Unreachable);
+      else if (err instanceof Unreachable) online.value = false;
+      else if (err instanceof Refused) online.value = true;
       throw err;
     }
   }

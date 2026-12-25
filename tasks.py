@@ -247,8 +247,7 @@ def get_books(c: Context):
 
 @task
 def buildjs(c: Context):
-    """Build the app and the old pages' bundle in the Django static folder"""
-    c.run("npm run build")
+    """Build the app in the Django static folder"""
     if not Path("webapp/node_modules").exists():
         c.run("npm --prefix webapp ci")
     c.run("npm --prefix webapp run build")

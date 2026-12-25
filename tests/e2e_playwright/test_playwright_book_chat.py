@@ -53,7 +53,6 @@ class BookChatTab:
         self.reader = reader
         self.page: Page = reader.page
         self.root = self.page.locator("#book-chat")
-        self.tab = self.page.locator("#book-chat-tab")
         self.field = self.root.locator(".book-chat-field")
         self.send = self.root.locator(".book-chat-send")
         self.stop = self.root.locator(".book-chat-stop")
@@ -68,9 +67,9 @@ class BookChatTab:
         self.back = self.root.locator(".book-chat-back")
 
     def open(self) -> "BookChatTab":
-        self.reader.open_sidebar()
-        self.tab.click()
-        expect(self.root).to_have_class(re.compile(r"\bshow\b"))
+        if not self.root.is_visible():
+            self.reader.chat_button().click()
+        expect(self.root).to_be_visible()
         return self
 
     def ask(self, question: str) -> dict:
@@ -93,18 +92,14 @@ def scroller(page: Page) -> Locator:
     return page.locator("#book-page-scroller")
 
 
-def page_number(page: Page) -> int:
-    return int(page.locator("#page-number").inner_text())
-
-
-def turn_page(page: Page, button: str, number: int) -> None:
+def turn_page(reader: ReaderPage, button: str, number: int) -> None:
     """Presses a page button until the page with that number is open."""
     for _ in range(20):
-        if page_number(page) == number:
+        if reader.page_number() == number:
             return
-        page.locator(button).click()
-        page.wait_for_timeout(150)
-    expect(page.locator("#page-number")).to_have_text(str(number))
+        reader.page.locator(button).click()
+        reader.page.wait_for_timeout(150)
+    reader.expect_page(number)
 
 
 def last_five_words(page: int, last: int) -> str:
@@ -121,16 +116,26 @@ def chat(long_reader: ReaderPage, fake_book_chat_pool, fake_stream) -> BookChatT
     return BookChatTab(long_reader).open()
 
 
-def test_book_chat_is_the_first_tab_and_the_first_article_still_opens(
-    reader: ReaderPage, fake_stream
+@pytest.mark.parametrize("viewport", [None, PHONE], ids=["desktop", "phone"])
+def test_opening_chat_requests_no_article_whatever_was_open_before(
+    reader: ReaderPage, fake_stream, viewport
 ):
-    reader.open_sidebar()
-    tabs = reader.page.locator("#lexicalPanelTabs button.nav-link")
-    expect(tabs.first).to_have_text("Book chat")
-    expect(tabs.first.locator("i.bi-chat-dots")).to_have_count(1)
-    expect(reader.page.locator("#lexical-tab-1")).to_have_class(re.compile(r"\bactive\b"))
-    expect(reader.page.locator("#book-chat-tab")).not_to_have_class(re.compile(r"\bactive\b"))
-    expect(reader.page.locator("#book-chat")).to_be_hidden()
+    if viewport:
+        reader.page.set_viewport_size(viewport)
+    reader.open_article("page")
+    expect(reader.panel(1)).to_have_text("Article about page")
+    chat = BookChatTab(reader).open()
+    expect(chat.field).to_be_visible()
+    expect(reader.panel(1)).to_be_hidden()
+    reader.page.reload()
+    reader.expect_text()
+
+    BookChatTab(reader).open()
+    reader.click_word("Content")
+    expect(reader.inline_translation()).to_have_text("Translation of Content")
+    reader.page.wait_for_timeout(300)
+
+    assert [request.word for request in fake_stream.requests] == ["page"]
 
 
 def test_selecting_words_with_book_chat_open_shows_the_popup_and_loads_no_article(
@@ -139,13 +144,13 @@ def test_selecting_words_with_book_chat_open_shows_the_popup_and_loads_no_articl
     chat = BookChatTab(reader).open()
     reader.click_word("page")
     expect(reader.inline_translation()).to_have_text("Translation of page")
-    expect(chat.subject).to_have_text("About: page")
+    expect(chat.subject).to_have_text("page")
     reader.page.wait_for_timeout(300)
     assert fake_stream.requests == []
     expect(reader.panel(1)).to_have_text("")
 
 
-def test_without_ai_articles_book_chat_is_there_and_opens_by_default(
+def test_without_ai_articles_book_chat_is_there(
     approved_user, book, logged_in_page: Page, server_url: str
 ):
     preferences = LanguagePreferences.get_or_create_language_preferences(
@@ -153,10 +158,10 @@ def test_without_ai_articles_book_chat_is_there_and_opens_by_default(
     )
     preferences.lexical_articles.all().delete()
     reader = ReaderPage(logged_in_page, server_url).open(book.code)
-    reader.open_sidebar()
-    expect(reader.page.locator("#lexicalPanelTabs button.nav-link")).to_have_count(1)
-    expect(reader.page.locator("#book-chat-tab")).to_have_class(re.compile(r"\bactive\b"))
-    expect(reader.page.locator("#book-chat .book-chat-field")).to_be_visible()
+    reader.click_word("page")
+    rail = reader.page.get_by_role("navigation", name="Reader panel tabs")
+    expect(rail.get_by_role("button")).to_have_text(["Chat"])
+    expect(BookChatTab(reader).open().field).to_be_visible()
 
 
 @pytest.mark.parametrize("viewport", [None, PHONE], ids=["desktop", "phone"])
@@ -165,17 +170,15 @@ def test_the_field_and_its_buttons_stay_below_the_scrolling_turns(
 ):
     if viewport:
         long_reader.page.set_viewport_size(viewport)
-        # On phones the sidebar button sits in the collapsed top menu.
-        long_reader.page.locator("#top-navbar .navbar-toggler").click()
     chat = BookChatTab(long_reader).open()
     long_answer = "\n".join(f"Line {index} of a long answer." for index in range(80))
     fake_book_chat_pool.script = [chat_answer(long_answer)]
     chat.ask("Tell me everything")
     expect(chat.answer(0)).to_contain_text("Line 79 of a long answer.")
 
-    turns = chat.root.locator(".book-chat-turns")
+    turns = chat.root.locator(".messages")
     assert turns.evaluate("element => element.scrollHeight > element.clientHeight")
-    for control in (chat.field, chat.send, chat.stop, chat.new_chat):
+    for control in (chat.field, chat.send, chat.new_chat):
         expect(control).to_be_in_viewport(ratio=1)
     assert (
         chat.field.bounding_box()["y"]
@@ -183,58 +186,53 @@ def test_the_field_and_its_buttons_stay_below_the_scrolling_turns(
     )
 
 
-def test_on_a_phone_book_chat_takes_60_percent_and_shows_the_turns_articles_keep_40(
+def test_on_a_phone_the_panel_leaves_a_third_of_the_screen_to_the_text(
     long_reader: ReaderPage, fake_book_chat_pool, fake_stream
 ):
     page = long_reader.page
     page.set_viewport_size(PHONE)
-    page.locator("#top-navbar .navbar-toggler").click()
     chat = BookChatTab(long_reader).open()
-    sidebar = page.locator("#lexical-panel")
-    expect(sidebar).to_have_js_property("offsetHeight", round(PHONE["height"] * 0.6))
+    panel = page.get_by_role("region", name="Reader panel")
 
     fake_book_chat_pool.script = [chat_answer("Short answer.")]
     chat.ask("Who?")
-    turns = chat.root.locator(".book-chat-turns")
     expect(chat.answer(0)).to_be_in_viewport(ratio=1)
-    assert turns.bounding_box()["height"] >= chat.answer(0).bounding_box()["height"]
+    height = panel.bounding_box()["height"]
+    assert height <= 520
+    assert long_reader.scroller.bounding_box()["height"] >= PHONE["height"] / 3 - 20
 
-    long_reader.click_word("p3w2")
-    page.locator("#lexical-tab-1").click()
+    long_reader.open_article("p3w2")
     expect(long_reader.panel(1)).to_have_text("Article about p3w2")
-    assert sidebar.evaluate("element => element.offsetHeight") <= PHONE["height"] * 0.4 + 1
+    assert panel.bounding_box()["height"] == height
 
 
-def test_the_limit_line_refreshes_on_resize_sidebar_toggle_and_tab_switch(
+def test_the_limit_line_refreshes_on_resize_and_with_the_panel(
     long_reader: ReaderPage, fake_book_chat_pool, fake_stream
 ):
     page = long_reader.page
     chat = BookChatTab(long_reader).open()
-    shown = page.evaluate(STRICT_VISIBLE_RANGE)
-    expect(chat.limit).to_have_text(f"Reads up to page 3: “…{last_five_words(3, shown['last'])}”")
 
+    def expect_limit() -> int:
+        page.wait_for_timeout(300)
+        last = page.evaluate(STRICT_VISIBLE_RANGE)["last"]
+        expect(chat.limit).to_have_text(f"Reads up to page 3: “…{last_five_words(3, last)}”")
+        return last
+
+    shown = expect_limit()
     page.set_viewport_size({"width": 900, "height": 500})
-    smaller = page.evaluate(STRICT_VISIBLE_RANGE)
-    assert smaller["last"] < shown["last"]
-    expect(chat.limit).to_have_text(f"Reads up to page 3: “…{last_five_words(3, smaller['last'])}”")
+    smaller = expect_limit()
+    assert smaller < shown
 
-    page.locator("#lexical-panel-button").click()
-    expect(page.locator("#lexical-panel")).to_be_hidden()
-    wider = page.evaluate(STRICT_VISIBLE_RANGE)
-    assert wider["last"] > smaller["last"]
-    expect(chat.limit).to_have_text(f"Reads up to page 3: “…{last_five_words(3, wider['last'])}”")
+    page.get_by_role("button", name="Chat", exact=True).click()
+    expect(chat.root).to_be_hidden()
+    wider = page.evaluate(STRICT_VISIBLE_RANGE)["last"]
+    assert wider > smaller
+    page.wait_for_timeout(300)
+    expect(chat.limit).to_have_text(f"Reads up to page 3: “…{last_five_words(3, wider)}”")
 
     page.set_viewport_size(PHONE)
-    page.locator("#top-navbar .navbar-toggler").click()
     chat.open()
-    page.locator("#lexical-tab-1").click()
-    expect(page.locator("#lexical-article-1")).to_have_class(re.compile(r"\bshow\b"))
-    under_article = page.evaluate(STRICT_VISIBLE_RANGE)
-    expected = f"Reads up to page 3: “…{last_five_words(3, under_article['last'])}”"
-    page.wait_for_function(
-        "text => document.querySelector('#book-chat .book-chat-limit').textContent === text",
-        arg=expected,
-    )
+    expect_limit()
 
 
 def test_reload_starts_a_new_chat_with_the_flags_off(chat: BookChatTab):
@@ -270,7 +268,7 @@ def test_the_visible_range_and_the_limit_line_follow_the_screen(chat: BookChatTa
     expect(chat.limit).to_have_text("Reads the whole book")
     chat.spoilers.uncheck()
 
-    turn_page(page, "#prev-button", 2)
+    turn_page(chat.reader, "#prev-button", 2)
     on_page_2 = page.evaluate(STRICT_VISIBLE_RANGE)
     expect(chat.limit).to_have_text(
         f"Reads up to page 2: “…{last_five_words(2, on_page_2['last'])}”"
@@ -279,8 +277,8 @@ def test_the_visible_range_and_the_limit_line_follow_the_screen(chat: BookChatTa
 
 def test_a_page_without_words_has_no_visible_range(chat: BookChatTab):
     page = chat.page
-    page.evaluate(f"jump({LONG_BOOK_PAGES + 1}, 0)")
-    expect(page.locator("#page-number")).to_have_text(str(LONG_BOOK_PAGES + 1))
+    chat.reader.go_to_page(LONG_BOOK_PAGES + 1)
+    chat.reader.expect_page(LONG_BOOK_PAGES + 1)
     expect(chat.limit).to_have_text(f"Reads up to the end of page {LONG_BOOK_PAGES}")
     body = chat.ask("What happened so far?")
     assert body["visible"] is None
@@ -291,17 +289,17 @@ def test_after_two_pages_without_words_the_limit_names_the_last_page_with_words(
     chat: BookChatTab,
 ):
     page = chat.page
-    page.evaluate(f"jump({LONG_BOOK_PAGES + 2}, 0)")
-    expect(page.locator("#page-number")).to_have_text(str(LONG_BOOK_PAGES + 2))
+    chat.reader.go_to_page(LONG_BOOK_PAGES + 2)
+    chat.reader.expect_page(LONG_BOOK_PAGES + 2)
     expect(chat.limit).to_have_text(f"Reads up to the end of page {LONG_BOOK_PAGES}")
 
 
 def test_the_subject_is_the_open_popup_while_its_words_are_on_screen(chat: BookChatTab):
     reader, page = chat.reader, chat.page
-    expect(chat.subject).to_have_text("About: the text on screen")
+    expect(chat.subject).to_have_text("the text on screen")
 
     reader.click_word("p3w5")
-    expect(chat.subject).to_have_text("About: p3w5")
+    expect(chat.subject).to_have_text("p3w5")
     body = chat.ask("What does it mean here?")
     word = page.locator("#words-container .word", has_text="p3w5").first.get_attribute("id")
     selected = int(word.split("-")[1])
@@ -309,24 +307,24 @@ def test_the_subject_is_the_open_popup_while_its_words_are_on_screen(chat: BookC
     expect(chat.answer(0)).to_have_text("Answer 1")
 
     scroller(page).evaluate("element => { element.scrollTop += 300; }")
-    expect(chat.subject).to_have_text("About: the text on screen")
+    expect(chat.subject).to_have_text("the text on screen")
     scroller(page).evaluate("element => { element.scrollTop = 0; }")
-    expect(chat.subject).to_have_text("About: p3w5")
+    expect(chat.subject).to_have_text("p3w5")
 
     reader.click_word("p3w6")
     expect(page.locator("span.translation-span")).to_have_count(1)
-    expect(chat.subject).to_have_text("About: p3w5 p3w6")
+    expect(chat.subject).to_have_text("p3w5 p3w6")
 
     reader.inline_translation().click()
     expect(page.locator("span.translation-span")).to_have_count(0)
-    expect(chat.subject).to_have_text("About: the text on screen")
+    expect(chat.subject).to_have_text("the text on screen")
 
     reader.click_word("p3w7")
-    expect(chat.subject).to_have_text("About: p3w7")
-    page.evaluate("jump(2, 0)")
-    expect(page.locator("#page-number")).to_have_text("2")
+    expect(chat.subject).to_have_text("p3w7")
+    chat.reader.go_to_page(2)
+    chat.reader.expect_page(2)
     expect(page.locator("#word-7")).to_be_in_viewport(ratio=1)
-    expect(chat.subject).to_have_text("About: the text on screen")
+    expect(chat.subject).to_have_text("the text on screen")
 
 
 def test_the_chat_survives_selection_tabs_paging_and_jumps(chat: BookChatTab):
@@ -335,12 +333,12 @@ def test_the_chat_survives_selection_tabs_paging_and_jumps(chat: BookChatTab):
     expect(chat.answer(0)).to_have_text("Answer 1")
 
     reader.click_word("p3w2")
-    page.locator("#lexical-tab-1").click()
+    reader.article_button().click()
     expect(reader.panel(1)).to_have_text("Article about p3w2")
-    chat.tab.click()
+    chat.open()
     page.locator("#next-button").click()
-    page.evaluate("jump(1, 0)")
-    expect(page.locator("#page-number")).to_have_text("1")
+    chat.reader.go_to_page(1)
+    chat.reader.expect_page(1)
 
     expect(chat.turns).to_have_count(1)
     expect(chat.answer(0)).to_have_text("Answer 1")
@@ -356,13 +354,15 @@ def test_progress_then_passages_read_jump_and_lead_back_to_the_exact_place(
         gate,
         chat_answer("It is **the lighthouse**.\nSee the passage."),
     ]
-    scroller(page).evaluate("element => { element.scrollTop = 333; }")
+    scroller(page).hover()
+    page.mouse.wheel(0, 333)
+    page.wait_for_timeout(500)
     place = page.evaluate(TOP_LINE_WORD)
     assert place > 0
 
     chat.ask("Where was the light?")
     turn = chat.turn(0)
-    expect(turn.locator(".spinner-border")).to_be_visible()
+    expect(turn.locator(".spinner")).to_be_visible()
     expect(turn.locator(".book-chat-progress")).to_have_text('Searching the book for "lighthouse"…')
     expect(chat.send).to_be_disabled()
     expect(chat.stop).to_be_enabled()
@@ -372,11 +372,11 @@ def test_progress_then_passages_read_jump_and_lead_back_to_the_exact_place(
     expect(chat.answer(0).locator("b")).to_have_text("the lighthouse")
     passage = turn.locator(".book-chat-passage")
     expect(passage).to_have_count(1)
-    expect(passage).to_have_text(re.compile(r"^p\. 1 — .*lighthouse"))
+    expect(passage).to_have_text(re.compile(r"^p\. 1: “.*lighthouse.*”$"))
     expect(chat.back).to_be_hidden()
 
     passage.click()
-    expect(page.locator("#page-number")).to_have_text("1")
+    chat.reader.expect_page(1)
     expect(page.locator("#word-100")).to_have_text("lighthouse")
     assert page.evaluate(TOP_LINE_WORD) <= 100
     top_line = page.evaluate(
@@ -395,7 +395,7 @@ def test_progress_then_passages_read_jump_and_lead_back_to_the_exact_place(
     assert back_box["y"] + back_box["height"] <= subject_box["y"] + 1
 
     chat.back.click()
-    expect(page.locator("#page-number")).to_have_text("3")
+    chat.reader.expect_page(3)
     expect(chat.back).to_be_hidden()
     page.wait_for_function(f"() => ({TOP_LINE_WORD})() === {place}")
     expect(chat.turns).to_have_count(1)
@@ -410,25 +410,30 @@ def test_another_jump_hides_the_way_back(chat: BookChatTab, fake_book_chat_pool)
     chat.ask("Where?")
     chat.turn(0).locator(".book-chat-passage").click()
     expect(chat.back).to_be_visible()
-    page.evaluate("jump(2, 0)")
-    expect(page.locator("#page-number")).to_have_text("2")
+    chat.reader.go_to_page(2)
+    chat.reader.expect_page(2)
     expect(chat.back).to_be_hidden()
 
 
-def test_a_failed_jump_says_the_passage_could_not_be_opened(chat: BookChatTab, fake_book_chat_pool):
-    page = chat.page
+def test_a_failed_jump_says_the_passage_could_not_be_opened(
+    logged_in_page: Page, server_url: str, long_book, fake_book_chat_pool
+):
+    page = logged_in_page
+    # The book is not on the device: its pages come one by one.
+    page.route("**/api/books/*/text*", lambda route: route.fulfill(status=404, body="{}"))
+    chat = BookChatTab(ReaderPage(page, server_url).open(long_book.code, page=3)).open()
     fake_book_chat_pool.script = [
         chat_tool_call("find_text", text="lighthouse"),
         chat_answer("Here."),
     ]
     chat.ask("Where?")
-    page.route("**/jump", lambda route: route.fulfill(status=500, body="down"))
+    page.route("**/page?*", lambda route: route.fulfill(status=404, body="gone"))
     chat.turn(0).locator(".book-chat-passage").click()
     expect(chat.turn(0).locator(".book-chat-jump-failed")).to_have_text(
         "Could not open this passage."
     )
     expect(chat.back).to_be_hidden()
-    assert page_number(page) == 3
+    assert chat.reader.page_number() == 3
 
 
 def test_turns_past_the_screen_are_marked_not_sent_and_update_live(chat: BookChatTab):
@@ -437,14 +442,14 @@ def test_turns_past_the_screen_are_marked_not_sent_and_update_live(chat: BookCha
     expect(chat.answer(0)).to_have_text("Answer 1")
     expect(chat.unsent_mark(0)).to_be_hidden()
 
-    turn_page(page, "#prev-button", 2)
+    turn_page(chat.reader, "#prev-button", 2)
     expect(chat.unsent_mark(0)).to_be_visible()
     expect(chat.unsent_mark(0)).to_have_text("Not sent to the AI")
     body = chat.ask("On page two")
     assert body["turns"] == []
     expect(chat.answer(1)).to_have_text("Answer 2")
 
-    turn_page(page, "#next-button", 3)
+    turn_page(chat.reader, "#next-button", 3)
     expect(chat.unsent_mark(0)).to_be_hidden()
     expect(chat.unsent_mark(1)).to_be_hidden()
 
@@ -485,7 +490,7 @@ def test_a_refused_question_goes_back_into_the_field_in_red(chat: BookChatTab, f
     )
     chat.field.press("Enter")
     expect(chat.refusal).to_be_visible()
-    expect(chat.refusal).to_have_css("color", "rgb(220, 53, 69)")
+    expect(chat.refusal).to_have_css("color", "rgb(165, 40, 27)")
     expect(chat.field).to_have_value(question)
     expect(chat.turns).to_have_count(0)
     expect(chat.root.locator(".book-chat-retry")).to_have_count(0)
@@ -496,7 +501,7 @@ def test_search_wikipedia_sets_the_flag_and_warns_only_with_spoilers_off(chat: B
     expect(chat.web_warning).to_be_hidden()
     chat.web.check()
     expect(chat.web_warning).to_have_text(
-        "The AI may know how this book ends, and Wikipedia articles may reveal it."
+        ". The AI may know the ending, and Wikipedia may reveal it."
     )
     chat.spoilers.check()
     expect(chat.web_warning).to_be_hidden()
@@ -523,14 +528,14 @@ def test_closing_an_older_popup_keeps_the_newest_as_the_subject(chat: BookChatTa
     reader.click_word("p3w5")
     reader.click_word("p3w20")
     expect(page.locator("span.translation-span")).to_have_count(2)
-    expect(chat.subject).to_have_text("About: p3w20")
+    expect(chat.subject).to_have_text("p3w20")
 
     page.locator("#translation-word-5 .translation-text").click()
     expect(page.locator("span.translation-span")).to_have_count(1)
-    expect(chat.subject).to_have_text("About: p3w20")
+    expect(chat.subject).to_have_text("p3w20")
 
     page.locator("#translation-word-20 .translation-text").click()
-    expect(chat.subject).to_have_text("About: the text on screen")
+    expect(chat.subject).to_have_text("the text on screen")
 
 
 @pytest.fixture
@@ -554,12 +559,12 @@ def test_a_jump_through_a_book_link_hides_the_way_back(
     ]
     chat.ask("Where?")
     chat.turn(0).locator(".book-chat-passage").click()
-    expect(page.locator("#page-number")).to_have_text("1")
+    chat.reader.expect_page(1)
     expect(chat.back).to_be_visible()
 
     scroller(page).evaluate("element => { element.scrollTop = 0; }")
     page.locator("#words-container a[data-href]").click()
-    expect(page.locator("#page-number")).to_have_text("2")
+    chat.reader.expect_page(2)
     expect(chat.back).to_be_hidden()
 
 
@@ -573,31 +578,28 @@ def test_a_jump_through_a_book_link_hides_the_way_back(
     ],
     ids=lambda size: f"{size['width']}x{size['height']}",
 )
-def test_the_field_has_its_own_row_and_short_windows_scroll_the_whole_tab(
+def test_the_field_is_wide_and_short_windows_scroll_the_whole_chat(
     long_reader: ReaderPage, fake_book_chat_pool, fake_stream, size
 ):
     page = long_reader.page
     page.set_viewport_size(size)
-    toggler = page.locator("#top-navbar .navbar-toggler")
-    if toggler.is_visible():
-        toggler.click()
     chat = BookChatTab(long_reader).open()
     answer = "\n".join(f"Line {index} of the answer." for index in range(30))
     fake_book_chat_pool.script = [chat_answer(answer)]
     chat.ask("Tell me")
     expect(chat.answer(0)).to_contain_text("Line 29 of the answer.")
 
-    sidebar = page.locator("#lexical-panel").bounding_box()
+    panel = page.get_by_role("region", name="Reader panel").bounding_box()
     field = chat.field.bounding_box()
-    turns = chat.root.locator(".book-chat-turns").bounding_box()
+    turns = chat.root.locator(".messages").bounding_box()
     assert field["width"] >= 200
-    assert abs(field["width"] - turns["width"]) <= 2
-    for button in (chat.send, chat.stop, chat.new_chat):
-        box = button.bounding_box()
-        assert box["y"] >= field["y"] + field["height"]
-        assert box["x"] + box["width"] <= sidebar["x"] + sidebar["width"]
-        assert box["x"] + box["width"] <= size["width"]
     assert field["y"] >= turns["y"] + turns["height"] - 1
+    send, new_chat = chat.send.bounding_box(), chat.new_chat.bounding_box()
+    assert send["x"] >= field["x"] + field["width"]
+    assert new_chat["y"] + new_chat["height"] <= field["y"] + 1
+    for box in (send, new_chat):
+        assert box["x"] + box["width"] <= panel["x"] + panel["width"]
+        assert box["x"] + box["width"] <= size["width"]
 
     if size["height"] < 500:
         chat.answer(0).locator("br").first.scroll_into_view_if_needed()

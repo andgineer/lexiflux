@@ -37,7 +37,7 @@ urlpatterns = [
     path("api/library", lexiflux.views.app_views.library, name="api_library"),
     path("api/books/<str:book_code>/text", lexiflux.views.app_views.book_text, name="book_text"),
     # reader
-    path("reader", lexiflux.views.reader_views.reader, name="reader"),
+    path("reader", lexiflux.views.app_views.app, name="reader"),
     path(
         "book/<str:book_code>/image/<path:image_filename>",
         lexiflux.views.reader_views.serve_book_image,

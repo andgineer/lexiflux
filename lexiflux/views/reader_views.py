@@ -7,7 +7,7 @@ from html import escape
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from lxml import etree
@@ -21,8 +21,6 @@ from lexiflux.models import (
     Book,
     BookImage,
     BookPage,
-    Language,
-    LanguagePreferences,
     ReaderSettings,
     ReadingLoc,
 )
@@ -116,90 +114,6 @@ def render_page(page_db: BookPage) -> str:
     if last_end < len(content):
         result.append(content[last_end:])
     return rewire_epub_references("".join(result), page_db.book)
-
-
-@smart_login_required  # type: ignore
-def reader(request: HttpRequest) -> HttpResponse:
-    """Open the book in reader.
-
-    If the book code not given open the latest book.
-    Send jump status to set jump buttons active/inactive.
-    """
-    user = get_custom_user(request)
-    book_code = request.GET.get("book-code")
-    page_number = request.GET.get("book-page-number")
-    book = Book.objects.filter(code=book_code).first() if book_code else None
-    if not book:
-        if book_code:
-            log.warning(f"Book {book_code} not found")
-        reading_location = ReadingLoc.objects.filter(user=user).order_by("-last_access").first()
-        if not reading_location:
-            return redirect("library")  # Redirect if the user has no reading history
-
-        book = reading_location.book
-        book_code = book.code  # Update book_code to be used in the response
-        page_number = reading_location.page_number
-    book.ensure_can_be_read_by(user)
-
-    if not page_number:
-        # if the book-code is provided but book-page-number is not: first page or last read page
-        reading_location = ReadingLoc.objects.filter(book=book, user=user).first()
-        page_number = reading_location.page_number if reading_location else 1
-    else:
-        page_number = int(page_number)  # Ensure page_number is an integer
-
-    log.info(f"Opening book {book_code} at page {page_number} for user {user.username}")
-    book_page = BookPage.objects.get(book=book, number=page_number)
-
-    language_preferences = LanguagePreferences.get_or_create_language_preferences(
-        user,
-        book.language,  # type: ignore[arg-type]
-    )
-    # Minimize user's confusion:
-    # we expect when he goes to the Language preferences he wants to change the preferences
-    # for the language of the book he just read. Language preferences editor could be very
-    # confusing if you do not notice for which language you are changing the preferences.
-    if user.default_language_preferences != language_preferences:
-        user.default_language_preferences = language_preferences
-        user.save()
-    lexical_articles = language_preferences.get_lexical_articles()
-
-    reading_location = ReadingLoc.get_or_create_reading_loc(user=user, book=book)
-
-    # update so it will be the last accessed location even if the user won't change the page
-    ReadingLoc.update_reading_location(
-        user=user,
-        book_id=book.id,
-        page_number=page_number,
-        top_word_id=reading_location.word,
-    )
-
-    is_first_jump = reading_location.current_jump <= 0
-    is_last_jump = reading_location.current_jump == len(reading_location.jump_history) - 1
-    log.info(
-        f"Jump status: book {book_code}, is_first_jump {is_first_jump}, "
-        f"is_last_jump {is_last_jump}",
-    )
-
-    reader_settings = ReaderSettings.get_settings(
-        user=user,
-        book=book,
-    )
-
-    return render(
-        request,
-        "reader.html",
-        {
-            "book": book_page.book,
-            "page": book_page,
-            "lexical_articles": lexical_articles,
-            "top_word": reading_location.word,
-            "is_first_jump": is_first_jump,
-            "is_last_jump": is_last_jump,
-            "settings": reader_settings,
-            "languages": Language.objects.values("google_code", "name"),
-        },
-    )
 
 
 def _text_end_page(book: Book, page_number: int) -> int | None:

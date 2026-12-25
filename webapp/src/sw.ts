@@ -16,7 +16,7 @@ precacheAndRoute(
 );
 
 // Everything else, the API too, goes to the network.
-const SCREENS = [/^\/(library)?(\?|$)/];
+const SCREENS = [/^\/(library|reader)?(\?|$)/];
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL(`${import.meta.env.BASE_URL}index.html`), {
     allowlist: SCREENS,

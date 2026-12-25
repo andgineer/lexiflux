@@ -21,8 +21,8 @@ Wikipedia. Nothing is searched before the model's first call. All questions of o
 - **The limit is the last word wholly visible on screen.** Everything taken from the book —
   the passage on screen, search hits, passages read, chapter titles — stops at the limit.
   Nothing past it reaches the model or the reader.
-- A word cut by the top or bottom edge of the text area, or hidden under the sidebar, is not
-  visible. When no word is wholly visible (a picture fills the screen, an empty page), the
+- A word cut by the top or bottom edge of the text area is not visible; the side panel never
+  covers the text. When no word is wholly visible (a picture fills the screen, an empty page), the
   limit is the last word of the nearest earlier page with words, or no book text at all on the
   first pages.
 - A selection never moves the limit; it only names the subject. A selection that is not inside
@@ -132,31 +132,33 @@ the book, the reader or the limit.
 
 ## Reader screen
 
-### Tab and controls
+### Opening and controls
 
-- **Book chat** (chat-bubble icon) is a permanent tab, the first of the reader's sidebar. It is
-  there with no selection, with no AI articles, and on phones once the sidebar is opened. It
-  opens by default only when the reader has no AI articles; otherwise the first article opens.
-  Selecting words while Book chat is open shows the translation popup and loads no article.
-- Top to bottom the tab holds the turns (scrolling), the subject line, **Allow spoilers** with
-  the limit line, **Search Wikipedia** with its warning, and the question field with Send, Stop
-  and New chat. The field has a row of its own across the full width of the tab, with the
-  buttons on the row below it, at every window size.
-- The field and its buttons stay visible below the turns, on phones too. In a window less than
-  500 px tall (a phone held sideways) the whole tab scrolls as one instead, with the field at
-  its end. On phones, while Book chat is the open tab, the sidebar takes 60% of the screen
-  height (articles keep 40%), so a few lines of the turns show above the controls.
+- Book chat has a **Chat** button of its own in the reader: in the bar at the bottom on a phone,
+  at the top of the side panel on a wide screen. It is there with no selection and with no
+  AI articles set up. The chat and the articles share one panel, one shown at a time. On a phone
+  the panel can be closed; on a wide screen it is always there.
+- **Opening the chat requests no article**, whatever was open before, and neither does selecting
+  words while it is open: that shows the translation popup only.
+- Top to bottom the panel holds the turns (scrolling), the subject line with **New chat** beside
+  it, the question field with Send, **Allow spoilers** and **Search Wikipedia**, the limit line
+  and the warning.
+- The field and the controls stay visible below the turns, on phones too. In a window less than
+  500 px tall (a phone held sideways) the whole chat scrolls as one instead, with the field at its
+  end. On phones about a third of the height stays with the text, the same as for articles.
 - The question field is one line, like the follow-up field under AI articles, and takes at most
   1,000 characters. Enter sends; Enter that confirms an input-method composition does not; on
-  phones the keyboard's action key says Send. Send is disabled while the field is empty or a
-  reply is coming; Stop is enabled only while a reply is coming.
+  phones the keyboard's action key says Send. Send is disabled while the field is empty; while a
+  reply is coming, Stop stands in its place.
+- Without a connection the field is disabled and says “Needs a connection”. The turns stay, what
+  was typed stays, and the field works again by itself when the connection is back.
 - Allow spoilers and Search Wikipedia are off whenever the reader opens a book (also after a
   reload) and keep their state through New chat.
 
 ### Chat state
 
-- Turns live in browser memory only. Changing the selection, switching tabs, paging or jumping
-  to a passage keeps the chat.
+- Turns live in browser memory only. Changing the selection, opening an article, closing the
+  panel, paging or jumping to a passage keeps the chat.
 - New chat stops a reply that is coming, discards it and any question kept for Retry, and
   empties the turns, the field and a refusal message. A reload or opening another book does
   the same.
@@ -173,7 +175,7 @@ the book, the reader or the limit.
   selection.
 - The limit line, the subject line and the "Not sent to the AI" marks refresh after paging,
   scrolling, a jump, a page load, a change of selection or of Allow spoilers, opening or closing
-  the sidebar, switching tabs and resizing the window.
+  the panel and resizing the window.
 
 ### Sending and turns
 
@@ -207,11 +209,11 @@ the book, the reader or the limit.
 - In the answer, HTML is shown as text; **bold** and *italic* become emphasis as in AI
   articles; line breaks are kept.
 - The passages read follow the answer in the order received, one line each:
-  "p. 12 · Chapter 3 — preview", without the chapter part when there is none. Passages from
+  “p. 12 · Chapter 3: “preview””, without the chapter part when there is none. Passages from
   other books and Wikipedia articles have lines of their own (see Other books and Wikipedia).
-- Tapping a book passage jumps to its word, which lands on the top line. Before the jump the
-  reader's exact place (page and first visible word) is saved as the place Back returns to,
-  even after scrolling without the page buttons. After such a jump the tab shows "Back to where
+- Tapping a book passage jumps to its word, which lands on the top line. The jump keeps the
+  reader's exact place (page and first visible word) as the place Back returns to, even after
+  scrolling without the page buttons. After such a jump the chat shows "Back to where
   you were" above the subject line, outside the scrolling turns; it does what the Back button
   does and disappears once used or after another jump. A failed jump shows "Could not open this
   passage." under the list.
@@ -239,7 +241,7 @@ small model; the book is never sent to a remote embedding service.
   a time limit, on at most 2 CPU threads at the lowest priority.
 - Meaning search exists where those wheels exist: Apple-silicon Macs with macOS 14 or later,
   Linux with glibc on x86_64 or arm64, Windows on x86_64. Elsewhere the model is never offered
-  meaning search and the tab shows nothing about it.
+  meaning search and the chat shows nothing about it.
 
 ### Index
 
@@ -283,13 +285,12 @@ small model; the book is never sent to a remote embedding service.
   seconds and never past the question's time; a timeout or failure is reported to the model as
   such, and the other tools keep working.
 
-### On the tab
+### In the chat
 
 - While the book's index waits or is being prepared, a line under the limit line shows a spinner
   and “Preparing meaning search for this book… 35%” (the first time on an installation:
   “Downloading the meaning-search model (about 120 MB) once…”). It refreshes every 3 seconds
-  while Book chat is the active tab, also when the phone sidebar is collapsed; when a check
-  fails the line keeps what it showed until the next one. When the index is ready the line
+  while the chat is open; when a check fails the line keeps what it showed until the next one. When the index is ready the line
   disappears.
 - Questions sent meanwhile are answered with the other tools, never refused or told to wait.
 - After a failure the line shows “Meaning search is unavailable for this book: <reason>.” with
@@ -395,8 +396,8 @@ a link to them.
 ### When the model may search Wikipedia
 
 - Only when the question was sent with **Search Wikipedia** on; otherwise no request is made.
-- With spoilers off and Search Wikipedia on, under the checkbox: "The AI may know how this book
-  ends, and Wikipedia articles may reveal it."
+- With spoilers off and Search Wikipedia on, after the limit line: "The AI may know the ending, and
+  Wikipedia may reveal it."
 - The prompt then tells the model: at most two searches per question, each at most 100
   characters; use it for other works, authors and background, not for this book's events, which
   the reader's copy settles; search for titles, authors and character names, not descriptions;

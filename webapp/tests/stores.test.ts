@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { lastReadText } from "../src/lastRead";
+import { lastReadText, momentText } from "../src/lastRead";
 import { deviceName, sendPlaces } from "../src/places/background";
 import { Places } from "../src/places/place";
 import { useLibrary } from "../src/stores/library";
@@ -510,4 +510,10 @@ describe("sending places after the app is closed", () => {
   ])("names the device by %s", (agent, touches, name) => {
     expect(deviceName(agent, touches)).toBe(name);
   });
+});
+
+it("says the time of day as well", () => {
+  const now = Date.parse("2026-12-20T12:00:00");
+  expect(momentText(Date.parse("2026-12-19T22:40:00"), now)).toBe("yesterday at 22:40");
+  expect(momentText(Date.parse("2026-12-03T07:05:00"), now)).toBe("on 3 December at 07:05");
 });

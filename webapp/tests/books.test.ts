@@ -68,6 +68,7 @@ describe("saving a book", () => {
         number,
         html: `Alice ${number}`,
         textEndPage,
+        version: "v1",
       });
     }
     expect((await later.text("alice"))?.contents[59]).toEqual({

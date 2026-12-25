@@ -197,6 +197,11 @@ export class Places {
     return record !== null && isUnsent(record);
   }
 
+  /** Whether it is this device's own place, not one of another device. */
+  isOwn(bookCode: string, { device }: DevicePlace): boolean {
+    return device === this.#newestAtHand(bookCode)?.deviceId;
+  }
+
   /** Every device's place, newest first: from the server, else as last heard from it. */
   async devices(bookCode: string): Promise<DevicePlace[]> {
     await this.#askPlaces(bookCode);

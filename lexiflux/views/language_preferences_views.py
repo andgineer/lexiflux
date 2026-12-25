@@ -67,6 +67,14 @@ def language_preferences_editor(request: HttpRequest) -> HttpResponse:
     if not user.default_language_preferences:  # todo: do that in model
         user.default_language_preferences = create_default_language_preferences(user)
         user.save()
+    # The reader and the library link here with the language of the book.
+    language = Language.objects.filter(google_code=request.GET.get("language")).first()
+    if language and user.default_language_preferences.language != language:
+        user.default_language_preferences = LanguagePreferences.get_or_create_language_preferences(
+            user,
+            language,
+        )
+        user.save()
 
     language_preferences = user.default_language_preferences
 

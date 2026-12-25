@@ -115,17 +115,6 @@ class TestKeysAreGone:
         assert "web search" not in content.lower()
         assert "brave" not in content.lower()
 
-    def test_the_reader_has_no_key_lines_under_search_wikipedia(self, client, user, arthur_book):
-        client.force_login(user)
-        content = client.get(reverse("reader"), {"book-code": arthur_book.code}).content.decode()
-
-        assert '<label class="form-check-label" for="book-chat-web">Search Wikipedia</label>' in (
-            content
-        )
-        assert "book-chat-web-no-key" not in content
-        assert "book-chat-web-refused" not in content
-        assert "Brave" not in content
-
     def test_the_request_carries_no_key(self, arthur_book, wiki):
         search_wikipedia(wiki_ctx(scope_at_cutoff(arthur_book)), "Grimble", "en")
 

@@ -4,64 +4,6 @@ from lxml import html as lxml_html
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 from lexiflux.models import ReadingLoc, ReaderSettings, BookImage
-from pytest_django.asserts import assertTemplateUsed
-
-
-@allure.epic("Pages endpoints")
-@allure.feature("Reader")
-@pytest.mark.django_db
-def test_reader_view_redirect_unauthenticated_user(client):
-    response = client.get(reverse("reader") + "?book-code=wrong-code")
-    assert response.status_code == 302  # Expecting a redirect to login or another page
-
-
-@allure.epic("Pages endpoints")
-@allure.feature("Reader")
-@pytest.mark.django_db
-def test_reader_view_renders_for_authenticated_user(client, user, book):
-    client.force_login(user)
-    response = client.get(reverse("reader") + f"?book-code={book.code}")
-    assert response.status_code == 200
-    assert book.title in response.content.decode()
-    assert 'id="book-page-scroller"' in response.content.decode()
-    assert "bi-caret-left-fill" in response.content.decode()
-
-
-@allure.epic("Pages endpoints")
-@allure.feature("Reader")
-@pytest.mark.django_db
-def test_reader_view_keeps_line_breaks_only_in_plain_text_article_panels(client, user, book):
-    client.force_login(user)
-    response = client.get(reverse("reader") + f"?book-code={book.code}")
-
-    panels = lxml_html.document_fromstring(response.content.decode()).find_class("lexical-content")
-    # Defaults: Article (AI dictionary), In depth, Sentence, glosbe (Site).
-    assert ["keep-line-breaks" in panel.classes for panel in panels] == [True, True, True, False]
-
-
-@allure.epic("Pages endpoints")
-@allure.feature("Reader")
-@pytest.mark.django_db
-def test_reader_view_redirects_to_latest_book_when_book_code_is_none(client, user, book):
-    client.force_login(user)
-
-    ReadingLoc.objects.create(user=user, book=book, page_number=1, word=1)
-    response = client.get(reverse("reader"))
-
-    assert response.status_code == 200
-    assertTemplateUsed(response, "reader.html")
-
-    assert book.title in response.content.decode()
-
-
-@allure.epic("Pages endpoints")
-@allure.feature("Reader")
-@pytest.mark.django_db
-def test_reader_view_loads_default_when_no_books_read_and_book_code_is_none(client, user):
-    client.force_login(user)
-    response = client.get(reverse("reader"))
-    assert response.status_code == 302
-    assert response.url == reverse("library")
 
 
 @allure.epic("Pages endpoints")
@@ -290,20 +232,6 @@ def test_get_jump_status_view(client, user, book):
     data = response.json()
     assert data["is_first_jump"] == False
     assert data["is_last_jump"] == True
-
-
-@allure.epic("Pages endpoints")
-@allure.feature("Reader")
-@pytest.mark.django_db
-def test_reader_access_denied(client, book):
-    # Assuming another_user does not have access to the book
-    another_user = get_user_model().objects.create_user(
-        "another_user", "another@example.com", "password"
-    )
-    client.force_login(another_user)
-    response = client.get(reverse("reader"), {"book-code": book.code})
-
-    assert response.status_code == 403
 
 
 @allure.epic("Pages endpoints")

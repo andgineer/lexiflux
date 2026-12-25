@@ -1,4 +1,3 @@
-import re
 import threading
 
 import pytest
@@ -41,9 +40,7 @@ def test_while_preparing_the_line_shows_progress_and_goes_away_when_ready(
     expect(line).to_be_visible()
     expect(line.locator(".book-chat-meaning-spinner")).to_be_visible()
     expect(line).to_contain_text("Preparing meaning search for this book… 0%")
-    expect(chat.limit.locator("xpath=following-sibling::*[1]")).to_have_class(
-        "book-chat-meaning small text-muted mb-1",
-    )
+    assert line.bounding_box()["y"] > chat.limit.bounding_box()["y"]
     first.set()
     expect(line).to_contain_text(
         f"Preparing meaning search for this book… {16 * 100 // total}%",
@@ -109,13 +106,11 @@ def test_a_failure_shows_its_reason_and_retry_builds_again(chat: BookChatTab, me
     expect(line).to_be_hidden(timeout=REFRESH_TIMEOUT_MS)
 
 
-def test_opening_the_tab_refreshes_the_line(
+def test_opening_the_chat_refreshes_the_line(
     logged_in_page: Page, server_url: str, book, meaning_embedder, fake_stream
 ):
     reader = ReaderPage(logged_in_page, server_url).open(book.code)
-    reader.open_sidebar()
     chat = BookChatTab(reader)
-    expect(reader.page.locator("#lexical-tab-1")).to_have_class(re.compile(r"\bactive\b"))
     reader.page.wait_for_load_state("networkidle")
     # Built while the page is idle: the test database refuses a write while another thread reads.
     meaning_embedder.failure = RuntimeError("the runtime crashed")
@@ -124,7 +119,7 @@ def test_opening_the_tab_refreshes_the_line(
     reader.page.wait_for_timeout(3_500)
     expect(meaning_line(chat)).to_be_hidden()
 
-    chat.tab.click()
+    chat.open()
 
     expect(meaning_line(chat)).to_contain_text(
         "Meaning search is unavailable for this book: the runtime crashed.",
@@ -132,26 +127,18 @@ def test_opening_the_tab_refreshes_the_line(
     )
 
 
-def test_on_a_phone_the_line_keeps_refreshing_with_the_sidebar_collapsed(
+def test_the_line_is_not_refreshed_while_the_chat_is_closed(
     logged_in_page: Page, server_url: str, long_book, meaning_embedder, fake_book_chat_pool
 ):
     logged_in_page.set_viewport_size({"width": 390, "height": 760})
     reader = ReaderPage(logged_in_page, server_url).open(long_book.code, page=3)
-    # On phones the sidebar button sits in the collapsed top menu.
-    toggler = logged_in_page.locator("#top-navbar .navbar-toggler")
-    toggler.click()
     chat = BookChatTab(reader).open()
     gate = threading.Event()
     meaning_embedder.batch_gates = [gate]
     chat.ask("Who?")
     expect(chat.answer(0)).to_have_text("Answer 1")
     expect(meaning_line(chat)).to_contain_text("Preparing meaning search")
-    sidebar = logged_in_page.locator("#lexical-panel")
-    button = logged_in_page.locator("#lexical-panel-button")
-    if not button.is_visible():
-        toggler.click()
-    button.click()
-    expect(sidebar).not_to_have_class(re.compile(r"(^|\s)show(\s|$)"))
+    logged_in_page.get_by_role("button", name="Close panel").click()
     checks: list[str] = []
     logged_in_page.on(
         "request",
@@ -162,5 +149,7 @@ def test_on_a_phone_the_line_keeps_refreshing_with_the_sidebar_collapsed(
 
     logged_in_page.wait_for_timeout(7_000)
 
-    assert len(checks) >= 2
+    assert len(checks) <= 1
     gate.set()
+    chat.open()
+    expect(meaning_line(chat)).to_be_hidden(timeout=REFRESH_TIMEOUT_MS)

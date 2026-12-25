@@ -249,7 +249,7 @@ def voices(monkeypatch) -> list[tuple[str, str]]:
 
 
 def _play_button(reader: ReaderPage) -> Locator:
-    return reader.inline_translation().get_by_role("button", name="Play pronunciation")
+    return reader.inline_translation().get_by_role("button", name="Play recording")
 
 
 def test_popup_plays_the_pronunciation(
@@ -270,15 +270,15 @@ def test_popup_plays_the_pronunciation(
 
     with logged_in_page.expect_response(lambda r: "/pronounce?" in r.url) as answer:
         _play_button(reader).click()
-    logged_in_page.wait_for_function("window.plays === 1")
+    logged_in_page.wait_for_function("() => window.plays === 1")
     _play_button(reader).click()
-    logged_in_page.wait_for_function("window.plays === 2")
+    logged_in_page.wait_for_function("() => window.plays === 2")
 
     assert answer.value.status == 200
     assert answer.value.headers["content-type"] == "audio/wav"
     assert len(pronounced) == 1
     expect(reader.inline_translation()).to_have_text("пружина")
-    expect(_play_button(reader).locator(".bi-volume-up")).to_be_visible()
+    expect(_play_button(reader).locator("svg")).to_be_visible()
     assert [call for call in voices if not call[0].endswith("setup")] == [("Piper", "springs")]
 
 

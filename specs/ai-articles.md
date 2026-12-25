@@ -1,6 +1,6 @@
 # AI articles
 
-AI articles are the sidebar panels, and optionally the inline translation, that an LLM
+AI articles are the articles in the reader's side panel, and optionally the inline translation, that an LLM
 writes about the selected word or phrase. Every AI call goes through llmbroker; lexiflux
 talks to no provider directly.
 
@@ -154,6 +154,23 @@ rare and accepted. The previous lexiflux prompt scored 3.17/5 with 15 serious er
 - **Origin** gives an origin only where the model knows it and leaves it out otherwise.
 - A custom AI article's prompt may use the word, the sentence and both language names.
 
+## Opening an article
+
+- Each article has a button in the reader. An article is requested only when its button is
+  tapped; selecting words by itself requests only the inline translation.
+- While an article is open, newly selected words load that same article. While Book chat is open,
+  no article loads.
+- The articles stay about the last selected words until other words are selected or the page is
+  left. Closing the popup of the words closes neither the open article nor its questions.
+- When the text of the book changed while it is open, its page is shown anew at its place before
+  anything is asked about its words. That is not a move and stores no place.
+- **Offline**: a complete article opened before on this device is shown from the device. Any other
+  one says that it needs a connection and loads by itself when the connection is back; the reader
+  is never asked to try again.
+- An article that failed or was cut off offers “Load again”.
+- A Site article opens the site in a separate window, never inside the reader: nothing of another
+  host loads into the reader's page. The panel keeps a button that opens the window again.
+
 ## Streaming
 
 - Sidebar articles stream into their panel as the model writes; the inline translation waits
@@ -164,8 +181,8 @@ rare and accepted. The previous lexiflux prompt scored 3.17/5 with 15 serious er
 - Changing the selection aborts every running article; its provider call is cancelled when
   its next text arrives.
 - A stream is never compressed, so text is not held back until the answer ends.
-- An answer cut off mid-stream keeps its text and adds a "cut off, retry" notice.
-- Only complete answers are cached.
+- An answer cut off mid-stream keeps its text and adds a notice that it was cut off.
+- Only complete answers are cached, on the server and on the reader's device.
 
 ## Rendering
 
@@ -200,6 +217,8 @@ failed. Ported from echo-words' follow-up questions on word cards
 - A question longer than 1000 characters, or a panel and conversation that would make a prompt
   over 32 000 characters, is refused with its limit before any model is asked; the refusal shows
   under the field and the question goes back into it, ahead of anything typed there since.
+- Without a connection the field is disabled and says “Needs a connection”; it works again by
+  itself when the connection is back.
 - The conversation belongs to the selection: a new selection or a page change ends every
   panel's conversation and cancels a reply on its way. Replies are not cached, and asking
   touches neither the article, its cache nor the translation history.

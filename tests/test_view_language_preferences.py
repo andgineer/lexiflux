@@ -663,3 +663,17 @@ def test_editor_offers_the_three_translators_llm_first(client, approved_user):
     assert (
         "https://recnici.lingea.rs/{toLangLingea}-srpski/{termLatin}" in response.content.decode()
     )
+
+
+@allure.epic("Pages endpoints")
+@allure.feature("Language Preferences")
+@pytest.mark.django_db
+def test_the_editor_opens_at_the_language_of_the_book(client, approved_user):
+    client.force_login(approved_user)
+    url = reverse("language-preferences")
+
+    shown = client.get(url, {"language": "sr"}).context["language_preferences"]
+    assert shown.language.google_code == "sr"
+    # Without a language, or with an unknown one, it stays at the last one.
+    assert client.get(url).context["language_preferences"] == shown
+    assert client.get(url, {"language": "xx"}).context["language_preferences"] == shown

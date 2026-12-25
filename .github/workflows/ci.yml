@@ -80,8 +80,6 @@ jobs:
 
     - name: Build scripts
       run: |
-        npm install
-        npm run build
         npm --prefix webapp ci
         npm --prefix webapp run build
 
@@ -96,11 +94,6 @@ jobs:
 
     - name: Test with pytest and Allure report
       run: "${{ env.PYTEST_CMD }} --alluredir=./allure-results"
-
-    - name: Test with Jest and Allure report
-      run: |
-        npm ci
-        ALLURE_LABEL_EPIC="viewport.ts" npm test
 
     - name: Upload Allure results
       uses: actions/upload-artifact@v4

@@ -6,5 +6,6 @@ export const router = createRouter({
   routes: [
     { path: "/", component: LibraryView },
     { path: "/library", component: LibraryView },
+    { path: "/reader", component: () => import("./views/ReaderView.vue") },
   ],
 });

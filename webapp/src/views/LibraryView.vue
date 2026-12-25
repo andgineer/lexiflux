@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from "vue";
+import { useRouter } from "vue-router";
 import AppIcon from "../components/AppIcon.vue";
 import BookRow from "../components/BookRow.vue";
 import ContinueCard from "../components/ContinueCard.vue";
 import { type LibraryItem, useLibrary } from "../stores/library";
 import { useSession } from "../stores/session";
+import { settingsUrl } from "../settingsUrl";
 import { useWide } from "../useWide";
 
 const ALL = "All";
 const ARCHIVED = "Archived";
-const SETTINGS_URL = "/language-preferences/";
-const KEEP_WAIT_MS = 500;
 
+const router = useRouter();
 const session = useSession();
 const library = useLibrary();
 const wide = useWide();
@@ -67,13 +68,10 @@ function readerUrl(book: LibraryItem): string {
   return `/reader?book-code=${encodeURIComponent(book.code)}`;
 }
 
-/** Leaves for the reader's page only when the device knows that this book is to be kept. */
-async function openBook(book: LibraryItem, event: MouseEvent) {
-  const kept = library.opened(book.code);
+function openBook(book: LibraryItem, event: MouseEvent) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  await Promise.race([kept, new Promise((resolve) => setTimeout(resolve, KEEP_WAIT_MS))]);
-  location.assign(readerUrl(book));
+  void router.push(readerUrl(book));
 }
 
 async function signOut() {
@@ -90,7 +88,7 @@ async function signOut() {
       <header v-if="wide">
         <strong>Lexiflux</strong>
         <RouterLink to="/library" class="tab chosen" aria-current="page">Library</RouterLink>
-        <a v-if="session.online" class="tab" :href="SETTINGS_URL">Settings</a>
+        <a v-if="session.online" class="tab" :href="settingsUrl(library.books?.[0]?.language)">Settings</a>
         <span v-else class="tab off">Settings</span>
       </header>
       <header v-else>
@@ -104,7 +102,7 @@ async function signOut() {
         >
           <AppIcon name="search" />
         </button>
-        <a v-if="session.online" class="icon-button" :href="SETTINGS_URL" aria-label="Settings">
+        <a v-if="session.online" class="icon-button" :href="settingsUrl(library.books?.[0]?.language)" aria-label="Settings">
           <AppIcon name="settings" />
         </a>
         <button v-else type="button" class="icon-button" aria-label="Settings" disabled>

@@ -55,7 +55,7 @@ def listed(client):
 
 
 class TestAppPage:
-    @pytest.mark.parametrize("path", ["/", "/library"])
+    @pytest.mark.parametrize("path", ["/", "/library", "/reader", "/reader?book-code=some-book"])
     def test_the_same_page_for_everybody(self, client, user, build, path):
         signed_out = client.get(path)
         client.force_login(user)
@@ -121,6 +121,10 @@ class TestBoot:
         assert (article["title"], article["type"]) == ("Article", "AI dictionary")
         assert article["parameters"] == {"model": "pool"}
         assert article["takes_follow_ups"] is True
+        # A site is an address, the others are text.
+        assert {item["type"] for item in serbian["articles"] if not item["keeps_line_breaks"]} == {
+            "Site"
+        }
 
     def test_reader_settings_of_each_book_and_the_latest(self, client, approved_user, book):
         client.force_login(approved_user)

@@ -97,7 +97,7 @@ def test_an_article_entry_opens_its_url_in_a_new_tab(
     assert new_tab.evaluate("() => [window.opener === null, document.referrer]") == [True, ""]
     assert page.url == reader_url
     expect(chat.back).to_be_hidden()
-    expect(page.locator("#page-number")).to_have_text("3")
+    chat.reader.expect_page(3)
 
 
 def test_with_spoilers_off_an_article_entry_shows_edition_and_title_only(

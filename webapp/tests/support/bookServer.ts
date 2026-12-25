@@ -1,4 +1,4 @@
-import type { Boot } from "../../src/books/reader";
+import type { Boot, Font } from "../../src/books/reader";
 import type { LibraryBook } from "../../src/books/types";
 
 export interface FakeBook {
@@ -17,6 +17,10 @@ export class BookServer {
   books: Record<string, FakeBook> = {};
   reader: number | null = 1;
   singleUser = false;
+  readerSettings: Boot["reader_settings"] = {
+    default: { font_family: null, font_size: null },
+    books: {},
+  };
   online = true;
   requests: string[] = [];
   /** Requests with this in the address get an error 500. */
@@ -41,6 +45,13 @@ export class BookServer {
     }
     if (url.pathname === "/api/boot") return json(this.boot());
     if (url.pathname === "/api/library") return json(this.library());
+    if (url.pathname === "/api/reader-settings/") {
+      const { book_code: book, ...font } = Object.fromEntries(new URLSearchParams(String(init?.body)));
+      const saved = font as unknown as Font;
+      const books = { ...this.readerSettings.books, [book]: saved };
+      this.readerSettings = { default: saved, books };
+      return json({ status: "success" });
+    }
     if (url.pathname.startsWith("/api/places/")) return this.#place(url.pathname, init);
     const text = /^\/api\/books\/(.+)\/text$/.exec(url.pathname);
     if (text) return this.#text(text[1], url.searchParams);
@@ -61,7 +72,7 @@ export class BookServer {
       user_language: "en",
       single_user: this.singleUser,
       version: "1",
-      reader_settings: { default: { font_family: null, font_size: null }, books: {} },
+      reader_settings: this.readerSettings,
       languages: {},
     };
   }

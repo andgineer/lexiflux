@@ -13,6 +13,13 @@ export function lastReadText(moment: number | null, now = Date.now()): string {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year });
 }
 
+/** "yesterday at 22:40" */
+export function momentText(moment: number, now = Date.now()): string {
+  const time = new Date(moment).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const day = lastReadText(moment, now);
+  return `${/^\d/.test(day) ? `on ${day}` : day} at ${time}`;
+}
+
 function midnight(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }

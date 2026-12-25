@@ -11,7 +11,6 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import connection, connections
 from django.test import Client
-from django.urls import reverse
 
 from lexiflux.models import Book, BookPage, DevicePlace, ReadingLoc
 
@@ -167,14 +166,11 @@ def test_get_returns_every_devices_place(reader, user, other_user, book, now):
     assert answer["places"][0]["history"] == [{"page": 2, "word": 30, "scroll": 0}]
 
 
-def test_get_and_opening_the_reader_change_no_place(reader, user, book, approved_user):
+def test_get_changes_no_place(reader, user, book, approved_user):
     put(reader, PHONE, body(user, page=3, word=7))
     places, _ = snapshot()
 
     assert reader.get(f"/api/places/{BOOK_CODE}").status_code == 200
-    assert snapshot()[0] == places
-    assert reader.get(reverse("reader"), {"book-code": BOOK_CODE}).status_code == 200
-
     assert snapshot()[0] == places
     location = ReadingLoc.objects.get(user=user, book=book)
     assert (location.page_number, location.word) == (3, 7)

@@ -1,3 +1,4 @@
+import re
 from unittest.mock import patch
 
 import pytest
@@ -10,17 +11,16 @@ from tests.e2e_playwright.pages import ReaderPage
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-SPINNER = ".lexical-status .spinner-border"
+SPINNER = ".article-loading .spinner"
 LEFT_BLANK_LINE_PX = 4
 
 
 def test_article_text_appears_progressively(reader: ReaderPage, fake_stream):
     before_first, before_done = fake_stream.gate(), fake_stream.gate()
     fake_stream.scripts["page"] = [before_first, "Once upon", before_done, " a time"]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
     expect(panel.locator(SPINNER)).to_be_visible()
 
     before_first.set()
@@ -37,12 +37,11 @@ def test_article_text_appears_progressively(reader: ReaderPage, fake_stream):
 def test_new_selection_aborts_the_streaming_panel(reader: ReaderPage, fake_stream):
     fake_stream.scripts["Content"] = ["alpha early", *[0.1, " alpha late"] * 100]
     fake_stream.scripts["page"] = ["beta article"]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("Content")
+    reader.open_article("Content")
     expect(panel).to_contain_text("alpha early")
-    reader.click_word("page")
+    reader.open_article("page")
 
     expect(panel).to_have_text("beta article")
     assert fake_stream.closed == ["Content"]
@@ -54,10 +53,9 @@ def test_new_selection_aborts_the_streaming_panel(reader: ReaderPage, fake_strea
 def test_replace_resets_the_text(reader: ReaderPage, fake_stream):
     gate = fake_stream.gate()
     fake_stream.scripts["page"] = ["draft answer", gate, ArticleEvent.replace("final answer")]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
     expect(panel).to_have_text("draft answer")
     gate.set()
     expect(panel).to_have_text("final answer")
@@ -65,24 +63,23 @@ def test_replace_resets_the_text(reader: ReaderPage, fake_stream):
 
 def test_cut_off_error_is_appended_after_the_text(reader: ReaderPage, fake_stream):
     fake_stream.scripts["page"] = ["partial text", cut_off]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
 
     alert = panel.locator(".alert")
     expect(alert).to_contain_text("The answer was cut off")
     expect(panel).to_contain_text("partial text")
-    assert panel.evaluate("el => el.lastElementChild.classList.contains('alert')")
+    assert panel.evaluate("el => el.lastElementChild.previousElementSibling.matches('.alert')")
+    expect(panel.get_by_role("button", name="Load again")).to_be_visible()
     assert panel.evaluate("el => el.firstChild.nodeType === Node.TEXT_NODE")
 
 
 def test_other_error_replaces_the_panel(reader: ReaderPage, fake_stream):
     fake_stream.scripts["page"] = ["partial text", busy]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
 
     expect(panel.locator(".alert.alert-info")).to_contain_text("busy right now")
     expect(panel).not_to_contain_text("partial text")
@@ -90,10 +87,9 @@ def test_other_error_replaces_the_panel(reader: ReaderPage, fake_stream):
 
 def test_stream_ending_without_done_gets_the_cut_off_notice(reader: ReaderPage, fake_stream):
     fake_stream.scripts["page"] = ["partial text", DroppedConnection("connection dropped")]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
 
     expect(panel.locator(".alert")).to_contain_text("The answer was cut off")
     expect(panel).to_contain_text("partial text")
@@ -101,10 +97,9 @@ def test_stream_ending_without_done_gets_the_cut_off_notice(reader: ReaderPage, 
 
 def test_markdown_emphasis_and_line_breaks_render(reader: ReaderPage, fake_stream):
     fake_stream.scripts["page"] = ["**bold** and *italic*\n", "second line"]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
 
     expect(panel.locator("b")).to_have_text("bold")
     expect(panel.locator("i")).to_have_text("italic")
@@ -129,10 +124,9 @@ def test_article_table_cells_have_a_gap(reader: ReaderPage, fake_stream):
         "<table>\n<tr><td>mi pričamo</td><td>мы говорим</td></tr>\n",
         "<tr><td>oni pričaju</td><td>они говорят</td></tr>\n</table>",
     ]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
     expect(panel.locator("tr")).to_have_count(2)
 
     gaps = panel.evaluate(
@@ -177,10 +171,9 @@ def _alert_geometry(panel):
 
 def test_error_alert_has_no_blank_gaps(reader: ReaderPage, fake_stream):
     fake_stream.scripts["page"] = [busy]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
     expect(panel.locator(".alert")).to_be_visible()
 
     geometry = _alert_geometry(panel)
@@ -191,10 +184,9 @@ def test_error_alert_has_no_blank_gaps(reader: ReaderPage, fake_stream):
 
 def test_cut_off_alert_follows_the_text_without_a_blank_line(reader: ReaderPage, fake_stream):
     fake_stream.scripts["page"] = ["partial text", cut_off]
-    reader.open_sidebar()
     panel = reader.panel(1)
 
-    reader.click_word("page")
+    reader.open_article("page")
     expect(panel.locator(".alert")).to_be_visible()
 
     geometry = _alert_geometry(panel)
@@ -204,10 +196,8 @@ def test_cut_off_alert_follows_the_text_without_a_blank_line(reader: ReaderPage,
 
 
 def test_stream_response_is_not_compressed(reader: ReaderPage, fake_stream):
-    reader.open_sidebar()
-
     with reader.page.expect_response(lambda r: "/translate/stream" in r.url) as response_info:
-        reader.click_word("page")
+        reader.open_article("page")
     response = response_info.value
 
     assert "gzip" in response.request.all_headers().get("accept-encoding", "")
@@ -240,3 +230,28 @@ def test_inline_popup_shows_an_ai_error_as_an_alert(
         alert = reader.inline_translation().locator(".alert.alert-info")
         expect(alert).to_have_text("The AI models are busy right now. Please retry.")
         expect(reader.inline_translation()).not_to_contain_text("<div")
+
+
+def test_the_default_articles_and_the_models_they_are_asked_from(reader: ReaderPage, fake_stream):
+    fake_stream.scripts["page"] = [lambda req: ArticleEvent.delta(f"**{req.article_type}**: page")]
+    reader.click_word("page")
+    rail = reader.page.get_by_role("navigation", name="Reader panel tabs")
+    expect(rail.get_by_role("button")).to_have_text(
+        ["Chat", "Article", "In depth", "Sentence", "glosbe"]
+    )
+
+    reader.article_button("Article").click()
+    expect(reader.panel(1).locator("b")).to_have_text("AI dictionary")
+    reader.article_button("In depth").click()
+    expect(reader.panel(2).locator("b")).to_have_text("In depth")
+
+    asked = [(req.model, req.effort, req.tier) for req in fake_stream.requests]
+    assert asked == [("pool", None, None), ("gpt-mini", "low", "priority")]
+
+
+def test_the_book_menu_leads_to_the_settings_and_the_ai_keys(reader: ReaderPage):
+    reader.open_menu().get_by_role("link", name="Settings for English books").click()
+    page = reader.page
+    expect(page).to_have_url(re.compile(r"/language-preferences/\?language=en$"))
+    page.locator("#hamburger-menu, .dropdown-toggle").first.click()
+    expect(page.get_by_role("link", name="AI Keys")).to_be_visible()

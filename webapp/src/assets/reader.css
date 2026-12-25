@@ -1,0 +1,421 @@
+/* What the reader's code writes into the page itself, and the server's HTML in it. */
+
+.reader .spinner {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--link);
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.reader [hidden] {
+  display: none !important;
+}
+
+#words-container {
+  /* Also holds floating pictures. */
+  display: flow-root;
+  max-width: 700px;
+  margin: 0 auto;
+  overflow-wrap: break-word;
+}
+
+#words-container > :first-child {
+  margin-top: 0;
+}
+
+#words-container :is(img, svg, video, table) {
+  max-width: 100%;
+}
+
+#words-container img {
+  height: auto;
+}
+
+.translation-span {
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 100%;
+  padding: 0 6px 3px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--ink);
+  line-height: 1.35;
+  text-align: left;
+  text-indent: 0;
+  cursor: pointer;
+}
+
+.translation-text {
+  color: #3b3300;
+  font: 15px/1.35 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.translation-text .spinner {
+  border-color: #b39a2c;
+  border-top-color: var(--ink);
+}
+
+.translation-text .needs-connection {
+  font-style: italic;
+}
+
+.pronounce-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* On a phone the bar of the selected word has this button. */
+.reader.narrow .pronounce-button {
+  display: none;
+}
+
+.wiktionary {
+  text-align: left;
+}
+
+/* Only the senses scroll: the licence attribution stays in view. */
+.wiktionary-entries {
+  max-height: 14em;
+  overflow-y: auto;
+}
+
+.wiktionary-word {
+  font-weight: 600;
+}
+
+.wiktionary-pos {
+  font-style: italic;
+}
+
+.wiktionary-senses {
+  margin: 0 0 4px;
+  padding-left: 20px;
+}
+
+.wiktionary-note,
+.wiktionary-attribution {
+  font-size: 13px;
+}
+
+.reader .alert {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.reader .alert-warning {
+  border-color: #e3c84a;
+  background: #fff8dc;
+}
+
+.reader .alert-danger {
+  border-color: #e3b0a8;
+  background: #fdf1ef;
+}
+
+.reader .alert :is(h4, p, ul, ol) {
+  margin: 0 0 8px;
+}
+
+.reader .alert h4 {
+  font-size: 16px;
+}
+
+.reader .alert > :last-child {
+  margin-bottom: 0;
+}
+
+.translation-text .alert {
+  margin-top: 3px;
+  padding: 6px 8px;
+}
+
+.lexical-content {
+  overflow-wrap: anywhere;
+}
+
+.lexical-content.keep-line-breaks {
+  white-space: pre-line;
+}
+
+/* Newlines between table rows or in template markup would otherwise render as blank lines. */
+.lexical-content.keep-line-breaks :is(table, .alert, .article-loading, .article-waiting) {
+  white-space: normal;
+}
+
+.lexical-content td {
+  padding: 2px 16px 2px 0;
+  vertical-align: top;
+}
+
+.article-loading,
+.article-waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.article-loading p,
+.article-waiting p {
+  margin: 0;
+}
+
+.article-waiting strong {
+  color: var(--ink);
+}
+
+.reader :is(.article-retry, .open-window, .follow-up-retry, .book-chat-retry, .book-chat-look-inside, .book-chat-meaning-retry) {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.article-retry {
+  display: block;
+  margin-top: 10px;
+}
+
+.reader .send-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+
+.reader .send-button:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+
+.reader :is(.follow-up-field, .book-chat-field) {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.reader :is(.follow-up-field, .book-chat-field):disabled {
+  background: var(--page);
+}
+
+.reader .refusal {
+  margin: 0;
+  color: #a5281b;
+  font-size: 14px;
+}
+
+:is(.follow-up-question, .book-chat-question) {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
+  background: #e9eefb;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:is(.follow-up-answer, .book-chat-answer) {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.follow-up-answer {
+  white-space: pre-wrap;
+}
+
+.follow-up-turns {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 12px;
+}
+
+:is(.follow-up-waiting, .book-chat-waiting) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+:is(.follow-up-cut, .book-chat-cut) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+:is(.follow-up-cut, .book-chat-cut) .alert {
+  flex-basis: 100%;
+}
+
+.lexical-chat:not(:empty) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.follow-up-form {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.follow-up-form .refusal {
+  flex-basis: 100%;
+}
+
+.book-chat-unsent,
+.book-chat-asked-again {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.book-chat-asked-again {
+  margin: 0 0 4px;
+}
+
+.book-chat-passages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-chat-passage-row,
+.book-chat-other-passage {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 19px;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.book-chat-other-passage {
+  background: transparent;
+  cursor: auto;
+}
+
+.book-chat-offer {
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.book-chat-offer-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.book-chat-offer label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: 6px;
+}
+
+.reader .card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.reader .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.reader :is(a, button).row {
+  cursor: pointer;
+}
+
+.reader .card > * + * {
+  border-top: 1px solid var(--line);
+}

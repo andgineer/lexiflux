@@ -32,12 +32,17 @@ def test_search_functionality_basic(client, approved_user, book):
     )
 
     assert response.status_code == 200
-    content = response.content.decode()
-
-    # Check for expected elements in response
-    assert '<span class="bg-warning">test</span>' in content  # Table header
-    assert "<td>1</td>" in content  # Page number
-    assert '<span class="bg-warning">test</span>' in content  # Highlighted match
+    assert response.json() == {
+        "results": [
+            {
+                "page": 1,
+                "before": "This is",
+                "match": "test",
+                "after": "content with searchable words",
+            }
+        ],
+        "next_page": None,
+    }
 
 
 @allure.epic("Pages endpoints")
@@ -51,8 +56,7 @@ def test_search_too_short_term(client, approved_user, book):
     )
 
     assert response.status_code == 200
-    content = response.content.decode()
-    assert "No results found" in content
+    assert response.json() == {"results": [], "next_page": None}
 
 
 @allure.epic("Pages endpoints")
@@ -92,18 +96,16 @@ def test_search_whole_words_only(client, approved_user, book):
     response = client.post(
         reverse("search"), {"book-code": book.code, "searchInput": "test", "start_page": 1}
     )
-    content = response.content.decode()
     assert response.status_code == 200
-    assert content.count("bg-warning") == 4
+    assert len(response.json()["results"]) == 4
 
     # Search with whole words on
     response = client.post(
         reverse("search"),
         {"book-code": book.code, "searchInput": "test", "start_page": 1, "whole-words": "on"},
     )
-    content = response.content.decode()
     assert response.status_code == 200
-    assert content.count("bg-warning") == 1  # Should only find exact "test"
+    assert len(response.json()["results"]) == 1  # Should only find exact "test"
 
 
 @allure.epic("Pages endpoints")
@@ -131,17 +133,13 @@ def test_search_from_current_page(client, approved_user, book):
     response = client.post(
         reverse("search"), {"book-code": book.code, "searchInput": "test", "start_page": 1}
     )
-    content = response.content.decode()
-    assert "<td>1</td>" in content
-    assert "<td>2</td>" in content
+    assert [result["page"] for result in response.json()["results"]] == [1, 2]
 
     # Search from page 2
     response = client.post(
         reverse("search"), {"book-code": book.code, "searchInput": "test", "start_page": 2}
     )
-    content = response.content.decode()
-    assert "<td>1</td>" not in content
-    assert "<td>2</td>" in content
+    assert [result["page"] for result in response.json()["results"]] == [2]
 
 
 @allure.epic("Pages endpoints")
@@ -164,20 +162,19 @@ def test_search_pagination(client, approved_user, book):
     response = client.post(
         reverse("search"), {"book-code": book.code, "searchInput": "test", "start_page": 1}
     )
-    content = response.content.decode()
 
     assert response.status_code == 200
-    assert content.count("<tr") == 21  # 20 results + 1 spinner row
-    assert "spinner-border" in content
+    assert len(response.json()["results"]) == 20
+    assert response.json()["next_page"] == 21
 
     # Load next page
     response = client.post(
         reverse("search"), {"book-code": book.code, "searchInput": "test", "start_page": 21}
     )
-    content = response.content.decode()
 
     assert response.status_code == 200
-    assert "<td>21</td>" in content
+    assert [result["page"] for result in response.json()["results"]] == [21]
+    assert response.json()["next_page"] is None
 
 
 @allure.epic("Pages endpoints")

@@ -45,6 +45,8 @@ export interface Page {
   html: string;
   /** The nearest earlier page with words. */
   textEndPage: number | null;
+  /** Of the text its words are numbered in; null when not known. */
+  version: string | null;
 }
 
 /** One book of one reader on this device. */

@@ -126,7 +126,7 @@ export const useLibrary = defineStore("library", () => {
   /** True when it succeeded; a cut one goes on by itself. */
   async function download(work: () => Promise<void>): Promise<boolean> {
     try {
-      await session.request(work);
+      await work();
       return true;
     } catch (err) {
       if (!(err instanceof Unreachable || (err instanceof Refused && err.mayPass))) return false;

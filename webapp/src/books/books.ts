@@ -33,6 +33,8 @@ export interface BooksOptions {
   onChange?: (code: string) => void;
   /** There is no room for this book, even without the other saved ones. */
   onNoSpace?: (code: string) => void;
+  /** Every request to the server goes through it. */
+  request?: <T>(ask: () => Promise<T>) => Promise<T>;
 }
 
 /** The books, pictures and lookups of one reader on this device. */
@@ -47,6 +49,10 @@ export class Books {
   constructor(options: BooksOptions) {
     this.#options = options;
     this.#db = options.db;
+  }
+
+  #request<T>(ask: () => Promise<T>): Promise<T> {
+    return this.#options.request ? this.#options.request(ask) : ask();
   }
 
   all(): Promise<StoredBook[]> {
@@ -123,7 +129,7 @@ export class Books {
       if (book.text?.version === book.listed.textVersion) break;
       const next = book.loading?.next ?? 1;
       try {
-        if (!(await this.#storePart(code, next, await askPart(code, next)))) return;
+        if (!(await this.#storePart(code, next, await this.#request(() => askPart(code, next))))) return;
       } catch (err) {
         if (!isNoSpaceError(err)) throw err;
         await this.remove(code);
@@ -178,6 +184,14 @@ export class Books {
     return book?.text ?? book?.loading?.text ?? null;
   }
 
+  /** Contents and link targets: from the device if they are there, else from the server. */
+  async outline(code: string): Promise<Pick<Text, "contents" | "links">> {
+    const stored = await this.text(code).catch(() => null);
+    if (stored) return stored;
+    const { contents = [], links = {} } = await this.#request(() => askPart(code, 1, 1));
+    return { contents, links };
+  }
+
   /** From the device if it is there, else from the server. */
   async page(code: string, number: number): Promise<Page> {
     const { userId } = this.#options;
@@ -193,14 +207,15 @@ export class Books {
       .catch(() => null);
     if (stored) return pageOf(stored);
     const query = new URLSearchParams({ "book-code": code, "book-page-number": String(number) });
-    const { html, data } = await getJson<PageAnswer>(`/page?${query}`);
-    return { number: data.pageNumber, html, textEndPage: data.textEndPage };
+    const { html, data } = await this.#request(() => getJson<PageAnswer>(`/page?${query}`));
+    const version = await this.version(code).catch(() => null);
+    return { number: data.pageNumber, html, textEndPage: data.textEndPage, version };
   }
 
   /** Where a link inside the book leads. */
   async linkTarget(code: string, link: string): Promise<Target | null> {
-    const links = (await this.text(code))?.links;
-    return links && Object.hasOwn(links, link) ? links[link] : null;
+    const { links } = await this.outline(code);
+    return Object.hasOwn(links, link) ? links[link] : null;
   }
 
   /** From the device if it is there, else from the server, and is stored then. */
@@ -213,7 +228,7 @@ export class Books {
       })
       .catch(() => null);
     if (stored) return new Blob([stored.data], { type: stored.type });
-    const picture = await getFile(src);
+    const picture = await this.#request(() => getFile(src));
     // Shown anyway; only not there offline.
     await this.#keepPicture(code, src, picture).catch(() => {});
     return new Blob([picture.data], { type: picture.type });
@@ -244,7 +259,7 @@ export class Books {
   async savePictures(code: string): Promise<number> {
     for (const src of await this.missingPictures(code)) {
       try {
-        await this.#keepPicture(code, src, await getFile(src));
+        await this.#keepPicture(code, src, await this.#request(() => getFile(src)));
       } catch (err) {
         if (isNoSpaceError(err)) break;
         if (!(err instanceof Refused)) throw err;
@@ -256,7 +271,7 @@ export class Books {
 
   /** A translation or an article opened here before. */
   async lookup<T>(code: string, key: LookupKey): Promise<T | null> {
-    const version = await this.#version(code);
+    const version = await this.version(code);
     if (!version) return null;
     return this.#db.run<T | null>("readonly", ({ lookups }, done) => {
       const { page, words, article, settings } = lookupKey(key);
@@ -266,7 +281,7 @@ export class Books {
   }
 
   async saveLookup(code: string, key: LookupKey, answer: unknown): Promise<void> {
-    const version = await this.#version(code);
+    const version = await this.version(code);
     if (!version) return;
     const { userId } = this.#options;
     await this.#store(code, ({ lookups }) => {
@@ -275,7 +290,7 @@ export class Books {
   }
 
   /** Word ids are counted in one version of the text. */
-  async #version(code: string): Promise<string | null> {
+  async version(code: string): Promise<string | null> {
     const book = await this.get(code);
     return book && (book.text?.version ?? book.listed.textVersion);
   }
@@ -367,13 +382,13 @@ function otherVersions(userId: number, code: string, version: string): IDBKeyRan
   ];
 }
 
-function askPart(code: string, from: number): Promise<TextAnswer> {
-  const url = `/api/books/${encodeURIComponent(code)}/text?from=${from}&count=${PAGES_AT_ONCE}`;
+function askPart(code: string, from: number, count = PAGES_AT_ONCE): Promise<TextAnswer> {
+  const url = `/api/books/${encodeURIComponent(code)}/text?from=${from}&count=${count}`;
   return getJson<TextAnswer>(url, DOWNLOAD_TIMEOUT_MS);
 }
 
-function pageOf({ number, html, textEndPage }: Page): Page {
-  return { number, html, textEndPage };
+function pageOf({ number, html, textEndPage, version }: Page): Page {
+  return { number, html, textEndPage, version };
 }
 
 function lookupKey({ settings, ...key }: LookupKey): LookupKey & { settings: string } {

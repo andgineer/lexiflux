@@ -37,7 +37,7 @@ meaning. A very short sentence is extended with its neighbours. See the
 **Translations change the page.** An inline explanation changes line lengths and
 scroll positions. The TypeScript reader tracks words and translation spans,
 merges overlapping or adjacent selections, and adjusts the viewport to keep
-the text readable. [Reader tests](tests/js/) cover selection and viewport
+the text readable. [Reader tests](webapp/tests/reader/) cover selection and viewport
 behaviour alongside the Python suite.
 
 **Several tools, one reading workflow.** Django manages the library, language
@@ -57,7 +57,6 @@ Clone the repository and install [uv](https://docs.astral.sh/uv/), then:
 
 ```bash
 source ./activate.sh
-npm ci
 inv buildjs
 inv init-db
 inv run
@@ -74,7 +73,7 @@ Run checks from the activated environment:
 
 ```bash
 inv pre
-npm test
+npm --prefix webapp test
 python -m pytest tests
 ```
 
@@ -82,7 +81,7 @@ The browser tests use the Selenium Grid defined in `docker-compose.yml` and
 require Docker. `inv test` also generates and opens the Allure report.
 
 The reader's AI panels and inline popup have Playwright tests in `tests/e2e_playwright/`. They need
-the built app and bundle (`inv buildjs`, again after every change in `webapp/`), Chromium and WebKit
+the built app (`inv buildjs`, again after every change in `webapp/`), Chromium and WebKit
 (`playwright install chromium webkit`, done by `activate.sh` when it creates the environment):
 
 ```bash

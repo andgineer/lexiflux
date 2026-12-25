@@ -209,7 +209,7 @@ def test_no_request_leaves_the_server(context, server_url, approved_user, books)
     sign_in(context, server_url, approved_user)
     library = LibraryPage(context.new_page(), server_url).open()
     library.wait_for_service_worker()
-    # Only the app: the reader and the dialogs are still the server's own pages.
+    # Not the dialogs: they are still the server's own pages.
     library.page.evaluate("url => fetch(url)", f"/api/books/{book.code}/text")
     library.page.reload()
     expect(library.rows()).to_have_count(2)

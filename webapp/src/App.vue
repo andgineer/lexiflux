@@ -16,7 +16,9 @@ void start(session.start);
 </script>
 
 <template>
-  <RouterView v-if="session.boot" />
+  <RouterView v-if="session.boot" v-slot="{ Component, route }">
+    <component :is="Component" :key="String(route.query['book-code'] ?? '')" />
+  </RouterView>
   <main v-else-if="!starting" class="unknown">
     <h1>Lexiflux</h1>
     <p role="status">

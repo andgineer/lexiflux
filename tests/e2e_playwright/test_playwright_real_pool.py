@@ -37,13 +37,12 @@ def test_free_pool_article_streams_in_the_browser(
     ):
         real_get_broker()
         reader = ReaderPage(logged_in_page, server_url).open(book.code)
-        reader.open_sidebar()
         panel = reader.panel(1)
 
         started = time.monotonic()
-        reader.click_word("page")
+        reader.open_article("page")
         panel.page.wait_for_function(
-            """el => !el.querySelector('.lexical-status') && el.textContent.trim().length > 0""",
+            """el => !el.querySelector('.article-loading') && el.textContent.trim().length > 0""",
             arg=panel.element_handle(),
             timeout=ANSWER_TIMEOUT_MS,
         )

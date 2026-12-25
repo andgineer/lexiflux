@@ -21,18 +21,16 @@ export const DOWNLOAD_TIMEOUT_MS = 60_000;
 const LOGIN_PATH = "/accounts/login/";
 
 export function csrfToken(): string {
-  return /(?:^|;\s*)csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? "";
+  return decodeURIComponent(/(?:^|;\s*)csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? "");
 }
 
-async function ask(url: string, timeout: number, init: RequestInit = {}): Promise<Response> {
+/** The answer whatever its status is, if it is this server's and the session is not over. */
+export async function send(url: string, init: RequestInit = {}): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(url, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(timeout),
-      ...init,
-    });
-  } catch {
+    response = await fetch(url, { cache: "no-store", ...init });
+  } catch (err) {
+    if (init.signal?.aborted && !isTimeout(init.signal)) throw err;
     throw new Unreachable(url);
   }
   if (response.status === 401) throw new SignedOut(url);
@@ -40,6 +38,15 @@ async function ask(url: string, timeout: number, init: RequestInit = {}): Promis
     const { origin, pathname } = new URL(response.url);
     if (origin === location.origin && pathname === LOGIN_PATH) throw new SignedOut(url);
   }
+  return response;
+}
+
+function isTimeout(signal: AbortSignal): boolean {
+  return (signal.reason as { name?: string } | undefined)?.name === "TimeoutError";
+}
+
+async function ask(url: string, timeout: number, init: RequestInit = {}): Promise<Response> {
+  const response = await send(url, { signal: AbortSignal.timeout(timeout), ...init });
   // The proxy in front of a stopped server.
   if ([502, 503, 504].includes(response.status)) throw new Unreachable(url);
   if (!response.ok) throw new Refused(response.status);
@@ -47,7 +54,19 @@ async function ask(url: string, timeout: number, init: RequestInit = {}): Promis
 }
 
 export async function getJson<T>(url: string, timeout = TIMEOUT_MS): Promise<T> {
-  const response = await ask(url, timeout);
+  return jsonOf<T>(url, await ask(url, timeout));
+}
+
+export async function postForm<T>(url: string, fields: Record<string, string>): Promise<T> {
+  const response = await ask(url, TIMEOUT_MS, {
+    method: "POST",
+    headers: { "X-CSRFToken": csrfToken() },
+    body: new URLSearchParams(fields),
+  });
+  return jsonOf<T>(url, response);
+}
+
+async function jsonOf<T>(url: string, response: Response): Promise<T> {
   try {
     return (await response.json()) as T;
   } catch {

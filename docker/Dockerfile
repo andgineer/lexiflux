@@ -3,10 +3,6 @@ FROM node:alpine AS node-builder
 
 WORKDIR /lexiflux
 
-COPY *.js* /lexiflux/
-COPY lexiflux/viewport /lexiflux/lexiflux/viewport
-RUN npm install && npm run build
-
 COPY webapp /lexiflux/webapp
 RUN npm --prefix webapp ci && npm --prefix webapp run build
 
@@ -30,7 +26,6 @@ COPY lexiflux ./lexiflux
 COPY requirements.txt .
 COPY manage .
 
-COPY --from=node-builder /lexiflux/lexiflux/static/lexiflux/bundle.js /lexiflux/lexiflux/static/lexiflux/bundle.js
 COPY --from=node-builder /lexiflux/lexiflux/static/lexiflux/app /lexiflux/lexiflux/static/lexiflux/app
 
 RUN pip install --no-cache-dir -r requirements.txt gunicorn

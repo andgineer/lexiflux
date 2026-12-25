@@ -461,6 +461,7 @@ describe("several devices", () => {
       ["computer", 20],
       ["phone", 10],
     ]);
+    expect(listed.map((place) => tab.places.isOwn(BOOK, place))).toEqual([false, true]);
   });
 
   it.each([-7_200_000, 7_200_000])(

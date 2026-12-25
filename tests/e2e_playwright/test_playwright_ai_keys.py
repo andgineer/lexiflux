@@ -103,8 +103,7 @@ def test_the_no_key_alert_links_to_the_keys_page(reader: ReaderPage, fake_stream
             article_error(NoLLMAvailableError("none", reason="no_keys"), req, had_text=False),
         ),
     ]
-    reader.open_sidebar()
-    reader.click_word("page")
+    reader.open_article("page")
     panel = reader.panel(1)
     expect(panel).to_contain_text("You have no free pool key of your own")
 

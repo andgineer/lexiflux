@@ -1,8 +1,10 @@
 import os
 from collections.abc import Iterator
+from contextlib import suppress
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 from urllib.parse import urlparse
+from urllib.request import urlopen
 
 import pytest
 from django.conf import settings
@@ -98,7 +100,7 @@ def page_errors(page: Page) -> Iterator[list[str]]:
 
 
 @pytest.fixture
-def logged_in_page(page: Page, server_url: str, approved_user, page_errors) -> Page:
+def logged_in_page(page: Page, server_url: str, approved_user, page_errors) -> Iterator[Page]:
     client = Client()
     client.force_login(approved_user)
     page.context.add_cookies(
@@ -110,7 +112,13 @@ def logged_in_page(page: Page, server_url: str, approved_user, page_errors) -> P
             }
         ]
     )
-    return page
+    yield page
+    for opened in page.context.pages:
+        opened.close()
+    # The app also asks by itself. The server takes requests in turn: once this one is answered,
+    # nothing holds the database, which the end of the test empties.
+    with suppress(OSError):
+        urlopen(f"{server_url}/sw.js").read()
 
 
 @pytest.fixture

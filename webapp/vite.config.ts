@@ -1,13 +1,40 @@
 import vue from "@vitejs/plugin-vue";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 const BASE = "/static/lexiflux/app/";
+
+// In the page itself and not in a header: the service worker answers with the page it saved.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "img-src 'self' blob: data:",
+  "media-src 'self' blob:",
+  // Books have their formatting in style attributes.
+  "style-src-attr 'unsafe-inline'",
+  "object-src 'none'",
+  "frame-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].join("; ");
+
+const contentSecurityPolicy: Plugin = {
+  name: "content-security-policy",
+  // The development server needs inline scripts and styles.
+  apply: "build",
+  transformIndexHtml: () => [
+    {
+      tag: "meta",
+      attrs: { "http-equiv": "Content-Security-Policy", content: CONTENT_SECURITY_POLICY },
+      injectTo: "head-prepend",
+    },
+  ],
+};
 
 export default defineConfig({
   base: BASE,
   plugins: [
     vue(),
+    contentSecurityPolicy,
     VitePWA({
       strategies: "injectManifest",
       srcDir: "src",
@@ -42,7 +69,21 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: Object.fromEntries(
-      ["/api", "/accounts", "/book", "/library/", "/page", "/reader", "/static/android"].map(
+      [
+        "/ai-keys",
+        "/anki",
+        "/api",
+        "/accounts",
+        "/book",
+        "/language-preferences",
+        "/library/",
+        "/page",
+        "/pronounce",
+        "/search",
+        "/static/android",
+        "/translate",
+        "/words-export",
+      ].map(
         (path) => [path, "http://127.0.0.1:8001"],
       ),
     ),
