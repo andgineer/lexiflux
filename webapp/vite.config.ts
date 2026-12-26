@@ -42,6 +42,8 @@ export default defineConfig({
       injectRegister: false,
       injectManifest: {
         globPatterns: ["**/*.{js,css,html}"],
+        // These screens need a connection anyway.
+        globIgnores: ["**/settings-*"],
         // The worker is served from the root of the site, the build is not.
         modifyURLPrefix: { "": BASE },
       },
@@ -70,18 +72,14 @@ export default defineConfig({
     port: 5173,
     proxy: Object.fromEntries(
       [
-        "/ai-keys",
-        "/anki",
         "/api",
         "/accounts",
         "/book",
-        "/language-preferences",
         "/page",
         "/pronounce",
         "/search",
         "/static/android",
         "/translate",
-        "/words-export",
       ].map(
         (path) => [path, "http://127.0.0.1:8001"],
       ),

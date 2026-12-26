@@ -46,7 +46,7 @@ ALLOWED_TAGS = frozenset(TEXT_TAGS + TABLE_TAGS + MEDIA_TAGS + SVG_TAGS + MATHML
 DOCUMENT_TAGS = frozenset(("html", "head", "body"))
 
 ATTRIBUTE_NAME = re.compile(r"[a-z_][a-z0-9_.:-]*", re.IGNORECASE)
-# Handlers, and what htmx and Bootstrap would act upon.
+# Handlers, and what front-end libraries would act upon.
 ACTIVE_ATTRIBUTE = re.compile(
     r"on|hx-|data-(hx|bs)-|(srcdoc|action|formaction|ping)$",
     re.IGNORECASE,

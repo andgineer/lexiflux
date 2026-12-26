@@ -375,6 +375,72 @@ describe("articles", () => {
     expect(document.querySelector(".follow-up-field")).toBeNull();
   });
 
+  test("by settings that the app does not know is shown, not kept, and the app asks for them", async () => {
+    page.settingsVersion = "old";
+    await article();
+    page.streams[0].send({ event: "delta", text: "New" }, { event: "done" });
+    page.streams[0].end();
+    await flush();
+    expect(page.panel().textContent).toBe("New");
+    expect(page.saved.size).toBe(0);
+    expect(page.onOldSettings).toHaveBeenCalled();
+  });
+
+  test("by settings that were changed is written again", async () => {
+    await article();
+    page.streams[0].send({ event: "delta", text: "Old" }, { event: "done" });
+    page.streams[0].end();
+    await flush();
+    page.translate.settingsChanged("1");
+    expect(page.streams).toHaveLength(1);
+    page.openArticle = "1";
+    page.settingsVersion = "new";
+    page.translate.settingsChanged("1");
+    await flush();
+    expect(page.streams).toHaveLength(2);
+    expect(page.panel().textContent).not.toContain("Old");
+  });
+
+  test("under way by the new settings is not asked for again", async () => {
+    page.settingsVersion = "old";
+    page.answerVersion = "new";
+    page.openArticle = "1";
+    await article();
+    page.streams[0].send({ event: "delta", text: "New" });
+    await flush();
+    page.settingsVersion = "new";
+    page.translate.settingsChanged("1");
+    page.streams[0].send({ event: "done" });
+    page.streams[0].end();
+    await flush();
+    expect(page.streams).toHaveLength(1);
+    expect(page.panel().textContent).toBe("New");
+  });
+
+  test.each([
+    ["new", 1],
+    ["old", 2],
+  ])("asked for before the settings changed and written by the %s ones", async (version, asked) => {
+    page.settingsVersion = "old";
+    page.openArticle = "1";
+    let answer = (): void => {};
+    const usual = page.answer;
+    page.answer = (url, init) => {
+      const response = usual(url, init) as Response;
+      if (!url.startsWith("/translate/stream") || page.streams.length > 1) return response;
+      return new Promise((settle) => (answer = () => settle(response)));
+    };
+    page.answerVersion = version;
+    await article();
+    page.settingsVersion = "new";
+    page.translate.settingsChanged("1");
+    await flush();
+    expect(page.streams).toHaveLength(1);
+    answer();
+    await flush();
+    expect(page.streams).toHaveLength(asked);
+  });
+
   test("a site opens in its own window, again with the button", async () => {
     await article();
     page.streams[0].send({ event: "site", url: "https://glosbe.com/x" }, { event: "done" });

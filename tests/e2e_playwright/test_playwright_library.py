@@ -187,6 +187,24 @@ class TestOffline:
         expect(library.titles()).to_have_text(["Ocean Song", "Mirna luka"])
         expect(library.rows().get_by_role("link")).to_have_count(0)
 
+    def test_a_lost_request_does_not_put_it_off_to_the_next_visit(self, library):
+        page = library.page
+        library.wait_for_service_worker()
+        page.evaluate(
+            "navigator.serviceWorker.getRegistration().then((worker) => worker.unregister())"
+        )
+        page.add_init_script("""
+            const register = ServiceWorkerContainer.prototype.register;
+            let lost = false;
+            ServiceWorkerContainer.prototype.register = function (...asked) {
+                if (lost) return register.apply(this, asked);
+                lost = true;
+                return Promise.reject(new TypeError("Failed to fetch"));
+            };
+        """)
+        page.reload()
+        library.wait_for_service_worker()
+
 
 ASSETS = "/static/lexiflux/app/assets/"
 
@@ -261,6 +279,10 @@ def test_no_request_leaves_the_server(context, server_url, approved_user, books)
         expect(
             library.page.get_by_role("combobox").or_(library.page.locator("textarea"))
         ).to_be_visible()
+    for path in ("language/en", "language/en/article/new", "ai-keys", "anki", "export", "about"):
+        library.page.goto(f"{server_url}/settings/{path}")
+        expect(library.page.get_by_role("heading", level=1)).to_be_visible()
+        library.page.wait_for_load_state("networkidle")
     library.open()
     library.page.reload()
     expect(library.rows()).to_have_count(2)

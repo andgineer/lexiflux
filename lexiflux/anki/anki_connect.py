@@ -48,9 +48,7 @@ def export_words_to_anki_connect(
     except (requests.exceptions.ConnectionError, urllib3.exceptions.MaxRetryError) as e:
         logger.error(f"Failed to connect to AnkiConnect: {str(e)}")
         raise ValueError(
-            "Failed to connect to AnkiConnect. "
-            'Is <a href="https://apps.ankiweb.net/">Anki</a> running '
-            'with <a href="https://ankiweb.net/shared/info/2055492159">AnkiConnect addon?</a>',
+            "Failed to connect to AnkiConnect. Is Anki running with the AnkiConnect add-on?",
         ) from e
 
 

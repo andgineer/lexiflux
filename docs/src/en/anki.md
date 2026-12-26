@@ -1,12 +1,12 @@
 # Anki
 
 Lexiflux can put every word you look up straight into your Anki collection on AnkiWeb, so
-the cards are on your phone after its next sync. Exporting words on the Words Export page still
+the cards are on your phone after its next sync. **Export words** in the settings still
 works as before, for words you looked up earlier and for readers who do not connect AnkiWeb.
 
 ## Connect AnkiWeb
 
-Open **Anki** in the menu and enter your AnkiWeb e-mail and password. The password is used
+Open **Anki** in the settings and enter your AnkiWeb e-mail and password. The password is used
 once to log in and is never stored; Lexiflux keeps only AnkiWeb's sync key.
 
 Before connecting, sync every device with AnkiWeb. If your account is empty, Lexiflux uploads
@@ -29,9 +29,9 @@ several users never uses this login.
 ## What is added
 
 Every word your vocabulary remembers becomes three cards: word → translation, the sentence
-with a blank, and translation → word, in the deck `Lexiflux - <language>`. On the Anki page you
-can rename a language's deck (new words go to the new deck; old cards stay where they are) or
-switch Instant Anki off for a language.
+with a blank, and translation → word, in the deck `Lexiflux - <language>`. In the settings of a
+language you can rename its deck (new words go to the new deck; old cards stay where they are)
+or switch the cards off.
 
 - Looking a word up again, or a better translation arriving later, updates the word's cards in
   place; their review history stays.

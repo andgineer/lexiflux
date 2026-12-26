@@ -1,6 +1,6 @@
 {% if kind == "rate_limit" %}
 <div class="alert alert-warning" role="alert">
-    <p class="mb-0">{{ label }} is refusing requests right now (rate limit). Try again later, or pick another translator in <a href="/language-preferences/" class="alert-link">Language Preferences</a>.</p>
+    <p class="mb-0">{{ label }} is refusing requests right now (rate limit). Try again later, or pick another translator in <a href="{% url 'settings' %}" class="alert-link">Settings</a>.</p>
 </div>
 {% elif kind == "network" %}
 <div class="alert alert-warning" role="alert">
@@ -12,7 +12,7 @@
 </div>
 {% elif kind == "unsupported" %}
 <div class="alert alert-warning" role="alert">
-    <p class="mb-0">{{ label }} does not support this language pair. Pick another translator in <a href="/language-preferences/" class="alert-link">Language Preferences</a>.</p>
+    <p class="mb-0">{{ label }} does not support this language pair. Pick another translator in <a href="{% url 'settings' %}" class="alert-link">Settings</a>.</p>
 </div>
 {% elif kind == "too_long" %}
 <div class="alert alert-warning" role="alert">

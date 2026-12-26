@@ -2,29 +2,28 @@
 
 Every word the vocabulary history remembers (`inline-translation.md`, Vocabulary history)
 becomes cards in the reader's own Anki collection on AnkiWeb, with no button, the way
-echo-words adds every submitted word. The Words Export page stays for exporting earlier
+echo-words adds every submitted word. The export of words stays for exporting earlier
 history and for readers who do not connect AnkiWeb.
 
 ## Route
 
 lexiflux keeps its own copy of each connected AnkiWeb account's collection and syncs it with
 AnkiWeb through Anki's own library, ported from echo-words' store. AnkiConnect remains only
-an export method on the Words Export page. AnkiWeb's terms allow only the official clients;
+a way to export words. AnkiWeb's terms allow only the official clients;
 this is accepted for a reader's own server (see Risks).
 
 ## What is added
 
 - Every remembered lookup, from the moment the reader is connected to AnkiWeb and Instant Anki
-  is on for that book language. Nothing is backfilled: the Words Export page covers older
-  history.
+  is on for that book language. Nothing is backfilled: the export of words covers older history.
 - Each word gets the three notes the export makes: word → translation, the sentence with a
   blank, translation → word. A context without the term's marks puts the plain sentence on the
   blank note.
 - The translation is the history entry's, read when the card is written. A later LLM
   translation, a lookup in another passage or with another user language updates the word's
   notes in place; the notes keep their reviews and their deck.
-- One deck per book language, `Lexiflux - <language>` unless the reader names another on the
-  Anki page. New notes go to the current deck; updates never move notes.
+- One deck per book language, `Lexiflux - <language>` unless the reader names another in
+  the settings of that language. New notes go to the current deck; updates never move notes.
 - Instant Anki can be switched off per book language; it is on by default once AnkiWeb is
   connected.
 - The note type is "Lexiflux Translation Model" with the fields Front and Back and one
@@ -69,6 +68,17 @@ this is accepted for a reader's own server (see Risks).
 - The Anki page shows the last sync, its result and time, whether changes wait for AnkiWeb,
   and the last error in plain words. Opening the page never waits for AnkiWeb: a collection
   still being prepared shows "Preparing" and the page refreshes itself.
+- Connecting, disconnecting and taking AnkiWeb's copy may take minutes. They go on at the server
+  whatever becomes of the page, only one of them at a time for a reader; other pages are answered
+  meanwhile. The Anki page, also opened anew, waits and says how it ended. An export of words
+  works the same way, and one asked for again after a lost answer is not a second export. Its
+  file waits at the server until the app has it, at most 15 minutes.
+- What was asked for on a device that lost its connection is never done over something newer from
+  another device: the page says that it was not done.
+- AnkiWeb's copy is taken only when AnkiWeb asks for a one-way sync at that moment; otherwise the
+  page says that nothing was taken.
+- An export takes the words looked up before it started; those looked up meanwhile are for the next
+  one.
 
 ## AnkiWeb login
 

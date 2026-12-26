@@ -22,6 +22,8 @@ class OfferedModel:
     title: str
     suffix: str
     provider: str | None
+    # Measured, see specs/ai-articles.md.
+    hint: str
     default_effort: str | None = None
     default_tier: str | None = None
     # Overrides the provider's efforts for a model that refuses some of them.
@@ -31,18 +33,34 @@ class OfferedModel:
 OFFERED_MODELS: dict[str, OfferedModel] = {
     model.key: model
     for model in (
-        OfferedModel(POOL, "Free pool", "free", None),
+        OfferedModel(POOL, "Free pool", "free", None, "Free. Starts in about 1 second."),
         OfferedModel(
             "gpt-mini",
             "GPT-6.2 Sol",
             "Sol",
             OPENAI,
+            "About 1.3 cents an article. Starts in about 0.5 seconds. Fewest mistakes.",
             "low",
             TIER_PRIORITY,
             efforts=("low", "medium", "high"),  # GPT-6.2 refuses "none"
         ),
-        OfferedModel("gpt-fast", "GPT-6 Luna", "Luna", OPENAI, "low", TIER_PRIORITY),
-        OfferedModel("opus", "Claude Opus", "Opus", ANTHROPIC, "low"),
+        OfferedModel(
+            "gpt-fast",
+            "GPT-6 Luna",
+            "Luna",
+            OPENAI,
+            "About 0.1 cents an article. Starts in about 2.5 seconds.",
+            "low",
+            TIER_PRIORITY,
+        ),
+        OfferedModel(
+            "opus",
+            "Claude Opus",
+            "Opus",
+            ANTHROPIC,
+            "About 6 cents an article. Starts in about 18 seconds.",
+            "low",
+        ),
     )
 }
 
@@ -144,6 +162,7 @@ def editor_models() -> list[dict[str, Any]]:
             "title": model.title,
             "suffix": model.suffix,
             "provider": model.provider,
+            "hint": model.hint,
             "efforts": list(efforts_of(model.key)),
             "tiers": list(tiers_of(model.key)),
             "defaults": default_knobs(model.key),

@@ -13,7 +13,8 @@ from lexiflux.language.translation import (
 )
 from lexiflux.language_preferences_default import LINGEA_ARTICLE
 from lexiflux.models import LanguagePreferences
-from tests.conftest import USER_PASSWORD
+from lexiflux.views.lexical_views import VERSION_HEADER
+from tests.conftest import USER_PASSWORD, article_id
 
 
 @allure.epic("Pages endpoints")
@@ -153,7 +154,7 @@ def test_translate_view_retired_model_error(client, user, book):
     assert data["error"] is True
     assert "AI Model No Longer Available" in data["article"]
     assert "claude-sonnet-4-0" in data["article"]
-    assert "/language-preferences/" in data["article"]
+    assert f'href="{reverse("settings")}"' in data["article"]
 
 
 @allure.epic("Pages endpoints")
@@ -180,7 +181,7 @@ def test_translate_keeps_the_whole_error_alert_despite_its_hr(client, user, book
 
     article = response.json()["article"]
     assert "<hr>" in article
-    assert "Update Language Preferences" in article
+    assert "Open Settings" in article
     assert article.count("<div") == article.count("</div>")
 
 
@@ -324,7 +325,7 @@ def test_translate_stream_checks_the_book_can_be_read(
 
 def _stream_params(book, lexical_article, word_ids="2"):
     return {
-        "lexical-article": str(lexical_article),
+        "lexical-article": str(article_id(book, lexical_article)),
         "book-code": book.code,
         "book-page-number": "1",
         "word-ids": word_ids,
@@ -598,7 +599,9 @@ def test_translate_stream_is_not_gzipped(client, user, book):
 def test_other_responses_are_still_gzipped(client, user, book):
     client.force_login(user)
 
-    response = client.get(reverse("language-preferences"), HTTP_ACCEPT_ENCODING="gzip")
+    response = client.get(
+        reverse("api_language_settings", args=["en"]), HTTP_ACCEPT_ENCODING="gzip"
+    )
 
     assert response["Content-Encoding"] == "gzip"
 
@@ -635,7 +638,9 @@ def test_translate_stream_unknown_article(client, user, book):
     client.force_login(user)
     LanguagePreferences.get_or_create_language_preferences(user=user, language=book.language)
 
-    response = client.get(reverse("translate_stream"), _stream_params(book, 99))
+    response = client.get(
+        reverse("translate_stream"), _stream_params(book, 1) | {"lexical-article": "99999"}
+    )
 
     assert response.status_code == 404
     assert response.json() == {"error": "Lexical article not found"}
@@ -649,6 +654,36 @@ def test_translate_stream_requires_login(client, book):
 
     assert response.status_code == 302
     assert "login/?next=" in response.url
+
+
+@allure.epic("Pages endpoints")
+@allure.feature("Reader")
+@pytest.mark.django_db
+def test_an_answer_names_the_settings_that_gave_it(client, user, book):
+    client.force_login(user)
+
+    def sidebar() -> str:
+        response = client.get(reverse("translate_stream"), params)
+        b"".join(response.streaming_content)
+        return response[VERSION_HEADER]
+
+    client.get(reverse("boot"))
+    preferences = LanguagePreferences.get_or_create_language_preferences(user, book.language)
+    article = preferences.get_lexical_articles()[3]
+    params = _stream_params(book, 4)
+    with patch("lexiflux.views.lexical_views.get_lexical_article", return_value={"article": "x"}):
+        inline = client.get(reverse("translate"), params | {"lexical-article": "0"})
+    known = client.get(reverse("boot")).json()["languages"][book.language.google_code]
+    assert inline[VERSION_HEADER] == known["translator_version"]
+    before = sidebar()
+    assert before == known["articles"][3]["version"]
+
+    article.title, article.order = "Another", 99
+    article.save()
+    assert sidebar() == before
+    article.parameters = article.parameters | {"url": "https://example.com/{term}"}
+    article.save()
+    assert sidebar() != before
 
 
 def _inline_ai(client, user, book):

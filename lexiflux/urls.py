@@ -11,13 +11,13 @@ import lexiflux.views.app_views
 import lexiflux.views.book_chat_views
 import lexiflux.views.calibre_views
 import lexiflux.views.import_views
-import lexiflux.views.language_preferences_views
 import lexiflux.views.lexical_views
 import lexiflux.views.library_views
 import lexiflux.views.my_language_views
 import lexiflux.views.place_views
 import lexiflux.views.reader_views
 import lexiflux.views.search_view
+import lexiflux.views.settings_views
 import lexiflux.views.words_export
 from lexiflux.views.auth_views import CustomLoginView, SignUpView
 
@@ -88,62 +88,67 @@ urlpatterns = [
         lexiflux.views.reader_views.save_reader_settings,
         name="save_reader_settings",
     ),
+    # settings: the screens of the app, what they ask, and the pages that they replaced
+    path("settings", lexiflux.views.app_views.app, name="settings"),
+    path("settings/", lexiflux.views.app_views.app),
+    path("settings/ai-keys", lexiflux.views.app_views.app, name="ai-keys"),
+    path("settings/anki", lexiflux.views.app_views.app, name="anki"),
+    path("settings/export", lexiflux.views.app_views.app, name="words-export"),
+    path("settings/language/<str:code>", lexiflux.views.app_views.app, name="language_settings"),
+    path("settings/<path:screen>", lexiflux.views.app_views.app),
+    path("api/settings", lexiflux.views.settings_views.overview, name="api_settings"),
+    path(
+        "api/settings/<str:code>",
+        lexiflux.views.settings_views.language_settings,
+        name="api_language_settings",
+    ),
+    path(
+        "api/settings/<str:code>/articles",
+        lexiflux.views.settings_views.add_article,
+        name="api_add_article",
+    ),
+    path(
+        "api/settings/<str:code>/articles/<int:article_id>",
+        lexiflux.views.settings_views.change_article,
+        name="api_article",
+    ),
+    path(
+        "api/settings/<str:code>/order",
+        lexiflux.views.settings_views.article_order,
+        name="api_article_order",
+    ),
+    path(
+        "api/settings/<str:code>/everywhere",
+        lexiflux.views.settings_views.use_everywhere,
+        name="api_use_everywhere",
+    ),
+    path("api/ai-keys", lexiflux.views.ai_keys_views.ai_key_list, name="api_ai_keys"),
+    path("api/ai-keys/<str:ref>/", lexiflux.views.ai_keys_views.ai_key_api, name="ai_key_api"),
+    path("api/anki", lexiflux.views.anki_views.anki_state, name="api_anki"),
+    path("api/anki/connect", lexiflux.views.anki_views.anki_connect, name="anki_connect"),
+    path("api/anki/disconnect", lexiflux.views.anki_views.anki_disconnect, name="anki_disconnect"),
+    path("api/anki/take-copy", lexiflux.views.anki_views.anki_take_copy, name="anki_take_copy"),
+    path("api/words-export", lexiflux.views.words_export.export_options, name="api_words_export"),
+    path("api/export-words/", lexiflux.views.words_export.export_words, name="export_words"),
+    path(
+        "api/export-words/<str:export_id>",
+        lexiflux.views.words_export.forget_export,
+        name="forget_export",
+    ),
+    path(
+        "api/export-words/<str:export_id>/file",
+        lexiflux.views.words_export.export_file,
+        name="export_file",
+    ),
+    path("api/word-count/", lexiflux.views.words_export.word_count, name="word_count"),
     path(
         "language-preferences/",
-        lexiflux.views.language_preferences_views.language_preferences_editor,
-        name="language-preferences",
+        lexiflux.views.settings_views.old_address,
+        {"to": "settings"},
     ),
-    path(
-        "api/update-user-language/",
-        lexiflux.views.language_preferences_views.update_user_language,
-        name="api_update_user_language",
-    ),
-    path(
-        "api/get-language-preferences/",
-        lexiflux.views.language_preferences_views.get_language_preferences,
-        name="get_language_preferences",
-    ),
-    path(
-        "api/manage-lexical-article/",
-        lexiflux.views.language_preferences_views.manage_lexical_article,
-        name="manage_lexical_article",
-    ),
-    path(
-        "api/save-inline-translation/",
-        lexiflux.views.language_preferences_views.save_inline_translation,
-        name="save_inline_translation",
-    ),
-    path(
-        "api/update-article-order/",
-        lexiflux.views.language_preferences_views.update_article_order,
-        name="update_article_order",
-    ),
-    path(
-        "api/set-global-language-preferences/",
-        lexiflux.views.language_preferences_views.set_global_preferences,
-        name="set-global-language-preferences",
-    ),
-    # AI keys
-    path("ai-keys/", lexiflux.views.ai_keys_views.ai_keys_page, name="ai-keys"),
-    path("api/ai-keys/<str:ref>/", lexiflux.views.ai_keys_views.ai_key_api, name="ai_key_api"),
-    path("anki/", lexiflux.views.anki_views.anki_page, name="anki"),
-    path("anki/connect/", lexiflux.views.anki_views.anki_connect, name="anki_connect"),
-    path("anki/disconnect/", lexiflux.views.anki_views.anki_disconnect, name="anki_disconnect"),
-    path("anki/take-copy/", lexiflux.views.anki_views.anki_take_copy, name="anki_take_copy"),
-    path(
-        "anki/language/<str:language>/",
-        lexiflux.views.anki_views.anki_language,
-        name="anki_language",
-    ),
-    # words export
-    path("words-export/", lexiflux.views.words_export.words_export_page, name="words-export"),
-    path(
-        "api/last-export-datetime/",
-        lexiflux.views.words_export.last_export_datetime,
-        name="last_export_datetime",
-    ),
-    path("api/export-words/", lexiflux.views.words_export.export_words, name="export_words"),
-    path("api/word-count/", lexiflux.views.words_export.word_count, name="word_count"),
+    path("ai-keys/", lexiflux.views.settings_views.old_address, {"to": "ai-keys"}),
+    path("anki/", lexiflux.views.settings_views.old_address, {"to": "anki"}),
+    path("words-export/", lexiflux.views.settings_views.old_address, {"to": "words-export"}),
     # calibre integration
     path(  # type: ignore[no-matching-overload]
         "calibre/handshake/",

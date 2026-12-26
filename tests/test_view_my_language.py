@@ -99,7 +99,7 @@ class TestFirstRun:
             assert languages[read]["translator"]["parameters"] == {"dictionary": "LLMTranslation"}
 
     def test_the_settings_page_opens_before_any_choice(self, client, newcomer):
-        assert client.get(reverse("language-preferences")).status_code == 200
+        assert client.get(reverse("api_settings")).status_code == 200
         assert titles(newcomer, "sr") == DEFAULTS
 
 

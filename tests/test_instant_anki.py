@@ -527,19 +527,24 @@ def test_lookup_with_anki_off_queues_nothing(client, connected, book, fake, voic
     assert voice.calls == []
 
 
+def change_language(client, **changes):
+    url = reverse("api_language_settings", args=["en"])
+    return client.put(url, changes, content_type="application/json")
+
+
 def test_the_anki_page_switches_a_language_off_and_renames_its_deck(client, connected, book):
     LanguagePreferences.get_or_create_language_preferences(user=connected, language=book.language)
     client.force_login(connected)
-    page = client.get(reverse("anki")).content.decode()
-    assert 'value="Lexiflux - English"' in page
+    (shown,) = [
+        item for item in client.get(reverse("api_anki")).json()["languages"] if item["code"] == "en"
+    ]
+    assert (shown["instant"], shown["deck"]) == (True, "Lexiflux - English")
 
-    client.post(reverse("anki_language", args=["en"]), {"deck": "My words"})
+    change_language(client, anki_instant=False, anki_deck="My words")
 
     preferences = LanguagePreferences.objects.get(user=connected, language=book.language)
     assert (preferences.anki_instant, preferences.anki_deck) == (False, "My words")
-    client.post(
-        reverse("anki_language", args=["en"]), {"instant": "on", "deck": "Lexiflux - English"}
-    )
+    change_language(client, anki_instant=True, anki_deck="Lexiflux - English")
     preferences.refresh_from_db()
     assert (preferences.anki_instant, preferences.anki_deck) == (True, "")
 
@@ -558,7 +563,7 @@ def test_another_users_language_settings_cannot_be_changed(client, connected, bo
     )
     client.force_login(intruder)
 
-    client.post(reverse("anki_language", args=["en"]), {"deck": "Hijacked"})
+    change_language(client, anki_deck="Hijacked")
 
     other.refresh_from_db()
     assert other.anki_deck == "" and other.anki_instant is True
@@ -570,33 +575,29 @@ def test_the_anki_page_shows_why_a_card_could_not_be_written(client, connected, 
     )
     try:
         client.force_login(connected)
-        page = client.get(reverse("anki")).content.decode()
-        assert "fix or delete it in Anki" in page
+        sync = client.get(reverse("api_anki")).json()["sync"]
+        assert "fix or delete it in Anki" in sync["write_error"]
     finally:
         instant.write_errors.clear()
 
 
-def export_page_languages(client, user) -> dict:
-    import json  # noqa: PLC0415
-
+def export_page_languages(client, user) -> list[str]:
     client.force_login(user)
-    response = client.get(reverse("words-export"))
-    assert response.status_code == 200
-    return json.loads(response.context["instant_anki"])
+    return client.get(reverse("api_words_export")).json()["instant_anki"]
 
 
 def test_the_export_page_names_the_languages_instant_anki_covers(client, connected, book, fake):
     lookup(client, connected, book, SOFA)
 
-    assert export_page_languages(client, connected) == {"en": ["English"]}
+    assert export_page_languages(client, connected) == ["English"]
 
     preferences = LanguagePreferences.objects.get(user=connected, language=book.language)
     preferences.anki_instant = False
     preferences.save()
-    assert export_page_languages(client, connected) == {}
+    assert export_page_languages(client, connected) == []
 
 
 def test_the_export_page_says_nothing_without_ankiweb(client, user, book):
     lookup(client, user, book, SOFA)
 
-    assert export_page_languages(client, user) == {}
+    assert export_page_languages(client, user) == []

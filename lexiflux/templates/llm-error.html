@@ -49,15 +49,15 @@
     <div class="mb-3">
         <strong>To continue using AI features:</strong>
         <ol class="mt-2 mb-0">
-            <li class="mb-2">Go to <a href="/language-preferences/" class="alert-link">Language Preferences</a></li>
+            <li class="mb-2">Go to <a href="{% url 'settings' %}" class="alert-link">Settings</a></li>
             <li class="mb-2">Select a new AI model from the available options</li>
-            <li>Save your preferences</li>
+            <li>Save the article</li>
         </ol>
     </div>
 
     <hr>
     <p class="mb-0">
-        <a href="/language-preferences/" class="btn btn-sm btn-warning">Update Language Preferences</a>
+        <a href="{% url 'settings' %}" class="alert-link">Open Settings</a>
     </p>
 </div>
 {% else %}

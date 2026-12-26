@@ -1,4 +1,3 @@
-import re
 from unittest.mock import patch
 
 import pytest
@@ -247,11 +246,3 @@ def test_the_default_articles_and_the_models_they_are_asked_from(reader: ReaderP
 
     asked = [(req.model, req.effort, req.tier) for req in fake_stream.requests]
     assert asked == [("pool", None, None), ("gpt-mini", "low", "priority")]
-
-
-def test_the_book_menu_leads_to_the_settings_and_the_ai_keys(reader: ReaderPage):
-    reader.open_menu().get_by_role("link", name="Settings for English books").click()
-    page = reader.page
-    expect(page).to_have_url(re.compile(r"/language-preferences/\?language=en$"))
-    page.locator("#hamburger-menu, .dropdown-toggle").first.click()
-    expect(page.get_by_role("link", name="AI Keys")).to_be_visible()

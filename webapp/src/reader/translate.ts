@@ -38,12 +38,16 @@ export interface TranslateEnv {
   viewport: Viewport;
   connection: Connection;
   followUps: FollowUps;
-  /** The number of the article that is open, from 1, as a string. */
+  /** The id of the article that is open. */
   openArticle(): string | null;
   content(article: string): HTMLElement | null;
   /** An answer opened on this device before; "0" is the translation. */
   saved<T>(article: string, page: number, words: string): Promise<T | null>;
   save(article: string, page: number, words: string, answer: unknown): void;
+  /** Of the article's settings as the app knows them. */
+  version(article: string): string | null;
+  /** The server has other articles or settings than the app knows. */
+  onOldSettings(): void;
   /** The words or their popup changed. */
   onChange(): void;
   /** Settles when the words on the screen are those of the text: a page of an older one is left. */
@@ -52,6 +56,7 @@ export interface TranslateEnv {
 
 const LINE_WIDTH_CHARS = 120;
 const TRANSLATION = "0";
+const VERSION_HEADER = "X-Lexiflux-Settings";
 const SPINNER = '<span class="spinner" role="status" aria-label="Loading"></span>';
 const WAITING_TRANSLATION = '<span class="needs-connection">Needs a connection</span>';
 export const WAITING_ARTICLE =
@@ -67,13 +72,22 @@ const FAILED_NOTICE =
 const WINDOW_FEATURES =
   "location=no,menubar=no,toolbar=no,scrollbars=yes,width=800,height=600";
 
+interface ArticleStream {
+  stop: AbortController;
+  /** The server was asked, so the article may cost money already. */
+  isSent: boolean;
+  /** Of the settings it is written by; undefined until the server tells. */
+  version?: string | null;
+}
+
 /** The popups over the selected words and the articles about the latest ones. */
 export class Translate {
   readonly spans = new TranslationSpanManager();
   readonly #env: TranslateEnv;
   readonly #sounds: Pronunciation;
-  readonly #loaded = new Set<string>();
-  readonly #streams = new Map<string, AbortController>();
+  /** With the version of the settings that gave the text. */
+  readonly #loaded = new Map<string, string | null>();
+  readonly #streams = new Map<string, ArticleStream>();
   readonly #requests = new Map<HTMLElement, AbortController>();
   readonly #windows = new Map<string, Window | null>();
   #popup: HTMLElement | null = null;
@@ -125,6 +139,22 @@ export class Translate {
     void this.#loadArticle(article, params);
   }
 
+  /** The app learned other settings of the article: a text by the old ones must not stay. */
+  settingsChanged(article: string): void {
+    const stream = this.#streams.get(article);
+    if (!stream && !this.#loaded.has(article)) return;
+    // Settled when the server tells which settings it took.
+    if (stream?.isSent && stream.version === undefined) return;
+    const version = stream ? stream.version : this.#loaded.get(article);
+    if (version === this.#env.version(article)) return;
+    stream?.stop.abort();
+    this.#streams.delete(article);
+    this.#loaded.delete(article);
+    this.#env.followUps.close(article);
+    this.#env.content(article)?.replaceChildren();
+    if (this.#env.openArticle() === article) this.openArticle(article);
+  }
+
   playSelection(): void {
     this.#popup?.querySelector<HTMLButtonElement>(".pronounce-button")?.click();
   }
@@ -151,7 +181,7 @@ export class Translate {
   }
 
   #forgetArticles(): void {
-    for (const stream of this.#streams.values()) stream.abort();
+    for (const { stop } of this.#streams.values()) stop.abort();
     this.#streams.clear();
     this.#loaded.clear();
     this.#env.followUps.closeAll();
@@ -218,9 +248,12 @@ export class Translate {
     }
   }
 
-  #keep(params: URLSearchParams, answer: unknown): void {
+  /** An answer by settings that the app does not know yet would be kept under the wrong ones. */
+  #keep(params: URLSearchParams, answer: unknown, version: string | null): void {
+    const article = params.get("lexical-article") ?? "";
+    if (version !== this.#env.version(article)) return this.#env.onOldSettings();
     this.#env.save(
-      params.get("lexical-article") ?? "",
+      article,
       Number(params.get("book-page-number")),
       params.get("word-ids") ?? "",
       answer,
@@ -241,10 +274,12 @@ export class Translate {
     viewport.showBottom(popup);
     const request = new AbortController();
     this.#requests.set(popup, request);
+    let version: string | null = null;
     const ask = async (): Promise<TranslationResponse> => {
       const response = await connection.send(`/translate?${params}`, { signal: request.signal });
       if (isProxyError(response)) throw new Unreachable(response.url);
       if (!response.ok) throw new Error(`The translation failed with status ${response.status}`);
+      version = response.headers.get(VERSION_HEADER);
       return (await response.json()) as TranslationResponse;
     };
     const onWait = () => {
@@ -254,7 +289,7 @@ export class Translate {
     this.#answer(params, ask, request.signal, onWait)
       .then(({ answer, saved }) => {
         if (request.signal.aborted) return;
-        if (!saved && answer.article && !answer.error) this.#keep(params, answer);
+        if (!saved && answer.article && !answer.error) this.#keep(params, answer, version);
         this.#showTranslation(popup, answer, params);
       })
       .catch((error) => {
@@ -312,9 +347,10 @@ export class Translate {
     if (!content) return;
     const { connection, followUps } = this.#env;
     followUps.close(article);
-    const stream = new AbortController();
+    const stream: ArticleStream = { stop: new AbortController(), isSent: false };
     this.#streams.set(article, stream);
-    const { signal } = stream;
+    const { signal } = stream.stop;
+    const before = this.#env.version(article);
     const showWait = () => {
       content.innerHTML = WAITING_ARTICLE;
     };
@@ -322,10 +358,17 @@ export class Translate {
       content.innerHTML = `<div class="article-loading">${SPINNER}<p>Writing the article…</p></div>`;
     };
     const ask = async (): Promise<SavedArticle | null> => {
+      stream.isSent = true;
+      stream.version = undefined;
       const response = await connection.send(`/translate/stream?${params}`, { signal });
       if (isProxyError(response)) throw new Unreachable(response.url);
+      if (response.status === 404) this.#env.onOldSettings();
       if (!response.ok || !response.body)
         throw new Error(`Article stream failed with status ${response.status}`);
+      stream.version = response.headers.get(VERSION_HEADER);
+      // Else the app only does not know the settings yet.
+      if (this.#env.version(article) !== before) this.settingsChanged(article);
+      signal.throwIfAborted();
       return this.#readArticle(content, response.body.getReader(), signal);
     };
     showLoading();
@@ -333,8 +376,9 @@ export class Translate {
       const { answer, saved } = await this.#answer(params, ask, signal, showWait);
       if (signal.aborted) return;
       if (!answer) return this.#offerRetry(article, content);
-      this.#loaded.add(article);
-      if (!saved) this.#keep(params, answer);
+      const version = saved ? this.#env.version(article) : (stream.version ?? null);
+      this.#loaded.set(article, version);
+      if (!saved) this.#keep(params, answer, version);
       if ("url" in answer) {
         this.#showSite(article, content, answer.url, !saved);
         return;

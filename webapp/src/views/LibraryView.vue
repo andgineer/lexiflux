@@ -8,7 +8,6 @@ import ImportNotice from "../components/ImportNotice.vue";
 import TopBar from "../components/TopBar.vue";
 import { type LibraryItem, useLibrary } from "../stores/library";
 import { useSession } from "../stores/session";
-import { settingsUrl } from "../settingsUrl";
 import { useWide } from "../useWide";
 
 const ALL = "All";
@@ -99,9 +98,9 @@ async function signOut() {
         >
           <AppIcon name="search" />
         </button>
-        <a v-if="session.online" class="icon-button" :href="settingsUrl(library.books?.[0]?.language)" aria-label="Settings">
+        <RouterLink v-if="session.online" class="icon-button" to="/settings" aria-label="Settings">
           <AppIcon name="settings" />
-        </a>
+        </RouterLink>
         <button v-else type="button" class="icon-button" aria-label="Settings" disabled>
           <AppIcon name="settings" />
         </button>

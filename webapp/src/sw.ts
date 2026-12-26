@@ -15,11 +15,14 @@ precacheAndRoute(
   self.__WB_MANIFEST.filter(({ url }) => url.startsWith(import.meta.env.BASE_URL)),
 );
 
-// Everything else, the API too, goes to the network.
+const APP = createHandlerBoundToURL(`${import.meta.env.BASE_URL}index.html`);
 const SCREENS = [/^\/(library(\/(add|edit\/\d+|my-language))?|reader)?(\?|$)/];
+registerRoute(new NavigationRoute(APP, { allowlist: SCREENS }));
+// Their code is not saved, so the newest page asks for them. Without a connection the saved one
+// says so and waits for it. Everything else, the API too, goes to the network.
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL(`${import.meta.env.BASE_URL}index.html`), {
-    allowlist: SCREENS,
+  new NavigationRoute((options) => fetch(options.request).catch(() => APP(options)), {
+    allowlist: [/^\/settings(\/|\?|$)/],
   }),
 );
 

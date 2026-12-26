@@ -1,19 +1,27 @@
 <script setup lang="ts">
+import { useRoute } from "vue-router";
 import { useLibrary } from "../stores/library";
 import { useSession } from "../stores/session";
 import { settingsUrl } from "../settingsUrl";
 
+const route = useRoute();
 const session = useSession();
 const library = useLibrary();
+const inSettings = route.path.startsWith("/settings");
 </script>
 
 <template>
   <header>
     <strong>Lexiflux</strong>
-    <RouterLink to="/library" class="tab chosen">Library</RouterLink>
-    <a v-if="session.online" class="tab" :href="settingsUrl(library.books?.[0]?.language)">
+    <RouterLink to="/library" class="tab" :class="{ chosen: !inSettings }">Library</RouterLink>
+    <RouterLink
+      v-if="session.online"
+      :to="settingsUrl(library.books?.[0]?.language)"
+      class="tab"
+      :class="{ chosen: inSettings }"
+    >
       Settings
-    </a>
+    </RouterLink>
     <span v-else class="tab off">Settings</span>
   </header>
 </template>

@@ -1,23 +1,23 @@
-"""Views for exporting words to Anki or other cards learning apps."""  # pylint: disable=duplicate-code
-# todo: refactor to extract common code for file and AnkiConnect export
+"""Exporting words to Anki or other cards learning apps."""
 
-import json
 import logging
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from django.db.models import Max
-from django.http import FileResponse, HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.utils.timezone import is_naive, make_aware
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from lexiflux.anki import accounts
 from lexiflux.anki.anki_connect import export_words_to_anki_connect
 from lexiflux.anki.anki_file import export_words_to_anki_file
 from lexiflux.anki.csv_file import export_words_to_csv_file
-from lexiflux.auth import smart_login_required
+from lexiflux.auth import api_login_required
+from lexiflux.background import KEEP_SECONDS, Jobs
 from lexiflux.custom_user import get_custom_user
 from lexiflux.models import (
     CustomUser,
@@ -27,360 +27,254 @@ from lexiflux.models import (
     TranslationHistory,
     WordsExport,
 )
+from lexiflux.views.json_api import json_object, refusal
 
 logger = logging.getLogger(__name__)
 
+JOBS = Jobs(keep_results_seconds=KEEP_SECONDS)
 
-def select_user_language_from_list(
-    user: CustomUser,
-    available_languages: list[Language],
-    fallback_language: Language | None = None,
-) -> Language | None:
-    """Select user's preferred language from a list of available languages.
 
-    This function tries to match the user's default language preference against
-    a list of available Language objects.
+@dataclass
+class Selection:
+    """A language or a group of languages learned as one."""
 
-    Args:
-        user: The user whose language preference to use
-        available_languages: List of available Language objects
-        fallback_language: Optional fallback if user has no default language preference
+    id: str
+    name: str
+    languages: list[Language]
+    # Names the exported file and brings the deck and the format of the last export.
+    main: Language
 
-    Returns:
-        The selected Language object, or None if list is empty
-    """
-    if not available_languages:
-        return None
+    def words(self, user: CustomUser) -> QuerySet[TranslationHistory]:
+        return TranslationHistory.objects.filter(user=user, source_language__in=self.languages)
 
-    # Get user's default language or use fallback
-    if user.default_language_preferences:
-        default_lang = user.default_language_preferences.language
-    else:
-        default_lang = fallback_language or Language.objects.first()
 
-    if not default_lang:
-        return available_languages[0]
+def preferred_language(user: CustomUser, languages: list[Language]) -> Language:
+    """The language whose settings were open last, if it is one of these."""
+    preferences = user.default_language_preferences
+    if preferences and preferences.language in languages:
+        return preferences.language
+    return languages[0]
 
-    # Get or create language preferences for the default language
-    language_prefs = LanguagePreferences.get_or_create_language_preferences(
-        user,
-        default_lang,
+
+def _group(user: CustomUser, group: LanguageGroup) -> Selection:
+    languages = list(group.languages.all())
+    return Selection(str(group.pk), group.name, languages, preferred_language(user, languages))
+
+
+def selections(user: CustomUser) -> list[Selection]:
+    """What the reader has looked words up in: groups first, then languages."""
+    groups = LanguageGroup.objects.filter(languages__translation_history__user=user).distinct()
+    languages = Language.objects.filter(translation_history__user=user).distinct()
+    found = [_group(user, group) for group in groups.order_by("name")]
+    codes = dict.fromkeys(
+        [
+            *languages.order_by("name"),
+            *(language for group in found for language in group.languages),
+        ],
     )
-
-    # Try to find the user's preferred language in the available languages
-    selected = next(
-        (
-            lang
-            for lang in available_languages
-            if lang.google_code == language_prefs.language.google_code
-        ),
-        None,
-    )
-
-    # Fall back to first language if user's preference not found
-    return selected or available_languages[0]
+    return found + [
+        Selection(language.google_code, language.name, [language], language) for language in codes
+    ]
 
 
-@smart_login_required  # type: ignore
-def words_export_page(request: HttpRequest) -> HttpResponse:  # pylint: disable=too-many-locals
-    """Render the words export page with all necessary data."""
-    user = get_custom_user(request)
-
-    # Check if translation history is empty
-    if not TranslationHistory.objects.filter(user=user).exists():
-        context = {
-            "instant_anki": json.dumps({}),
-            "languages": json.dumps([]),
-            "language_groups": json.dumps([]),
-            "default_selection": None,
-            "last_export_datetime": None,
-            "initial_word_count": 0,
-            "default_deck_name": "",
-            "previous_deck_names": json.dumps([]),
-            "last_export_format": "",
-        }
-        logger.info("No translations found for the user")
-        return render(request, "words-export.html", context)
-
-    # Get languages with translations
-    languages = list(
-        Language.objects.filter(translation_history__user=user).distinct(),
-    )
-
-    # Get language groups with translations
-    language_groups = (
-        LanguageGroup.objects.filter(languages__translation_history__user=user)
-        .distinct()
-        .prefetch_related("languages")
-    )
-
-    # add to languages all languages from the groups
-    for group in language_groups:
-        for lang in group.languages.all():
-            if lang not in languages:
-                languages.append(lang)
-
-    # select last used language
-    # but if it is not in translation history, use the first language from the history
-    selected_lang = select_user_language_from_list(user, languages)
-    language_selection = selected_lang.google_code if selected_lang else None
-
-    # Get the last export datetime for the default selection
-    last_export = None
-    language = None
-    if language_selection:
-        language = Language.objects.get(google_code=language_selection)
-        last_export = (
-            WordsExport.objects.filter(user=user, language=language)
-            .order_by("-export_datetime")
-            .first()
-        )
-
-    if last_export:
-        last_export_date = last_export.export_datetime.isoformat()
-    else:
-        # Set to the beginning of the year if no export exists
-        last_export_date = datetime(timezone.now().year, 1, 1).isoformat()
-
-    # Check if the selected language is part of a language group
-    for group in language_groups:
-        group_language_codes = group.languages.values_list("google_code", flat=True)
-        if language_selection in group_language_codes:
-            language_selection = str(group.id)
-            break
-
-    initial_word_count = TranslationHistory.objects.filter(
-        user=user,
-        source_language=language if language_selection else None,
-        last_lookup__gte=datetime.fromisoformat(last_export_date),
-    ).count()
-
-    default_deck_name = WordsExport.get_default_deck_name(user, language)
-    previous_deck_names = WordsExport.get_previous_deck_names(user)
-    last_export_format = WordsExport.get_last_export_format(user, language)
-
-    # Convert Language objects to dicts for JSON serialization
-    languages_json = [{"google_code": lang.google_code, "name": lang.name} for lang in languages]
-    language_groups_json = [{"id": str(group.id), "name": group.name} for group in language_groups]
-
-    context = {
-        "instant_anki": json.dumps(instant_anki_languages(user, languages, language_groups)),
-        "languages": json.dumps(languages_json),
-        "language_groups": json.dumps(language_groups_json),
-        "default_selection": language_selection,
-        "last_export_datetime": last_export_date,
-        "initial_word_count": initial_word_count,
-        "default_deck_name": default_deck_name,
-        "previous_deck_names": json.dumps(previous_deck_names),
-        "last_export_format": last_export_format,
-    }
-
-    return render(request, "words-export.html", context)
+def find_selection(user: CustomUser, selected: Any) -> Selection | None:
+    if isinstance(selected, str) and selected.isdigit():
+        group = LanguageGroup.objects.filter(pk=int(selected)).first()
+        return group and _group(user, group)
+    language = Language.objects.filter(google_code=str(selected or "")).first()
+    return language and Selection(language.google_code, language.name, [language], language)
 
 
-def instant_anki_languages(
-    user: CustomUser,
-    languages: list[Language],
-    language_groups: Any,
-) -> dict[str, list[str]]:
-    """Per selectable language or group, the names of its languages Instant Anki adds cards for."""
+def _default(user: CustomUser, found: list[Selection]) -> Selection:
+    """The preferred language, or the group that it is in."""
+    languages = [item.main for item in found if not item.id.isdigit()]
+    preferred = preferred_language(user, languages)
+    return next(item for item in found if preferred in item.languages)
+
+
+def _instant_anki(user: CustomUser, languages: Iterable[Language]) -> list[str]:
+    """The languages whose new words become cards without an export."""
     if accounts.login_of(user) is None:
-        return {}
-    off = set(
-        LanguagePreferences.objects.filter(user=user, anki_instant=False).values_list(
-            "language_id",
-            flat=True,
-        ),
-    )
-    selection: dict[str, list[str]] = {
-        language.google_code: [language.name]
-        for language in languages
-        if language.google_code not in off
-    }
-    for group in language_groups:
-        names = [
-            language.name for language in group.languages.all() if language.google_code not in off
-        ]
-        if names:
-            selection[str(group.id)] = names
-    return selection
+        return []
+    off = LanguagePreferences.objects.filter(user=user, anki_instant=False)
+    codes = set(off.values_list("language_id", flat=True))
+    return [language.name for language in languages if language.google_code not in codes]
 
 
-def get_group_last_export(user: CustomUser, group_id: str) -> datetime | None:
-    """Get last export datetime for a language group."""
-    group = LanguageGroup.objects.get(id=group_id)
-    return WordsExport.objects.filter(
-        user=user,
-        language__in=group.languages.all(),
-    ).aggregate(Max("export_datetime"))["export_datetime__max"]
+def _since(value: Any) -> datetime:
+    since = datetime.fromisoformat(value if isinstance(value, str) else "")
+    return make_aware(since) if is_naive(since) else since
 
 
-def get_language_last_export(user: CustomUser, language_code: str) -> datetime | None:
-    """Get last export datetime for a single language."""
-    language = Language.objects.get(google_code=language_code)
-    export = (
-        WordsExport.objects.filter(user=user, language=language)
+@require_GET
+@api_login_required
+def export_options(request: HttpRequest) -> JsonResponse:
+    """What can be exported, and how the `language` was exported the last time."""
+    user = get_custom_user(request)
+    found = selections(user)
+    if not found:
+        return JsonResponse({"selections": []})
+    selected = request.GET.get("language")
+    selection = next((item for item in found if item.id == selected), None)
+    if selection is None:
+        if selected:
+            return refusal("There are no words in this language", "language", status=404)
+        selection = _default(user, found)
+    last = (
+        WordsExport.objects.filter(user=user, language__in=selection.languages)
         .order_by("-export_datetime")
         .first()
     )
-    return export.export_datetime if export else None
+    year_start = make_aware(datetime(timezone.now().year, 1, 1))  # noqa: DTZ001
+    since = last.export_datetime if last else year_start
+    return JsonResponse(
+        {
+            "selections": [
+                {"id": item.id, "name": item.name, "group": item.id.isdigit()} for item in found
+            ],
+            "selected": selection.id,
+            "since": since,
+            "exported_before": last is not None,
+            "words": selection.words(user).filter(last_lookup__gte=since).count(),
+            "deck": WordsExport.get_default_deck_name(user, selection.main),
+            "decks": WordsExport.get_previous_deck_names(user),
+            "method": WordsExport.get_last_export_format(user, selection.main),
+            "instant_anki": _instant_anki(user, selection.languages),
+            "work": _told(user),
+        },
+    )
 
 
-@smart_login_required
-@require_http_methods(["GET"])  # type: ignore
-def last_export_datetime(request: HttpRequest) -> HttpResponse:
-    """Get the last export datetime for a given language or language group."""
+@require_GET
+@api_login_required
+def word_count(request: HttpRequest) -> JsonResponse:
     user = get_custom_user(request)
-    language_id = request.GET.get("language")
-    if not language_id:
-        return JsonResponse({"error": "Language parameter is required"}, status=400)
-
+    selection = find_selection(user, request.GET.get("language"))
+    if selection is None:
+        return refusal("Language not found", "language", status=404)
     try:
-        last_export = (
-            get_group_last_export(user, language_id)
-            if language_id.isdigit()
-            else get_language_last_export(user, language_id)
-        )
-
-        if not last_export:
-            last_export = datetime(timezone.now().year, 1, 1)
-
-        logger.info(f"For language {language_id} last export datetime: {last_export}")
-
-        return JsonResponse({"last_export_datetime": last_export.isoformat()})
-
-    except (LanguageGroup.DoesNotExist, Language.DoesNotExist):
-        return JsonResponse({"error": "Language not found"}, status=404)
+        since = _since(request.GET.get("since"))
     except ValueError:
-        return JsonResponse({"error": "Invalid language or language group ID"}, status=400)
-    except Exception as e:  # noqa: BLE001
-        logger.exception("Error in last_export_datetime")
-        return JsonResponse({"error": f"An error occurred: {str(e)}"}, status=500)
+        return refusal("Enter a date and a time", "since")
+    return JsonResponse({"words": selection.words(user).filter(last_lookup__gte=since).count()})
 
 
-@smart_login_required
-@require_http_methods(["POST"])  # type: ignore
-def export_words(request: HttpRequest) -> JsonResponse | FileResponse:  # pylint: disable=too-many-locals
-    """Export words for the given language or language group."""
-    data = json.loads(request.body)
-    language_id = data.get("language")
-    export_method = data.get("export_method")
-    min_datetime = datetime.fromisoformat(data.get("min_datetime"))
-    deck_name = data.get("deck_name", "")
-    if is_naive(min_datetime):
-        min_datetime = make_aware(min_datetime)
+@require_http_methods(["GET", "POST"])
+@api_login_required
+def export_words(request: HttpRequest) -> JsonResponse:
+    """POST starts it, GET tells of it, or of the last one. A repeated `id` is the same export."""
+    if request.method == "POST":
+        return _start(request)
+    user, export_id = get_custom_user(request), request.GET.get("id", "")
+    answer: dict[str, Any] = {"work": _told(user, export_id)}
+    if export_id and answer["work"] and answer["work"]["id"] != export_id:
+        done = WordsExport.objects.filter(user=user, details__id=export_id).first()
+        if done:
+            answer["was_done"] = done.export_format
+    return JsonResponse(answer)
+
+
+def _start(request: HttpRequest) -> JsonResponse:  # noqa: PLR0911
     user = get_custom_user(request)
-
+    data = json_object(request)
+    selection = find_selection(user, data.get("language"))
+    if selection is None:
+        return refusal("Language not found", "language", status=404)
+    method = data.get("method")
+    if method not in ("ankiConnect", "ankiFile", "csvFile"):
+        return refusal("Invalid export method", "method")
+    deck = str(data.get("deck") or "").strip()
+    if not deck and method != "csvFile":
+        return refusal("Enter the name of the deck", "deck")
     try:
-        if isinstance(language_id, str) and language_id.isdigit():
-            group = LanguageGroup.objects.get(id=int(language_id))
-            languages = list(group.languages.all())
-            terms = TranslationHistory.objects.filter(
-                user=user,
-                source_language__in=group.languages.all(),
-                last_lookup__gte=min_datetime,
-            )
-            # select last used language if it's in the translation history,
-            # else the first language from the group
-            fallback = languages[0] if languages else None
-            language = select_user_language_from_list(
-                user,
-                languages,
-                fallback_language=fallback,
-            )
-        else:
-            language = Language.objects.get(google_code=language_id)
-            languages = [language]
-            terms = TranslationHistory.objects.filter(
-                user=user,
-                source_language=language,
-                last_lookup__gte=min_datetime,
-            )
+        since = _since(data.get("since"))
+    except ValueError:
+        return refusal("Enter a date and a time", "since")
 
-        if not language:
-            return JsonResponse({"status": "error", "error": "No language selected"})
+    export_id = str(data.get("id") or "")
+    if not export_id:
+        return refusal("The export needs an `id`")
+    if not selection.words(user).filter(last_lookup__gte=since).exists():
+        return refusal("No words to export")
 
-        words_exported = len(terms)
+    def work() -> dict[str, Any]:
+        return _export(user, selection, since=since, method=method, deck=deck, export_id=export_id)
 
-        response: JsonResponse | FileResponse
-        if export_method == "ankiConnect":
-            words_exported = export_words_to_anki_connect(language, terms, deck_name)
-            logger.info(f"Words exported for {language.name}: {words_exported} words")
-            response_data = {"status": "success", "exported_words": words_exported}
-            response = JsonResponse(response_data)
-        elif export_method == "ankiFile":
-            file, filename = export_words_to_anki_file(language, terms, deck_name)
-            response = FileResponse(file, as_attachment=True, filename=filename)
-        elif export_method == "csvFile":
-            file, filename = export_words_to_csv_file(language, terms)
-            response = FileResponse(
-                file,
-                as_attachment=True,
-                filename=filename,
-                content_type="text/csv",
-            )
-        else:
-            raise ValueError("Invalid export method")
+    JOBS.start(user.pk, export_id, "export", work)
+    return JsonResponse({"work": _told(user, export_id)})
 
-        for lang in languages:
+
+def _told(user: CustomUser, export_id: str = "") -> dict[str, Any] | None:
+    job = JOBS.get(user.pk, export_id) or JOBS.last(user.pk)
+    return job and {
+        "id": job.id,
+        "state": job.state,
+        "error": job.error,
+        "words": job.result.get("words"),
+        "skipped": job.result.get("skipped"),
+        "name": job.result.get("name"),
+    }
+
+
+def _export(  # noqa: PLR0913
+    user: CustomUser,
+    selection: Selection,
+    *,
+    since: datetime,
+    method: str,
+    deck: str,
+    export_id: str,
+) -> dict[str, Any]:
+    # Asked for again after a restart of the server.
+    done = WordsExport.objects.filter(user=user, details__id=export_id).first()
+    # The next export starts here: the reader looks words up while this one is made.
+    until = done.export_datetime if done else timezone.now()
+    words = selection.words(user).filter(last_lookup__gte=since, last_lookup__lt=until)
+    count = done.word_count if done else words.count()
+    details = done.details if done else {"format": method, "id": export_id}
+    result: dict[str, Any] = {}
+    if method == "ankiConnect":
+        if "skipped" not in details:
+            taken = export_words_to_anki_connect(selection.main, words, deck)
+            details["skipped"], count = count - taken, taken
+        result = {"skipped": details["skipped"]}
+    elif method == "ankiFile":
+        file, name = export_words_to_anki_file(selection.main, words, deck)
+        result = {"file": file.read(), "name": name, "type": "application/octet-stream"}
+    else:
+        file, name = export_words_to_csv_file(selection.main, words)
+        result = {"file": file.read(), "name": name, "type": "text/csv"}
+    if done is None:
+        for language in selection.languages:
             WordsExport.objects.create(
                 user=user,
-                language=lang,
-                word_count=words_exported,
-                details={"format": export_method},
-                deck_name=deck_name,
-                export_format=export_method,
+                language=language,
+                export_datetime=until,
+                word_count=count,
+                details=details,
+                deck_name=deck,
+                export_format=method,
             )
-
-        logger.info(
-            f"Words exported for {language.name}: {words_exported} words using {export_method}",
-        )
-    except Exception as e:  # noqa: BLE001
-        logger.exception("Error exporting words")
-        return JsonResponse({"status": "error", "error": str(e)})
-    else:
-        return response
+        logger.info("Exported %d words of %s with %s", count, selection.name, method)
+    return {**result, "words": count}
 
 
-@smart_login_required
-@require_http_methods(["GET"])  # type: ignore
-def word_count(request: HttpRequest) -> HttpResponse:
-    """Get the number of words for a given language or language group."""
-    user = get_custom_user(request)
-    try:
-        language_id = request.GET.get("language")
-        min_datetime = datetime.fromisoformat(request.GET.get("min_datetime", ""))
+@require_http_methods(["DELETE"])
+@api_login_required
+def forget_export(request: HttpRequest, export_id: str) -> JsonResponse:
+    """The app told the reader of its end, and has its file."""
+    JOBS.forget(get_custom_user(request).pk, export_id)
+    return JsonResponse({})
 
-        if not language_id or not min_datetime:
-            return JsonResponse(
-                {"error": "Language and min_datetime parameters are required"},
-                status=400,
-            )
 
-        if is_naive(min_datetime):
-            min_datetime = make_aware(min_datetime)
-
-        if language_id.isdigit():  # It's a language group
-            group = LanguageGroup.objects.get(id=int(language_id))
-            exported_words_count = TranslationHistory.objects.filter(
-                user=user,
-                source_language__in=group.languages.all(),
-                first_lookup__gte=min_datetime,
-            ).count()
-        else:  # It's a language
-            language = Language.objects.get(google_code=language_id)
-            exported_words_count = TranslationHistory.objects.filter(
-                user=user,
-                source_language=language,
-                first_lookup__gte=min_datetime,
-            ).count()
-
-        return JsonResponse({"word_count": exported_words_count})
-
-    except (LanguageGroup.DoesNotExist, Language.DoesNotExist):
-        return JsonResponse({"error": "Language or language group not found"}, status=404)
-    except ValueError:
-        return JsonResponse({"error": "Invalid language ID or datetime format"}, status=400)
-    except Exception as e:  # noqa: BLE001
-        logger.exception("Error in word_count")
-        return JsonResponse({"error": f"An error occurred: {str(e)}"}, status=500)
+@require_GET
+@api_login_required
+def export_file(request: HttpRequest, export_id: str) -> HttpResponse:
+    job = JOBS.get(get_custom_user(request).pk, export_id)
+    if job is None or "file" not in job.result:
+        return refusal("No such export", status=404)
+    return HttpResponse(
+        job.result["file"],
+        content_type=job.result["type"],
+        headers={"Content-Disposition": f'attachment; filename="{job.result["name"]}"'},
+    )

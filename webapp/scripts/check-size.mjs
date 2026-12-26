@@ -1,22 +1,19 @@
-import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { gzipSync } from "node:zlib";
+import { firstLoad } from "./first-load.mjs";
 
 const LIMIT_KB = 120;
 const build = join(import.meta.dirname, "../../lexiflux/static/lexiflux/app");
 
-// The service worker fetches the whole build on the first visit, so all of it counts.
-const files = readdirSync(build, { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile())
-  .map((entry) => join(entry.parentPath, entry.name));
+const { files, later } = firstLoad(build);
+const show = (size, text) => console.log(`${(size / 1024).toFixed(1).padStart(7)} KB  ${text}`);
 let total = 0;
-for (const file of files) {
-  const size = gzipSync(readFileSync(file)).length;
+for (const [name, size] of files) {
   total += size;
-  console.log(`${(size / 1024).toFixed(1).padStart(7)} KB  ${file.slice(build.length + 1)}`);
+  show(size, name);
 }
-console.log(`${(total / 1024).toFixed(1).padStart(7)} KB  first load, at most ${LIMIT_KB} KB`);
-if (!files.length || total > LIMIT_KB * 1024) {
+for (const [name, size] of later) show(size, `${name}  not in the first load`);
+show(total, `first load, at most ${LIMIT_KB} KB`);
+if (!files.size || total > LIMIT_KB * 1024) {
   console.error("The first load is over the limit.");
   process.exit(1);
 }

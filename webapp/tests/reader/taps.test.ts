@@ -41,7 +41,7 @@ function addPopup(parent: HTMLElement): void {
   parent.insertAdjacentHTML("beforeend", POPUP);
   const link = document.createElement("a");
   link.className = "alert-link";
-  link.setAttribute("href", "/language-preferences/");
+  link.setAttribute("href", "/settings");
   find(".translation-text").append(link);
 }
 

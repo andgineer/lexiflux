@@ -20,6 +20,7 @@ from lexiflux.language.translation import (
     parse_google_answer,
 )
 from lexiflux.models import LanguagePreferences, LexicalArticle, TranslationHistory
+from tests.conftest import article_id
 
 SPRING_NOUNS = [
     "весна",
@@ -428,7 +429,7 @@ def test_google_sidebar_article_shows_alternatives_as_lines(client, user, book):
         response = client.get(
             reverse("translate_stream"),
             {
-                "lexical-article": "5",
+                "lexical-article": str(article_id(book, 5)),
                 "book-code": book.code,
                 "book-page-number": "1",
                 "word-ids": "2",

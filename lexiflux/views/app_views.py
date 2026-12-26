@@ -71,12 +71,14 @@ def _language_settings(user: CustomUser, language: Language) -> dict[str, Any]:
         "name": language.name,
         "user_language": preferences.user_language_id,
         "translator": preferences.inline_translation,
+        "translator_version": preferences.inline_version,
         "articles": [
             {
                 "id": article.id,
                 "type": article.type,
                 "title": article.title,
                 "parameters": article.parameters,
+                "version": article.version,
                 "keeps_line_breaks": article.keeps_line_breaks,
                 "takes_follow_ups": article.takes_follow_ups,
             }

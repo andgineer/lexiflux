@@ -11,6 +11,8 @@ export interface Article {
   type: string;
   title: string;
   parameters: Record<string, unknown>;
+  /** Another one when the same words may get another answer. */
+  version: string;
   keeps_line_breaks: boolean;
   takes_follow_ups: boolean;
 }
@@ -20,7 +22,8 @@ export interface LanguageSettings {
   /** What this language is translated to. */
   user_language: string | null;
   translator: { type: string; parameters: Record<string, unknown> };
-  /** In the order of their buttons: the server takes an article by its number, from 1. */
+  translator_version: string;
+  /** In the order of their buttons. */
   articles: Article[];
 }
 

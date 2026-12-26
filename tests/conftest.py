@@ -38,6 +38,7 @@ from lexiflux.language.google_languages import populate_languages
 from django.contrib.auth import get_user_model
 import django.utils.timezone
 from lexiflux.models import (
+    LexicalArticle,
     Author,
     Language,
     Book,
@@ -672,6 +673,24 @@ def no_real_calibre(request, tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def fresh_jobs(monkeypatch):
+    """The jobs live as long as the process, and the next test may have the same user id."""
+    from lexiflux.background import Jobs  # noqa: PLC0415
+    from lexiflux.views import anki_views, words_export  # noqa: PLC0415
+
+    monkeypatch.setattr(anki_views, "JOBS", Jobs())
+    monkeypatch.setattr(words_export, "JOBS", Jobs(keep_results_seconds=60))
+
+
+@pytest.fixture
+def jobs_in_the_request(fresh_jobs, monkeypatch):
+    from lexiflux.views import anki_views, words_export  # noqa: PLC0415
+
+    for views in (anki_views, words_export):
+        monkeypatch.setattr(views.JOBS, "in_background", False)
+
+
+@pytest.fixture(autouse=True)
 def no_real_kaikki_calls():
     def refuse(request: httpx.Request) -> httpx.Response:
         raise RuntimeError(f"a test reached kaikki.org ({request.url}); use tests.kaikki.Kaikki")
@@ -870,3 +889,11 @@ def create_temp_file(content, encoding, tmpdir):
     with open(file_path, "w", encoding=encoding) as f:
         f.write(content)
     return file_path
+
+
+def article_id(book, number: int) -> int:
+    """Of the article in this place, from 1, of the book's language, or an id that no article has."""
+    articles = LexicalArticle.objects.filter(language_preferences__language=book.language)
+    return dict(enumerate(articles.order_by("order").values_list("pk", flat=True), 1)).get(
+        number, 99999
+    )

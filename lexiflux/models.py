@@ -642,6 +642,11 @@ class ReaderSettings(models.Model):  # type: ignore
         )
 
 
+def settings_version(preferences: "LanguagePreferences", *settings: Any) -> str:
+    text = json.dumps([preferences.user_language_id, *settings], sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 class LexicalArticle(models.Model):  # type: ignore
     """A lexical article."""
 
@@ -661,6 +666,11 @@ class LexicalArticle(models.Model):  # type: ignore
     class Meta:
         unique_together = ("language_preferences", "title")
         ordering = ["order"]
+
+    @property
+    def version(self) -> str:
+        """Another one when the same words may get another answer."""
+        return settings_version(self.language_preferences, self.type, self.parameters)
 
     @property
     def keeps_line_breaks(self) -> bool:
@@ -789,20 +799,31 @@ class LanguagePreferences(models.Model):  # type: ignore
         )
 
         if created:
-            # Copy lexical articles from the default language preferences
-            for article in default.lexical_articles.all():  # type: ignore[attr-defined]
-                if is_language_pair_article(article.parameters):
-                    continue
-                LexicalArticle.objects.create(
-                    language_preferences=preferences,
-                    type=article.type,
-                    title=article.title,
-                    parameters=article.parameters,
-                    order=article.order,
-                )
-            add_language_pair_articles(preferences)
+            preferences.copy_articles_of(default)
 
         return preferences  # type: ignore
+
+    def copy_articles_of(self, source: "LanguagePreferences") -> None:
+        for article in source.lexical_articles.all():  # type: ignore[attr-defined]
+            if is_language_pair_article(article.parameters):
+                continue
+            LexicalArticle.objects.create(
+                language_preferences=self,
+                type=article.type,
+                title=article.title,
+                parameters=article.parameters,
+                order=article.order,
+            )
+        add_language_pair_articles(self)
+
+    def take_settings_of(self, source: "LanguagePreferences") -> None:
+        """Everything but the Anki cards, which belong to the language."""
+        self.user_language = source.user_language
+        self.inline_translation_type = source.inline_translation_type
+        self.inline_translation_parameters = source.inline_translation_parameters
+        self.save()
+        self.lexical_articles.all().delete()  # type: ignore[attr-defined]
+        self.copy_articles_of(source)
 
     @property
     def inline_translation(self) -> dict[str, Any]:
@@ -811,6 +832,10 @@ class LanguagePreferences(models.Model):  # type: ignore
             "type": self.inline_translation_type,
             "parameters": self.inline_translation_parameters,
         }
+
+    @property
+    def inline_version(self) -> str:
+        return settings_version(self, self.inline_translation)
 
     def get_lexical_articles(self) -> "QuerySet[LexicalArticle]":
         """Return all lexical articles for this language_preferences."""

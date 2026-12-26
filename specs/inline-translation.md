@@ -2,7 +2,7 @@
 
 The inline translation is the popup that opens inside the text when the reader selects a word
 or phrase. It answers at once and briefly; the sidebar articles (`ai-articles.md`) are the place
-for explanations. Each book language has its own inline translation in Language Preferences.
+for explanations. Each book language has its own inline translation in its settings.
 
 ## Options
 
@@ -293,7 +293,7 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
 - In multi-user mode any reader can make the server synthesize any text of a book
   they can read; one worker, one recording at a time, bounds the cost.
 
-## Language Preferences
+## Settings of a language
 
 - The editor offers exactly the three translators. A choice outside them, or a translator
   that cannot serve the language pair (Google for a language it does not know, Wiktionary for

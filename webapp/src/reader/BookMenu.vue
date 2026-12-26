@@ -224,11 +224,11 @@ onBeforeUnmount(() => closing.abort());
           <span class="what">Edit title, author, language</span>
           <AppIcon name="forward" :size="18" class="arrow" />
         </RouterLink>
-        <a class="row" :href="settingsUrl(book.language)">
+        <RouterLink class="row" :to="settingsUrl(book.language)">
           <AppIcon name="settings" />
           <span class="what">Settings for {{ book.languageName ?? "your" }} books</span>
           <AppIcon name="forward" :size="18" class="arrow" />
-        </a>
+        </RouterLink>
       </div>
     </div>
   </MenuShell>

@@ -6,7 +6,7 @@ Lexiflux uses AI models to write the articles in the `Sidebar`
 The inline translation (the popup that opens in the text when you click a word) also uses AI
 by default, see [Inline translation](#inline-translation).
 
-To configure the Sidebar and inline translation see [Dictionary & AI Insights Settings](http://localhost:6100/language-preferences/).
+To configure the Sidebar and inline translation see [Settings](http://localhost:6100/settings).
 There are separate settings for each language, so you can configure
 different settings for different languages.
 
@@ -64,7 +64,7 @@ inflected Serbian word and separates words that are spelled the same.
 ## Inline translation
 
 Click a word and its translation opens right in the text. In
-[Dictionary & AI Insights Settings](http://localhost:6100/language-preferences/) you pick,
+[Settings](http://localhost:6100/settings) you pick,
 for each book language, which translator answers there:
 
 | Translator | What you see | Speed |
@@ -146,7 +146,7 @@ For the paid models the article editor shows two more settings:
 
 ## Keys
 
-Enter your API keys on the [AI Keys](http://localhost:6100/ai-keys/) page (in the menu). Next to
+Enter your API keys on the [AI keys](http://localhost:6100/settings/ai-keys) page (in the settings). Next to
 each key the page says where to get it. A key you enter pays for your own articles only and
 works from your next article on.
 
@@ -170,4 +170,4 @@ own. Where to set the server's keys:
 - **Docker**: pass them to `docker run`, see [Docker](docker.md#ai-keys).
 
 If a key is missing or refused, the article says whose key it was, yours or (single-user only) the server's, and
-links to the AI Keys page.
+links to the AI keys page.

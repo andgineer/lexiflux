@@ -535,7 +535,7 @@ def test_keys_never_appear_in_logs_or_pages(wire, pay, lone_pool_entry, people, 
     events = run(article(POOL, user=people.alice))
     events += run(article("gpt-mini", user=people.alice))
     events += run(article(POOL, user=people.bob, word="made up"))
-    html = page.client.get(reverse("ai-keys")).content.decode()
+    html = page.client.get(reverse("api_ai_keys")).content.decode()
 
     assert [event["event"] for event in events] == ["delta", "delta", "error", "delta", "delta"]
     assert "0001" in html

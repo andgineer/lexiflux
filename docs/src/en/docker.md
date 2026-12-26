@@ -23,7 +23,7 @@ downloads the image `andgineer/lexiflux` from the Docker Hub,
 creates a new container with the name `lexiflux` and exposes port `6100` on your host machine.
 
 ### AI keys
-Enter your API keys on the AI Keys page in Lexiflux (see [Keys](aimodels.md#keys)). They are
+Enter your API keys on the AI keys page in Lexiflux (see [Keys](aimodels.md#keys)). They are
 kept in the container, with your books, and encrypted with a secret that the container generates
 on its first start and keeps there too. To use a secret of your own, add
 `-e DJANGO_SECRET_KEY=...` to the command that creates the container; if you change it later,

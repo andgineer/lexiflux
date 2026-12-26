@@ -27,7 +27,7 @@ from lexiflux.language.follow_up import (
 )
 from lexiflux.language.llm import ArticleError, ArticleEvent
 from lexiflux.models import LanguagePreferences, TranslationHistory
-from tests.conftest import USER_PASSWORD
+from tests.conftest import USER_PASSWORD, article_id
 from tests.test_llm import FakeLLMs
 
 ARTICLE_HTML = (
@@ -209,7 +209,7 @@ def _body(book, lexical_article=2, question="Что это значит?", **ext
         "book_code": book.code,
         "book_page_number": 1,
         "word_ids": "2",
-        "lexical_article": lexical_article,
+        "lexical_article": article_id(book, lexical_article),
         "article": ARTICLE_HTML,
         "question": question,
         **extra,
@@ -305,7 +305,7 @@ class TestEndpoint:
         assert asking["llms"].calls == []
 
     def test_a_panel_that_does_not_exist_is_not_found(self, client, book, asking):
-        assert _post(client, _body(book, lexical_article=99)).status_code == 404
+        assert _post(client, _body(book) | {"lexical_article": 99999}).status_code == 404
 
     @pytest.mark.parametrize("body", ["not json", {"question": "only this"}])
     def test_a_body_that_cannot_be_read_is_refused(self, client, asking, body):

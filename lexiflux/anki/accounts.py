@@ -447,18 +447,24 @@ async def _open_quietly(account_name: str) -> None:
 
 
 def take_ankiweb_copy(account_name: str) -> None:
+    """Waits for the copy; whoever asks meanwhile learns that the collection is being prepared."""
     logger.info("Anki [%s] replacing lexiflux's copy with AnkiWeb's", account_id(account_name))
-    loop.submit(_take_quietly(account_name))
-
-
-async def _take_quietly(account_name: str) -> None:
-    try:
-        await registry.take_ankiweb_copy(account_name, make_store(account_name))
-    except Exception as exc:  # noqa: BLE001 - the Anki page shows the error.
-        logger.warning("could not take AnkiWeb's copy for %s: %s", account_name, exc)
+    loop.run(registry.take_ankiweb_copy(account_name, make_store(account_name)))
+    # Of the collection that is gone.
+    _last_status.pop(account_name, None)
 
 
 _last_status: dict[str, Any] = {}
+
+
+def needs_ankiweb_copy(account_name: str) -> bool:
+    """Asks AnkiWeb, however long it takes; raises when the collection cannot be opened."""
+
+    async def ask() -> bool:
+        store = await registry.store_for(account_name, make_store(account_name))
+        return (await store.status()).full_sync_required
+
+    return loop.run(ask())
 
 
 def status_of(account_name: str) -> tuple[str, Any, str | None]:

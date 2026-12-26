@@ -64,7 +64,7 @@ const words = useTemplateRef<HTMLElement>("words");
 const space = useTemplateRef<HTMLElement>("space");
 const chatPane = useTemplateRef<{ root: HTMLElement }>("chatPane");
 
-/** The open part of the panel: the chat or the number of an article, from 1. */
+/** The open part of the panel: the chat or the id of an article. */
 const tab = ref<string | null>(null);
 const menu = ref<MenuPart | "search" | null>(null);
 /** What opened the menu gets the focus back. */
@@ -142,20 +142,24 @@ async function textIsCurrent(): Promise<boolean> {
   return false;
 }
 
+function articleBy(id: string) {
+  return articles.value.find((item) => String(item.id) === id);
+}
+
 /** The key of an answer kept on the device; null for an article that is not there any more. */
-function lookupKey(number: string, onPage: number, ids: string): LookupKey | null {
+function lookupKey(id: string, onPage: number, ids: string): LookupKey | null {
   const user = language.value?.user_language;
-  if (number === "0")
+  if (id === "0")
     return {
       page: onPage,
       words: ids,
       article: "translation",
       settings: [user, book.value?.language, language.value?.translator],
     };
-  const chosen = articles.value[Number(number) - 1];
+  const chosen = articleBy(id);
   if (!chosen) return null;
-  const { id, type, parameters } = chosen;
-  return { page: onPage, words: ids, article: String(id), settings: [user, type, parameters] };
+  const { type, parameters } = chosen;
+  return { page: onPage, words: ids, article: id, settings: [user, type, parameters] };
 }
 
 function mountParts(): void {
@@ -168,7 +172,7 @@ function mountParts(): void {
     reading.scrolled,
     () => chat?.refresh(),
   );
-  followUps = new FollowUps(connection, (number) => chatElements.get(number) ?? null);
+  followUps = new FollowUps(connection, (id) => chatElements.get(id) ?? null);
   translate = new Translate({
     bookCode: code,
     page: () => page.value,
@@ -176,15 +180,18 @@ function mountParts(): void {
     connection,
     followUps,
     openArticle: () => article.value,
-    content: (number) => contentElements.get(number) ?? null,
-    async saved<T>(number: string, onPage: number, ids: string) {
-      const key = lookupKey(number, onPage, ids);
+    content: (id) => contentElements.get(id) ?? null,
+    async saved<T>(id: string, onPage: number, ids: string) {
+      const key = lookupKey(id, onPage, ids);
       return key && session.books().lookup<T>(code, key);
     },
-    save(number, onPage, ids, answer) {
-      const key = lookupKey(number, onPage, ids);
+    save(id, onPage, ids, answer) {
+      const key = lookupKey(id, onPage, ids);
       if (key) void session.books().saveLookup(code, key, answer).catch(() => {});
     },
+    version: (id) =>
+      (id === "0" ? language.value?.translator_version : articleBy(id)?.version) ?? null,
+    onOldSettings: () => void session.askBoot(),
     onChange: selectionChanged,
     textIsCurrent,
   });
@@ -299,6 +306,17 @@ watch([menu, wide, notice, () => session.online], async () => {
   viewport?.fit();
 });
 
+// Changed in another tab or on another device.
+watch(
+  () => articles.value.map(({ id, version }) => `${id} ${version}`),
+  async (now, before) => {
+    if (article.value && !articleBy(article.value)) tab.value = null;
+    await nextTick();
+    for (const item of now)
+      if (!before.includes(item)) translate?.settingsChanged(item.split(" ")[0]);
+  },
+);
+
 watch(settings.style, async () => {
   await nextTick();
   viewport?.realign();
@@ -395,9 +413,9 @@ async function followNotice(): Promise<void> {
   else await reading.jump(shown.place);
 }
 
-function setElement(map: Map<string, HTMLElement>, number: string, element: unknown): void {
-  if (element instanceof HTMLElement) map.set(number, element);
-  else map.delete(number);
+function setElement(map: Map<string, HTMLElement>, id: string, element: unknown): void {
+  if (element instanceof HTMLElement) map.set(id, element);
+  else map.delete(id);
 }
 
 onMounted(() => {
@@ -560,11 +578,11 @@ onBeforeUnmount(() => {
             </button>
             <div class="tabs">
               <button
-                v-for="(item, index) in articles"
+                v-for="item in articles"
                 :key="item.id"
                 type="button"
                 class="tab"
-                @click="openTab(String(index + 1))"
+                @click="openTab(String(item.id))"
               >
                 {{ item.title }}
               </button>
@@ -628,13 +646,13 @@ onBeforeUnmount(() => {
             <div class="tabs">
               <template v-if="showsArticles">
                 <button
-                  v-for="(item, index) in articles"
+                  v-for="item in articles"
                   :key="item.id"
                   type="button"
                   class="tab"
-                  :class="{ chosen: tab === String(index + 1) }"
-                  :aria-pressed="tab === String(index + 1)"
-                  @click="openTab(String(index + 1))"
+                  :class="{ chosen: tab === String(item.id) }"
+                  :aria-pressed="tab === String(item.id)"
+                  @click="openTab(String(item.id))"
                 >
                   {{ item.title }}
                 </button>
@@ -665,20 +683,20 @@ onBeforeUnmount(() => {
             <p v-else class="none">Tap a word to see its articles.</p>
             <div
               v-for="(item, index) in articles"
-              v-show="subject && tab === String(index + 1)"
+              v-show="subject && tab === String(item.id)"
               :key="item.id"
               class="article-text"
             >
               <div
                 :id="`lexical-content-${index + 1}`"
-                :ref="(element) => setElement(contentElements, String(index + 1), element)"
+                :ref="(element) => setElement(contentElements, String(item.id), element)"
                 class="lexical-content"
                 :class="{ 'keep-line-breaks': item.keeps_line_breaks }"
               ></div>
               <div
                 v-if="item.takes_follow_ups"
                 :id="`lexical-chat-${index + 1}`"
-                :ref="(element) => setElement(chatElements, String(index + 1), element)"
+                :ref="(element) => setElement(chatElements, String(item.id), element)"
                 class="lexical-chat"
               ></div>
             </div>
@@ -697,21 +715,21 @@ onBeforeUnmount(() => {
           <hr />
           <template v-if="showsArticles">
             <button
-              v-for="(item, index) in articles"
+              v-for="item in articles"
               :key="item.id"
               type="button"
-              :class="{ chosen: tab === String(index + 1) }"
-              :aria-pressed="tab === String(index + 1)"
-              @click="openTab(String(index + 1))"
+              :class="{ chosen: tab === String(item.id) }"
+              :aria-pressed="tab === String(item.id)"
+              @click="openTab(String(item.id))"
             >
               <AppIcon name="text" /><span>{{ item.title }}</span>
             </button>
           </template>
           <p v-else>Tap a word to see its articles.</p>
           <span class="gap"></span>
-          <a v-if="session.online" :href="settingsUrl(book?.language)">
+          <RouterLink v-if="session.online" :to="settingsUrl(book?.language)">
             <AppIcon name="settings" />Set up
-          </a>
+          </RouterLink>
         </nav>
       </div>
     </div>

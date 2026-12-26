@@ -1,5 +1,4 @@
 import pytest
-from django.urls import reverse
 from playwright.sync_api import Page, expect
 
 from tests.e2e_playwright.fakes import chat_answer, chat_tool_call
@@ -119,15 +118,3 @@ def test_with_spoilers_on_an_article_entry_shows_edition_title_and_preview(
     expect(chat.turn(0).locator(".book-chat-web-passage")).to_have_text(
         "Wikipedia (en) · The Porter (novel) — He leaves the harbour."
     )
-
-
-@pytest.mark.usefixtures("single_user")
-def test_the_keys_page_has_no_web_search_section(logged_in_page: Page, server_url):
-    page = logged_in_page
-    page.goto(f"{server_url}{reverse('ai-keys')}")
-
-    expect(page.locator(".card h5", has_text="Web search")).to_have_count(0)
-    expect(page.locator("p.text-muted").first).to_contain_text(
-        "Your own key pays for your AI articles."
-    )
-    assert "Brave" not in page.content()

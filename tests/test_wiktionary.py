@@ -43,6 +43,7 @@ from lexiflux.models import (
     TranslationHistory,
     WiktionaryPage,
 )
+from tests.conftest import article_id
 from tests.kaikki import Kaikki
 
 EN = "dictionary/English"
@@ -1357,7 +1358,12 @@ def test_sidebar_article_is_the_sense_list_unescaped(kaikki, client, user, book)
 
     response = client.get(
         reverse("translate_stream"),
-        {"lexical-article": "5", "book-code": book.code, "book-page-number": "1", "word-ids": "1"},
+        {
+            "lexical-article": str(article_id(book, 5)),
+            "book-code": book.code,
+            "book-page-number": "1",
+            "word-ids": "1",
+        },
     )
     events = [json.loads(line) for line in b"".join(response.streaming_content).splitlines()]
 
@@ -1382,7 +1388,12 @@ def test_sidebar_article_reads_the_words_place_in_its_sentence(kaikki, client, u
 
     response = client.get(
         reverse("translate_stream"),
-        {"lexical-article": "5", "book-code": book.code, "book-page-number": "1", "word-ids": "3"},
+        {
+            "lexical-article": str(article_id(book, 5)),
+            "book-code": book.code,
+            "book-page-number": "1",
+            "word-ids": "3",
+        },
     )
     text = json.loads(b"".join(response.streaming_content).splitlines()[0])["text"]
 

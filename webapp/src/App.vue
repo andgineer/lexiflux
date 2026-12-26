@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { RouterView } from "vue-router";
+import { RouterLink, RouterView, useRoute } from "vue-router";
+import { waitingForScreen } from "./router";
 import { useSession } from "./stores/session";
 
+const route = useRoute();
 const session = useSession();
 const starting = ref(true);
 
@@ -16,7 +18,11 @@ void start(session.start);
 </script>
 
 <template>
-  <RouterView v-if="session.boot" v-slot="{ Component, route }">
+  <p v-if="session.boot && waitingForScreen" class="no-connection" role="status">
+    No answer from the server. This screen opens by itself once there is one.
+    <RouterLink v-if="!route.matched.length" to="/library">To the library</RouterLink>
+  </p>
+  <RouterView v-if="session.boot" v-slot="{ Component }">
     <component :is="Component" :key="String(route.query['book-code'] ?? '')" />
   </RouterView>
   <main v-else-if="!starting" class="unknown">

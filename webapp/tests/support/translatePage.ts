@@ -11,6 +11,11 @@ export class TranslatePage {
   readonly streams: ControlledStream[] = [];
   readonly saved = new Map<string, unknown>();
   readonly onChange = vi.fn();
+  readonly onOldSettings = vi.fn();
+  /** What the app knows; the answers have none. */
+  settingsVersion: string | null = null;
+  /** Of the settings that the server takes. */
+  answerVersion: string | null = null;
   readonly translate: Translate;
   translation: TranslationResponse = { article: "Translated" };
   openArticle: string | null = null;
@@ -35,6 +40,8 @@ export class TranslatePage {
       saved: async <T>(article: string, page: number, words: string) =>
         (this.saved.get(key(article, page, words)) as T | undefined) ?? null,
       save: (article, page, words, answer) => this.saved.set(key(article, page, words), answer),
+      version: () => this.settingsVersion,
+      onOldSettings: this.onOldSettings,
       onChange: this.onChange,
       textIsCurrent: () => this.textIsCurrent?.() ?? Promise.resolve(true),
     });
@@ -43,6 +50,7 @@ export class TranslatePage {
   answer: Answer = (url) => {
     if (!url.startsWith("/translate/stream")) return Response.json(this.translation);
     const stream = new ControlledStream();
+    stream.version = this.answerVersion;
     this.streams.push(stream);
     return stream.response;
   };

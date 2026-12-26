@@ -35,9 +35,9 @@ def refresh():
 
 
 def page_keys(client) -> dict[str, dict]:
-    response = client.get(reverse("ai-keys"))
+    response = client.get(reverse("api_ai_keys"))
     assert response.status_code == 200
-    return {row["ref"]: row for row in response.context["keys"]}
+    return {row["ref"]: row for row in response.json()["keys"]}
 
 
 def save(client, ref: str, value: object):
@@ -59,9 +59,9 @@ def test_the_page_lists_every_key_with_its_hint_and_whose_it_is(client, alice, s
     server_keys("GROQ_API_KEY", SERVER_KEY)
     client.force_login(alice)
 
-    response = client.get(reverse("ai-keys"))
+    response = client.get(reverse("api_ai_keys"))
     content = response.content.decode()
-    keys = {row["ref"]: row for row in response.context["keys"]}
+    keys = {row["ref"]: row for row in response.json()["keys"]}
 
     pool_refs = llmbroker.curated_pool().for_preset("fast").keys
     assert list(keys) == [*pool_refs, "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
@@ -72,8 +72,7 @@ def test_the_page_lists_every_key_with_its_hint_and_whose_it_is(client, alice, s
     # llmbroker's own rating of the provider ("value = good") is not for users.
     assert "good" not in json.dumps(keys["GROQ_API_KEY"])
     assert SERVER_KEY not in content
-    assert "AI Keys" in content
-    assert "Lexiflux uses the server's key" in content
+    assert response.json()["server_keys"] is True
 
 
 @allure.epic("AI keys")
@@ -82,21 +81,13 @@ def test_multi_user_page_never_mentions_the_servers_key(client, alice, server_ke
     server_keys("GROQ_API_KEY", SERVER_KEY)
     client.force_login(alice)
 
-    response = client.get(reverse("ai-keys"))
+    response = client.get(reverse("api_ai_keys"))
     content = response.content.decode()
-    keys = {row["ref"]: row for row in response.context["keys"]}
+    keys = {row["ref"]: row for row in response.json()["keys"]}
 
     assert keys["GROQ_API_KEY"]["source"] == "none"
-    assert "server's key" not in content
+    assert response.json()["server_keys"] is False
     assert SERVER_KEY not in content
-
-
-@allure.epic("AI keys")
-@allure.feature("AI keys page")
-def test_the_menu_links_to_the_page(client, approved_user):
-    client.force_login(approved_user)
-    content = client.get(reverse("words-export")).content.decode()
-    assert f'href="{reverse("ai-keys")}">AI Keys</a>' in content
 
 
 @allure.epic("AI keys")
@@ -130,7 +121,7 @@ def test_the_saved_value_never_goes_back_to_the_browser(client, alice, refresh):
     client.force_login(alice)
 
     saved = save(client, "OPENAI_API_KEY", OWN_KEY)
-    content = client.get(reverse("ai-keys")).content.decode()
+    content = client.get(reverse("api_ai_keys")).content.decode()
 
     assert OWN_KEY not in saved.content.decode()
     assert OWN_KEY not in content
@@ -146,7 +137,8 @@ def test_a_blank_key_is_not_saved(client, alice, refresh, value):
     response = save(client, "OPENAI_API_KEY", value)
 
     assert response.status_code == 400
-    assert "Enter a key" in response.json()["error"]
+    message = "Enter a key to save"
+    assert response.json() == {"error": message, "fields": {"key": message}}
     assert not AIKey.objects.exists()
     refresh.assert_not_called()
 
@@ -187,7 +179,7 @@ def test_another_users_keys_are_invisible_and_untouched(client, alice, bob, refr
     client.force_login(bob)
 
     keys = page_keys(client)
-    content = client.get(reverse("ai-keys")).content.decode()
+    content = client.get(reverse("api_ai_keys")).content.decode()
     clear(client, "OPENAI_API_KEY")
 
     assert keys["OPENAI_API_KEY"]["source"] == "none"
@@ -207,21 +199,3 @@ def test_an_undecryptable_key_shows_as_not_set(client, alice, settings, refresh)
     assert page_keys(client)["OPENAI_API_KEY"]["source"] == "none"
     assert save(client, "OPENAI_API_KEY", "sk-new-after-rotation").status_code == 200
     assert key_store.own_key(alice.id, "OPENAI_API_KEY") == "sk-new-after-rotation"
-
-
-@allure.epic("AI keys")
-@allure.feature("AI keys page")
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("method", "url"),
-    [
-        ("get", reverse("ai-keys")),
-        ("post", reverse("ai_key_api", args=["OPENAI_API_KEY"])),
-        ("delete", reverse("ai_key_api", args=["OPENAI_API_KEY"])),
-    ],
-)
-def test_multi_user_mode_requires_login(client, method, url):
-    response = getattr(client, method)(url)
-    assert response.status_code == 302
-    assert reverse("login") in response["Location"]
-    assert not AIKey.objects.exists()

@@ -1,0 +1,103 @@
+.settings .group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings .group > h2 {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.settings .group > :is(.note, .error) {
+  padding: 0 4px;
+}
+
+.settings .note {
+  line-height: 20px;
+}
+
+.settings .choice {
+  display: flex;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.settings .choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--ink);
+}
+
+.settings .choice .what {
+  gap: 2px;
+}
+
+.settings .row {
+  text-decoration: none;
+}
+
+.settings .row > .arrow {
+  color: var(--muted);
+}
+
+.settings .row > svg + .what {
+  min-width: 0;
+}
+
+.settings .what > * {
+  overflow-wrap: anywhere;
+}
+
+.settings .card .button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.settings .pair {
+  display: flex;
+  gap: 12px;
+}
+
+.settings .pair > .field {
+  flex: 1;
+}
+
+.settings .pair > .button {
+  flex: 1;
+}
+
+.settings .pair > .button.main {
+  flex: 2;
+}
+
+.settings .inside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.settings .warning {
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: #fff8dc;
+  overflow-wrap: anywhere;
+}
+
+.settings .card > .row + .row,
+.settings .card > ol + .row {
+  border-top: 1px solid var(--line);
+}

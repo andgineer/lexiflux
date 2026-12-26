@@ -55,13 +55,22 @@ from lexiflux.language.translation import (
 )
 from lexiflux.language.wiktionary import serbian_latin
 from lexiflux.language_preferences_default import LINGEA_LANGUAGES
-from lexiflux.models import Book, BookPage, CustomUser, LanguagePreferences, TranslationHistory
+from lexiflux.models import (
+    Book,
+    BookPage,
+    CustomUser,
+    LanguagePreferences,
+    LexicalArticle,
+    TranslationHistory,
+)
 from lexiflux.speech import worker
 
 logger = logging.getLogger(__name__)
 
 HISTORY_CONTEXT_WORDS = 10
 NDJSON_CONTENT_TYPE = "application/x-ndjson"
+# Of the settings that gave the answer: the app may not know them yet.
+VERSION_HEADER = "X-Lexiflux-Settings"
 # Transport guards only, well above the limits the reader is told about.
 MAX_ARTICLE_INPUT = 100_000
 MAX_QUESTION_INPUT = 10_000
@@ -76,8 +85,7 @@ class TranslateGetParams(ViewGetParamsModel):
     book_page_number: int = Field(..., ge=1)
     lexical_article: str = Field(
         ...,
-        description="Lexical article index. '0' for inline, "
-        "otherwise number of the panel in Sidebar",
+        description="Id of the lexical article; '0' for inline",
     )
 
 
@@ -317,7 +325,7 @@ def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
                 book.pk,
             ),
         )
-    return JsonResponse(result)
+    return JsonResponse(result, headers={VERSION_HEADER: language_preferences.inline_version})
 
 
 @smart_login_required
@@ -534,11 +542,9 @@ def translate_stream(request: HttpRequest, params: TranslateGetParams) -> HttpRe
     if context.word.strip() == "":
         return JsonResponse({"error": "Selected text is empty"}, status=400)
 
-    all_articles = list(language_preferences.get_lexical_articles())
-    article_index = int(params.lexical_article) - 1
-    if not 0 <= article_index < len(all_articles):
+    article = _own_article(language_preferences, params.lexical_article)
+    if article is None:
         return JsonResponse({"error": "Lexical article not found"}, status=404)
-    article = all_articles[article_index]
 
     events = _article_events(
         article.type,
@@ -548,7 +554,15 @@ def translate_stream(request: HttpRequest, params: TranslateGetParams) -> HttpRe
         language_preferences,
         user,
     )
-    return ndjson_response(events)
+    response = ndjson_response(events)
+    response[VERSION_HEADER] = article.version
+    return response
+
+
+def _own_article(preferences: LanguagePreferences, article_id: str | int) -> LexicalArticle | None:
+    if not str(article_id).isdecimal():
+        return None
+    return preferences.lexical_articles.filter(pk=int(article_id)).first()  # type: ignore[attr-defined]
 
 
 class FollowUpExchangeBody(BaseModel):
@@ -599,10 +613,9 @@ def ask_follow_up(request: HttpRequest) -> HttpResponse:
     )
     if error := _languages_error(book_page, language_preferences):
         return JsonResponse({"error": error}, status=400)
-    articles = list(language_preferences.get_lexical_articles())
-    if not 0 < body.lexical_article <= len(articles):
+    article = _own_article(language_preferences, body.lexical_article)
+    if article is None:
         return JsonResponse({"error": "Lexical article not found"}, status=404)
-    article = articles[body.lexical_article - 1]
     if not article.takes_follow_ups:
         return JsonResponse({"error": "Only AI articles take questions"}, status=400)
     context = term_context(book_page, word_ids)

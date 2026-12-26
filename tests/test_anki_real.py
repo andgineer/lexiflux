@@ -32,17 +32,17 @@ def test_the_servers_login_bootstraps_a_scratch_collection_and_shows_the_sync():
     client.force_login(user)
     account = credentials.username.lower()
 
-    first = client.get(reverse("anki"))
+    first = client.get(reverse("api_anki")).json()
     store = loop.run(registry.store_for(account, accounts.make_store(account)), timeout=900)
     loop.run(store.sync_now(), timeout=900)
-    page = client.get(reverse("anki")).content.decode()
+    response = client.get(reverse("api_anki"))
+    sync = response.json()["sync"]
 
-    assert first.context["login"].source == "environment"
+    assert (first["login"], first["own"]) == (credentials.username, False)
     assert store.collection is not None
     assert store.sync_error is None
-    assert "with the server's AnkiWeb login" in page
-    assert "(ok)" in page
-    assert credentials.password not in page
+    assert sync["last"]["result"] == "ok"
+    assert credentials.password not in response.content.decode()
     error = loop.run(registry.release_store(account), timeout=900)
     assert error is None
 
@@ -80,7 +80,7 @@ def test_a_looked_up_word_reaches_ankiweb_and_its_throwaway_deck_is_removed_agai
     user = get_user_model().objects.create_user(username="reader", password="x", is_approved=True)
     client = Client()
     client.force_login(user)
-    assert client.get(reverse("anki")).context["login"].source == "environment"
+    assert client.get(reverse("api_anki")).json()["own"] is False
     populate_languages()
     japanese = Language.objects.get(google_code="ja")
     preferences = LanguagePreferences.get_or_create_language_preferences(user, japanese)

@@ -80,7 +80,7 @@ Each AI article on a paid model has two knobs, with per-model defaults:
 
 ## Keys
 
-- Every user has an "AI keys" page, linked from the navbar, in single-user and multi-user mode
+- Every user has an "AI keys" page, linked from the settings, in single-user and multi-user mode
   alike. In multi-user mode it is the only source of keys: a user's calls spend that user's own
   keys and nothing else. In single-user mode entering a key there is optional, key by key: for
   every key the user has not entered, the server's key is used.
@@ -167,6 +167,8 @@ rare and accepted. The previous lexiflux prompt scored 3.17/5 with 15 serious er
 - **Offline**: a complete article opened before on this device is shown from the device. Any other
   one says that it needs a connection and loads by itself when the connection is back; the reader
   is never asked to try again.
+- When the articles or their settings change elsewhere while a book is open, a button still shows its
+  own article, and a text by older settings is neither kept as one by the new nor shown for them.
 - An article that failed or was cut off offers “Load again”.
 - A Site article opens the site in a separate window, never inside the reader: nothing of another
   host loads into the reader's page. The panel keeps a button that opens the window again.

@@ -103,15 +103,12 @@ class TestGuard:
 
 
 class TestKeysAreGone:
-    def test_the_ai_keys_page_has_no_search_key_and_its_intro_names_ai_articles_only(
-        self, client, user
-    ):
+    def test_the_ai_keys_have_no_search_key(self, client, user):
         client.force_login(user)
-        response = client.get(reverse("ai-keys"))
+        response = client.get(reverse("api_ai_keys"))
         content = response.content.decode()
 
-        assert [row for row in response.context["keys"] if "BRAVE" in row["ref"]] == []
-        assert "Your own key pays for your AI articles." in content
+        assert [row for row in response.json()["keys"] if "BRAVE" in row["ref"]] == []
         assert "web search" not in content.lower()
         assert "brave" not in content.lower()
 

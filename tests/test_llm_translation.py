@@ -367,7 +367,7 @@ def test_sidebar_dictionary_article_uses_the_llm_translation(pool, client, user,
     pool["pool"] = FakePool("<страница>")
     client.force_login(user)
     preferences = _preferences(user, book)
-    LexicalArticle.objects.create(
+    article = LexicalArticle.objects.create(
         language_preferences=preferences,
         type="Dictionary",
         title="LLM",
@@ -378,7 +378,7 @@ def test_sidebar_dictionary_article_uses_the_llm_translation(pool, client, user,
     response = client.get(
         reverse("translate_stream"),
         {
-            "lexical-article": str(preferences.get_lexical_articles().count()),
+            "lexical-article": str(article.pk),
             "book-code": book.code,
             "book-page-number": "1",
             "word-ids": "2",

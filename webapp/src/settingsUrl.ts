@@ -1,5 +1,4 @@
-/** The dictionary and AI settings, open at one language of books. */
+/** The settings of the books in one language, or the menu of all settings. */
 export function settingsUrl(language: string | null | undefined): string {
-  const query = language ? `?language=${encodeURIComponent(language)}` : "";
-  return `/language-preferences/${query}`;
+  return language ? `/settings/language/${encodeURIComponent(language)}` : "/settings";
 }
