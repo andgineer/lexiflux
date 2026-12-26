@@ -8,6 +8,7 @@
   --link: #2149c9;
   --link-hover: #16338f;
   --accent: #ffdf5e;
+  --danger: #b3261e;
   --serif: Charter, "Bitstream Charter", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -96,4 +97,19 @@ textarea {
 :is(.icon-button, .button):disabled {
   color: var(--muted);
   cursor: default;
+}
+
+.no-connection {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+@media (min-width: 800px) {
+  .no-connection {
+    padding: 10px 24px;
+  }
 }

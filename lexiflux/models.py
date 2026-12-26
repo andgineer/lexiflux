@@ -188,6 +188,15 @@ class Author(models.Model):  # type: ignore
         return self.name  # type: ignore
 
 
+class UsedBookCode(models.Model):  # type: ignore
+    """Every code ever given to a book: devices keep places by it, also of a deleted book."""
+
+    code = models.CharField(max_length=BOOK_CODE_LENGTH, primary_key=True)
+
+    def __str__(self) -> str:
+        return self.code  # type: ignore
+
+
 class Book(models.Model):  # type: ignore
     """A book containing multiple pages."""
 
@@ -230,8 +239,15 @@ class Book(models.Model):  # type: ignore
     )
     # Hidden from the library unless the reader asks to see archived books.
     archived = models.BooleanField(default=False)
+    # The id that the owner's device gave to the import, for when the server no longer has its job.
+    import_id = models.UUIDField(null=True, blank=True, editable=False)
     # Of everything a device downloads. Blank: to be computed, after any change of the book.
     text_hash = models.CharField(max_length=64, blank=True, default="", editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "import_id"], name="one_book_per_import"),
+        ]
 
     @property
     def current_reading_by_count(self) -> int:
@@ -270,7 +286,10 @@ class Book(models.Model):  # type: ignore
         # Check if the code is unique, if not, append a counter
         unique_code = code
         counter = 1
-        while Book.objects.filter(code=unique_code).exists():
+        while (
+            UsedBookCode.objects.filter(code=unique_code).exists()
+            or Book.objects.filter(code=unique_code).exists()
+        ):
             unique_code = f"{code}-{counter}"
             counter += 1
 
@@ -318,8 +337,13 @@ class Book(models.Model):  # type: ignore
             if original.code:  # Checks if the original object has a code
                 self.code = original.code  # Prevents the code from being changed
         elif not self.code:
-            # This is a new object, so generate a unique code if it doesn't have one yet
-            self.code = self.generate_unique_book_code()
+            # Another import may take the code between its choice and its reservation.
+            is_reserved = False
+            while not is_reserved:
+                self.code = self.generate_unique_book_code()
+                _, is_reserved = UsedBookCode.objects.get_or_create(code=self.code)
+        else:
+            UsedBookCode.objects.get_or_create(code=self.code)
 
         # Ensure anchor_map is a dictionary
         if not isinstance(self.anchor_map, dict):

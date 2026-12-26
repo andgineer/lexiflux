@@ -11,7 +11,6 @@ import {
 } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import "../assets/reader.css";
-import { Refused, Unreachable } from "../api";
 import type { Chapter, LookupKey, Page, Target } from "../books/types";
 import AppIcon from "../components/AppIcon.vue";
 import { momentText } from "../lastRead";
@@ -32,6 +31,7 @@ import { useReading } from "../reader/reading";
 import SearchMenu from "../reader/SearchMenu.vue";
 import { handleClick, handleMouseUp } from "../reader/taps";
 import { type Selection, Translate } from "../reader/translate";
+import { untilHad } from "../reader/connection";
 import { useConnection } from "../reader/useConnection";
 import { Viewport } from "../reader/viewport";
 import { chapterAt, useLibrary } from "../stores/library";
@@ -86,18 +86,20 @@ const contentElements = new Map<string, HTMLElement>();
 const chatElements = new Map<string, HTMLElement>();
 const closing = new AbortController();
 const pictures = new Pictures((src, signal) =>
-  untilHad(() => session.books().picture(code, src), signal),
+  untilHad(connection, () => session.books().picture(code, src), signal),
 );
 
 const reading = useReading({
   book: code,
   places: session.places(),
   pageCount: () => book.value?.pages ?? null,
-  loadPage: (number, signal) =>
-    untilHad(async () => {
+  loadPage(number, signal) {
+    const load = async () => {
       const page = await session.books().page(code, number);
       return { ...page, html: withoutPictures(page.html) } satisfies Page;
-    }, signal),
+    };
+    return untilHad(connection, load, signal);
+  },
   linkTarget: (href) => session.books().linkTarget(code, href),
   onPageChange: () => translate.leavePage(),
   onShown({ version }) {
@@ -126,19 +128,6 @@ const noticeText = computed(() => {
   return `You ${stopped} on ${where}, ${momentText(place.readAt)}.`;
 });
 
-/** Pages and pictures: also a failing server is asked again. */
-async function untilHad<T>(ask: () => Promise<T>, signal: AbortSignal): Promise<T> {
-  for (;;) {
-    try {
-      return await ask();
-    } catch (err) {
-      const mayPass = err instanceof Unreachable || (err instanceof Refused && err.mayPass);
-      if (!mayPass) throw err;
-      await connection.returned(signal);
-    }
-  }
-}
-
 /** False when the book got another text: its page is then shown anew. */
 async function textIsCurrent(): Promise<boolean> {
   const version = await session
@@ -155,13 +144,13 @@ async function textIsCurrent(): Promise<boolean> {
 
 /** The key of an answer kept on the device; null for an article that is not there any more. */
 function lookupKey(number: string, onPage: number, ids: string): LookupKey | null {
-  const user = session.boot?.user_language;
+  const user = language.value?.user_language;
   if (number === "0")
     return {
       page: onPage,
       words: ids,
       article: "translation",
-      settings: [user, language.value?.translator],
+      settings: [user, book.value?.language, language.value?.translator],
     };
   const chosen = articles.value[Number(number) - 1];
   if (!chosen) return null;
@@ -240,10 +229,28 @@ async function findBook(): Promise<boolean> {
       await router.replace(known);
       return false;
     }
-    await connection.returned(closing.signal);
-    await library.refresh();
+    await whenListed();
   }
   return true;
+}
+
+/** The library asks again by itself. */
+function whenListed(): Promise<void> {
+  const { signal } = closing;
+  return new Promise((resolve, reject) => {
+    const stop = watch(
+      () => library.failed,
+      (failed) => {
+        if (failed) return;
+        stop();
+        resolve();
+      },
+    );
+    signal.addEventListener("abort", () => {
+      stop();
+      reject(signal.reason);
+    });
+  });
 }
 
 function readerPath(bookCode: string) {
@@ -265,7 +272,7 @@ async function openBook(): Promise<void> {
 }
 
 async function loadContents(): Promise<void> {
-  const outline = await untilHad(() => session.books().outline(code), closing.signal);
+  const outline = await untilHad(connection, () => session.books().outline(code), closing.signal);
   contents.value = outline.contents;
 }
 

@@ -45,7 +45,7 @@ def _built_file(name: str, content_type: str) -> HttpResponse:
 
 
 @require_GET
-def app(request: HttpRequest) -> HttpResponse:  # noqa: ARG001
+def app(request: HttpRequest, **_in_the_address: Any) -> HttpResponse:  # noqa: ARG001
     return _built_file("index.html", "text/html; charset=utf-8")
 
 
@@ -69,6 +69,7 @@ def _language_settings(user: CustomUser, language: Language) -> dict[str, Any]:
     preferences = LanguagePreferences.get_or_create_language_preferences(user, language)
     return {
         "name": language.name,
+        "user_language": preferences.user_language_id,
         "translator": preferences.inline_translation,
         "articles": [
             {

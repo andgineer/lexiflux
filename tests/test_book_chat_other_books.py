@@ -880,16 +880,19 @@ class TestRealCalibre:
 
 
 def edit_url(book):
-    return reverse("edit_book_modal", kwargs={"book_id": book.id})
+    return reverse("api_book", kwargs={"book_id": book.id})
 
 
-def edit_form(book, **changes):
-    return {
+def edit(client, book, **changes):
+    fields = {
         "title": book.title,
         "author": book.author.name,
         "language": book.language.google_code,
         **changes,
     }
+    response = client.put(edit_url(book), fields, content_type="application/json")
+    assert response.status_code == 200
+    book.refresh_from_db()
 
 
 def archived_marks(client):
@@ -902,18 +905,13 @@ class TestArchivedBooks:
     def test_off_by_default_and_the_owner_switches_it_either_way(self, client, user, arthur_book):
         client.force_login(user)
         assert arthur_book.archived is False
-        assert 'name="archived"' in client.get(edit_url(arthur_book)).content.decode()
+        assert client.get(edit_url(arthur_book)).json()["archived"] is False
 
-        client.post(edit_url(arthur_book), edit_form(arthur_book, archived="on"))
-        arthur_book.refresh_from_db()
+        edit(client, arthur_book, archived=True)
         assert arthur_book.archived is True
-        assert (
-            "checked"
-            in client.get(edit_url(arthur_book)).content.decode().split('name="archived"')[1][:40]
-        )
+        assert client.get(edit_url(arthur_book)).json()["archived"] is True
 
-        client.post(edit_url(arthur_book), edit_form(arthur_book))
-        arthur_book.refresh_from_db()
+        edit(client, arthur_book, archived=False)
         assert arthur_book.archived is False
 
     def test_a_reader_who_does_not_own_the_book_cannot_switch_it(
@@ -922,9 +920,8 @@ class TestArchivedBooks:
         shared = lexiflux_book(stranger, "Shared Tale", "Someone", ["<p>x</p>"], public=True)
         client.force_login(user)
 
-        assert 'name="archived"' not in client.get(edit_url(shared)).content.decode()
-        client.post(edit_url(shared), edit_form(shared, archived="on"))
-        shared.refresh_from_db()
+        assert client.get(edit_url(shared)).json()["archived"] is None
+        edit(client, shared, archived=True)
         assert shared.archived is False
 
     def test_other_readers_still_see_a_public_archived_book_without_the_mark(
@@ -958,8 +955,7 @@ class TestArchivedBooks:
     ):
         book = lexiflux_book(user, "Ocean Tales", "Mira Sol", ["<p>Hello sea</p>"], public=True)
         client.force_login(user)
-        client.post(edit_url(book), edit_form(book, archived="on", public="on"))
-        book.refresh_from_db()
+        edit(client, book, archived=True)
 
         assert (book.archived, book.public) == (True, True)
         assert client.get(reverse("book_text", args=[book.code])).status_code == 200

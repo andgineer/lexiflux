@@ -4,7 +4,6 @@ import logging
 import os
 from html import escape
 
-from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
@@ -144,16 +143,9 @@ def page(request: HttpRequest) -> HttpResponse:
             status=500,
         )
 
-    cache_key = f"page_html_{book_code}_{page_number}"
-    page_html = cache.get(cache_key)
-    if page_html is None:
-        log.info(f"Rendering page {page_number} of book {book_code}")
-        page_html = render_page(book_page)
-        cache.set(cache_key, page_html, timeout=3600)  # Cache for 1 hour
-
     return JsonResponse(
         {
-            "html": page_html,
+            "html": render_page(book_page),
             "data": {
                 "bookCode": book_code,
                 "pageNumber": page_number,

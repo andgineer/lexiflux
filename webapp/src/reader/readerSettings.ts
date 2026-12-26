@@ -1,6 +1,7 @@
-import { computed, ref, watch } from "vue";
-import { csrfToken, send, Unreachable } from "../api";
+import { computed, onScopeDispose, ref, watch } from "vue";
+import { csrfToken, mayPass, send, Unreachable } from "../api";
 import type { Font } from "../books/reader";
+import { Retry } from "../retry";
 import { useSession } from "../stores/session";
 
 const SERIF = "serif";
@@ -32,7 +33,9 @@ export function useReaderSettings(code: string) {
   const session = useSession();
   const key = `lexiflux-fonts:${session.boot?.user}`;
   const unsent = ref<Changes>(readChanges(key));
+  const sendAgain = new Retry(() => sendAll());
   let sending = false;
+  let closed = false;
 
   const saved = computed<Font | undefined>(() => {
     const settings = session.boot?.reader_settings;
@@ -85,8 +88,9 @@ export function useReaderSettings(code: string) {
         if (latest === font) store(others);
         next = Object.entries(unsent.value)[0];
       }
-    } catch {
-      // Sent when the connection is back, or with the next change.
+      sendAgain.succeeded();
+    } catch (err) {
+      if (mayPass(err) && !closed) sendAgain.later();
     } finally {
       sending = false;
     }
@@ -97,6 +101,12 @@ export function useReaderSettings(code: string) {
     (online) => online && void sendAll(),
     { immediate: true },
   );
+
+  // What is left is sent when a book is opened: the next reader may know a newer font.
+  onScopeDispose(() => {
+    closed = true;
+    sendAgain.stop();
+  });
 
   return { size, family, style, change };
 }

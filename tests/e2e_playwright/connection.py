@@ -6,6 +6,7 @@ import socket
 import socketserver
 import threading
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -125,7 +126,9 @@ class Connection:
 
     def _spring(self, trap: Trap, browser: socket.socket, head: bytes) -> None:
         request = _read_body(browser, head)
-        trap.body = json.loads(request.split(b"\r\n\r\n", 1)[1] or b"null")
+        # Not that of a form with a file.
+        with suppress(ValueError):
+            trap.body = json.loads(request.split(b"\r\n\r\n", 1)[1] or b"null")
         trap.caught.set()
         answer = trap.answer
         if trap.held:

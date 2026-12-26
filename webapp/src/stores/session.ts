@@ -1,11 +1,20 @@
 import { defineStore } from "pinia";
 import { ref, shallowRef } from "vue";
-import { getJson, loginUrl, signOutOfServer, Refused, SignedOut, Unreachable } from "../api";
+import {
+  getJson,
+  loginUrl,
+  mayPass,
+  signOutOfServer,
+  Refused,
+  SignedOut,
+  Unreachable,
+} from "../api";
 import { Books } from "../books/books";
 import { BooksDb } from "../books/db";
 import { type Boot, forgetReader, knownReader, rememberReader } from "../books/reader";
 import { deviceName, syncTag } from "../places/background";
 import { Places } from "../places/place";
+import { Retry } from "../retry";
 
 const ASK_AGAIN_MS = 15_000;
 
@@ -21,6 +30,7 @@ export const useSession = defineStore("session", () => {
   /** Codes of the books that had no room on the device. */
   const noRoom = ref(new Set<string>());
 
+  const bootAgain = new Retry(() => askBoot());
   const db = new BooksDb();
   let books: Books | null = null;
   let places: Places | null = null;
@@ -85,8 +95,12 @@ export const useSession = defineStore("session", () => {
   }
 
   async function askBoot(): Promise<void> {
-    const answer = await request(() => getJson<Boot>("/api/boot")).catch(() => null);
+    const answer = await request(() => getJson<Boot>("/api/boot")).catch((err: unknown) => {
+      if (mayPass(err)) bootAgain.later();
+      return null;
+    });
     if (typeof answer?.user !== "number") return;
+    bootAgain.succeeded();
     const another = boot.value !== null && boot.value.user !== answer.user;
     if (!another) open(answer);
     const remember = () => rememberReader(db, answer);

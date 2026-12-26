@@ -1,182 +1,141 @@
-"""Library partial views with URL import functionality."""
+"""The reader's own books: editing, archiving, deleting."""
 
-import logging
+import json
 from typing import Any
 
-from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db.models import Q
-from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import render
-from django.template.response import TemplateResponse
-from django.urls import reverse
-from django.utils.decorators import method_decorator
-from django.views.decorators.http import require_GET
-from django.views.generic import TemplateView
+from django.http import HttpRequest, JsonResponse
+from django.views.decorators.http import require_GET, require_http_methods
 
-from lexiflux.auth import smart_login_required
+from lexiflux.auth import api_login_required
 from lexiflux.custom_user import get_custom_user
 from lexiflux.lexiflux_settings import settings
-from lexiflux.models import Author, Book, Language
-
-logger = logging.getLogger(__name__)
+from lexiflux.models import Author, Book, CustomUser, Language
 
 AUTHOR_SUGGESTION_PAGE_SIZE = 15
+TEXT_LIMITS: dict[str, int] = {
+    "title": Book._meta.get_field("title").max_length,  # noqa: SLF001
+    "author": Author._meta.get_field("name").max_length,  # noqa: SLF001
+}
 
 
-@method_decorator(smart_login_required, name="dispatch")
-class EditBookModalPartial(TemplateView):  # type: ignore
-    """Edit book modal partial view."""
-
-    template_name = "partials/book_modal.html"
-    book: Book | None = None
-
-    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
-        """Handle all HTTP methods with proper error checking."""
-        try:
-            self.book = Book.get_if_can_be_read(get_custom_user(request), id=kwargs.get("book_id"))
-            return super().dispatch(request, *args, **kwargs)  # type: ignore[return-value]
-        except (ObjectDoesNotExist, PermissionDenied, ValueError):
-            # The middleware will handle converting this to the appropriate JSON response
-            raise
-        except Exception as e:
-            logger.exception("Error accessing book")
-            raise ValueError("An error occurred while processing your request") from e
-
-    def _owns_book(self) -> bool:
-        user = get_custom_user(self.request)
-        return self.book is not None and (user.is_superuser or self.book.owner == user)
-
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        """Get context data for the template."""
-        context = super().get_context_data(**kwargs)
-        require_delete_confirmation = (
-            self.request.GET.get("require_delete_confirmation", "true").lower() != "false"
-        )
-        show_delete_button = self.request.GET.get("show_delete_button", "true").lower() != "false"
-        context.update(
-            {
-                "book": self.book,
-                "require_delete_confirmation": require_delete_confirmation,
-                "show_delete_button": show_delete_button,
-                "languages": Language.objects.all(),
-                "skip_auth": settings.lexiflux.skip_auth,
-                "can_archive": self._owns_book(),
-            },
-        )
-        return context  # type: ignore
-
-    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:  # noqa: ARG002
-        """Update book details."""
-        try:
-            # Validate required fields
-            title = request.POST.get("title")
-            author_name = request.POST.get("author")
-            language_code = request.POST.get("language")
-
-            if not title:
-                raise ValueError("Title is required")
-            if not author_name:
-                raise ValueError("Author is required")
-            if not language_code:
-                raise ValueError("Language is required")
-
-            # Update book details
-            assert self.book is not None
-            self.book.title = title
-            author, _ = Author.objects.get_or_create(name=author_name)
-            self.book.author = author
-            language = Language.objects.get(google_code=language_code)
-            self.book.language = language
-
-            # Only update public field if not in autologin mode
-            if not settings.lexiflux.skip_auth:
-                self.book.public = request.POST.get("public") == "on"
-            if self._owns_book():
-                self.book.archived = request.POST.get("archived") == "on"
-
-            self.book.save()
-
-            return HttpResponse()
-
-        except ValueError as e:
-            assert (  # Tells pyrefly "this is definitely not None here"
-                self.template_name is not None
-            )
-            return TemplateResponse(
-                request,
-                self.template_name,
-                {**self.get_context_data(**kwargs), "error_message": str(e)},
-            )
-        except Exception as e:
-            logger.exception("Error updating book")
-            raise ValueError(f"An error occurred while saving the book: {e}") from e
-
-    def delete(self, request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:  # noqa: ARG002
-        """Delete a book."""
-        user = get_custom_user(request)
-        try:
-            assert self.book is not None
-            if self.book.owner and (self.book.owner != user and not user.is_superuser):
-                raise PermissionDenied("You don't have permission to delete this book")
-            self.book.delete()
-            return JsonResponse({"success": "Book deleted successfully"})
-        except Exception as e:
-            logger.exception("Error deleting book")
-            raise ValueError("An error occurred while deleting the book") from e
+def language_choices() -> list[dict[str, str]]:
+    return [
+        {"code": language.google_code, "name": language.name}
+        for language in Language.objects.order_by("name")
+    ]
 
 
-@smart_login_required  # type: ignore
-def search_authors(request: HttpRequest) -> HttpResponse:
-    """Search authors based on input string in `author`."""
+def find_language(code: Any) -> Language | None:
+    return Language.objects.filter(google_code=code).first() if isinstance(code, str) else None
+
+
+def _can_archive(user: CustomUser, book: Book) -> bool:
+    return user.is_superuser or book.owner_id == user.pk
+
+
+def _can_dispose_of(user: CustomUser, book: Book) -> bool:
+    """Whether the user may delete the book or show it to everybody."""
+    return book.owner_id is None or _can_archive(user, book)
+
+
+def _details(user: CustomUser, book: Book) -> dict[str, Any]:
+    can_dispose = _can_dispose_of(user, book)
+    return {
+        "id": book.pk,
+        "code": book.code,
+        "title": book.title,
+        "author": book.author.name,
+        "language": book.language_id,
+        # Null where the reader has no say in it.
+        "public": book.public if can_dispose and not settings.lexiflux.skip_auth else None,
+        "archived": book.archived if _can_archive(user, book) else None,
+        "can_delete": can_dispose,
+        "languages": language_choices(),
+    }
+
+
+@require_http_methods(["GET", "PUT", "DELETE"])
+@api_login_required
+def book_details(request: HttpRequest, book_id: int) -> JsonResponse:
+    user = get_custom_user(request)
+    book = Book.objects.select_related("author").filter(pk=book_id).first()
+    if book is None:
+        return JsonResponse({"error": "There is no such book"}, status=404)
+    book.ensure_can_be_read_by(user)
+    if request.method == "PUT":
+        if response := _update(request, user, book):
+            return response
+    elif request.method == "DELETE":
+        if not _can_dispose_of(user, book):
+            return JsonResponse({"error": "Only its owner can delete this book"}, status=403)
+        book.delete()
+        return JsonResponse({"success": "Book deleted successfully"})
+    return JsonResponse(_details(user, book))
+
+
+def _text_errors(texts: dict[str, str]) -> dict[str, str]:
+    errors = {}
+    for name, limit in TEXT_LIMITS.items():
+        if not texts[name]:
+            errors[name] = f"{name.capitalize()} is required"
+        elif len(texts[name]) > limit:
+            errors[name] = f"At most {limit} characters"
+    return errors
+
+
+def _update(request: HttpRequest, user: CustomUser, book: Book) -> JsonResponse | None:
+    """The answer only when something is wrong; nothing is saved then."""
+    try:
+        data = json.loads(request.body)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "The request is not a JSON object"}, status=400)
+
+    texts = {name: str(data.get(name) or "").strip() for name in TEXT_LIMITS}
+    errors = _text_errors(texts)
+    code = data.get("language")
+    language = find_language(code)
+    if language is None:
+        errors["language"] = "Unknown language" if code else "Language is required"
+    flags = {name: data[name] for name in ("public", "archived") if data.get(name) is not None}
+    errors |= {
+        name: "Must be true or false" for name, flag in flags.items() if not isinstance(flag, bool)
+    }
+    if errors:
+        return JsonResponse({"error": next(iter(errors.values())), "fields": errors}, status=400)
+
+    allowed = _details(user, book)
+    for name, flag in flags.items():
+        if allowed[name] is not None:
+            setattr(book, name, flag)
+    book.title = texts["title"]
+    # Names are not unique in the database.
+    author = Author.objects.filter(name=texts["author"]).first()
+    book.author = author or Author.objects.create(name=texts["author"])
+    book.language = language
+    book.save()
+    return None
+
+
+@require_GET
+@api_login_required
+def search_authors(request: HttpRequest) -> JsonResponse:
+    """Authors with a word that starts with `author`; with several words, those that contain it."""
     query = request.GET.get("author", "").strip()
-
-    # Always render the template, just with empty authors list if no query
-    if not query:
-        return render(
-            request,
-            "partials/author_suggestions.html",
-            {"authors": [], "has_more": False},
-        )
-
-    # Rest of the function remains the same...
-    if " " in query:
-        authors = Author.objects.filter(name__icontains=query)[: AUTHOR_SUGGESTION_PAGE_SIZE + 1]
-    else:
-        authors = Author.objects.filter(
-            Q(name__istartswith=query)  # Starts with the query
-            | Q(name__icontains=f" {query}")  # Space before query
-            | Q(name__icontains=f"-{query}")  # Hyphen before query
-            | Q(name__icontains=f".{query}"),  # Period before query
-        )[: AUTHOR_SUGGESTION_PAGE_SIZE + 1]
-
-    has_more = len(authors) > AUTHOR_SUGGESTION_PAGE_SIZE
-    authors = authors[:AUTHOR_SUGGESTION_PAGE_SIZE]  # Trim if there are more
-
-    return render(
-        request,
-        "partials/author_suggestions.html",
-        {"authors": authors, "has_more": has_more},
+    found: list[str] = []
+    if query:
+        condition = Q(name__icontains=query)
+        if " " not in query:
+            condition = Q(name__istartswith=query)
+            for separator in " -.":
+                condition |= Q(name__icontains=f"{separator}{query}")
+        names = Author.objects.filter(condition).order_by("name").values_list("name", flat=True)
+        found = list(names.distinct()[: AUTHOR_SUGGESTION_PAGE_SIZE + 1])
+    return JsonResponse(
+        {
+            "authors": found[:AUTHOR_SUGGESTION_PAGE_SIZE],
+            "more": len(found) > AUTHOR_SUGGESTION_PAGE_SIZE,
+        },
     )
-
-
-def _dialog_page(request: HttpRequest, dialog_url: str) -> HttpResponse:
-    """A page with only the dialog in it; closing the dialog leads to the library."""
-    return TemplateResponse(request, "library_dialog.html", {"dialog_url": dialog_url})
-
-
-@smart_login_required
-@require_GET  # type: ignore
-def add_book_page(request: HttpRequest) -> HttpResponse:
-    return _dialog_page(request, reverse("import_modal"))
-
-
-@smart_login_required
-@require_GET  # type: ignore
-def edit_book_page(request: HttpRequest, book_id: int) -> HttpResponse:
-    return _dialog_page(request, reverse("edit_book_modal", kwargs={"book_id": book_id}))
-
-
-@smart_login_required
-@require_GET  # type: ignore
-def my_language_page(request: HttpRequest) -> HttpResponse:
-    return _dialog_page(request, reverse("user-modal"))

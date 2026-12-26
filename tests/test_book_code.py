@@ -145,3 +145,46 @@ def test_generate_unique_book_code_ignore_initials():
     book.save()
 
     assert book.code == "vojna-mir-tolstoj"
+
+
+@pytest.fixture
+def harry_potter(db):
+    author = Author.objects.create(name="Joan Rowling")
+    language = Language.objects.get(name="English")
+    return lambda title: Book.objects.create(title=title, author=author, language=language)
+
+
+@allure.epic("Book import")
+@allure.feature("Book Code Generation")
+@pytest.mark.parametrize(
+    "delete",
+    [
+        lambda book: book.delete(),
+        lambda book: Book.objects.filter(pk=book.pk).delete(),
+        lambda book: book.author.delete(),
+        lambda book: Book.objects.filter(pk=book.pk)._raw_delete("default"),
+    ],
+    ids=["book", "many", "author", "raw"],
+)
+def test_the_code_of_a_deleted_book_is_not_given_again(harry_potter, delete):
+    first = harry_potter("Harry Potter Stone")
+    code = first.code
+    delete(first)
+    author = Author.objects.create(name="Joan Rowling")
+    language = Language.objects.get(name="English")
+    later = [
+        Book.objects.create(title=title, author=author, language=language).code
+        for title in ("Harry Potter Chamber", "Harry Potter Stone")
+    ]
+    assert len({code, *later}) == 3
+
+
+@allure.epic("Book import")
+@allure.feature("Book Code Generation")
+def test_a_code_taken_at_the_same_moment_gives_way_to_the_next(harry_potter, monkeypatch):
+    first = harry_potter("Harry Potter Stone")
+    generate = Book.generate_unique_book_code
+    # As when both looked before either was saved.
+    generated = iter([lambda _book: first.code, generate])
+    monkeypatch.setattr(Book, "generate_unique_book_code", lambda book: next(generated)(book))
+    assert harry_potter("Harry Potter Chamber").code == f"{first.code}-1"

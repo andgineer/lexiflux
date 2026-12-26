@@ -92,6 +92,23 @@ describe("the font of a book", () => {
     server.failing = null;
     expect(shown((await open()).settings)[0]).toBe(23);
   });
+
+  test("is sent again by itself after an error of the server", async () => {
+    const { session, settings } = await open();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      server.failing = "reader-settings";
+      settings.change({ size: 23 });
+      await vi.waitFor(() => expect(server.asked("reader-settings")).toBe(1));
+      server.failing = null;
+      await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));
+      await vi.advanceTimersByTimeAsync(2_000);
+      await vi.waitFor(() => expect(server.readerSettings.books.alice?.font_size).toBe("23px"));
+      expect(session.online).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 test("the fonts offered come from the device, each once", () => {

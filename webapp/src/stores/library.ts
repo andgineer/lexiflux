@@ -1,8 +1,9 @@
 import { defineStore } from "pinia";
 import { computed, ref, shallowRef, watch } from "vue";
-import { getJson, Refused, Unreachable } from "../api";
+import { getJson, mayPass } from "../api";
 import type { Chapter, LibraryBook, StoredBook, Target } from "../books/types";
-import { type OwnPlace, RETRY_MS } from "../places/place";
+import type { OwnPlace } from "../places/place";
+import { Retry } from "../retry";
 import { useSession } from "./session";
 
 export interface LibraryItem {
@@ -54,8 +55,10 @@ export const useLibrary = defineStore("library", () => {
   const stored = shallowRef(new Map<string, StoredBook>());
   const own = shallowRef(new Map<string, OwnPlace>());
   const failed = ref(false);
-  let failures = 0;
-  let retry: ReturnType<typeof setTimeout> | undefined;
+  /** Tells "no books" from "never loaded", which look the same among the stored books. */
+  const noBooksKey = () => `lexiflux-no-books-${session.boot?.user}`;
+  const listAgain = new Retry(() => refresh());
+  const downloadAgain = new Retry(() => resume());
 
   /** Last read first. */
   const books = computed<LibraryItem[] | null>(() => {
@@ -71,7 +74,7 @@ export const useLibrary = defineStore("library", () => {
   /** Shows what the device has, then what the server says. */
   async function open(): Promise<void> {
     await readDevice();
-    if (!listed.value && stored.value.size)
+    if (!listed.value && (stored.value.size || hadNoBooks()))
       listed.value = [...stored.value.values()].map((book) => book.listed);
     await refresh();
   }
@@ -88,6 +91,7 @@ export const useLibrary = defineStore("library", () => {
     if (await askList()) await resume();
   }
 
+  /** Only the list, without waiting for downloads; true when the server gave it. */
   async function askList(): Promise<boolean> {
     const before = await session.places().ownPlaces();
     const askedAt = Date.now();
@@ -100,12 +104,32 @@ export const useLibrary = defineStore("library", () => {
       const list = answer.books.map((book) => listedBook(book, askedAt, before.get(book.code)));
       listed.value = list;
       failed.value = false;
+      listAgain.succeeded();
+      rememberNoBooks(!list.length);
       await session.books().setLibrary(list).catch(() => {});
       await readDevice();
       return true;
-    } catch {
+    } catch (err) {
       failed.value = true;
+      if (mayPass(err)) listAgain.later();
       return false;
+    }
+  }
+
+  function hadNoBooks(): boolean {
+    try {
+      return localStorage.getItem(noBooksKey()) !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  function rememberNoBooks(none: boolean): void {
+    try {
+      if (none) localStorage.setItem(noBooksKey(), "1");
+      else localStorage.removeItem(noBooksKey());
+    } catch {
+      // Then an empty library is not known offline.
     }
   }
 
@@ -119,8 +143,8 @@ export const useLibrary = defineStore("library", () => {
   }
 
   async function resume(): Promise<void> {
-    clearTimeout(retry);
-    if (await download(() => session.books().resume())) failures = 0;
+    downloadAgain.stop();
+    if (await download(() => session.books().resume())) downloadAgain.succeeded();
   }
 
   /** True when it succeeded; a cut one goes on by itself. */
@@ -129,10 +153,7 @@ export const useLibrary = defineStore("library", () => {
       await work();
       return true;
     } catch (err) {
-      if (!(err instanceof Unreachable || (err instanceof Refused && err.mayPass))) return false;
-      clearTimeout(retry);
-      const delay = RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)];
-      retry = setTimeout(() => void resume(), delay);
+      if (mayPass(err)) downloadAgain.later();
       return false;
     }
   }
@@ -146,7 +167,7 @@ export const useLibrary = defineStore("library", () => {
     (online) => online && session.boot && void refresh(),
   );
 
-  return { books, failed, open, refresh, opened };
+  return { books, failed, open, refresh, askList, opened };
 });
 
 function listedBook(

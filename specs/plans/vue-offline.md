@@ -321,6 +321,12 @@ Screens from the canvas, over the existing JSON endpoints where there are some: 
 editor, AI keys, Anki, export, my language. First-run language choice included. Server-rendered forms
 and `user_modal` get JSON answers.
 
+- An import runs on the server in the background and survives leaving the screen; its book remembers the
+  import, so after a restart or a lost answer it is neither added twice nor reported as failed.
+- The code of a deleted book is never given to another one: devices keep places by book code.
+- The settings screens need a connection, so they are neither saved for offline use nor counted in the first
+  load.
+
 ## Step 4: cleanup
 
 Remove Bootstrap, HTMX, Vue 2, Sortable, the icon font and the old templates (login, signup and error

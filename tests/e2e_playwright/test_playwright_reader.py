@@ -7,7 +7,6 @@ from collections.abc import Iterator
 from urllib.parse import urlparse
 
 import pytest
-from django.core.cache import cache
 from django.utils import timezone
 from playwright.sync_api import Browser, BrowserContext, Page, Request, expect
 
@@ -36,8 +35,6 @@ TOP_WORD = """() => {
 
 @pytest.fixture
 def context(any_browser: Browser) -> Iterator[BrowserContext]:
-    # Pages are cached by the numbers of their rows, which begin anew in every test.
-    cache.clear()
     context = any_browser.new_context(viewport=PHONE)
     yield context
     context.close()

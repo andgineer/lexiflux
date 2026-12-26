@@ -12,6 +12,7 @@ from django.test import Client
 from playwright.sync_api import Browser, Page, Playwright
 
 from lexiflux.language.book_chat.meaning import index
+from lexiflux.language.sentence_extractor import get_spacy_sentencizer
 from lexiflux.models import Book, BookPage, Language, LanguagePreferences
 from tests.e2e_playwright.connection import Connection
 from tests.e2e_playwright.fakes import FakeArticleStream, FakeBookChatPool, FakeFollowUpPool
@@ -43,6 +44,12 @@ def built_app() -> None:
         pytest.fail("The app is not built: run `invoke buildjs`", pytrace=False)
     if built.stat().st_mtime < newest.stat().st_mtime:
         pytest.fail(f"{newest} is newer than the built app: run `invoke buildjs`", pytrace=False)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def warm_sentences() -> None:
+    # Else the first lookup loads the language, for seconds on a busy machine.
+    get_spacy_sentencizer("en")
 
 
 @pytest.fixture(scope="session")

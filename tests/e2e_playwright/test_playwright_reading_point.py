@@ -16,7 +16,6 @@ from urllib.request import urlopen
 
 import pytest
 from django.conf import settings
-from django.core.cache import cache
 from playwright.sync_api import Browser, BrowserContext, Playwright, expect
 from playwright.sync_api import Error as PlaywrightError
 
@@ -46,8 +45,6 @@ def round_number(request) -> int:
 
 @pytest.fixture
 def book(db_init, approved_user, author) -> Book:
-    # Pages are cached by the numbers of their rows, which begin anew in every test.
-    cache.clear()
     book = Book.objects.create(
         title="The Long Way",
         author=author,

@@ -3,17 +3,11 @@
 import re
 
 import pytest
-from django.core.cache import cache
 from django.urls import reverse
 from pagesmith import parse_partial_html
 
 from lexiflux.models import BookImage, BookPage
 from lexiflux.safe_markup import remove_active_content, to_html
-
-
-@pytest.fixture(autouse=True)
-def no_cached_pages():
-    cache.clear()
 
 
 HOSTILE = [

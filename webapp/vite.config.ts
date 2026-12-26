@@ -76,7 +76,6 @@ export default defineConfig({
         "/accounts",
         "/book",
         "/language-preferences",
-        "/library/",
         "/page",
         "/pronounce",
         "/search",

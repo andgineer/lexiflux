@@ -1,7 +1,6 @@
 import re
 
 import pytest
-from django.core.cache import cache
 from llmbroker import NoLLMAvailableError
 from playwright.sync_api import Locator, Page, expect
 
@@ -546,7 +545,6 @@ def book_link(long_book) -> None:
     first.save()
     long_book.anchor_map = {"target.html": {"page": 2}}
     long_book.save()
-    cache.clear()
 
 
 def test_a_jump_through_a_book_link_hides_the_way_back(

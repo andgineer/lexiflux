@@ -42,6 +42,8 @@ class BookLoaderBase:
     tree_root: etree.Element
     anchor_map: dict[str, dict[str, Any]]
     keep_ids: set[str]
+    # Also of an import that failed later.
+    book: Book | None = None
 
     def __init__(
         self,
@@ -102,6 +104,7 @@ class BookLoaderBase:
         language = self.get_language_name(forced_language)
 
         book_instance = Book.objects.create(title=title, author=author, language=language)
+        self.book = book_instance
         if owner:
             book_instance.owner = owner
             book_instance.public = False

@@ -55,7 +55,18 @@ def listed(client):
 
 
 class TestAppPage:
-    @pytest.mark.parametrize("path", ["/", "/library", "/reader", "/reader?book-code=some-book"])
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/",
+            "/library",
+            "/library/add",
+            "/library/edit/1?added",
+            "/library/my-language",
+            "/reader",
+            "/reader?book-code=some-book",
+        ],
+    )
     def test_the_same_page_for_everybody(self, client, user, build, path):
         signed_out = client.get(path)
         client.force_login(user)
@@ -116,6 +127,7 @@ class TestBoot:
         assert boot["version"]
         assert list(boot["languages"]) == ["sr"]
         serbian = boot["languages"]["sr"]
+        assert serbian["user_language"] == "en"
         assert serbian["translator"]["parameters"] == {"dictionary": "LLMTranslation"}
         article = serbian["articles"][0]
         assert (article["title"], article["type"]) == ("Article", "AI dictionary")
@@ -125,6 +137,18 @@ class TestBoot:
         assert {item["type"] for item in serbian["articles"] if not item["keeps_line_breaks"]} == {
             "Site"
         }
+
+    def test_a_language_keeps_what_it_is_translated_to(self, client, approved_user):
+        new_book("Mine", approved_user, language="Serbian")
+        client.force_login(approved_user)
+        client.get(reverse("boot"))
+        approved_user.language = Language.objects.get(google_code="es")
+        approved_user.save()
+
+        boot = client.get(reverse("boot")).json()
+
+        assert boot["user_language"] == "es"
+        assert boot["languages"]["sr"]["user_language"] == "en"
 
     def test_reader_settings_of_each_book_and_the_latest(self, client, approved_user, book):
         client.force_login(approved_user)
@@ -265,6 +289,16 @@ class TestText:
             assert page["html"] == shown["html"]
             assert page["text_end_page"] == shown["data"]["textEndPage"]
 
+    def test_a_changed_page_is_not_shown_as_it_was(self, client, user, book):
+        client.force_login(user)
+        query = {"book-code": book.code, "book-page-number": 1}
+        client.get(reverse("page"), query)
+        page = book.pages.get(number=1)
+        page.content, page.word_slices = "<p>Quite new</p>", None
+        page.save()
+        shown = client.get(reverse("page"), query).json()["html"]
+        assert '<span id="word-0" class="word">Quite</span>' in shown
+
     def test_parts_make_up_the_whole(self, client, user):
         book = new_book(
             "Mine", user, [f"<p>w{n}</p>" if n != 3 else "<p> </p>" for n in range(1, 6)]
@@ -376,26 +410,15 @@ class TestTextVersion:
 
     def test_a_new_title_and_reading_keep_the_version(self, client, ask, book):
         etag = ask(book)["ETag"]
-        form = {"title": "New title", "author": "New Author", "language": "en"}
-        client.post(reverse("edit_book_modal", kwargs={"book_id": book.id}), form)
+        client.put(
+            reverse("api_book", kwargs={"book_id": book.id}),
+            {"title": "New title", "author": "New Author", "language": "en"},
+            content_type="application/json",
+        )
         _ = book.pages.first().word_sentence_mapping
 
         assert ask(book, etag).status_code == 304
         assert json.loads(ask(book).content)["title"] == "New title"
-
-
-class TestDialogPages:
-    def test_each_dialog_of_the_old_library_has_its_page(self, client, user, book):
-        client.force_login(user)
-        for page, dialog in [
-            (reverse("add_book"), reverse("import_modal")),
-            (
-                reverse("edit_book", kwargs={"book_id": book.id}),
-                reverse("edit_book_modal", kwargs={"book_id": book.id}),
-            ),
-            (reverse("my_language"), reverse("user-modal")),
-        ]:
-            assert f'hx-get="{dialog}" hx-trigger="load"' in client.get(page).content.decode()
 
 
 def test_a_hash_started_before_a_change_is_not_kept(client, user, book):

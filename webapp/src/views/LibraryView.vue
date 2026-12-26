@@ -4,6 +4,8 @@ import { useRouter } from "vue-router";
 import AppIcon from "../components/AppIcon.vue";
 import BookRow from "../components/BookRow.vue";
 import ContinueCard from "../components/ContinueCard.vue";
+import ImportNotice from "../components/ImportNotice.vue";
+import TopBar from "../components/TopBar.vue";
 import { type LibraryItem, useLibrary } from "../stores/library";
 import { useSession } from "../stores/session";
 import { settingsUrl } from "../settingsUrl";
@@ -85,12 +87,7 @@ async function signOut() {
 <template>
   <div :class="wide ? 'wide' : 'narrow'">
     <div class="top">
-      <header v-if="wide">
-        <strong>Lexiflux</strong>
-        <RouterLink to="/library" class="tab chosen" aria-current="page">Library</RouterLink>
-        <a v-if="session.online" class="tab" :href="settingsUrl(library.books?.[0]?.language)">Settings</a>
-        <span v-else class="tab off">Settings</span>
-      </header>
+      <TopBar v-if="wide" />
       <header v-else>
         <h1>Library</h1>
         <button
@@ -108,11 +105,11 @@ async function signOut() {
         <button v-else type="button" class="icon-button" aria-label="Settings" disabled>
           <AppIcon name="settings" />
         </button>
-        <a v-if="session.online" class="button add" href="/library/add">
+        <RouterLink v-if="session.online" class="button add" to="/library/add">
           <AppIcon name="add" :size="20" />Add
-        </a>
+        </RouterLink>
       </header>
-      <p v-if="!session.online" class="notice" role="status">
+      <p v-if="!session.online" class="no-connection" role="status">
         No connection. Saved books open as usual.
       </p>
     </div>
@@ -122,7 +119,7 @@ async function signOut() {
         <h1 v-if="wide">Library</h1>
         <p v-if="session.online && session.boot?.user_language === null" class="ask">
           Translations need to know which language you speak.
-          <a href="/library/my-language">Choose your language</a>
+          <RouterLink to="/library/my-language">Choose your language</RouterLink>
         </p>
         <ContinueCard
           v-if="current"
@@ -130,9 +127,10 @@ async function signOut() {
           :href="readerUrl(current)"
           @click="openBook(current, $event)"
         />
-        <a v-if="wide && session.online" class="button" href="/library/add">
+        <RouterLink v-if="wide && session.online" class="button" to="/library/add">
           <AppIcon name="add" :size="20" />Add book
-        </a>
+        </RouterLink>
+        <ImportNotice />
       </div>
 
       <div class="list">
@@ -191,46 +189,12 @@ async function signOut() {
   background: var(--page);
 }
 
-header {
+.narrow header {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-.narrow header {
   min-height: 60px;
   padding: 8px 8px 8px 18px;
-}
-
-.wide header {
-  padding: 10px 24px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-
-strong {
-  margin-right: 20px;
-  font-family: var(--serif);
-  font-size: 22px;
-}
-
-.tab {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 10px;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.tab.chosen {
-  background: var(--accent);
-}
-
-.tab.off {
-  color: var(--muted);
 }
 
 h1 {
@@ -254,19 +218,6 @@ h1 {
   padding: 0 14px;
 }
 
-.notice {
-  margin: 0;
-  padding: 10px 16px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 15px;
-  line-height: 20px;
-}
-
-.wide .notice {
-  padding: 10px 24px;
-}
-
 main {
   display: flex;
 }
@@ -277,7 +228,7 @@ main {
   padding: 6px 0 calc(24px + env(safe-area-inset-bottom));
 }
 
-.narrow .notice {
+.narrow .no-connection {
   margin-bottom: 10px;
 }
 

@@ -17,6 +17,8 @@ export interface Article {
 
 export interface LanguageSettings {
   name: string;
+  /** What this language is translated to. */
+  user_language: string | null;
   translator: { type: string; parameters: Record<string, unknown> };
   /** In the order of their buttons: the server takes an article by its number, from 1. */
   articles: Article[];

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const ICONS = {
   add: "M12 5v14M5 12h14",
+  book: "M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2ZM4 20a2 2 0 0 0 2 1h14v-3",
   back: "m15 18-6-6 6-6",
   chat: "M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z",
   check: "m5 12 5 5 9-10",
@@ -8,6 +9,7 @@ const ICONS = {
   compose: "M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6M18 3l3 3-8 8H10v-3Z",
   down: "m6 9 6 6 6-6",
   edit: "m16 4 4 4L8 20H4v-4Z",
+  file: "M6 3h8l4 4v14H6ZM14 3v4h4",
   forward: "m9 18 6-6-6-6",
   more: "M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0",
   redo: "m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3",

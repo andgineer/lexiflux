@@ -1,4 +1,4 @@
-import { Unreachable } from "../api";
+import { mayPass, Unreachable } from "../api";
 
 /** The server as the parts of the reader see it. */
 export interface Connection {
@@ -27,6 +27,22 @@ export async function retryUnreachable<T>(
       await connection.returned(signal);
     }
   }
+}
+
+/** Also a failing server is asked again. */
+export function untilHad<T>(
+  connection: Connection,
+  ask: () => Promise<T>,
+  signal: AbortSignal,
+): Promise<T> {
+  return retryUnreachable(
+    connection,
+    () =>
+      ask().catch((err: unknown) => {
+        throw mayPass(err) ? new Unreachable(String(err)) : err;
+      }),
+    signal,
+  );
 }
 
 export function pause(ms: number, signal: AbortSignal): Promise<void> {

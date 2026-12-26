@@ -44,14 +44,14 @@ const details = computed(() =>
       <AppIcon v-if="!online && readable" class="arrow" name="forward" :size="18" />
       <span v-else-if="!online" class="arrow"></span>
     </component>
-    <a
+    <RouterLink
       v-if="online"
       class="icon-button"
-      :href="`/library/edit/${book.id}`"
+      :to="`/library/edit/${book.id}`"
       :aria-label="`Edit ${book.title}`"
     >
       <AppIcon name="more" />
-    </a>
+    </RouterLink>
   </li>
 </template>
 

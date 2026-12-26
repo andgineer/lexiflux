@@ -1,288 +1,205 @@
-import json
-from unittest.mock import patch, MagicMock
+"""Editing and deleting a book, and the authors offered while typing."""
 
 import allure
 import pytest
 from django.contrib.auth import get_user_model
-from django.core.files.uploadedfile import SimpleUploadedFile, TemporaryUploadedFile
+from django.test import Client
 from django.urls import reverse
 
-from lexiflux.models import Author
+from lexiflux.models import Author, Book
 from lexiflux.views.library_views import AUTHOR_SUGGESTION_PAGE_SIZE
 
+pytestmark = [pytest.mark.django_db, allure.epic("Pages endpoints")]
 
-@allure.epic("Pages endpoints")
-@allure.story("Book Import")
-@pytest.mark.django_db
-class TestImportBook:
-    def test_import_book_not_post(self, client, approved_user):
-        client.force_login(approved_user)
-        response = client.get(reverse("import_book"))
-        assert response.status_code == 405
-        print(response.content)
-        assert "Method GET not allowed" in json.loads(response.content)["error"]
 
-    def test_import_book_no_file(self, client, approved_user):
+def url(book_id):
+    return reverse("api_book", kwargs={"book_id": book_id})
+
+
+def put(client, book, **changes):
+    fields = {"title": "New Title", "author": "New Author", "language": "en", **changes}
+    return client.put(url(book.id), fields, content_type="application/json")
+
+
+@pytest.fixture
+def owner(client, approved_user, book):
+    client.force_login(approved_user)
+    return approved_user
+
+
+@pytest.fixture
+def stranger(client, db_init):
+    stranger = get_user_model().objects.create_user("otheruser", "other@example.com", "password")
+    client.force_login(stranger)
+    return stranger
+
+
+@allure.feature("Book Details")
+class TestBookDetails:
+    def test_the_owner(self, client, owner, book):
+        answer = client.get(url(book.id)).json()
+        languages = answer.pop("languages")
+        assert answer == {
+            "id": book.id,
+            "code": book.code,
+            "title": book.title,
+            "author": book.author.name,
+            "language": "en",
+            "public": False,
+            "archived": False,
+            "can_delete": True,
+        }
+        assert {"code": "en", "name": "English"} in languages
+        assert languages == sorted(languages, key=lambda language: language["name"])
+
+    def test_a_single_reader_has_nobody_to_show_books_to(self, client, owner, book, monkeypatch):
+        monkeypatch.setattr("lexiflux.lexiflux_settings.settings.lexiflux.skip_auth", True)
+        assert client.get(url(book.id)).json()["public"] is None
+        assert put(client, book, public=True).status_code == 200
+        book.refresh_from_db()
+        assert book.public is False
+
+    def test_a_reader_of_a_public_book(self, client, stranger, book):
+        Book.objects.filter(pk=book.pk).update(public=True)
+        answer = client.get(url(book.id)).json()
+        assert (answer["public"], answer["archived"], answer["can_delete"]) == (None, None, False)
+
+    @pytest.mark.parametrize("method", ["get", "put", "delete"])
+    def test_no_such_book(self, client, owner, method):
+        response = getattr(client, method)(url(999), {}, content_type="application/json")
+        assert response.status_code == 404
+        assert response.json()["error"] == "There is no such book"
+
+    @pytest.mark.parametrize("method", ["get", "put", "delete"])
+    def test_another_readers_book(self, client, stranger, book, method):
+        response = getattr(client, method)(url(book.id), {}, content_type="application/json")
+        assert response.status_code == 403
+        assert "does not have permission to read book" in response.json()["error"]
+        assert Book.objects.filter(pk=book.pk).exists()
+
+    @pytest.mark.parametrize("method", ["get", "put", "delete"])
+    def test_without_a_session(self, client, book, method):
+        response = getattr(client, method)(url(book.id), {}, content_type="application/json")
+        assert response.status_code == 401
+        assert response.json()["error"]
+
+    @pytest.mark.parametrize("method", ["put", "delete"])
+    def test_without_the_csrf_token(self, approved_user, book, method):
+        client = Client(enforce_csrf_checks=True)
         client.force_login(approved_user)
-        response = client.post(reverse("import_book"))
+        response = getattr(client, method)(url(book.id), {}, content_type="application/json")
+        assert response.status_code == 403
+        assert Book.objects.filter(pk=book.pk).exists()
+
+
+@allure.feature("Book Details")
+class TestUpdate:
+    def test_saves_everything(self, client, owner, book):
+        fields = {"title": " Updated ", "author": " Ada Bell ", "language": "sr"}
+        response = put(client, book, **fields, public=True, archived=True)
+
         assert response.status_code == 200
-        content = response.content.decode()
-        assert "No file provided" in content
+        assert response.json()["title"] == "Updated"
+        book.refresh_from_db()
+        assert (book.title, book.author.name, book.language_id) == ("Updated", "Ada Bell", "sr")
+        assert (book.public, book.archived) == (True, True)
 
-    def test_import_book_unsupported_format(self, client, approved_user):
-        client.force_login(approved_user)
-        file = SimpleUploadedFile("test.pdf", b"file content", content_type="application/pdf")
-        response = client.post(reverse("import_book"), {"file": file})
-        assert response.status_code == 200
-        content = response.content.decode()
-        assert "Unsupported file format" in content
+    def test_what_is_not_sent_stays(self, client, owner, book):
+        Book.objects.filter(pk=book.pk).update(public=True, archived=True)
+        assert put(client, book).status_code == 200
+        book.refresh_from_db()
+        assert (book.public, book.archived) == (True, True)
+
+    def test_the_first_of_authors_with_one_name(self, client, owner, book):
+        first, _ = Author.objects.create(name="Twin"), Author.objects.create(name="Twin")
+        assert put(client, book, author="Twin").status_code == 200
+        book.refresh_from_db()
+        assert book.author == first
 
     @pytest.mark.parametrize(
-        "file_ext,loader_class",
+        "changes, errors",
         [
-            ("txt", "BookLoaderPlainText"),
-            ("html", "BookLoaderHtml"),
-            ("epub", "BookLoaderEpub"),
+            ({"title": ""}, {"title": "Title is required"}),
+            (
+                {"title": " ", "author": None, "language": None},
+                {
+                    "title": "Title is required",
+                    "author": "Author is required",
+                    "language": "Language is required",
+                },
+            ),
+            ({"title": "x" * 201}, {"title": "At most 200 characters"}),
+            ({"author": "x" * 101}, {"author": "At most 100 characters"}),
+            ({"language": "invalid_code"}, {"language": "Unknown language"}),
+            ({"language": ["en"]}, {"language": "Unknown language"}),
+            ({"archived": "on"}, {"archived": "Must be true or false"}),
         ],
     )
-    def test_import_book_success_simple_file(
-        self, client, approved_user, book, file_ext, loader_class
-    ):
-        client.force_login(approved_user)
-
-        # Create test file
-        file = SimpleUploadedFile(
-            f"test.{file_ext}", b"file content", content_type=f"text/{file_ext}"
-        )
-
-        with patch(f"lexiflux.views.import_views.{loader_class}") as MockLoader:
-            mock_processor = MagicMock()
-            mock_processor.create.return_value = book
-            MockLoader.return_value = mock_processor
-
-            response = client.post(reverse("import_book"), {"file": file})
-
-        assert response.status_code == 200
-        assert len(response.content) > 5000
-        assert 'id="editBookModal"' in response.content.decode()
-        assert book.title in response.content.decode()
-        assert book.author.name in response.content.decode()
-
-    def test_import_book_with_temporary_file(self, client, approved_user, book):
-        client.force_login(approved_user)
-
-        # Mock TemporaryUploadedFile
-        mock_temp_file = MagicMock(spec=TemporaryUploadedFile)
-        mock_temp_file.name = "test.txt"
-        mock_temp_file.temporary_file_path.return_value = "/tmp/test.txt"
-
-        with patch("lexiflux.views.import_views.BookLoaderPlainText") as MockLoader:
-            mock_processor = MagicMock()
-            mock_processor.create.return_value = book
-            MockLoader.return_value = mock_processor
-
-            with patch(
-                "django.core.files.uploadhandler.TemporaryFileUploadHandler.new_file",
-                return_value=mock_temp_file,
-            ):
-                response = client.post(
-                    reverse("import_book"), {"file": SimpleUploadedFile("test.txt", b"content")}
-                )
-
-        assert response.status_code == 200
-        assert len(response.content) > 5000
-        assert 'id="editBookModal"' in response.content.decode()
-        assert book.title in response.content.decode()
-        assert book.author.name in response.content.decode()
-
-    def test_import_book_error_handling(self, client, approved_user):
-        client.force_login(approved_user)
-        file = SimpleUploadedFile("test.txt", b"file content", content_type="text/plain")
-
-        with patch("lexiflux.views.import_views.BookLoaderPlainText") as MockLoader:
-            MockLoader.side_effect = Exception("Test error")
-            response = client.post(reverse("import_book"), {"file": file})
-
-        assert response.status_code == 200
-        content = response.content.decode()
-        assert "Test error" in content
-
-
-@allure.epic("Pages endpoints")
-@allure.story("Book Details")
-@pytest.mark.django_db
-class TestBookDetailView:
-    def test_get_book_details_not_found(self, client, approved_user):
-        client.force_login(approved_user)
-        invalid_id = 999
-        response = client.get(reverse("edit_book_modal", kwargs={"book_id": invalid_id}))
+    def test_wrong_fields_save_nothing(self, client, owner, book, changes, errors):
+        response = put(client, book, **changes)
         assert response.status_code == 400
-        assert f"Book ({{'id': {invalid_id}}}) not found" in str(response.json()["error"])
-
-    def test_get_book_details_success(self, client, approved_user, book):
-        client.force_login(approved_user)
-        response = client.get(reverse("edit_book_modal", kwargs={"book_id": book.id}))
-        assert response.status_code == 200
-        assert "editBookModal" in str(response.content)
-        # Check that the book details are in the HTML
-        content = str(response.content)
-        assert book.title in content
-        assert book.author.name in content
-        assert book.language.google_code in content
-        assert book.code in content
-
-    def test_update_book_not_found(self, client, approved_user):
-        client.force_login(approved_user)
-        invalid_id = 999
-        response = client.post(
-            reverse("edit_book_modal", kwargs={"book_id": invalid_id}),
-            data={"title": "New Title", "author": "New Author", "language": "en"},
-        )
-        assert response.status_code == 400
-        assert f"Book ({{'id': {invalid_id}}}) not found" in str(response.json()["error"])
-
-    def test_update_book_validation_error(self, client, approved_user, book):
-        client.force_login(approved_user)
-        response = client.post(
-            reverse("edit_book_modal", kwargs={"book_id": book.id}),
-            data={
-                "title": "",  # Empty title should trigger validation error
-                "author": "New Author",
-                "language": book.language.google_code,
-            },
-        )
-        assert response.status_code == 200
-        assert "Title is required" in str(response.content)
-
-    def test_update_book_success(self, client, approved_user, book, language):
-        client.force_login(approved_user)
-        new_data = {
-            "title": "Updated Title",
-            "author": "New Author",
-            "language": language.google_code,
-        }
-
-        response = client.post(
-            reverse("edit_book_modal", kwargs={"book_id": book.id}), data=new_data
-        )
-
-        assert response.status_code == 200
-        assert response.content == b""
-
-        # Verify database was updated
+        assert response.json()["fields"] == errors
         book.refresh_from_db()
-        assert book.title == "Updated Title"
-        assert book.author.name == "New Author"
-        assert book.language.google_code == language.google_code
+        assert book.title == "Alice in Wonderland"
+        assert not Author.objects.filter(name="New Author").exists()
 
-    def test_delete_book_not_found(self, client, approved_user):
-        client.force_login(approved_user)
-        invalid_id = 999
-        response = client.delete(reverse("edit_book_modal", kwargs={"book_id": invalid_id}))
+    @pytest.mark.parametrize("body", ["", "[]", "{"])
+    def test_a_body_that_is_not_an_object(self, client, owner, book, body):
+        response = client.put(url(book.id), body, content_type="application/json")
         assert response.status_code == 400
-        assert f"Book ({{'id': {invalid_id}}}) not found" in str(response.json()["error"])
 
-    def test_delete_book_unauthorized(self, client, book):
-        # Create and login as another user who doesn't own the book
-        other_user = get_user_model().objects.create_user(
-            "otheruser", "other@example.com", "password123"
-        )
-        client.force_login(other_user)
+    def test_a_reader_of_a_shared_book_cannot_show_it_to_everybody(self, client, stranger, book):
+        book.shared_with.add(stranger)
+        assert put(client, book, public=True, archived=True).status_code == 200
+        book.refresh_from_db()
+        assert (book.title, book.public, book.archived) == ("New Title", False, False)
 
-        response = client.delete(reverse("edit_book_modal", kwargs={"book_id": book.id}))
+
+@allure.feature("Book Details")
+class TestDelete:
+    def test_the_owner(self, client, owner, book):
+        assert client.delete(url(book.id)).json() == {"success": "Book deleted successfully"}
+        assert not Book.objects.filter(pk=book.pk).exists()
+
+    def test_a_reader_of_a_public_book(self, client, stranger, book):
+        Book.objects.filter(pk=book.pk).update(public=True)
+        response = client.delete(url(book.id))
         assert response.status_code == 403
-        assert f"{other_user.email} does not have permission to read book '(ID: {book.id})" in str(
-            response.json()["error"]
-        )
+        assert response.json()["error"] == "Only its owner can delete this book"
+        assert Book.objects.filter(pk=book.pk).exists()
 
-    def test_delete_book_success(self, client, approved_user, book):
-        client.force_login(approved_user)
-        response = client.delete(reverse("edit_book_modal", kwargs={"book_id": book.id}))
-        assert response.status_code == 200
-        data = json.loads(response.content)
-        assert data["success"] == "Book deleted successfully"
-
-        # Verify book was deleted
-        assert not book._meta.model.objects.filter(id=book.id).exists()
-
-    @pytest.fixture
-    def book_with_owner(self, book, approved_user):
-        book.owner = approved_user
-        book.save()
-        return book
-
-    def test_update_book_unauthorized(self, client, book_with_owner):
-        other_user = get_user_model().objects.create_user(
-            "otheruser", "other@example.com", "password123"
-        )
-        client.force_login(other_user)
-
-        response = client.post(
-            reverse("edit_book_modal", kwargs={"book_id": book_with_owner.id}),
-            data={
-                "title": "Updated Title",
-                "author": "New Author",
-                "language": book_with_owner.language.google_code,
-            },
-        )
-        assert response.status_code == 403
-
-    def test_update_book_invalid_language(self, client, approved_user, book):
-        client.force_login(approved_user)
-        response = client.post(
-            reverse("edit_book_modal", kwargs={"book_id": book.id}),
-            data={"title": "Updated Title", "author": "New Author", "language": "invalid_code"},
-        )
-        assert response.status_code == 400
-        assert "does not exist" in response.json()["error"]
+    def test_a_book_of_nobody(self, client, stranger, book):
+        Book.objects.filter(pk=book.pk).update(public=True, owner=None)
+        assert client.delete(url(book.id)).status_code == 200
 
 
-@allure.epic("Pages endpoints")
-@allure.story("Author Search")
-@pytest.mark.django_db
+@allure.feature("Author Search")
 class TestSearchAuthors:
-    def test_search_authors_empty_query(self, client, approved_user, author):
-        client.force_login(approved_user)
-        response = client.get(reverse("search_authors"), {"author": ""})
-        assert response.status_code == 200
-        assert b"No matching authors found" in response.content
+    def ask(self, client, text):
+        return client.get(reverse("search_authors"), {"author": text}).json()
 
-    def test_search_authors_single_word(self, client, approved_user, author):
-        # Use the existing author fixture and create one additional author
-        get_user_model().objects.create_user("otheruser", "other@example.com", "password123")
+    def test_nothing_typed(self, client, owner):
+        assert self.ask(client, " ") == {"authors": [], "more": False}
 
-        client.force_login(approved_user)
-        response = client.get(reverse("search_authors"), {"author": author.name.split()[0]})
+    def test_the_beginning_of_a_word(self, client, owner):
+        for name in ("Jean-Paul", "St.John", "Mary Paulson", "Epaul"):
+            Author.objects.create(name=name)
+        assert self.ask(client, "lew") == {"authors": ["Lewis Carroll"], "more": False}
+        assert self.ask(client, "Paul")["authors"] == ["Jean-Paul", "Mary Paulson"]
+        assert self.ask(client, "John")["authors"] == ["St.John"]
 
-        assert response.status_code == 200
-        print(response.content)
-        assert author.name in response.content.decode()
-        assert response.content.count(b"list-group-item-action") == 1
+    def test_several_words(self, client, owner):
+        assert self.ask(client, "is car")["authors"] == ["Lewis Carroll"]
 
-    def test_search_authors_pagination(self, client, approved_user, author):
-        # Create additional authors with similar names to test pagination
-        base_name = author.name.split()[0]
-        for i in range(AUTHOR_SUGGESTION_PAGE_SIZE):  # Create enough authors to trigger pagination
-            author._meta.model.objects.create(name=f"{base_name} {i}")
+    def test_each_name_once(self, client, owner):
+        Author.objects.create(name="Lewis Carroll")
+        assert self.ask(client, "Lewis")["authors"] == ["Lewis Carroll"]
 
-        client.force_login(approved_user)
-        response = client.get(reverse("search_authors"), {"author": base_name})
+    def test_says_that_there_are_more(self, client, owner):
+        for number in range(AUTHOR_SUGGESTION_PAGE_SIZE):
+            Author.objects.create(name=f"Lewis {number}")
+        answer = self.ask(client, "Lewis")
+        assert (len(answer["authors"]), answer["more"]) == (AUTHOR_SUGGESTION_PAGE_SIZE, True)
 
-        assert response.status_code == 200
-        assert response.content.count(b"list-group-item-action") == AUTHOR_SUGGESTION_PAGE_SIZE
-        assert "And more..." in response.content.decode()
-
-    def test_search_authors_special_characters(self, client, approved_user, author):
-        # Create authors with special characters in their names using the Author model
-        Author.objects.create(name="Jean-Paul")
-        Author.objects.create(name="St. John")
-
-        client.force_login(approved_user)
-
-        # Test hyphenated name
-        response = client.get(reverse("search_authors"), {"author": "Paul"})
-        assert "Jean-Paul" in response.content.decode()
-
-        # Test name with period
-        response = client.get(reverse("search_authors"), {"author": "John"})
-        assert "St. John" in response.content.decode()
+    def test_without_a_session(self, client):
+        assert client.get(reverse("search_authors"), {"author": "x"}).status_code == 401

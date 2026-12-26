@@ -219,11 +219,11 @@ onBeforeUnmount(() => closing.abort());
       />
 
       <div v-if="session.online" class="card">
-        <a class="row" :href="`/library/edit/${book.id}`">
+        <RouterLink class="row" :to="`/library/edit/${book.id}`">
           <AppIcon name="edit" />
           <span class="what">Edit title, author, language</span>
           <AppIcon name="forward" :size="18" class="arrow" />
-        </a>
+        </RouterLink>
         <a class="row" :href="settingsUrl(book.language)">
           <AppIcon name="settings" />
           <span class="what">Settings for {{ book.languageName ?? "your" }} books</span>

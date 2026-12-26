@@ -376,14 +376,13 @@ computer.
 
 ### Archived books
 
-- Every book has an **Archived** setting in its book settings (the library's edit dialog), off
+- Every book has an **Archived** setting in its book settings (Edit book), off
   by default. Only the book's owner (or an admin) sees and changes it.
 - Archiving is the owner's tidying, not unpublishing: it hides the book from its owner's library
   only. Other readers of a public archived book see it as usual; the public setting is what
   unpublishes.
-- The library hides the reader's own archived books by default. **Show archived** in the
-  library shows them, marked "Archived"; it is remembered per browser. An admin counts as
-  another reader for books they don't own.
+- The library hides the reader's own archived books by default; its **Archived** filter shows
+  them. An admin counts as another reader for books they don't own.
 - Archiving changes nothing else: an archived book opens, reads and is searched by book chat
   like any other, and keeps its public setting.
 

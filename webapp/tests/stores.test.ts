@@ -32,6 +32,7 @@ beforeEach(() => {
 
 /** What the apps of a test listen to must end with it: the next one uses the same document. */
 let listening: [string, EventListenerOrEventListenerObject][] = [];
+let waiting: ReturnType<typeof setTimeout>[] = [];
 
 beforeEach(() => {
   const listen = document.addEventListener.bind(document);
@@ -39,14 +40,22 @@ beforeEach(() => {
     listening.push([type, listener]);
     listen(type, listener, options);
   });
+  const wait = globalThis.setTimeout;
+  vi.stubGlobal("setTimeout", (...args: Parameters<typeof setTimeout>) => {
+    const timer = wait(...args);
+    waiting.push(timer);
+    return timer;
+  });
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  waiting.forEach(clearTimeout);
+  waiting = [];
   for (const [type, listener] of listening) document.removeEventListener(type, listener);
   listening = [];
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  vi.useRealTimers();
   Reflect.deleteProperty(navigator, "serviceWorker");
 });
 
@@ -95,6 +104,23 @@ describe("who is reading", () => {
     expect(titles(library)).toEqual(["Alice", "Genius", "Fresh"]);
     expect(library.books?.map(({ saved }) => saved)).toEqual([true, false, false]);
     expect((await session.books().page("alice", 60)).html).toBe("Alice 60");
+  });
+
+  it("asks again by itself after an error of the server or a dropped request", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    server.failing = "/api/boot";
+    const { session } = openApp();
+    await session.start();
+    expect(session.boot).toBeNull();
+    server.failing = null;
+    server.online = false;
+    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.waitFor(() => expect(server.asked("/api/boot")).toBe(2));
+    server.online = true;
+    await vi.advanceTimersByTimeAsync(4_000);
+    await vi.waitFor(() => expect(session.boot?.user).toBe(1));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(server.asked("/api/boot")).toBe(3);
   });
 
   it("shows nothing of the last reader after another login until the server answers", async () => {
@@ -270,6 +296,25 @@ describe("the library", () => {
     expect(titles(library)).not.toContain("Secret");
   });
 
+  it("asks for the list again by itself after an error of the server", async () => {
+    const { session, library } = openApp();
+    await session.start();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    server.failing = "/api/library";
+    await library.open();
+    expect(library.failed).toBe(true);
+    expect(session.online).toBe(true);
+    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.waitFor(() => expect(server.asked("/api/library")).toBe(2));
+
+    server.failing = null;
+    await vi.advanceTimersByTimeAsync(4_000);
+    await vi.waitFor(() => expect(titles(library)).toEqual(["Alice", "Genius", "Fresh"]));
+    expect(library.failed).toBe(false);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(server.asked("/api/library")).toBe(3);
+  });
+
   it("tries a download again by itself after an error of the server", async () => {
     const { session, library } = openApp();
     await session.start();
@@ -344,6 +389,37 @@ describe("the library", () => {
     await library.open();
     expect(titles(library)).toEqual(["Alice", "Genius", "Fresh"]);
     expect((await session.books().page("alice", 2)).html).toBe("online: Alice 2");
+  });
+
+  it("knows without a connection that there are no books", async () => {
+    server.books = {};
+    const first = openApp();
+    await first.session.start();
+    await first.library.open();
+    expect(first.library.books).toEqual([]);
+
+    server.online = false;
+    const { session, library } = openApp();
+    await session.start();
+    await library.open();
+    expect(library.books).toEqual([]);
+  });
+
+  it("does not take books that left the device for no books", async () => {
+    server.books = {};
+    const first = openApp();
+    await first.session.start();
+    await first.library.open();
+    server.books = { tide: fakeBook("Tide", 3) };
+    await first.library.refresh();
+    await first.session.books().clear();
+
+    server.online = false;
+    const { session, library } = openApp();
+    await session.start();
+    await library.open();
+    expect(library.books).toBeNull();
+    expect(library.failed).toBe(true);
   });
 
   it("says when the first list does not come", async () => {

@@ -14,13 +14,12 @@ import lexiflux.views.import_views
 import lexiflux.views.language_preferences_views
 import lexiflux.views.lexical_views
 import lexiflux.views.library_views
+import lexiflux.views.my_language_views
 import lexiflux.views.place_views
 import lexiflux.views.reader_views
 import lexiflux.views.search_view
 import lexiflux.views.words_export
 from lexiflux.views.auth_views import CustomLoginView, SignUpView
-from lexiflux.views.library_views import EditBookModalPartial
-from lexiflux.views.user_modal import user_modal
 
 urlpatterns = [
     # admin
@@ -32,6 +31,9 @@ urlpatterns = [
     # the Vue app
     path("", lexiflux.views.app_views.app, name="home"),
     path("library", lexiflux.views.app_views.app, name="library"),
+    path("library/add", lexiflux.views.app_views.app, name="add_book"),
+    path("library/edit/<int:book_id>", lexiflux.views.app_views.app, name="edit_book"),
+    path("library/my-language", lexiflux.views.app_views.app, name="my_language"),
     path("sw.js", lexiflux.views.app_views.service_worker, name="service_worker"),
     path("api/boot", lexiflux.views.app_views.boot, name="boot"),
     path("api/library", lexiflux.views.app_views.library, name="api_library"),
@@ -142,8 +144,6 @@ urlpatterns = [
     ),
     path("api/export-words/", lexiflux.views.words_export.export_words, name="export_words"),
     path("api/word-count/", lexiflux.views.words_export.word_count, name="word_count"),
-    # user settings
-    path("api/user/", user_modal, name="user-modal"),
     # calibre integration
     path(  # type: ignore[no-matching-overload]
         "calibre/handshake/",
@@ -158,24 +158,13 @@ urlpatterns = [
     path("calibre/status/", lexiflux.views.calibre_views.calibre_status, name="calibre_status"),  # type: ignore[no-matching-overload]
 ]
 
-# library dialogs
+# the library
 urlpatterns += [
-    path("library/add", lexiflux.views.library_views.add_book_page, name="add_book"),
+    path("api/books/<int:book_id>", lexiflux.views.library_views.book_details, name="api_book"),
     path(
-        "library/edit/<int:book_id>",
-        lexiflux.views.library_views.edit_book_page,
-        name="edit_book",
-    ),
-    path(
-        "library/my-language",
-        lexiflux.views.library_views.my_language_page,
-        name="my_language",
-    ),
-    path("library/import/", lexiflux.views.import_views.import_modal, name="import_modal"),
-    path(
-        "modals/edit-book/<int:book_id>/",
-        EditBookModalPartial.as_view(),
-        name="edit_book_modal",
+        "api/my-language",
+        lexiflux.views.my_language_views.my_language,
+        name="api_my_language",
     ),
     path(
         "api/search-authors/",
@@ -183,6 +172,11 @@ urlpatterns += [
         name="search_authors",
     ),
     path("api/import-book/", lexiflux.views.import_views.import_book, name="import_book"),
+    path(
+        "api/import-book/<uuid:job_id>",
+        lexiflux.views.import_views.import_state,
+        name="import_state",
+    ),
     path(
         "api/calibre-plugin/",
         lexiflux.views.import_views.download_calibre_plugin,

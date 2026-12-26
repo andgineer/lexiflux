@@ -29,6 +29,11 @@ export class BookServer {
   /** Every place received, as "book:number". */
   sent: string[] = [];
   readonly #places = new Map<string, Record<string, unknown>>();
+  /** The last answer about each import, by its id. */
+  imports = new Map<string, unknown>();
+  importForms: FormData[] = [];
+  /** Answers a new import; null forgets it at once. */
+  startImport: (form: FormData) => Response | null = () => json({ state: "working", book: null });
   /** Called before every answer; throws to break the connection. */
   before: (url: string) => void | Promise<void> = () => {};
 
@@ -53,6 +58,7 @@ export class BookServer {
       return json({ status: "success" });
     }
     if (url.pathname.startsWith("/api/places/")) return this.#place(url.pathname, init);
+    if (url.pathname.startsWith("/api/import-book/")) return this.#import(url.pathname, init);
     const text = /^\/api\/books\/(.+)\/text$/.exec(url.pathname);
     if (text) return this.#text(text[1], url.searchParams);
     if (url.pathname.startsWith("/book/"))
@@ -117,6 +123,20 @@ export class BookServer {
     return json({ user: this.reader, book, device, places: place ? [place] : [] });
   }
 
+  async #import(path: string, init?: RequestInit): Promise<Response> {
+    if (init?.method === "POST") {
+      const form = init.body as FormData;
+      this.importForms.push(form);
+      const id = String(form.get("id"));
+      const answer = this.imports.has(id) ? json(this.imports.get(id)) : this.startImport(form);
+      if (!answer) return json({ state: "working", book: null });
+      if (answer.ok) this.imports.set(id, await answer.clone().json());
+      return answer;
+    }
+    const known = this.imports.get(path.split("/")[3]);
+    return known ? json(known) : json({ error: "No such import" }, 404);
+  }
+
   #text(code: string, query: URLSearchParams): Response {
     const book = this.books[code];
     if (!book) return json({ error: "no book" }, 404);
@@ -148,7 +168,7 @@ export class BookServer {
   }
 }
 
-function json(body: unknown, status = 200): Response {
+export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json" },

@@ -13,7 +13,7 @@ from playwright.sync_api import Browser, BrowserContext, Page, expect
 
 from lexiflux.models import Author, Book, BookImage, BookPage, Language, ReadingLoc
 from tests.conftest import USER_PASSWORD
-from tests.e2e_playwright.connection import Connection
+from tests.e2e_playwright.connection import Connection, http_answer
 from tests.e2e_playwright.library_page import OFFLINE, LibraryPage, sign_in
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -188,6 +188,64 @@ class TestOffline:
         expect(library.rows().get_by_role("link")).to_have_count(0)
 
 
+ASSETS = "/static/lexiflux/app/assets/"
+
+
+@pytest.mark.parametrize("how", ["dropped", "error 500"])
+class TestOneFailedRequest:
+    """The connection itself is fine, so nothing else tells the app to try again."""
+
+    @pytest.fixture
+    def context(self, any_browser: Browser) -> Iterator[BrowserContext]:
+        # The worker would have everything on the device already.
+        context = any_browser.new_context(viewport=PHONE, service_workers="block")
+        yield context
+        context.close()
+
+    @pytest.fixture
+    def fail(self, connection, how):
+        def fail(path: str) -> None:
+            if how == "dropped":
+                connection.lose_request("GET", path)
+            else:
+                answer = http_answer("500 Internal Server Error", "text/plain", b"")
+                connection.answer("GET", path, answer)
+
+        return fail
+
+    @pytest.mark.parametrize("path", ["/api/boot", "/api/library", f"{ASSETS}ReaderView"])
+    def test_without_a_book_the_reader_still_leads_to_the_library(
+        self, logged_in_page: Page, server_url, db_init, fail, path
+    ):
+        # A part of the app is asked for twice: ahead, and when it is needed.
+        for _ in range(2):
+            fail(path)
+        logged_in_page.goto(f"{server_url}/reader")
+        expect(logged_in_page).to_have_url(re.compile("/library$"), timeout=20_000)
+        expect(logged_in_page.get_by_text("No books yet.")).to_be_visible(timeout=20_000)
+
+    def test_a_screen_still_opens_and_looks_as_it_should(self, library, fail):
+        page = library.page
+        for name in ("EditBookView", "EditBookView", "FormScreen", "FormScreen"):
+            fail(f"{ASSETS}{name}")
+        library.row("Ocean Song").get_by_role("link", name="Edit").click()
+        heading = page.get_by_role("heading", name="Edit book")
+        expect(heading).to_be_visible(timeout=20_000)
+        expect(heading).to_have_css("font-size", "20px")
+        expect(page.get_by_label("Title")).to_have_css("height", "48px")
+
+    @pytest.mark.parametrize("path", ["/api/books/", "/api/my-language"])
+    def test_a_form_still_fills(self, library, books, server_url, fail, path):
+        page = library.page
+        fail(path)
+        if path == "/api/books/":
+            library.row("Ocean Song").get_by_role("link", name="Edit").click()
+            expect(page.get_by_label("Title")).to_have_value("Ocean Song", timeout=20_000)
+        else:
+            page.goto(f"{server_url}/library/my-language")
+            expect(page.get_by_label("I speak")).to_have_value("en", timeout=20_000)
+
+
 def test_no_request_leaves_the_server(context, server_url, approved_user, books):
     book = books["Mirna luka"]
     BookImage.objects.create(book=book, filename="a.png", image_data=b"x", content_type="image/png")
@@ -196,8 +254,14 @@ def test_no_request_leaves_the_server(context, server_url, approved_user, books)
     sign_in(context, server_url, approved_user)
     library = LibraryPage(context.new_page(), server_url).open()
     library.wait_for_service_worker()
-    # Not the dialogs: they are still the server's own pages.
     library.page.evaluate("url => fetch(url)", f"/api/books/{book.code}/text")
+    for path in ("add", f"edit/{book.id}", "my-language"):
+        library.page.goto(f"{server_url}/library/{path}")
+        expect(library.page.get_by_role("button", name="Close")).to_be_visible()
+        expect(
+            library.page.get_by_role("combobox").or_(library.page.locator("textarea"))
+        ).to_be_visible()
+    library.open()
     library.page.reload()
     expect(library.rows()).to_have_count(2)
 
@@ -249,61 +313,3 @@ class TestReaders:
         page.locator("button[type=submit], input[type=submit]").first.click()
         expect(page.get_by_text("Your account is not approved yet.")).to_be_visible()
         expect(page).to_have_url(re.compile(reverse("login")))
-
-
-class TestDialogs:
-    def test_edit_a_book(self, library, books):
-        page = library.page
-        page.get_by_role("link", name="Edit Ocean Song").click()
-        title = page.get_by_label("Title")
-        author = page.get_by_label("Author")
-        expect(title).to_have_value("Ocean Song")
-        expect(author).to_have_value("Ada Bell")
-        title.fill("Updated: Ocean Song")
-        with page.expect_response(lambda answer: "authors" in answer.url):
-            author.fill("Updated: Ada Bell")
-        page.get_by_role("button", name="Save").click()
-
-        expect(page).to_have_url(re.compile(r"/library$"))
-        expect(library.row("Updated: Ocean Song")).to_contain_text("Updated: Ada Bell")
-
-    def test_archive_and_delete(self, library, books):
-        page = library.page
-        page.get_by_role("link", name="Edit Ocean Song").click()
-        page.get_by_label("Archived").check()
-        page.get_by_role("button", name="Save").click()
-        expect(page).to_have_url(re.compile(r"/library$"))
-        expect(library.titles()).to_have_text(["Mirna luka"])
-
-        page.get_by_role("link", name="Edit Mirna luka").click()
-        page.locator("#editBookModal .btn-outline-danger").click()
-        page.get_by_role("button", name="Delete", exact=True).click()
-        expect(page).to_have_url(re.compile(r"/library$"))
-        page.get_by_role("button", name="Archived").click()
-        expect(library.titles()).to_have_text(["Ocean Song", "Old Harbour"])
-        assert not Book.objects.filter(title="Mirna luka").exists()
-
-    def test_closing_a_dialog_leads_back(self, library):
-        library.page.get_by_role("link", name="Add").click()
-        library.page.locator("#importModal.show .btn-close").first.click()
-        expect(library.page).to_have_url(re.compile(r"/library$"))
-
-    def test_the_first_choice_of_a_language(
-        self, logged_in_page: Page, server_url, approved_user, books
-    ):
-        approved_user.language = None
-        approved_user.save()
-        page = LibraryPage(logged_in_page, server_url).open().page
-        page.get_by_role("link", name="Choose your language").click()
-        expect(page.get_by_text("Welcome to LexiFlux!")).to_be_visible()
-        page.locator("select[name=language]").select_option("es")
-        page.get_by_role("button", name="Save Settings").click()
-
-        expect(page).to_have_url(re.compile(r"/library$"))
-        expect(page.get_by_role("link", name="Edit Ocean Song")).to_be_visible()
-        expect(page.get_by_role("link", name="Choose your language")).to_have_count(0)
-        approved_user.refresh_from_db()
-        assert approved_user.language.google_code == "es"
-        languages = [prefs.user_language for prefs in approved_user.language_preferences.all()]
-        assert languages
-        assert set(languages) == {approved_user.language}

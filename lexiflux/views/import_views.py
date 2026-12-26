@@ -4,187 +4,163 @@ import logging
 import os
 import tempfile
 import zipfile
+from collections.abc import Callable
+from pathlib import Path
+from uuid import UUID
 
 from django.conf import settings as django_settings
 from django.core.exceptions import ValidationError
-from django.core.files.uploadedfile import TemporaryUploadedFile
+from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import URLValidator
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
+from requests import RequestException
 
-from lexiflux.auth import smart_login_required
+from lexiflux.auth import api_login_required, smart_login_required
 from lexiflux.custom_user import get_custom_user
 from lexiflux.ebook.book_loader_base import BookLoaderBase
 from lexiflux.ebook.book_loader_epub import BookLoaderEpub
 from lexiflux.ebook.book_loader_html import BookLoaderHtml
 from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
-from lexiflux.ebook.book_loader_url import BookLoaderURL
-from lexiflux.lexiflux_settings import settings
-from lexiflux.models import APIToken, Book, Language
-from lexiflux.views.library_views import logger
+from lexiflux.ebook.book_loader_url import BookLoaderURL, CleaningLevel
+from lexiflux.ebook.import_jobs import JOBS, BookImportError
+from lexiflux.models import APIToken, Book, CustomUser
+
+logger = logging.getLogger(__name__)
+
+Created = Callable[[BookLoaderBase], Book]
 
 
-@smart_login_required
-@require_GET  # type: ignore
-def import_modal(request: HttpRequest) -> HttpResponse:
-    """Return the import modal partial."""
-    context = {
-        "skip_auth": settings.lexiflux.skip_auth,
-    }
-    return render(request, "partials/import_modal.html", context)
-
-
-@smart_login_required
-@require_POST  # type: ignore
-def import_book(request: HttpRequest) -> HttpResponse:
-    """Handle book import and return appropriate modal."""
+@require_POST
+@api_login_required
+def import_book(request: HttpRequest) -> JsonResponse:
+    """Start an import; its end is told by `import_state`."""
+    user = get_custom_user(request)
     try:
-        import_type = request.POST.get("importType", "file")
-
-        if import_type == "file":
-            book = import_file(request)
-        elif import_type == "url":
-            book = import_url(request)
-        elif import_type == "paste":
-            book = import_clipboard(request)
-        else:
-            raise ValueError(f"Unknown import type: {import_type}")
-
-        context = {
-            "book": book,
-            "languages": Language.objects.all(),
-            "require_delete_confirmation": False,
-            "show_delete_button": True,
-            "skip_auth": settings.lexiflux.skip_auth,
-        }
-        return HttpResponse(f"""
-            <script>
-                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-                htmx.trigger('body', 'show-edit-modal');
-            </script>
-            {render(request, "partials/book_modal.html", context).content.decode("utf-8")}
-        """)
-
-    except Exception as e:  # noqa: BLE001
-        logging.exception("Error importing book")
-        context = {
-            "error_message": str(e),
-            "importType": request.POST.get("importType", "file"),
-            "cleaning_level": request.POST.get(
-                "cleaning_level",
-                "moderate",
-            ),  # Preserve selected cleaning level
-        }
-
-        if request.POST.get("importType") == "file":
-            if file := request.FILES.get("file"):
-                context["last_filename"] = file.name or "Unknown"
-        elif request.POST.get("importType") == "url" and request.POST.get("url"):
-            context["last_url"] = request.POST.get("url")
-        elif request.POST.get("importType") == "paste":
-            pasted_content = request.POST.get("pasted_content")
-            if pasted_content:
-                context["last_paste_length"] = str(len(pasted_content))
-
-        return render(request, "partials/import_modal.html", context)
-
-
-def import_file(request: HttpRequest) -> Book:
-    user = get_custom_user(request)
-    file = request.FILES.get("file")
-    if not file:
-        raise ValueError("No file provided")
-    original_filename = file.name
-    if not original_filename:
-        raise ValueError("File has no name")
-    file_extension = original_filename.split(".")[-1].lower()
-    book_class: type[BookLoaderBase]
-    if file_extension == "txt":
-        book_class = BookLoaderPlainText
-    elif file_extension == "html":
-        book_class = BookLoaderHtml
-    elif file_extension == "epub":
-        book_class = BookLoaderEpub
-    else:
-        raise ValueError(f"Unsupported file format for {file.name}")
-    if isinstance(file, TemporaryUploadedFile):
-        book_processor = book_class(
-            file.temporary_file_path(),
-            original_filename=original_filename,
-        )
-        book = book_processor.create(user.email)
-        book.save()
-    else:
-        # in-memory, save on disk
-        with tempfile.NamedTemporaryFile(delete=True) as tmp_file:
-            for chunk in file.chunks():
-                tmp_file.write(chunk)
-            tmp_file.flush()
-
-            book_processor = book_class(tmp_file.name, original_filename=original_filename)
-            book = book_processor.create(user.email)
-            book.save()
-    return book
-
-
-def import_clipboard(request: HttpRequest) -> Book:
-    user = get_custom_user(request)
-    pasted_content = request.POST.get("pasted_content")
-    if not pasted_content or not pasted_content.strip():
-        raise ValueError("No content pasted")
-    # Get format from the form
-    paste_format = request.POST.get("paste_format", "txt").lower()
-    if paste_format not in ["txt", "html"]:
-        paste_format = "txt"  # Default to txt if invalid value
-    # Save the pasted content to a temporary file with appropriate extension
-    with tempfile.NamedTemporaryFile(delete=False, suffix=f".{paste_format}") as tmp_file:
-        tmp_file.write(pasted_content.encode("utf-8"))
-        tmp_file.flush()
-
-        # Select the appropriate loader based on format
-        if paste_format == "txt":
-            book_class = BookLoaderPlainText
-            original_filename = "pasted_text.txt"
-        else:
-            book_class = BookLoaderHtml
-            original_filename = "pasted_content.html"
-
-        logger.info(f"Pasted content ({paste_format}): {pasted_content[:200]}...")
-
+        job_id = UUID(request.POST.get("id", ""))
+    except ValueError:
+        return JsonResponse({"error": "`id` must be a UUID"}, status=400)
+    job = JOBS.get(user.pk, job_id)
+    if job is None:
         try:
-            book_processor = book_class(
-                tmp_file.name,
-                original_filename=original_filename,
+            field, work = _import_work(request, user, job_id)
+        except BookImportError as error:
+            return JsonResponse(
+                {"error": str(error), "fields": {error.field: str(error)}},
+                status=400,
             )
-            book = book_processor.create(user.email)
-            book.save()
-        finally:
-            # Make sure we clean up the temporary file
-            try:
-                os.unlink(tmp_file.name)
-            except Exception:  # noqa: BLE001
-                logger.warning(f"Failed to delete temporary file: {tmp_file.name}")
-    return book
+        job = JOBS.start(user.pk, job_id, field, work)
+    return JsonResponse(job.to_dict())
 
 
-def import_url(request: HttpRequest) -> Book:
-    user = get_custom_user(request)
-    url = request.POST.get("url")
+@require_GET
+@api_login_required
+def import_state(request: HttpRequest, job_id: UUID) -> JsonResponse:
+    job = JOBS.get(get_custom_user(request).pk, job_id)
+    if job is None:
+        return JsonResponse({"error": "No such import"}, status=404)
+    return JsonResponse(job.to_dict())
+
+
+def _import_work(
+    request: HttpRequest,
+    user: CustomUser,
+    job_id: UUID,
+) -> tuple[str, Callable[[], Book]]:
+    """The field and the rest of the work, that takes long. Refuses at once what it can."""
+    import_type = request.POST.get("importType", "file")
+
+    def created(loader: BookLoaderBase) -> Book:
+        return _created(loader, user, job_id)
+
+    if import_type == "file":
+        return "file", _file_work(request, created)
+    if import_type == "url":
+        return "url", _url_work(request, created)
+    if import_type == "paste":
+        return "pasted_content", _paste_work(request, created)
+    raise BookImportError(f"Unknown import type: {import_type}", "importType")
+
+
+def _file_work(request: HttpRequest, created: Created) -> Callable[[], Book]:
+    file = request.FILES.get("file")
+    if not file or not file.name:
+        raise BookImportError("No file provided", "file")
+    loaders: dict[str, type[BookLoaderBase]] = {
+        "txt": BookLoaderPlainText,
+        "html": BookLoaderHtml,
+        "epub": BookLoaderEpub,
+    }
+    loader = loaders.get(file.name.rsplit(".", maxsplit=1)[-1].lower())
+    if loader is None:
+        raise BookImportError(f"Unsupported file format for {file.name}", "file")
+    return _uploaded_work(file, loader, file.name, created)
+
+
+def _paste_work(request: HttpRequest, created: Created) -> Callable[[], Book]:
+    # Sent as a file: Django refuses long texts in ordinary fields.
+    pasted = request.FILES.get("pasted_content")
+    if not pasted or not pasted.read().strip():
+        raise BookImportError("Choose a file, or paste a link or text", "pasted_content")
+    if request.POST.get("paste_format") == "html":
+        return _uploaded_work(pasted, BookLoaderHtml, "pasted_content.html", created)
+    return _uploaded_work(pasted, BookLoaderPlainText, "pasted_text.txt", created)
+
+
+def _uploaded_work(
+    upload: UploadedFile,
+    loader: type[BookLoaderBase],
+    filename: str,
+    created: Created,
+) -> Callable[[], Book]:
+    # Django removes the upload when the request ends. An unused folder goes with its object.
+    folder = tempfile.TemporaryDirectory(prefix="lexiflux-import-")
+    path = Path(folder.name) / "book"
+    with path.open("wb") as copy:
+        for chunk in upload.chunks():
+            copy.write(chunk)
+
+    def work() -> Book:
+        with folder:
+            return created(loader(str(path), original_filename=filename))
+
+    return work
+
+
+def _url_work(request: HttpRequest, created: Created) -> Callable[[], Book]:
+    url = request.POST.get("url", "").strip()
     if not url:
-        raise ValueError("No URL provided")
-    validator = URLValidator()
+        raise BookImportError("No URL provided", "url")
     try:
-        validator(url)
-    except ValidationError as e:
-        raise ValueError("Invalid URL format") from e
-    # Get cleaning level with a default of "moderate"
-    cleaning_level = request.POST.get("cleaning_level", "moderate")
-    if cleaning_level not in ["aggressive", "moderate", "minimal"]:
-        cleaning_level = "moderate"  # Default to moderate if invalid value
-    book_processor = BookLoaderURL(url, cleaning_level=cleaning_level)
-    book = book_processor.create(user.email)
-    book.save()
+        URLValidator(schemes=["http", "https"])(url)
+    except ValidationError as error:
+        raise BookImportError("Invalid URL format", "url") from error
+    cleaning_level = request.POST.get("cleaning_level", CleaningLevel.MODERATE.value)
+    if cleaning_level not in [level.value for level in CleaningLevel]:
+        raise BookImportError(f"Unknown cleaning level: {cleaning_level}", "cleaning_level")
+
+    def work() -> Book:
+        try:
+            loader = BookLoaderURL(url, cleaning_level=cleaning_level)
+        except RequestException as error:
+            raise BookImportError(f"The page could not be loaded: {error}", "url") from error
+        return created(loader)
+
+    return work
+
+
+def _created(loader: BookLoaderBase, user: CustomUser, job_id: UUID) -> Book:
+    try:
+        # Not by email: a user without one would give the book to everybody.
+        book = loader.create(None)
+        book.owner = user
+        book.public = False
+        book.import_id = job_id
+        book.save()
+    except Exception:
+        if loader.book is not None:
+            loader.book.delete()
+        raise
     return book
 
 
@@ -272,8 +248,8 @@ def download_calibre_plugin(request: HttpRequest) -> HttpResponse:
     return response
 
 
-@require_POST  # type: ignore
-@smart_login_required
+@require_POST
+@api_login_required
 def generate_api_token(request: HttpRequest) -> JsonResponse:
     """Generate a new API token for the user, removing old ones with the same name."""
     user = get_custom_user(request)
