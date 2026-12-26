@@ -64,6 +64,26 @@ async function move(tab: Tab, place: Place) {
   await world.until(tab.places.move(BOOK, place));
 }
 
+/** What another tab writes to localStorage shows only after a while, as in browsers. */
+function showOtherTabsLate(ms: number) {
+  const env = world.env.bind(world);
+  const views = new Map<Tab, Map<string, string>>();
+  world.env = (tab) => {
+    const own = env(tab);
+    const view = new Map(tab.device.storage);
+    views.set(tab, view);
+    const setItem = (key: string, value: string) => {
+      own.localStorage?.setItem(key, value);
+      for (const [other, seen] of views) {
+        if (other === tab) seen.set(key, value);
+        else world.at(ms, () => seen.set(key, value));
+      }
+    };
+    const getItem = (key: string) => view.get(key) ?? null;
+    return { ...own, localStorage: { length: 0, key: () => null, getItem, setItem } };
+  };
+}
+
 describe("on the device", () => {
   it("a move survives a tab closed at once", async () => {
     phone.online = false;
@@ -420,6 +440,39 @@ describe("sending", () => {
     expect(pagesOf(phone)).toEqual([8]);
   });
 
+  it("a closing page sends with keepalive, which outlives it", async () => {
+    const env = world.env.bind(world);
+    const puts: (boolean | undefined)[] = [];
+    world.env = (tab) => {
+      const own = env(tab);
+      const fetch: PlaceEnv["fetch"] = (url, init) => {
+        if (init?.method === "PUT") puts.push(init.keepalive);
+        return own.fetch(url, init);
+      };
+      return { ...own, fetch };
+    };
+    const { tab } = await openBook(phone);
+    void tab.places.move(BOOK, at(7));
+    tab.places.leave();
+    tab.die();
+    await world.advance(100);
+    expect(puts).toEqual([true]);
+    expect(pagesOf(phone)).toEqual([7]);
+  });
+
+  it("a move with the number of one that a closed tab sent is not taken for sent", async () => {
+    showOtherTabsLate(20);
+    const { tab: closed } = await openBook(phone);
+    const { tab } = await openBook(phone);
+    void closed.places.move(BOOK, at(2));
+    closed.places.leave();
+    closed.die();
+    void tab.places.move(BOOK, at(3));
+    await world.advance(5_000);
+    expect(pagesOf(phone)).toEqual([3]);
+    expect(tab.places.isUnsent(BOOK)).toBe(false);
+  });
+
   it("a move sent by a hidden page and then renumbered stays one device", async () => {
     phone.full = true;
     const { tab: first } = await openBook(phone);
@@ -444,6 +497,20 @@ describe("sending", () => {
     await read(second, 5);
     expect(pagesOf(phone)).toEqual([5]);
   });
+
+  it.each([1, 2, 3])(
+    "a tab that moved %i times before it saw another tab's sent move stays one device",
+    async (times) => {
+      // Browsers show another tab's write to localStorage late.
+      phone.full = true;
+      const { tab: first } = await openBook(phone);
+      const { tab: second } = await openBook(phone);
+      await read(first, 2);
+      for (let i = 0; i < times; i++) void second.places.move(BOOK, at(5 + i));
+      await world.advance(5_000);
+      expect(pagesOf(phone)).toEqual([4 + times]);
+    },
+  );
 });
 
 describe("several devices", () => {

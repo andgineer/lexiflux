@@ -282,7 +282,7 @@ class TestText:
         assert ["links" in part for part in parts] == [True, False, False]
         assert {part["version"] for part in parts} == {whole["version"]}
 
-    def test_link_targets_are_those_of_a_tapped_link(self, client, user):
+    def test_link_targets(self, client, user):
         pages = [
             '<p>See <a href="notes.html#n1">note</a></p>',
             '<p>Some words before <a id="n1"></a>the note</p>',
@@ -297,10 +297,6 @@ class TestText:
             "notes.html": {"page": 2, "word": 0},
             "notes.html#n1": {"page": 2, "word": 3},
         }
-        for link, target in links.items():
-            form = {"book-code": book.code, "link": link}
-            tapped = client.post(reverse("link_click"), form).json()
-            assert (tapped["page_number"], tapped["word"]) == (target["page"], target["word"])
 
     def test_a_book_of_another_reader_is_refused(self, client, user, stranger):
         private = new_book("Private", stranger)

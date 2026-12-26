@@ -23,14 +23,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Testing and Quality
 - `source ./activate.sh && invoke test` - Run Python tests with pytest and generate Allure report
 - `source ./activate.sh && invoke selenium` - Run Selenium end-to-end tests
-- `source ./activate.sh && python -m pytest -m playwright tests` - Run Playwright tests of the reader's AI panels and inline popup (headless; add `--headed` to watch). Needs `invoke buildjs` (again after every change in `webapp/`) and `playwright install chromium webkit`
+- `source ./activate.sh && python -m pytest -m playwright tests` - Run the browser tests of the library, the reader and its reading point (headless; add `--headed` to watch). Needs `invoke buildjs` (again after every change in `webapp/`) and `playwright install chromium webkit`
+- `source ./activate.sh && LEXIFLUX_READING_POINT_SOAK=20 python -m pytest tests/e2e_playwright/test_playwright_reading_point.py` - The reading point's browser tests 20 times over; no retries: a flaky one is a lost place until proven otherwise
 - `source ./activate.sh && LEXIFLUX_REAL_LLM=1 python -m pytest -m real_llm tests` - Opt-in smoke of a real free-pool Article in the browser (free pool only, pool keys in `.env`)
 - `source ./activate.sh && LEXIFLUX_REAL_NET=1 python -m pytest -m real_net tests` - Opt-in smoke of the kaikki.org pages the Wiktionary translator reads (a changed layout looks like "no entry" everywhere otherwise) and one real Wikipedia search for book chat
 - `source ./activate.sh && LEXIFLUX_REAL_CALIBRE=1 python -m pytest -m real_calibre tests` - Opt-in check that book chat finds and reads one book from the real local Calibre library without changing it (read only; default tests only use a fake Calibre library)
 - `source ./activate.sh && LEXIFLUX_REAL_E5=1 python -m pytest -m real_e5 tests` - Opt-in check of book chat's meaning search with the real E5 runtime and model (downloads them once into `.speech`)
 - `source ./activate.sh && LEXIFLUX_BOOK_CHAT_BENCHMARK=1 LEXIFLUX_BOOK_CHAT_BENCHMARK_REPORT=/path/report.md python -m pytest -m book_chat_benchmark tests -s` - Opt-in book chat retrieval benchmark: real free pool, E5 and Wikipedia, about 30 questions (other books from the test database and a fake Calibre library); the report goes outside the repo (default: the temp folder)
 - `source ./activate.sh && invoke pre` - Run pre-commit hooks (formatting, linting)
-- `npm --prefix webapp test` - Type check and run the app's tests with Vitest
+- `npm --prefix webapp test` - Type check and run the app's tests with Vitest; `LEXIFLUX_PLACE_SOAK=1` runs 20,000 random sequences of reading places instead of 500 (before a release)
 - `npm --prefix webapp run build` - Build the app and check the size of its first load
 
 ### Database Operations
@@ -54,7 +55,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Backend (Django)
 - **Main App**: `lexiflux/` - Django application with models, views, and business logic
-- **Models**: Core entities include Book, BookPage, Language, CustomUser, ReadingLoc, TranslationHistory
+- **Models**: Core entities include Book, BookPage, Language, CustomUser, DevicePlace (where each of the reader's devices stopped in a book), ReadingLoc (the newest of them, for the library), TranslationHistory
 - **Views**: Organized by feature in `lexiflux/views/` (reader, library, auth, language preferences, etc.)
 - **Language Processing**: `lexiflux/language/` - Text processing, translation, and NLP features
 - **Book Import**: `lexiflux/ebook/` - Support for EPUB, HTML, plain text, and URL imports
@@ -87,7 +88,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Custom user model with language preferences
 - Book content stored as pages with word-level indexing
 - Translation history and vocabulary tracking
-- Reading position persistence with word-level accuracy
+- Reading places with word-level accuracy, one per device
 
 ### Testing Strategy
 - **Python Tests**: pytest with Django integration, coverage reporting

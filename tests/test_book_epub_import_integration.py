@@ -1,6 +1,5 @@
-"""Integration tests for EPUB import TOC creation and internal link clicking."""
+"""Integration tests for EPUB import TOC creation and internal links."""
 
-import json
 import logging
 from unittest.mock import MagicMock, patch
 
@@ -11,7 +10,7 @@ from django.test import Client
 from ebooklib import ITEM_DOCUMENT, epub
 
 from lexiflux.ebook.book_loader_epub import BookLoaderEpub
-from lexiflux.models import Author, Book, BookPage, Language, ReadingLoc
+from lexiflux.models import Author, Book, BookPage, Language
 
 
 logger = logging.getLogger(__name__)
@@ -208,9 +207,7 @@ class TestEpubTocIntegration:
 @allure.epic("Book import")
 @allure.feature("EPUB import integration tests")
 @pytest.mark.django_db
-class TestInternalLinkClicking:
-    """Integration tests for internal link clicking functionality."""
-
+class TestInternalLinks:
     @pytest.fixture
     def setup_book_with_links(self, db_init):
         """Create a book with pages and internal links for testing."""
@@ -260,177 +257,17 @@ class TestInternalLinkClicking:
 
         return {"user": user, "book": book, "pages": [page1, page2, page3]}
 
-    def test_link_click_resolves_to_correct_page(self, setup_book_with_links):
-        """Test that clicking an internal link resolves to the correct page."""
+    def test_link_targets_have_the_page_and_the_word(self, setup_book_with_links):
         data = setup_book_with_links
-        client = Client()
-        client.force_login(data["user"])
-
-        response = client.post(
-            "/link_click", {"book-code": data["book"].code, "link": "page2.xhtml#section1"}
-        )
-
-        assert response.status_code == 200
-        response_data = json.loads(response.content)
-
-        assert response_data["success"] is True
-        assert response_data["page_number"] == 2
-        assert "word" in response_data
-        assert isinstance(response_data["word"], int)
-
-        reading_loc = ReadingLoc.objects.get(user=data["user"], book=data["book"])
-        assert reading_loc.page_number == 2
-
-    def test_link_click_with_invalid_link(self, setup_book_with_links):
-        """Test that clicking an invalid internal link returns error."""
-        data = setup_book_with_links
-        client = Client()
-        client.force_login(data["user"])
-
-        response = client.post(
-            "/link_click", {"book-code": data["book"].code, "link": "nonexistent.xhtml#invalid"}
-        )
-
-        assert response.status_code == 200
-        response_data = json.loads(response.content)
-
-        assert response_data["success"] is False
-        assert "error" in response_data
-        assert "not found in anchor map" in response_data["error"]
-
-    def test_link_click_creates_jump_history(self, setup_book_with_links):
-        """Test that clicking links creates proper jump history for navigation."""
-        data = setup_book_with_links
-        client = Client()
-        client.force_login(data["user"])
-
-        response = client.post(
-            "/location",
-            {
-                "book-code": data["book"].code,
-                "book-page-number": 1,
-                "top-word": 0,
-            },
-        )
-        assert response.status_code == 200
-
-        response = client.post(
-            "/link_click", {"book-code": data["book"].code, "link": "page2.xhtml#section1"}
-        )
-
-        assert response.status_code == 200
-        response_data = json.loads(response.content)
-        assert response_data["success"] is True
-        assert response_data["page_number"] == 2
-
-        response = client.post(
-            "/jump_back",
-            {
-                "book-code": data["book"].code,
-            },
-        )
-
-        assert response.status_code == 200
-        response_data = json.loads(response.content)
-        assert response_data["success"] is True
-        assert response_data["page_number"] == 1  # Should return to page 1
-
-    def test_link_click_finds_correct_word_position(self, setup_book_with_links):
-        """Test that link clicking finds the correct word position for anchors."""
-        data = setup_book_with_links
-
-        # Update page 2 to have a more complex structure where we can test word positioning
         page2 = data["pages"][1]
-        page2.content = '<p>Some intro text.</p><h1 id="section1">Section 1 Title</h1><p>This is section 1 content.</p>'
+        page2.content = '<p>Some intro text.</p><h1 id="section1">Section 1 Title</h1>'
         page2.save()
-
         client = Client()
         client.force_login(data["user"])
 
-        response = client.post(
-            "/link_click", {"book-code": data["book"].code, "link": "page2.xhtml#section1"}
-        )
+        links = client.get(f"/api/books/{data['book'].code}/text").json()["links"]
 
-        assert response.status_code == 200
-        response_data = json.loads(response.content)
-
-        assert response_data["success"] is True
-        assert response_data["page_number"] == 2
-
-        # The word position should be greater than 0 since the anchor is not at the beginning
-        assert response_data["word"] >= 0
-
-    def test_multiple_links_to_same_target(self, setup_book_with_links):
-        """Test that multiple links pointing to the same target work correctly."""
-        data = setup_book_with_links
-        client = Client()
-        client.force_login(data["user"])
-
-        response1 = client.post(
-            "/link_click", {"book-code": data["book"].code, "link": "page2.xhtml#section1"}
-        )
-
-        reading_loc = ReadingLoc.objects.get(user=data["user"], book=data["book"])
-        reading_loc.page_number = 3
-        reading_loc.save()
-
-        response2 = client.post(
-            "/link_click", {"book-code": data["book"].code, "link": "page2.xhtml#section1"}
-        )
-
-        assert response1.status_code == 200
-        assert response2.status_code == 200
-
-        data1 = json.loads(response1.content)
-        data2 = json.loads(response2.content)
-
-        assert data1["success"] is True
-        assert data2["success"] is True
-        assert data1["page_number"] == data2["page_number"] == 2
-
-    def test_link_click_requires_authentication(self, setup_book_with_links):
-        """Test that link_click view requires user authentication."""
-        data = setup_book_with_links
-        client = Client()
-
-        response = client.post(
-            "/link_click", {"book-code": data["book"].code, "link": "page2.xhtml#section1"}
-        )
-
-        # Should redirect to login due to @smart_login_required decorator
-        assert response.status_code == 302
-
-    def test_link_click_with_missing_parameters(self, setup_book_with_links):
-        """Test link_click view with missing required parameters."""
-        data = setup_book_with_links
-        client = Client()
-        client.force_login(data["user"])
-
-        # Test with missing book-code - should return 500 because view tries to get book with None
-        response = client.post("/link_click", {"link": "page2.xhtml#section1"})
-        assert response.status_code == 500
-
-        # Test with missing link - should return JSON error
-        response = client.post(
-            "/link_click",
-            {
-                "book-code": data["book"].code,
-            },
-        )
-        # The view doesn't explicitly check for missing link, it will try to process None
-        assert response.status_code == 200
-        assert response.json() == {"success": False, "error": "No link provided"}
-
-    def test_link_click_with_invalid_book_code(self, setup_book_with_links):
-        """Test link_click view with invalid book code."""
-        data = setup_book_with_links
-        client = Client()
-        client.force_login(data["user"])
-
-        response = client.post(
-            "/link_click", {"book-code": "invalid-book-code", "link": "page2.xhtml#section1"}
-        )
-
-        assert (
-            response.status_code == 500
-        )  # get_object_or_404 raises Http404 which becomes 500 in tests
+        assert links == {
+            "page2.xhtml#section1": {"page": 2, "word": 3},
+            "page2.xhtml": {"page": 2, "word": 0},
+        }

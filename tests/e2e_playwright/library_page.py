@@ -1,73 +1,12 @@
 import re
-import socket
-import socketserver
-import threading
 
 from django.conf import settings
 from django.test import Client
 from playwright.sync_api import BrowserContext, Locator, Page, expect
 
+from tests.e2e_playwright.connection import Connection
+
 OFFLINE = "No connection. Saved books open as usual."
-
-
-class Connection:
-    """The way to the live server, which a test can cut.
-
-    WebKit's own offline emulation fails every navigation, even one a service worker answers.
-    """
-
-    def __init__(self, server_port: int) -> None:
-        self.server_port = server_port
-        self.port = 0
-        self.restore()
-
-    @property
-    def url(self) -> str:
-        return f"http://localhost:{self.port}"
-
-    def restore(self) -> None:
-        connection = self
-        self._open: list[socket.socket] = []
-
-        class Relay(socketserver.BaseRequestHandler):
-            def handle(self) -> None:
-                with socket.create_connection(("127.0.0.1", connection.server_port)) as server:
-                    connection._open += [server, self.request]
-                    back = threading.Thread(target=pump, args=(server, self.request), daemon=True)
-                    back.start()
-                    pump(self.request, server)
-                    back.join()
-
-        class Listener(socketserver.ThreadingTCPServer):
-            allow_reuse_address = True
-            daemon_threads = True
-            block_on_close = False
-
-        self._listener = Listener(("127.0.0.1", self.port), Relay)
-        self.port = self._listener.server_address[1]
-        threading.Thread(target=self._listener.serve_forever, args=(0.02,), daemon=True).start()
-
-    def cut(self) -> None:
-        self._listener.shutdown()
-        self._listener.server_close()
-        for end in self._open:
-            _shut(end, socket.SHUT_RDWR)
-
-
-def pump(source: socket.socket, target: socket.socket) -> None:
-    try:
-        while data := source.recv(65536):
-            target.sendall(data)
-    except OSError:
-        pass
-    _shut(target, socket.SHUT_WR)
-
-
-def _shut(end: socket.socket, how: int) -> None:
-    try:
-        end.shutdown(how)
-    except OSError:
-        pass
 
 
 class LibraryPage:

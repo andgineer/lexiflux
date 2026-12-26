@@ -99,7 +99,8 @@ for a page that is closed before the transaction commits.
 
 - After a page turn or jump: once the new page is displayed. A page that fails to load leaves the
   old page and the old place.
-- After scrolling: at most every 250 ms while scrolling and once when it stops. Also on
+- After scrolling: at the first scroll event, then at most every 250 ms while scrolling and once when
+  it stops. Also on
   `visibilitychange` to hidden, `pagehide` and `freeze`.
 - Scrolling counts only after input (`wheel`, `touchmove`, `pointerdown`, `keydown`) since the last
   scroll made by code. Restoring, resizing and font changes re-align to the stored word and write

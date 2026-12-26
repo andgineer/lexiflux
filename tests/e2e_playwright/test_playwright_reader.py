@@ -9,11 +9,12 @@ from urllib.parse import urlparse
 import pytest
 from django.core.cache import cache
 from django.utils import timezone
-from playwright.sync_api import Browser, BrowserContext, Page, Playwright, Request, expect
+from playwright.sync_api import Browser, BrowserContext, Page, Request, expect
 
 from lexiflux.models import Book, BookImage, BookPage, DevicePlace, Language
 from tests.e2e_playwright.conftest import long_page_text
-from tests.e2e_playwright.library_page import Connection, LibraryPage, sign_in
+from tests.e2e_playwright.connection import Connection
+from tests.e2e_playwright.library_page import LibraryPage
 from tests.e2e_playwright.pages import ReaderPage
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -33,13 +34,6 @@ TOP_WORD = """() => {
 }"""
 
 
-@pytest.fixture(scope="module", params=["chromium", "webkit"])
-def any_browser(request, playwright: Playwright) -> Iterator[Browser]:
-    browser = getattr(playwright, request.param).launch()
-    yield browser
-    browser.close()
-
-
 @pytest.fixture
 def context(any_browser: Browser) -> Iterator[BrowserContext]:
     # Pages are cached by the numbers of their rows, which begin anew in every test.
@@ -52,13 +46,6 @@ def context(any_browser: Browser) -> Iterator[BrowserContext]:
 @pytest.fixture
 def page(context: BrowserContext) -> Page:
     return context.new_page()
-
-
-@pytest.fixture
-def connection(live_server) -> Iterator[Connection]:
-    connection = Connection(urlparse(live_server.url).port)
-    yield connection
-    connection.cut()
 
 
 @pytest.fixture
@@ -206,20 +193,6 @@ class TestReading:
         place = DevicePlace.objects.get()
         assert (place.page, f"word-{place.word}") == (2, top)
 
-    def test_a_link_and_back_to_the_exact_place(self, reader):
-        page = reader.page
-        top = scroll(reader, 12)
-        page.locator("#words-container a[data-href]").click()
-        reader.expect_page(2)
-        expect(reader.popup).to_have_count(0)
-
-        reader.open_menu().get_by_role("button", name="Back").click()
-
-        reader.expect_page(1)
-        expect_top(reader, top)
-        reader.open_menu().get_by_role("button", name="Forward").click()
-        reader.expect_page(2)
-
     def test_contents_and_the_page_field(self, reader):
         reader.open_menu().get_by_role("button", name="Chapter II").click()
         reader.expect_page(3)
@@ -243,20 +216,6 @@ class TestReading:
         expect(result.locator("mark")).to_have_text("p3w250")
         result.click()
         reader.expect_page(3)
-
-    def test_an_old_bookmark_is_a_jump(self, logged_in_page, server_url, book):
-        reader = ReaderPage(logged_in_page, server_url).open(CODE)
-        top = scroll(reader, 500)
-
-        reader.open(CODE, page=3)
-        reader.expect_page(3)
-        expect(reader.page).to_have_url(re.compile(rf"/reader\?book-code={CODE}$"))
-        reader.page.reload()
-        reader.expect_page(3)
-
-        reader.open_menu().get_by_role("button", name="Back").click()
-        reader.expect_page(1)
-        expect_top(reader, top)
 
     def test_without_a_book_the_last_one_opens(self, reader):
         scroll(reader, 500)
@@ -787,16 +746,6 @@ class TestPlaces:
         places.filter(has_text="Phone").filter(has_text="Page 3").click()
         reader.expect_page(3)
         expect_top(reader, "word-90")
-
-    def test_a_browser_that_stores_nothing_warns(self, context, server_url, approved_user, book):
-        context.add_init_script(
-            "Object.defineProperty(window, 'indexedDB', { value: undefined });"
-            "Storage.prototype.setItem = () => { throw new Error('refused'); };"
-        )
-        sign_in(context, server_url, approved_user)
-        reader = ReaderPage(context.new_page(), server_url).open(CODE)
-        scroll(reader, 500)
-        expect(reader.page.get_by_text("This browser cannot save your place.")).to_be_visible()
 
 
 def test_the_computer_layout(reader):

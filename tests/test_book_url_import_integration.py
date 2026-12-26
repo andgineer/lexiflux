@@ -9,7 +9,6 @@ from django.contrib.auth import get_user_model
 from django.test import Client
 
 from lexiflux.ebook.book_loader_url import BookLoaderURL
-from lexiflux.models import ReadingLoc
 from tests.conftest import html_response
 
 
@@ -425,68 +424,12 @@ class TestUrlImportIntegration:
 
             client = Client()
             client.force_login(user)
+            links = client.get(f"/api/books/{book.code}/text").json()["links"]
 
-            section1_anchor = "#section1"
-            response = client.post("/link_click", {"book-code": book.code, "link": section1_anchor})
-
-            assert response.status_code == 200
-            response_data = response.json()
-            assert response_data["success"] == True, f"Link click failed: {response_data}"
-            assert "page_number" in response_data
-            assert "word" in response_data
-
-            expected_page = book.anchor_map[section1_anchor]["page"]
-            assert response_data["page_number"] == expected_page
-
-            conclusion_anchor = "#conclusion"
-            response = client.post(
-                "/link_click", {"book-code": book.code, "link": conclusion_anchor}
-            )
-
-            assert response.status_code == 200
-            response_data = response.json()
-            assert response_data["success"] == True
-            assert response_data["page_number"] == book.anchor_map[conclusion_anchor]["page"]
-
-            assert response_data["word"] >= 0
-
-            response = client.post(
-                "/link_click", {"book-code": book.code, "link": "#nonexistent_anchor"}
-            )
-
-            assert response.status_code == 200
-            response_data = response.json()
-            assert response_data["success"] == False
-            assert "error" in response_data
-            assert "not found in anchor map" in response_data["error"]
-
-            reading_loc = ReadingLoc.objects.get(user=user, book=book)
-            assert reading_loc.page_number == book.anchor_map[conclusion_anchor]["page"]
-
-            assert len(reading_loc.jump_history) > 0
-            latest_jump = reading_loc.jump_history[-1]
-            assert latest_jump["page_number"] == book.anchor_map[conclusion_anchor]["page"]
-
-            page_numbers = {anchor: book.anchor_map[anchor]["page"] for anchor in expected_anchors}
-            unique_pages = set(page_numbers.values())
-            assert len(unique_pages) > 1, "All anchors shouldn't be on the same page for this test"
-
-            intro_response = client.post(
-                "/link_click", {"book-code": book.code, "link": "#introduction"}
-            )
-            assert intro_response.status_code == 200
-            intro_data = intro_response.json()
-            assert intro_data["success"] == True
-
-            section2_response = client.post(
-                "/link_click", {"book-code": book.code, "link": "#section2"}
-            )
-            assert section2_response.status_code == 200
-            section2_data = section2_response.json()
-            assert section2_data["success"] == True
-
-            if intro_data["page_number"] != section2_data["page_number"]:
-                assert abs(intro_data["page_number"] - section2_data["page_number"]) >= 1
+            for anchor in expected_anchors:
+                assert links[anchor]["page"] == book.anchor_map[anchor]["page"]
+            assert "#nonexistent_anchor" not in links
+            assert len({links[anchor]["page"] for anchor in expected_anchors}) > 1
 
     def test_url_import_navigation_content_accuracy(self, db_init):
         """Test that internal link navigation lands at the correct content location with accurate word positioning."""
@@ -559,101 +502,19 @@ class TestUrlImportIntegration:
                     f"Anchor {anchor} not found. Available: {available_anchors}"
                 )
 
-            # Debug: print anchor_map to understand the structure
-            print(f"Anchor map: {book.anchor_map}")
-            for anchor, info in book.anchor_map.items():
-                if anchor in expected_anchors:
-                    page = book.pages.get(number=info["page"])
-                    print(f"Anchor {anchor}: page {info['page']}, has {len(page.words)} words")
-
             client = Client()
             client.force_login(user)
+            links = client.get(f"/api/books/{book.code}/text").json()["links"]
 
-            response = client.post("/link_click", {"book-code": book.code, "link": "#chapter1"})
-
-            assert response.status_code == 200
-            response_data = response.json()
-            assert response_data["success"] == True, f"Navigation failed: {response_data}"
-
-            target_page = book.pages.get(number=response_data["page_number"])
-            word_position = response_data["word"]
-
-            # Debug: show more context around the landing position
-            full_content = target_page.content
-            print(f"Page content length: {len(full_content)}")
-            print(f"Word position: {word_position} out of {len(target_page.words)} words")
-
-            start_word = max(0, word_position - 5)
-            end_word = min(len(target_page.words), word_position + 15)
-            context_fragment, _ = target_page.extract_words(start_word, end_word)
-
-            print(f"Context fragment: '{context_fragment}'")
-
-            assert "Chapter 1" in context_fragment or "Beginning" in context_fragment, (
-                f"Navigation to #chapter1 landed at wrong content. Got: '{context_fragment}'"
-            )
-
-            response = client.post(
-                "/link_click", {"book-code": book.code, "link": "#important_note"}
-            )
-
-            assert response.status_code == 200
-            response_data = response.json()
-            assert response_data["success"] == True
-
-            note_page = book.pages.get(number=response_data["page_number"])
-            note_word_pos = response_data["word"]
-
-            start_word = max(0, note_word_pos - 3)
-            end_word = min(len(note_page.words), note_word_pos + 10)
-            note_context, _ = note_page.extract_words(start_word, end_word)
-
-            assert "Important Note" in note_context or "Something" in note_context, (
-                f"Navigation to #important_note landed at wrong content. Got: '{note_context}'"
-            )
-
-            response = client.post("/link_click", {"book-code": book.code, "link": "#chapter3"})
-
-            assert response.status_code == 200
-            response_data = response.json()
-            assert response_data["success"] == True
-
-            chapter3_page = book.pages.get(number=response_data["page_number"])
-            chapter3_word_pos = response_data["word"]
-
-            start_word = max(0, chapter3_word_pos - 2)
-            end_word = min(len(chapter3_page.words), chapter3_word_pos + 10)
-            chapter3_context, _ = chapter3_page.extract_words(start_word, end_word)
-
-            assert "Chapter 3" in chapter3_context or "Final Section" in chapter3_context, (
-                f"Navigation to #chapter3 landed at wrong content. Got: '{chapter3_context}'"
-            )
-
-            response1 = client.post("/link_click", {"book-code": book.code, "link": "#chapter1"})
-            response2 = client.post("/link_click", {"book-code": book.code, "link": "#chapter2"})
-
-            page1 = book.pages.get(number=response1.json()["page_number"])
-            page2 = book.pages.get(number=response2.json()["page_number"])
-
-            word_pos1 = response1.json()["word"]
-            word_pos2 = response2.json()["word"]
-
-            context1, _ = page1.extract_words(
-                max(0, word_pos1 - 2), min(len(page1.words), word_pos1 + 8)
-            )
-            context2, _ = page2.extract_words(
-                max(0, word_pos2 - 2), min(len(page2.words), word_pos2 + 8)
-            )
-
-            assert context1 != context2, (
-                "Different anchors should lead to different content contexts"
-            )
-
-            assert "Chapter 1" in context1 or "Beginning" in context1
-            assert "Chapter 2" in context2 or "Middle Part" in context2
-
-            first_nav = client.post("/link_click", {"book-code": book.code, "link": "#chapter2"})
-            second_nav = client.post("/link_click", {"book-code": book.code, "link": "#chapter2"})
-
-            assert first_nav.json()["page_number"] == second_nav.json()["page_number"]
-            assert first_nav.json()["word"] == second_nav.json()["word"]
+            headings = {
+                "#chapter1": "Chapter 1: The Beginning",
+                "#chapter2": "Chapter 2: The Middle Part",
+                "#important_note": "Important Note About Something",
+                "#chapter3": "Chapter 3: The Final Section",
+            }
+            for anchor, heading in headings.items():
+                page = book.pages.get(number=links[anchor]["page"])
+                word = links[anchor]["word"]
+                last = word + len(heading.split()) + 1
+                context, _ = page.extract_words(word, min(last, len(page.words)))
+                assert heading.split(":")[0] in context, f"{anchor} leads to {context!r}"

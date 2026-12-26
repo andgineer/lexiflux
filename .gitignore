@@ -6,7 +6,6 @@ build/
 .venv*/
 db.sqlite3*
 ssl_certs/
-bundle.js
 lexiflux/static/lexiflux/app/
 .DS_Store
 .coverage

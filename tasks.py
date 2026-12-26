@@ -266,7 +266,6 @@ def test(c: Context, k=None):
 
     c.run(pytest_cmd, warn=True)
 
-    # c.run("ALLURE_LABEL_EPIC='viewport.ts' npm test", warn=True)
     c.run(
         "docker compose run --rm -i allure allure generate /allure-results "
         "-o /allure-report --clean",

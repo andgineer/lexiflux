@@ -9,10 +9,11 @@ from urllib.request import urlopen
 import pytest
 from django.conf import settings
 from django.test import Client
-from playwright.sync_api import Page
+from playwright.sync_api import Browser, Page, Playwright
 
 from lexiflux.language.book_chat.meaning import index
 from lexiflux.models import Book, BookPage, Language, LanguagePreferences
+from tests.e2e_playwright.connection import Connection
 from tests.e2e_playwright.fakes import FakeArticleStream, FakeBookChatPool, FakeFollowUpPool
 from tests.e2e_playwright.pages import ReaderPage
 from tests.meaning_fakes import HashingEmbedder
@@ -50,6 +51,20 @@ def browser(launch_browser):
     playwright_browser = launch_browser()
     yield playwright_browser
     playwright_browser.close()
+
+
+@pytest.fixture(scope="module", params=["chromium", "webkit"])
+def any_browser(request, playwright: Playwright) -> Iterator[Browser]:
+    browser = getattr(playwright, request.param).launch()
+    yield browser
+    browser.close()
+
+
+@pytest.fixture
+def connection(live_server) -> Iterator[Connection]:
+    connection = Connection(urlparse(live_server.url).port)
+    yield connection
+    connection.cut()
 
 
 @pytest.fixture

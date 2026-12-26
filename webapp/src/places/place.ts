@@ -436,6 +436,13 @@ export class Places {
         record = { ...mine, deviceId, moveId, knownMoves, ackedSeq, seq: seq + 1 };
       }
     }
+    // Tabs may have moved before they saw each other's moves: it is one device all the same.
+    for (const other of [stored, copy, mine]) {
+      if (!record || !other || record.knownMoves.includes(other.moveId)) continue;
+      const acked = other.ackedSeq > record.ackedSeq ? other : record;
+      const moves = [record.moveId, other.moveId, ...record.knownMoves, ...other.knownMoves];
+      record = { ...record, knownMoves: remember(acked.knownMoves, ...moves) };
+    }
     record = change(record);
     if (record) {
       this.#newest.set(bookCode, record);
@@ -580,8 +587,14 @@ export class Places {
         // This copy is an old one: a restored phone backup, or a kill that lost the newest record.
         return { ...record, deviceId: this.#env.newId(), ackedSeq: 0 };
       }
+      const ackedSeq = stored.seq;
       const knownMoves = remember([stored.moveId, ...record.knownMoves]);
-      return { ...record, knownMoves, ackedSeq: stored.seq };
+      if (stored.moveId === record.moveId || stored.seq < record.seq)
+        return { ...record, knownMoves, ackedSeq };
+      // Another tab's move got to the server under this number: the later one is still to be sent.
+      const moveId = this.#env.newId();
+      const seq = stored.seq + 1;
+      return { ...record, moveId, seq, knownMoves: remember(knownMoves, moveId), ackedSeq };
     });
   }
 

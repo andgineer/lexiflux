@@ -9,23 +9,17 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
-from playwright.sync_api import Browser, BrowserContext, Page, Playwright, expect
+from playwright.sync_api import Browser, BrowserContext, Page, expect
 
 from lexiflux.models import Author, Book, BookImage, BookPage, Language, ReadingLoc
 from tests.conftest import USER_PASSWORD
-from tests.e2e_playwright.library_page import OFFLINE, Connection, LibraryPage, sign_in
+from tests.e2e_playwright.connection import Connection
+from tests.e2e_playwright.library_page import OFFLINE, LibraryPage, sign_in
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
 PHONE = {"width": 390, "height": 844}
 COMPUTER = {"width": 1280, "height": 800}
-
-
-@pytest.fixture(scope="module", params=["chromium", "webkit"])
-def any_browser(request, playwright: Playwright) -> Iterator[Browser]:
-    browser = getattr(playwright, request.param).launch()
-    yield browser
-    browser.close()
 
 
 @pytest.fixture
@@ -38,13 +32,6 @@ def context(any_browser: Browser) -> Iterator[BrowserContext]:
 @pytest.fixture
 def page(context: BrowserContext) -> Page:
     return context.new_page()
-
-
-@pytest.fixture
-def connection(live_server) -> Iterator[Connection]:
-    connection = Connection(urlparse(live_server.url).port)
-    yield connection
-    connection.cut()
 
 
 @pytest.fixture

@@ -247,7 +247,6 @@ def test_reading_location_follows_the_newest_place(reader, user, book):
     put(reader, PHONE, body(user, seq=1, page=2, word=8, age_ms=1_000))
     location.refresh_from_db()
     assert (location.page_number, location.word, location.last_position_percent) == (2, 8, 25.0)
-    assert (location.furthest_reading_page, location.furthest_reading_word) == (5, 3)
 
 
 @pytest.mark.django_db(transaction=True)

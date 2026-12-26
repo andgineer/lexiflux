@@ -78,7 +78,8 @@ jobs:
       with:
         node-version: ${{ env.NODE_VERSION }}
 
-    - name: Build scripts
+    # Fails when the first load of the app is over its limit.
+    - name: Build the app
       run: |
         npm --prefix webapp ci
         npm --prefix webapp run build
@@ -92,6 +93,7 @@ jobs:
         docker compose up -d
         scripts/wait_selenium.sh
 
+    # No retries: a flaky test of the reading point is a lost place until proven otherwise.
     - name: Test with pytest and Allure report
       run: "${{ env.PYTEST_CMD }} --alluredir=./allure-results"
 
@@ -109,7 +111,7 @@ jobs:
       uses: coverallsapp/github-action@v2
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
-        files: coverage.py.lcov ./coverage/lcov.info
+        files: coverage.py.lcov
         format: lcov
         flag-name: unit-tests
         parallel: true

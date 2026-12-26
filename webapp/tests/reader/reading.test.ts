@@ -307,14 +307,34 @@ describe("scrolling", () => {
     vi.useFakeTimers();
   });
 
-  test("stores the place at most every 250 ms, and the last one", () => {
+  test("stores the place at once, then at most every 250 ms, and the last one", () => {
+    const storedAt: number[] = [];
+    const start = Date.now();
+    places.move.mockImplementation(async () => storedAt.push(Date.now() - start) > 0);
     for (let step = 1; step <= 10; step++) {
       screen.scrollByHand(step * LINE);
+      if (step === 1) expect(places.move).toHaveBeenCalledWith("book", at(1, 5));
       vi.advanceTimersByTime(50);
     }
-    expect(places.move).toHaveBeenCalledTimes(2);
-    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(1000);
+    expect(storedAt).toEqual([0, 250, 500]);
     expect(places.move).toHaveBeenLastCalledWith("book", at(1, 50));
+    screen.scrollByHand(LINE);
+    expect(places.move).toHaveBeenLastCalledWith("book", at(1, 5));
+  });
+
+  test("another layout right after a stored scroll stores nothing", async () => {
+    screen.scrollByHand(10 * LINE);
+    expect(places.move).toHaveBeenCalledTimes(1);
+    // Word 50 is now inside the line of word 49.
+    screen.perLine = 7;
+    window.dispatchEvent(new Event("resize"));
+    screen.viewport.realign();
+    expect(screen.viewport.place().word).toBe(49);
+    vi.advanceTimersByTime(1000);
+    expect(places.move).toHaveBeenCalledTimes(1);
+    await reading.jump(at(3));
+    expect(places.jump).toHaveBeenCalledWith("book", at(1, 50), at(3));
   });
 
   test("by code stores nothing", () => {
@@ -335,6 +355,7 @@ describe("scrolling", () => {
       },
     ],
   ])("is stored at once on %s", (_, leave) => {
+    screen.scrollByHand(LINE);
     screen.scrollByHand(3 * LINE);
     leave();
     expect(places.move).toHaveBeenCalledWith("book", at(1, 15));
@@ -344,16 +365,18 @@ describe("scrolling", () => {
 describe("jumps", () => {
   test("store the exact place being left, though it was scrolled to only now", async () => {
     await openAt();
+    screen.scrollByHand(LINE);
     screen.scrollByHand(4 * LINE);
     expect(await reading.jump(at(3, 60))).toBe(true);
     expect(places.jump).toHaveBeenCalledWith("book", at(1, 20), at(3, 60));
-    expect(places.move).not.toHaveBeenCalled();
+    expect(places.move).toHaveBeenCalledTimes(1);
     expect(onJumped).toHaveBeenCalledTimes(1);
   });
 
   test("back and forward store it as well, and go where the history leads", async () => {
     await openAt(at(2));
     places.backTarget.mockReturnValue(at(1, 35));
+    screen.scrollByHand(LINE);
     screen.scrollByHand(4 * LINE);
     expect(await reading.back()).toBe(true);
     expect(places.back).toHaveBeenCalledWith("book", at(2, 20));

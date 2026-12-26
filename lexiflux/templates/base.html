@@ -24,13 +24,7 @@
         {% block head %}{% endblock %}
 
     </head>
-    <body
-        data-book-code="{{ book.code|default:'' }}"
-        data-book-page-number="{{ page.number|default:'' }}"
-        data-top-word="{{ top_word|default:'' }}"
-        data-total-pages="{{ book.pages.count|default:'' }}"
-        {% block body_attributes %}{% endblock %}
-    >
+    <body {% block body_attributes %}{% endblock %}>
         {% block content %}{% endblock %}
     </body>
 </html>

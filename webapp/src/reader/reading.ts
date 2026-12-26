@@ -52,6 +52,8 @@ export function useReading(options: ReadingOptions) {
   let viewport: Viewport | null = null;
   let current: Place = { page: 1, word: 0, scroll: 0 };
   let capturing: ReturnType<typeof setTimeout> | undefined;
+  /** The reader scrolled since the place was stored. Another layout alone is no move. */
+  let unstored = false;
   let latest = new AbortController();
   /** False until a page is on the screen: before that only a jump has a place to move from. */
   let opened = false;
@@ -79,7 +81,7 @@ export function useReading(options: ReadingOptions) {
 
   /** The place on the screen now, also when it was scrolled to only a moment ago. */
   function exactPlace(): Place {
-    if (capturing === undefined || !viewport) return current;
+    if (!unstored || !viewport) return current;
     return { page: page.value, ...viewport.place() };
   }
 
@@ -238,21 +240,28 @@ export function useReading(options: ReadingOptions) {
   /** Called by the viewport while the reader scrolls. */
   function scrolled(): void {
     if (!opened) return;
-    capturing ??= setTimeout(capture, CAPTURE_MS);
+    unstored = true;
+    if (capturing === undefined) captureScrolling();
   }
 
-  function capture(): void {
-    if (capturing === undefined) return;
+  function captureScrolling(): void {
+    capturing = capture() ? setTimeout(captureScrolling, CAPTURE_MS) : undefined;
+  }
+
+  /** False when there was nothing to store. */
+  function capture(): boolean {
     const place = exactPlace();
-    stopCapturing();
-    if (place.word === current.word && place.scroll === current.scroll) return;
+    unstored = false;
+    if (place.word === current.word && place.scroll === current.scroll) return false;
     setCurrent(place.page, place);
     save();
+    return true;
   }
 
   function stopCapturing(): void {
     clearTimeout(capturing);
     capturing = undefined;
+    unstored = false;
   }
 
   function hidden(): void {
@@ -270,6 +279,7 @@ export function useReading(options: ReadingOptions) {
 
   function close(): void {
     capture();
+    stopCapturing();
     cancelLoading();
     viewport = null;
     document.removeEventListener("visibilitychange", hidden);

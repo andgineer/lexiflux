@@ -276,10 +276,6 @@ class Book(models.Model):  # type: ignore
 
         return unique_code
 
-    def reading_loc(self, user: CustomUser) -> "ReadingLoc":
-        """Get the reading location for the given user."""
-        return ReadingLoc.get_or_create_reading_loc(user, self)
-
     def can_be_read_by(self, user: CustomUser) -> bool:
         """Check if the user can see the book."""
         return (
@@ -798,10 +794,7 @@ class LanguagePreferences(models.Model):  # type: ignore
 
 
 class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-instance-attributes
-    """A reading location.
-
-    Current reading location and jump history.
-    """
+    """The reader's current place in a book: the newest of the places of the reader's devices."""
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -809,116 +802,15 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
         related_name="reading_pos",
     )
     book = models.ForeignKey("Book", on_delete=models.CASCADE)
-    jump_history = models.JSONField(default=list)
-    current_jump = models.IntegerField(default=-1)
     page_number = models.PositiveIntegerField(help_text="Page number currently being read")
     word = models.IntegerField(
         help_text="Last word read on the current reading page. -1 for no words on the page.",
     )
     last_access = models.DateTimeField(null=True, blank=True, default=None)
-    furthest_reading_page = models.PositiveIntegerField(
-        default=0,
-        help_text="Stores the furthest reading page number",
-    )
-    furthest_reading_word = models.IntegerField(
-        default=0,
-        help_text="Stores the furthest reading top word on the furthest page. "
-        "-1 for no words on the page.",
-    )
     last_position_percent = models.FloatField(default=0.0)
 
     class Meta:
         unique_together = ("user", "book")
-
-    def jump(self, page_number: int, word: int) -> None:
-        """Jump to a new reading location."""
-        log.info(f"Jumping to {page_number}#{word}")
-        self.jump_history = self.jump_history[: self.current_jump + 1]
-        self.jump_history.append({"page_number": page_number, "word": word})
-        self.current_jump = len(self.jump_history) - 1
-        self._update_reading_location(page_number, word)
-        self.save()
-
-    def jump_back(self) -> tuple[int, int]:
-        """Jump back to the previous reading location."""
-        if self.current_jump > 0:
-            self.current_jump -= 1
-            position = self.jump_history[self.current_jump]
-            self._update_reading_location(position["page_number"], position["word"])
-            self.save()
-            return self.page_number, self.word
-        return self.page_number, self.word
-
-    def jump_forward(self) -> tuple[int, int]:
-        """Jump forward to the next reading location."""
-        if self.current_jump < len(self.jump_history) - 1:
-            self.current_jump += 1
-            position = self.jump_history[self.current_jump]
-            self._update_reading_location(position["page_number"], position["word"])
-            self.save()
-            return self.page_number, self.word
-        return self.page_number, self.word
-
-    def _update_reading_location(
-        self,
-        page_number: int,
-        word: int,
-        last_access: datetime | None = None,
-    ) -> None:
-        """Update the current reading location.
-
-        To use inside jump* methods.
-        Do not call save() and no need to update the jump_history.
-        """
-        self.page_number = page_number
-        self.word = word
-        self.last_access = last_access or timezone.now()
-
-        # Check and update the furthest reading point
-        if page_number > self.furthest_reading_page or (
-            page_number == self.furthest_reading_page and word > self.furthest_reading_word
-        ):
-            self.furthest_reading_page = page_number
-            self.furthest_reading_word = word
-
-        total_pages = self.book.pages.count()
-        if total_pages > 1:
-            progress = (page_number - 1) / (total_pages - 1)
-            self.last_position_percent = round(progress * 100, 1)
-        else:
-            self.last_position_percent = 0.0
-
-    @classmethod
-    def update_reading_location(
-        cls,
-        user: CustomUser,
-        book_id: int,
-        page_number: int,
-        top_word_id: int,
-    ) -> None:
-        """Update the current reading location."""
-        loc: ReadingLoc
-        loc, _ = cls.objects.get_or_create(
-            user=user,
-            book_id=book_id,
-            defaults={"page_number": page_number, "word": top_word_id},
-        )
-        loc._update_reading_location(page_number, top_word_id)  # noqa: SLF001
-
-        # Update the current jump in jump_history
-        if not loc.jump_history:
-            loc.jump_history = [
-                {},
-            ]
-        if loc.current_jump < 0:
-            loc.current_jump = len(loc.jump_history) - 1
-        loc.jump_history[loc.current_jump] = {"page_number": page_number, "word": top_word_id}
-        log.info(
-            f"Reading location updated for {loc.book.code}: "
-            f"{loc.page_number}({loc.furthest_reading_page}):{loc.word}"
-            f"/{loc.last_position_percent}\n{loc.jump_history}/{loc.current_jump}",
-        )
-        loc.save()
 
     @classmethod
     def lock(cls, user: CustomUser, book: Book) -> "ReadingLoc":
@@ -934,19 +826,13 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
     def follow_newest_place(self, opened_at: datetime) -> None:
         """Take the place read last on any device."""
         newest = DevicePlace.objects.filter(user=self.user, book=self.book).latest("read_at", "id")
-        last_access = max(filter(None, (self.last_access, newest.read_at, opened_at)))
-        self._update_reading_location(newest.page, newest.word, last_access)
+        self.page_number = newest.page
+        self.word = newest.word
+        self.last_access = max(filter(None, (self.last_access, newest.read_at, opened_at)))
+        total_pages = self.book.pages.count()
+        progress = (newest.page - 1) / (total_pages - 1) if total_pages > 1 else 0
+        self.last_position_percent = round(progress * 100, 1)
         self.save()
-
-    @classmethod
-    def get_or_create_reading_loc(cls, user: CustomUser, book: Book) -> "ReadingLoc":
-        """Get or create a reading location."""
-        loc, _ = cls.objects.get_or_create(
-            user=user,
-            book=book,
-            defaults={"page_number": 1, "word": 0},
-        )
-        return loc  # type: ignore
 
 
 class DevicePlace(models.Model):  # type: ignore
