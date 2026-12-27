@@ -4,12 +4,17 @@ import os
 import re
 import shutil
 import subprocess
+from pathlib import Path
 from typing import Any
 
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
+from lexiflux import app_release
 from lexiflux.__about__ import __version__
+
+SERVER_DIR = "/lexiflux"
+TEMP_DIR = "/tmp/lexiflux_update"  # noqa: S108
 
 
 class Command(BaseCommand):  # type: ignore
@@ -71,6 +76,12 @@ class Command(BaseCommand):  # type: ignore
         latest_tag_tuple = self.parse_version_str(latest_tag.lstrip("v"))
 
         if current_version_tuple == latest_tag_tuple:
+            try:
+                if app_release.install_missing():
+                    self.stdout.write(self.style.SUCCESS("The missing app is installed."))
+            except app_release.AppReleaseError as exc:
+                self.stderr.write(self.style.ERROR(str(exc)))
+                return
             self.stdout.write(
                 self.style.SUCCESS(f"Already at the latest released version ({current_version})."),
             )
@@ -85,8 +96,15 @@ class Command(BaseCommand):  # type: ignore
             return
 
         self.stdout.write(f"Updating from version {current_version} to {latest_tag}")
+        # First, so that without it nothing of the working version is changed.
+        try:
+            with app_release.downloaded(latest_tag) as app:
+                self.update_to(latest_tag, repo_url, app)
+        except app_release.AppReleaseError as exc:
+            self.stderr.write(self.style.ERROR(f"{exc} Nothing was updated."))
 
-        temp_dir = "/tmp/lexiflux_update"  # noqa: S108
+    def update_to(self, latest_tag: str, repo_url: str, app: Path) -> None:
+        temp_dir = TEMP_DIR
         if os.path.exists(temp_dir):
             self.stdout.write(f"Removing existing temporary directory: {temp_dir}")
             shutil.rmtree(temp_dir)
@@ -102,16 +120,17 @@ class Command(BaseCommand):  # type: ignore
         # Copy files outside of lexiflux directory
         essential_files = ["manage", "requirements.txt"]
         for file in essential_files:
-            shutil.copy2(os.path.join(temp_dir, file), "/lexiflux/")
+            shutil.copy2(os.path.join(temp_dir, file), SERVER_DIR)
 
         # Copy lexiflux directory
         shutil.copytree(
             os.path.join(temp_dir, "lexiflux"),
-            "/lexiflux/lexiflux",
+            os.path.join(SERVER_DIR, "lexiflux"),
             dirs_exist_ok=True,
         )
 
         shutil.rmtree(temp_dir)
+        app_release.install(app)
 
         # Update dependencies
         output, error, code = self.run_command("pip install -r requirements.txt")

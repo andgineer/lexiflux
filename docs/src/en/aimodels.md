@@ -1,19 +1,19 @@
 # AI Models
 
-Lexiflux uses AI models to write the articles in the `Sidebar`
-(you open it with the blue binocular icon).
+Lexiflux uses AI models to write the articles that its reader shows beside the text, or below it on
+a phone. Each article has its own button there; tap a word, then the button.
 
 The inline translation (the popup that opens in the text when you click a word) also uses AI
 by default, see [Inline translation](#inline-translation).
 
-To configure the Sidebar and inline translation see [Settings](http://localhost:6100/settings).
+To choose the articles and the inline translation see [Settings](http://localhost:6100/settings).
 There are separate settings for each language, so you can configure
 different settings for different languages.
 
 ## Article types
 
 ### Written by AI
-- **AI dictionary** (the default `Article` tab): a short dictionary article about the selected
+- **AI dictionary** (the default `Article`): a short dictionary article about the selected
   word or phrase, leading with the sense it has in the sentence you are reading.
 - **In depth**: a longer article about the whole unit the selection belongs to (a phrasal
   verb, a separable verb, an idiom), with examples.
@@ -26,7 +26,7 @@ different settings for different languages.
 The AI receives two things: the selected word or phrase and the sentence it stands in.
 When that sentence is very short (under six words), the sentences around it are added.
 
-Sidebar articles appear while the AI is still writing them.
+Articles appear while the AI is still writing them.
 
 #### Custom AI
 With type "AI" you can write your own prompt. It can use the placeholders `{word}`,
@@ -35,7 +35,7 @@ With type "AI" you can write your own prompt. It can use the placeholders `{word
 ### Dictionary
 One of the three translators described in [Inline translation](#inline-translation):
 `LLM translation`, `Wiktionary` or `Google`. A Wiktionary article shows each dictionary entry
-with up to 12 senses, in the Sidebar as in the popup.
+with up to 12 senses, as in the popup.
 
 ### Site
 You define what a URL to open and with which parameters.
@@ -52,9 +52,8 @@ The URL can use these placeholders:
   (`englesko`, `rusko`, ...). If Lingea has no dictionary from your language, the article
   says so instead of opening a link
 
-Most of them should be opened in an external window, but some of them can even be opened inside the Sidebar.
-
-This is controlled by the `open in new window` parameter.
+The site always opens in a window of its own, never inside Lexiflux. Turn off **Open in a new window
+at once** to open it only with the article's button.
 
 Every language gets a `glosbe` Site article. Serbian books also get `lingea` (Lingea's
 dictionaries into Serbian at recnici.lingea.rs) when Lingea has a dictionary from your language:
@@ -80,7 +79,7 @@ for 15 (and gave it as the translation for 6).
 
 - **LLM translation** uses the free pool (see [Models](#models) and [Keys](#keys)). Every
   translation asks two of its models at once and takes the faster answer, so it uses one request
-  from the daily quota of each; the Sidebar articles share that quota. If no answer comes within
+  from the daily quota of each; the articles share that quota. If no answer comes within
   3 seconds, the popup says the models are busy; click again to retry.
 - **Wiktionary** looks the word up on [kaikki.org](https://kaikki.org/), which publishes the
   English and the Russian Wiktionary as data. There is nothing to install, but it needs the
@@ -127,8 +126,8 @@ Every AI article picks one of these models:
 | Model | Cost | What to expect |
 |---|---|---|
 | Free pool | free | Several free-tier models; Lexiflux asks two at once and shows the faster answer. Text usually starts in about a second. Used by the default `Article` |
-| GPT-5.6 Sol | about $0.035 per In depth article | The best quality for the price and fast: text starts in under a second. The default for every other AI article |
-| GPT-5.6 Luna | about $0.003 per In depth article | Ten times cheaper than Sol, but slower to start and with more mistakes |
+| GPT-6.2 Sol | about $0.013 per In depth article | The best quality for the price and fast: text starts in under a second. The default for every other AI article |
+| GPT-6 Luna | about $0.001 per In depth article | Ten times cheaper than Sol, but slower to start and with more mistakes |
 | Claude Opus | about $0.06 per In depth article | The most accurate, but text starts only after 15–30 seconds |
 
 The numbers were measured on 24 words in English, German and Serbian.
@@ -138,7 +137,8 @@ The numbers were measured on 24 words in English, German and Serbian.
 For the paid models the article editor shows two more settings:
 
 - **Reasoning effort**: how long the model thinks before it writes. The defaults are the
-  settings that measured best on dictionary articles: `none` for Sol, `low` for Luna and Opus.
+  settings that measured best on dictionary articles: `low` for all three. Sol cannot switch
+  reasoning off.
 - **Processing tier** (OpenAI only): `priority` costs about twice as much and answers about
   three times faster. Sol and Luna default to it.
 
@@ -152,7 +152,7 @@ works from your next article on.
 
 - **Free pool**: any one of the free keys on the page is enough; more keys make the pool faster
   and more reliable.
-- **GPT-5.6 Sol and Luna**: an OpenAI key (paid).
+- **GPT-6.2 Sol and GPT-6 Luna**: an OpenAI key (paid).
 - **Claude Opus**: an Anthropic key (paid).
 
 For each key the page shows whose key your articles use: yours, the server's (single-user only), or none. A saved

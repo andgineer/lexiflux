@@ -242,11 +242,11 @@ def test_history_holds_100_entries(reader, user):
 def test_reading_location_follows_the_newest_place(reader, user, book):
     put(reader, COMPUTER, body(user, seq=1, page=5, word=3, age_ms=60_000))
     location = ReadingLoc.objects.get(user=user, book=book)
-    assert (location.page_number, location.word, location.last_position_percent) == (5, 3, 100.0)
+    assert (location.page_number, location.word) == (5, 3)
 
     put(reader, PHONE, body(user, seq=1, page=2, word=8, age_ms=1_000))
     location.refresh_from_db()
-    assert (location.page_number, location.word, location.last_position_percent) == (2, 8, 25.0)
+    assert (location.page_number, location.word) == (2, 8)
 
 
 @pytest.mark.django_db(transaction=True)

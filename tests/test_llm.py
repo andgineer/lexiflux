@@ -400,7 +400,7 @@ class TestErrorMessages:
         assert "server" not in error.html
         assert "<strong>Groq</strong>" in error.html
         assert '<a href="https://console.groq.com/keys" target="_blank"' in error.html
-        assert f'<a href="{reverse("ai-keys")}" class="alert-link">AI keys page</a>' in error.html
+        assert f'<a href="{reverse("ai-keys")}">AI keys page</a>' in error.html
         assert ".env" not in error.html
 
     def test_busy_with_retry_at(self):
@@ -456,7 +456,7 @@ class TestErrorMessages:
         assert "You have no OpenAI key of your own." in error.html
         assert "server" not in error.html
         assert '<a href="https://platform.openai.com/api-keys" target="_blank"' in error.html
-        assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
+        assert f'<a href="{reverse("ai-keys")}">' in error.html
 
     def test_auth_names_the_users_own_key(self, key_user):
         key_store.save_own_key(key_user, "OPENAI_API_KEY", "sk-own")
@@ -467,7 +467,7 @@ class TestErrorMessages:
         assert error.kind == ArticleError.AUTH
         assert "Key rejected by OpenAI" in error.html
         assert "Your OpenAI key was sent and OpenAI refused it." in error.html
-        assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
+        assert f'<a href="{reverse("ai-keys")}">' in error.html
 
     @pytest.mark.usefixtures("single_user")
     def test_single_user_auth_names_the_servers_key(self, server_keys, key_user):
@@ -478,7 +478,7 @@ class TestErrorMessages:
             direct_request(user=key_user),
         )
         assert "The server's OpenAI key was sent and OpenAI refused it." in error.html
-        assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
+        assert f'<a href="{reverse("ai-keys")}">' in error.html
         assert "sk-server" not in error.html
 
     def test_multi_user_missing_key_never_names_the_servers_key(self, server_keys, key_user):
@@ -487,7 +487,7 @@ class TestErrorMessages:
         assert error.kind == ArticleError.MISSING_KEY
         assert "You have no OpenAI key of your own." in error.html
         assert "server" not in error.html
-        assert f'<a href="{reverse("ai-keys")}" class="alert-link">' in error.html
+        assert f'<a href="{reverse("ai-keys")}">' in error.html
 
     def test_rate_limit_with_retry_after(self):
         error = self.error_for(

@@ -76,12 +76,9 @@ django==6.0.5
     #   dj-database-url
     #   django-allauth
     #   django-extensions
-    #   django-widget-tweaks
 django-allauth==65.16.1
     # via -r requirements.koyeb.in
 django-extensions==4.1
-    # via -r requirements.koyeb.in
-django-widget-tweaks==1.5.1
     # via -r requirements.koyeb.in
 ebooklib==0.20
     # via -r requirements.koyeb.in

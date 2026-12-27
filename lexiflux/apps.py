@@ -1,9 +1,12 @@
 """Lexiflux app config."""
 
 import logging
+import os
+import sys
 from typing import Any
 
 from django.apps import AppConfig
+from django.conf import settings as django_settings
 
 from lexiflux import __version__
 
@@ -23,6 +26,23 @@ class LexifluxConfig(AppConfig):  # type: ignore
         )
 
         connection_created.connect(self.on_db_connection, dispatch_uid="validate")
+        # The autoreloader starts the server twice, the second time with RUN_MAIN.
+        if (
+            django_settings.DOWNLOAD_MISSING_APP
+            and "runserver" in sys.argv
+            and not os.environ.get("RUN_MAIN")
+        ):
+            self.install_missing_app()
+
+    @staticmethod
+    def install_missing_app() -> None:
+        from lexiflux import app_release  # noqa: PLC0415
+
+        try:
+            if app_release.install_missing():
+                logger.info("The missing app is installed.")
+        except (app_release.AppReleaseError, OSError) as exc:
+            logger.error("%s Start again to try again.", exc)
 
     def on_db_connection(self, sender: Any, connection: Any, **kwargs: Any) -> None:  # noqa: ARG002
         """Run when the database connection is created."""

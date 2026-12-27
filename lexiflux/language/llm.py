@@ -37,7 +37,6 @@ from lexiflux.language.broker import llms_for, pool_keys, serves_server_keys
 
 logger = logging.getLogger(__name__)
 
-ALERT_LINK = "alert-link"
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "resources" / "prompts"
 
 CUSTOM_AI_TYPE = "AI"
@@ -368,20 +367,16 @@ def _provider(model: str) -> Any:
     )
 
 
-def _alert_keys(user: Any, refs: set[str]) -> list[dict[str, Any]]:
-    return key_rows(user.id, refs, link_class=ALERT_LINK)
-
-
 def _provider_key(model: str, user: Any) -> dict[str, Any]:
     provider = _provider(model)
     if provider is None:
         return {"name": model, "hint_html": "", "source": NONE}
-    rows = _alert_keys(user, {provider.api_key_ref})
+    rows = key_rows(user.id, {provider.api_key_ref})
     if rows:
         return rows[0]
     return {
         "name": provider.label or provider.id,
-        "hint_html": hint_html(provider.key_help, ALERT_LINK),
+        "hint_html": hint_html(provider.key_help),
         "source": NONE,
     }
 
@@ -412,7 +407,7 @@ def llm_error(  # noqa: PLR0911
         return _render(ArticleError.CUT_OFF)
     if isinstance(exc, NoLLMAvailableError):
         if exc.reason == "no_keys":
-            keys = _alert_keys(user, set(pool_keys()))
+            keys = key_rows(user.id, set(pool_keys()))
             refused = [key for key in keys if key["source"] != NONE]
             return _render(ArticleError.NO_KEYS, keys=keys, refused=refused)
         return _busy(_seconds_until(exc.retry_at))

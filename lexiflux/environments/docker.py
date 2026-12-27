@@ -30,6 +30,12 @@ def _secret_key() -> str:
 
 SECRET_KEY = _secret_key()
 
+# An HTTPS proxy in front of the container; else the changes sent through it are refused.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# After `./manage update` of a version that did not bring the app itself.
+DOWNLOAD_MISSING_APP = True
+
 # Default to allow all hosts, but replace if LEXIFLUX_ALLOWED_HOSTS is set (comma-separated)
 if lexiflux_allowed_hosts := os.environ.get("LEXIFLUX_ALLOWED_HOSTS"):
     ALLOWED_HOSTS = [host.strip() for host in lexiflux_allowed_hosts.split(",") if host.strip()]

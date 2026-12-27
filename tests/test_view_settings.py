@@ -371,7 +371,7 @@ class TestOffered:
         ]
         hints = {t["value"]: t["hint"] for t in translators}
         assert "Best for the inline popup" in hints["LLMTranslation"]
-        assert "Best as a sidebar article" in hints["Wiktionary"]
+        assert "Best as an article" in hints["Wiktionary"]
         assert "without its sentence" in hints["Google"]
 
 

@@ -11,7 +11,7 @@ export interface History {
   current: number;
 }
 
-export interface Numbered extends Place, History {
+interface Numbered extends Place, History {
   /** The move's own random id; a renumbered move gets another one. */
   moveId: string;
   seq: number;
@@ -37,7 +37,7 @@ export interface DevicePlace extends Numbered {
   readAt: number;
 }
 
-export const MAX_HISTORY = 100;
+const MAX_HISTORY = 100;
 const MAX_KNOWN_MOVES = 100;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export const NO_HISTORY: History = { history: [], current: -1 };

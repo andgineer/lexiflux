@@ -12,7 +12,6 @@ from unittest.mock import patch
 
 import pytest
 from django.conf import settings
-from django.db import OperationalError
 from django.db import connection as db
 from django.test import Client
 from django.utils import timezone
@@ -37,7 +36,7 @@ from lexiflux.views.settings_views import Wrong
 from tests.conftest import USER_PASSWORD
 from tests.e2e_playwright.connection import Connection, http_answer
 from tests.e2e_playwright.library_page import LibraryPage
-from tests.e2e_playwright.pages import ReaderPage
+from tests.e2e_playwright.pages import ReaderPage, until
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -112,18 +111,6 @@ def reading_locks_nothing(transactional_db) -> None:
     """Else a look at the table from here may fail what the server writes at that moment."""
     with db.cursor() as cursor:
         cursor.execute("PRAGMA read_uncommitted = 1")
-
-
-def until(page: Page, check: Callable[[], object]) -> None:
-    for _ in range(WAIT_MS // 50):
-        try:
-            if check():
-                return
-        except OperationalError:
-            # The server is writing: SQLite in memory does not let others wait.
-            pass
-        page.wait_for_timeout(50)
-    raise AssertionError("it did not happen on the server")
 
 
 def goto(page: Page, server_url: str, path: str, title: str) -> Page:
@@ -576,7 +563,7 @@ class TestArticle:
         editor.get_by_label("What it shows").select_option("Dictionary")
         choices = editor.get_by_role("radiogroup", name="Dictionary")
         expect(choices).to_contain_text("Best for the inline popup")
-        expect(choices).to_contain_text("Best as a sidebar article")
+        expect(choices).to_contain_text("Best as an article")
         expect(choices).to_contain_text("without its sentence")
 
     def test_a_lost_answer_adds_one(self, editor: Page, connection, english):

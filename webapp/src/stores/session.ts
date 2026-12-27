@@ -34,6 +34,7 @@ export const useSession = defineStore("session", () => {
   const db = new BooksDb();
   let books: Books | null = null;
   let places: Places | null = null;
+  let losses = 0;
 
   function open(reader: Boot): void {
     boot.value = reader;
@@ -81,6 +82,7 @@ export const useSession = defineStore("session", () => {
     const known = await knownReader(db).catch(() => null);
     if (known) open(known);
     addEventListener("offline", () => {
+      losses++;
       online.value = false;
     });
     addEventListener("online", () => void askBoot());
@@ -110,14 +112,19 @@ export const useSession = defineStore("session", () => {
 
   /** Every request to the server goes through here: it shows whether there is a connection. */
   async function request<T>(ask: () => Promise<T>): Promise<T> {
+    const before = losses;
+    // An answer from before the connection was lost says nothing about now.
+    const answered = () => {
+      if (losses === before) online.value = true;
+    };
     try {
       const answer = await ask();
-      online.value = true;
+      answered();
       return answer;
     } catch (err) {
       if (err instanceof SignedOut) signIn();
       else if (err instanceof Unreachable) online.value = false;
-      else if (err instanceof Refused) online.value = true;
+      else if (err instanceof Refused) answered();
       throw err;
     }
   }

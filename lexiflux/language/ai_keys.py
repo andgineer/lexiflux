@@ -40,13 +40,11 @@ class AIKeyInfo:
     effort: str = ""
 
 
-def hint_html(text: str, link_class: str = "") -> str:
-    class_attr = f' class="{link_class}"' if link_class else ""
-
+def hint_html(text: str) -> str:
     def link(match: re.Match[str]) -> str:
         label, url, bare = match.groups()
         url = url or bare
-        return f'<a href="{url}" target="_blank" rel="noopener"{class_attr}>{label or url}</a>'
+        return f'<a href="{url}" target="_blank" rel="noopener">{label or url}</a>'
 
     return _LINK.sub(link, html.escape(text))
 
@@ -93,11 +91,7 @@ def _last4(key: str) -> str:
     return key[-4:] if len(key) >= _MIN_LENGTH_FOR_LAST4 else ""
 
 
-def key_rows(
-    user_id: int,
-    refs: set[str] | None = None,
-    link_class: str = "",
-) -> list[dict[str, Any]]:
+def key_rows(user_id: int, refs: set[str] | None = None) -> list[dict[str, Any]]:
     # Sent to the browser: whose each key is, and only the last 4 characters of the user's own.
     own = key_store.own_keys(user_id)
     server = server_refs()
@@ -111,7 +105,7 @@ def key_rows(
                 "ref": key.ref,
                 "name": key.name,
                 "pool": key.pool,
-                "hint_html": hint_html(key.hint, link_class),
+                "hint_html": hint_html(key.hint),
                 "effort": key.effort,
                 "source": source,
                 "last4": _last4(own[key.ref]) if source == OWN else "",

@@ -4,7 +4,6 @@
 # Core Django and web framework
 django
 django-allauth
-django-widget-tweaks
 django-extensions
 Werkzeug
 pyOpenSSL

@@ -17,7 +17,7 @@ from tests.conftest import USER_PASSWORD, html_response
 from tests.e2e_playwright.connection import Connection
 from tests.e2e_playwright.device import Device, Spot
 from tests.e2e_playwright.library_page import LibraryPage
-from tests.e2e_playwright.pages import ReaderPage
+from tests.e2e_playwright.pages import ReaderPage, until
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -303,6 +303,9 @@ class TestLongImport:
     def test_a_server_restarted_after_the_end_adds_nothing_twice(
         self, waiting: Page, web, connection, server_url, jobs, monkeypatch, closed
     ):
+        # "Adding…" is shown earlier; closed before the answer, the app cannot know of the import.
+        is_known = "Object.keys(localStorage).some((key) => key.startsWith('lexiflux-import-'))"
+        until(waiting, lambda: waiting.evaluate(is_known))
         connection.cut()
         expect(waiting.get_by_text("It goes on by itself")).to_be_visible(timeout=WAIT_MS)
         context = waiting.context

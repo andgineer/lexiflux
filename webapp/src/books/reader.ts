@@ -6,7 +6,7 @@ export interface Font {
   font_size: string | null;
 }
 
-export interface Article {
+interface Article {
   id: number;
   type: string;
   title: string;
@@ -17,7 +17,7 @@ export interface Article {
   takes_follow_ups: boolean;
 }
 
-export interface LanguageSettings {
+interface LanguageSettings {
   name: string;
   /** What this language is translated to. */
   user_language: string | null;

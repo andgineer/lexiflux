@@ -40,7 +40,7 @@ function click(selector: string): MouseEvent {
 function addPopup(parent: HTMLElement): void {
   parent.insertAdjacentHTML("beforeend", POPUP);
   const link = document.createElement("a");
-  link.className = "alert-link";
+  link.className = "in-alert";
   link.setAttribute("href", "/settings");
   find(".translation-text").append(link);
 }
@@ -99,9 +99,9 @@ describe.each(["body", "#inside"])("a tap on a popup in %s", (parent) => {
   beforeEach(() => addPopup(find(parent)));
 
   test("keeps the popup when it is on the popup's own link", () => {
-    expect(mouseUp(".alert-link")).toBe(false);
+    expect(mouseUp(".in-alert")).toBe(false);
     expect(translate.hide).not.toHaveBeenCalled();
-    expect(click(".alert-link").defaultPrevented).toBe(false);
+    expect(click(".in-alert").defaultPrevented).toBe(false);
     expect(links.follow).not.toHaveBeenCalled();
   });
 

@@ -1,8 +1,11 @@
 import re
+from collections.abc import Callable
 
+from django.db import OperationalError
 from django.urls import reverse
 from playwright.sync_api import Locator, Page, expect
 
+WAIT_MS = 20_000
 CHAT_BUTTON = re.compile("^Chat( about this word)?$")
 
 
@@ -65,3 +68,15 @@ class ReaderPage:
         menu.get_by_label("Go to page").fill(str(number))
         menu.get_by_role("button", name="Go", exact=True).click()
         self.expect_page(number)
+
+
+def until(page: Page, check: Callable[[], object]) -> None:
+    for _ in range(WAIT_MS // 50):
+        try:
+            if check():
+                return
+        except OperationalError:
+            # The server is writing: SQLite in memory does not let others wait.
+            pass
+        page.wait_for_timeout(50)
+    raise AssertionError("it did not happen")

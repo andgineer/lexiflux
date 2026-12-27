@@ -30,7 +30,7 @@ DEFAULT_FROM_EMAIL=your-email@gmail.com
 # `llmbroker env freetier --preset fast` prints the current list.
 # GROQ_API_KEY=your-groq-api-key
 # GEMINI_API_KEY=your-gemini-api-key
-# Paid articles: GPT-5.6 Sol and Luna
+# Paid articles: GPT-6.2 Sol and GPT-6 Luna
 # OPENAI_API_KEY=your-openai-api-key
 # Paid articles: Claude Opus
 # ANTHROPIC_API_KEY=your-anthropic-api-key

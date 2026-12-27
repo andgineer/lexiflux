@@ -71,12 +71,9 @@ django==6.0.5
     #   -r requirements.in
     #   django-allauth
     #   django-extensions
-    #   django-widget-tweaks
 django-allauth==65.16.1
     # via -r requirements.in
 django-extensions==4.1
-    # via -r requirements.in
-django-widget-tweaks==1.5.1
     # via -r requirements.in
 ebooklib==0.20
     # via -r requirements.in

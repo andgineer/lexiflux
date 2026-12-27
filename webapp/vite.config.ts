@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -30,11 +31,24 @@ const contentSecurityPolicy: Plugin = {
   ],
 };
 
+// For the pages of Django's own templates, which cannot know a name with a hash.
+const pagesCss: Plugin = {
+  name: "pages-css",
+  apply: "build",
+  generateBundle() {
+    const source = ["base", "form", "pages"]
+      .map((name) => readFileSync(new URL(`src/assets/${name}.css`, import.meta.url), "utf8"))
+      .join("\n");
+    this.emitFile({ type: "asset", fileName: "assets/pages.css", source });
+  },
+};
+
 export default defineConfig({
   base: BASE,
   plugins: [
     vue(),
     contentSecurityPolicy,
+    pagesCss,
     VitePWA({
       strategies: "injectManifest",
       srcDir: "src",
@@ -42,8 +56,8 @@ export default defineConfig({
       injectRegister: false,
       injectManifest: {
         globPatterns: ["**/*.{js,css,html}"],
-        // These screens need a connection anyway.
-        globIgnores: ["**/settings-*"],
+        // These need a connection anyway.
+        globIgnores: ["**/settings-*", "**/pages.css"],
         // The worker is served from the root of the site, the build is not.
         modifyURLPrefix: { "": BASE },
       },

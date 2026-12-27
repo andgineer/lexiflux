@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block title %}The form has expired{% endblock %}
+
+{% block content %}
+<h1>The form has expired</h1>
+<p>Nothing was sent. This happens when the page was open for a long time or when the browser refuses cookies. Open it again and repeat.</p>
+<a href="{% url 'login' %}{% if request.POST.next %}?next={{ request.POST.next|urlencode:'' }}{% endif %}" class="button">Log in</a>
+{% endblock %}

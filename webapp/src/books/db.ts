@@ -14,7 +14,7 @@ const STORES = {
   reader: "key",
 };
 
-export type StoreName = keyof typeof STORES;
+type StoreName = keyof typeof STORES;
 export type Stores = Record<StoreName, IDBObjectStore>;
 
 /** Every record under this beginning of the key. */

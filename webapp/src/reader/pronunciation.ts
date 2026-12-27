@@ -1,7 +1,7 @@
 import { type Connection, pause, retryUnreachable } from "./connection";
 
 // A recording that fails at once still answers 503, so the retries must not hammer the server.
-export const PRONOUNCE_RETRY_MS = 1000;
+const PRONOUNCE_RETRY_MS = 1000;
 
 const PLAY_ICON =
   '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/></svg>';

@@ -724,14 +724,14 @@ def lookup(
 
 
 def _text(text: str) -> SafeString:
-    # The sidebar applies *emphasis* markdown to its HTML; a literal star must not trigger it.
+    # The reader applies *emphasis* markdown to its HTML; a literal star must not trigger it.
     return mark_safe(escape(text).replace("*", "&#42;"))  # noqa: S308
 
 
 def _sense_html(sense: Sense) -> SafeString:
     if sense.note:
         return format_html(
-            '{} <span class="wiktionary-note text-muted">({})</span>',
+            '{} <span class="wiktionary-note">({})</span>',
             _text(sense.text),
             _text(sense.note),
         )
@@ -745,9 +745,9 @@ def _entry_html(entry: Entry) -> SafeString:
         ((_sense_html(sense),) for sense in entry.senses[:MAX_SENSES]),
     )
     return format_html(
-        '<div class="wiktionary-entry"><span class="wiktionary-word fw-bold">{}</span> '
-        '<span class="wiktionary-pos fst-italic">{}</span>'
-        '<ol class="wiktionary-senses mb-1">{}</ol></div>',
+        '<div class="wiktionary-entry"><span class="wiktionary-word">{}</span> '
+        '<span class="wiktionary-pos">{}</span>'
+        '<ol class="wiktionary-senses">{}</ol></div>',
         _text(entry.word),
         _text(POS_LABELS.get(entry.pos, entry.pos)),
         senses,
@@ -764,7 +764,7 @@ def page_url(entry: Entry) -> str:
 def render(entries: list[Entry]) -> SafeString:
     return format_html(
         '<div class="wiktionary"><div class="wiktionary-entries">{}</div>'
-        '<div class="wiktionary-attribution small text-muted">'
+        '<div class="wiktionary-attribution">'
         'from <a href="{}" target="_blank" rel="noopener">Wiktionary</a>, '
         '<a href="{}" target="_blank" rel="noopener">CC BY-SA 4.0</a></div></div>',
         format_html_join("", "{}", ((_entry_html(entry),) for entry in entries)),

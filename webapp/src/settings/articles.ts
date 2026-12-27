@@ -5,7 +5,7 @@ export interface Article {
   parameters: Record<string, unknown>;
 }
 
-export interface Model {
+interface Model {
   key: string;
   title: string;
   suffix: string;
@@ -15,7 +15,7 @@ export interface Model {
   defaults: { effort?: string; tier?: string };
 }
 
-export interface Translator {
+interface Translator {
   value: string;
   label: string;
   hint: string;
@@ -120,7 +120,7 @@ export function summary({ type, parameters }: Pick<Article, "type" | "parameters
   return [model.title, ...knobs.filter(Boolean)].join(", ");
 }
 
-export function translatorLabel(value: string, translators: Translator[]): string {
+function translatorLabel(value: string, translators: Translator[]): string {
   return translators.find((translator) => translator.value === value)?.label ?? value;
 }
 

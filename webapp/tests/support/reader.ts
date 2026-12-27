@@ -84,7 +84,7 @@ interface Unoffered {
   losses: number;
 }
 
-export class Violation extends Error {}
+class Violation extends Error {}
 
 function demand(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Violation(message);

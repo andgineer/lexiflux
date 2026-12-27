@@ -8,6 +8,6 @@
 
 <br clear="left"/>
 
-<img src="images/ponedeljak_ru.png" width="100%" alt="Lexiflux">
+<img src="images/reader_ru.png" width="100%" alt="Lexiflux">
 
 Хотите начать прямо сейчас? Ознакомьтесь с руководством [Быстрый старт](quickstart.md).

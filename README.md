@@ -11,16 +11,18 @@ Read books and articles in another language with translations inside the text
 and AI explanations beside it. Bring your own EPUB, HTML, or text files, import
 a web page, or send books from Calibre.
 
-![Inline translation and AI explanations in the Lexiflux reader](docs/common/images/ponedeljak.png)
+![Inline translation and AI explanations in the Lexiflux reader](docs/common/images/reader.png)
 
 * **Stay with the text.** Select a word or phrase for an inline translation in the sense
-  it has in the sentence, or its Wiktionary entry; open the sidebar for usage,
+  it has in the sentence, or its Wiktionary entry; open an article beside the text for usage,
   origins, or an explanation of the surrounding sentence.
 * **Choose your reading tools.** Configure dictionaries, AI models, and custom
   prompts separately for each language. The default AI article runs on a pool of free-tier
-  models and streams into the sidebar as it is written.
+  models and appears as it is written.
 * **Take vocabulary with you.** Export your lookup history with context to Anki
   through AnkiConnect or an Anki deck file, or download it as CSV.
+* **Read anywhere.** Books you open are saved on the device and open without a connection, and
+  every device remembers where you stopped.
 
 [Quick start](https://andgineer.github.io/lexiflux/quickstart/) ·
 [Documentation](https://andgineer.github.io/lexiflux/) ·
@@ -40,9 +42,13 @@ merges overlapping or adjacent selections, and adjusts the viewport to keep
 the text readable. [Reader tests](webapp/tests/reader/) cover selection and viewport
 behaviour alongside the Python suite.
 
+**The place is never lost.** The library and the reader are a Vue app that works offline. The place
+is stored on the device before it is sent, and no device overwrites another's: see the
+[reading point](specs/reading-point.md) and [offline reading](specs/offline.md) specs.
+
 **Several tools, one reading workflow.** Django manages the library, language
 preferences, and lookup history. Dictionaries, external reference sites, and
-AI prompts are configurable parts of the same sidebar; the inline translation
+AI prompts are configurable parts of the same reader; the inline translation
 defaults to a free-pool LLM, and Wiktionary (looked up on kaikki.org) or Google translate without one
 (see the [inline translation spec](specs/inline-translation.md)).
 AI calls go through [llmbroker](https://github.com/andgineer/llmbroker), and the
@@ -77,10 +83,10 @@ npm --prefix webapp test
 python -m pytest tests
 ```
 
-The browser tests use the Selenium Grid defined in `docker-compose.yml` and
-require Docker. `inv test` also generates and opens the Allure report.
+`inv test` also generates and opens the Allure report. `inv selenium` runs one way through the app on
+the Selenium Grid defined in `docker-compose.yml` and requires Docker.
 
-The library and the reader have Playwright tests in `tests/e2e_playwright/`. They need
+The other browser tests use Playwright, in `tests/e2e_playwright/`. They need
 the built app (`inv buildjs`, again after every change in `webapp/`), Chromium and WebKit
 (`playwright install chromium webkit`, done by `activate.sh` when it creates the environment):
 

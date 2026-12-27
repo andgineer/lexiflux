@@ -26,13 +26,13 @@ interface Conversation {
   refusal: HTMLElement;
 }
 
-export const FOLLOW_UP_URL = '/translate/ask';
+const FOLLOW_UP_URL = '/translate/ask';
 const REFUSED = new Set([400, 413, 422]);
 const NOTE_CUT_OFF = 'The reply was cut off.';
 const NOTE_NO_REPLY = 'No reply came.';
 const NOTE_UNSENT = 'Not sent: the server could not be reached.';
 export const NEEDS_CONNECTION = 'Needs a connection';
-export const SEND_ICON =
+const SEND_ICON =
   '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const PLACEHOLDER = 'Ask about this article';
 const FALLBACK_REFUSAL = 'The question could not be sent.';

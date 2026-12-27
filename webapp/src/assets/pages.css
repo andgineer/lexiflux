@@ -1,0 +1,46 @@
+/* The pages of Django's own templates: signing in, signing up and errors. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 432px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.page :is(h1, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.page h1 {
+  font-size: 26px;
+  line-height: 32px;
+}
+
+.page .brand {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.page a:not(.button) {
+  display: inline-block;
+  padding: 11px 0;
+}
+
+.page .note ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (min-width: 800px) {
+  .page {
+    margin: 48px auto;
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+}

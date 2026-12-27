@@ -1,4 +1,4 @@
-"""Views for the translation and lexical sidebar."""
+"""Views for the translation and the articles."""
 
 import html
 import itertools
@@ -262,7 +262,7 @@ def article_request(  # noqa: PLR0913
 def translate(request: HttpRequest, params: TranslateGetParams) -> HttpResponse:
     if params.lexical_article != "0":
         return JsonResponse(
-            {"error": "Sidebar articles are served by /translate/stream", "pronounce": False},
+            {"error": "Articles are served by /translate/stream", "pronounce": False},
             status=400,
         )
     user = get_custom_user(request)

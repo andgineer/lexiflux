@@ -171,11 +171,12 @@ rare and accepted. The previous lexiflux prompt scored 3.17/5 with 15 serious er
   own article, and a text by older settings is neither kept as one by the new nor shown for them.
 - An article that failed or was cut off offers “Load again”.
 - A Site article opens the site in a separate window, never inside the reader: nothing of another
-  host loads into the reader's page. The panel keeps a button that opens the window again.
+  host loads into the reader's page. The panel keeps a button that opens the window. The window opens
+  at once unless the article's settings leave that to the button.
 
 ## Streaming
 
-- Sidebar articles stream into their panel as the model writes; the inline translation waits
+- Articles stream into their panel as the model writes; the inline translation waits
   for the whole answer.
 - The free pool asks two models at once and waits up to 25 s. The first to produce text
   streams into the panel; if the other finishes its whole answer first, that answer replaces

@@ -1156,7 +1156,7 @@ def test_render_escapes_dictionary_text_and_credits_wiktionary():
 def test_render_shows_translations_with_their_sense_and_links_the_first_entry(kaikki):
     html = render(lookup("springs", "en", "ru"))
 
-    note = '<span class="wiktionary-note text-muted">'
+    note = '<span class="wiktionary-note">'
     assert (
         f"<li>весна́ {note}(season between winter and summer in temperate climates)</span>" in html
     )

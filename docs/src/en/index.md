@@ -8,6 +8,6 @@ Instantly translate and understand foreign texts as you read, building your voca
 
 <br clear="left"/>
 
-<img src="images/ponedeljak.png" width="100%" alt="Lexiflux">
+<img src="images/reader.png" width="100%" alt="Lexiflux">
 
 Eager to get started? Check out the [Quick start](quickstart.md) guide.

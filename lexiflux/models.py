@@ -6,7 +6,6 @@ import logging
 import re
 import secrets
 from datetime import datetime
-from html import unescape
 from typing import Any, Optional, TypeAlias
 
 from django.conf import settings
@@ -202,7 +201,6 @@ class Book(models.Model):  # type: ignore
 
     # Type hints for auto-created Django reverse relationships
     pages: Manager["BookPage"]
-    current_readers: Manager["LanguagePreferences"]
     images: Manager["BookImage"]
 
     owner = models.ForeignKey(
@@ -248,11 +246,6 @@ class Book(models.Model):  # type: ignore
         constraints = [
             models.UniqueConstraint(fields=["owner", "import_id"], name="one_book_per_import"),
         ]
-
-    @property
-    def current_reading_by_count(self) -> int:
-        """Return the number of users currently reading this book."""
-        return self.current_readers.count()  # type: ignore
 
     def generate_unique_book_code(self) -> str:
         """Generate a unique book code."""
@@ -383,17 +376,6 @@ class Book(models.Model):  # type: ignore
         return self.title  # type: ignore
 
 
-class BookFile(models.Model):  # type: ignore
-    """Model to store original book files as blobs."""
-
-    book = models.OneToOneField(Book, on_delete=models.CASCADE, related_name="original_file")
-    file_blob = models.BinaryField()
-
-    def __str__(self) -> str:
-        """Return the string representation of a BookFile."""
-        return f"Original file for {self.book.title}"
-
-
 class BookPage(models.Model):  # type: ignore
     """A page of a book."""
 
@@ -483,13 +465,6 @@ class BookPage(models.Model):  # type: ignore
         # If position is after all words, return the last word
         return len(self.words) - 1
 
-    def word_string(self, word_id: int) -> str:
-        """Get an unescaped word string by its ID."""
-        if 0 <= word_id < len(self.words):
-            start, end = self.words[word_id]
-            return unescape(self.content[start:end])  # type: ignore
-        raise ValueError(f"Invalid word ID: {word_id}")
-
     def _parse_and_save_words(self) -> None:
         """Parse words from content and save to DB."""
         lang_code = self.book.language.google_code if self.book.language else "en"
@@ -500,32 +475,6 @@ class BookPage(models.Model):  # type: ignore
             BookPage.objects.filter(pk=self.pk).update(word_slices=parsed_words)
         # if object have not been saved to DB yet - the word slices will be saved as object save
         self._words_cache = parsed_words
-
-    def extract_words(
-        self,
-        start_word_id: int,
-        end_word_id: int,
-    ) -> tuple[str, list[tuple[int, int]]]:
-        """Extract a fragment of text from start_word_id to end_word_id (inclusive)."""
-        words = self.words
-        if not words:
-            return "", []
-
-        start_word_id = max(start_word_id, 0)
-        end_word_id = min(end_word_id, len(words) - 1)
-        if start_word_id > end_word_id:
-            raise ValueError("Invalid word IDs")
-
-        start_pos = words[start_word_id][0]
-        end_pos = words[end_word_id][1]
-
-        text_fragment = self.content[start_pos:end_pos]
-        word_slices = words[start_word_id : end_word_id + 1]
-
-        # Adjust word indices to be relative to the start of the fragment
-        adjusted_indices = [(start - start_pos, end - start_pos) for start, end in word_slices]
-
-        return text_fragment, adjusted_indices
 
     @property
     def word_sentence_mapping(self) -> dict[int, int]:
@@ -600,32 +549,6 @@ class ReaderSettings(models.Model):  # type: ignore
             models.Index(fields=["user", "book"]),
             models.Index(fields=["user", "-updated_at"]),
         ]
-
-    @classmethod
-    def get_settings(cls, user: CustomUser, book: Book) -> dict[str, str | None]:
-        """Get reader settings for a user and book.
-
-        Return the most recently saved settings.
-        If no settings exist at all, return default.
-        """
-        if reader_settings := cls.objects.filter(user=user, book=book).first():
-            return cls._settings_to_dict(reader_settings)
-        if reader_settings := cls.objects.filter(user=user).first():
-            return cls._settings_to_dict(reader_settings)
-        return {
-            "font_family": None,  # brawser default
-            "font_size": None,  # brawser default
-        }
-
-    @staticmethod
-    def _settings_to_dict(reader_settings: "ReaderSettings") -> dict[str, str | None]:
-        """Convert settings model to dictionary, excluding None values."""
-        result: dict[str, str | None] = {}
-        if reader_settings.font_family is not None:
-            result["font_family"] = reader_settings.font_family
-        if reader_settings.font_size is not None:
-            result["font_size"] = reader_settings.font_size
-        return result
 
     @classmethod
     def save_settings(
@@ -709,7 +632,7 @@ class LanguagePreferences(models.Model):  # type: ignore
     """Dictionary & AI Insights Settings.
 
     Configuration for inline translation dictionary, AI insights (lexical analysis,
-    word origins, explanations), and sidebar display preferences.
+    word origins, explanations), and how they are shown.
     """
 
     user = models.ForeignKey(
@@ -721,13 +644,6 @@ class LanguagePreferences(models.Model):  # type: ignore
         Language,
         on_delete=models.CASCADE,
         related_name="language_preferences",
-    )
-    current_book = models.ForeignKey(
-        Book,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="current_readers",
     )
     user_language = models.ForeignKey(
         Language,
@@ -856,7 +772,6 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
         help_text="Last word read on the current reading page. -1 for no words on the page.",
     )
     last_access = models.DateTimeField(null=True, blank=True, default=None)
-    last_position_percent = models.FloatField(default=0.0)
 
     class Meta:
         unique_together = ("user", "book")
@@ -878,9 +793,6 @@ class ReadingLoc(models.Model):  # type: ignore  # pylint: disable=too-many-inst
         self.page_number = newest.page
         self.word = newest.word
         self.last_access = max(filter(None, (self.last_access, newest.read_at, opened_at)))
-        total_pages = self.book.pages.count()
-        progress = (newest.page - 1) / (total_pages - 1) if total_pages > 1 else 0
-        self.last_position_percent = round(progress * 100, 1)
         self.save()
 
 

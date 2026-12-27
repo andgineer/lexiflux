@@ -1,6 +1,6 @@
 {% if kind == "no_keys" %}
 <div class="alert alert-warning" role="alert">
-    <h4 class="alert-heading mb-3">The free pool needs at least one key</h4>
+    <h4>The free pool needs at least one key</h4>
     {% for key in refused %}
     <p>{% if key.source == "own" %}Your {{ key.name }} key{% else %}The server's {{ key.name }} key{% endif %} was refused by {{ key.name }}.</p>
     {% empty %}
@@ -9,60 +9,46 @@
     <p>Any one of these free keys is enough; more keys make the pool faster and steadier:</p>
     <ul>
         {% for key in keys %}
-        <li class="mb-2"><strong>{{ key.name }}</strong>: {{ key.hint_html|safe }}</li>
+        <li><strong>{{ key.name }}</strong>: {{ key.hint_html|safe }}</li>
         {% endfor %}
     </ul>
-    <p class="mb-0">Add your key on the <a href="{% url 'ai-keys' %}" class="alert-link">AI keys page</a>.</p>
+    <p>Add your key on the <a href="{% url 'ai-keys' %}">AI keys page</a>.</p>
 </div>
 {% elif kind == "missing_key" %}
 <div class="alert alert-warning" role="alert">
-    <h4 class="alert-heading mb-3">{{ key.name }} needs an API key</h4>
+    <h4>{{ key.name }} needs an API key</h4>
     {% if key.source == "none" %}<p>You have no {{ key.name }} key of your own{% if server_keys %}, and the server has none{% endif %}.</p>{% endif %}
     {% if key.hint_html %}<p>{{ key.hint_html|safe }}</p>{% endif %}
-    <p class="mb-0">Add your key on the <a href="{% url 'ai-keys' %}" class="alert-link">AI keys page</a>.</p>
+    <p>Add your key on the <a href="{% url 'ai-keys' %}">AI keys page</a>.</p>
 </div>
 {% elif kind == "auth" %}
 <div class="alert alert-danger" role="alert">
-    <h4 class="alert-heading mb-3">Key rejected by {{ key.name }}</h4>
+    <h4>Key rejected by {{ key.name }}</h4>
     {% if key.source == "own" %}
-    <p class="mb-0">Your {{ key.name }} key was sent and {{ key.name }} refused it. Check that it is valid and has credit, or replace it on the <a href="{% url 'ai-keys' %}" class="alert-link">AI keys page</a>.</p>
+    <p>Your {{ key.name }} key was sent and {{ key.name }} refused it. Check that it is valid and has credit, or replace it on the <a href="{% url 'ai-keys' %}">AI keys page</a>.</p>
     {% elif key.source == "server" %}
-    <p class="mb-0">The server's {{ key.name }} key was sent and {{ key.name }} refused it. Add a key of your own on the <a href="{% url 'ai-keys' %}" class="alert-link">AI keys page</a>.</p>
+    <p>The server's {{ key.name }} key was sent and {{ key.name }} refused it. Add a key of your own on the <a href="{% url 'ai-keys' %}">AI keys page</a>.</p>
     {% else %}
-    <p class="mb-0">The API key was sent and {{ key.name }} refused it. Check your keys on the <a href="{% url 'ai-keys' %}" class="alert-link">AI keys page</a>.</p>
+    <p>The API key was sent and {{ key.name }} refused it. Check your keys on the <a href="{% url 'ai-keys' %}">AI keys page</a>.</p>
     {% endif %}
 </div>
 {% elif kind == "busy" %}
 <div class="alert alert-info" role="alert">
-    <p class="mb-0">The AI models are busy right now. Please retry{% if retry_in %} in {{ retry_in }} s{% endif %}.</p>
+    <p>The AI models are busy right now. Please retry{% if retry_in %} in {{ retry_in }} s{% endif %}.</p>
 </div>
 {% elif kind == "cut_off" %}
-<div class="alert alert-info mt-2" role="alert">
-    <p class="mb-0">The answer was cut off. Please retry.</p>
+<div class="alert alert-info" role="alert">
+    <p>The answer was cut off. Please retry.</p>
 </div>
 {% elif kind == "retired" %}
 <div class="alert alert-warning" role="alert">
-    <h4 class="alert-heading mb-3">AI Model No Longer Available</h4>
+    <h4>AI Model No Longer Available</h4>
     <p>The model <strong>{{ model_name }}</strong> has been retired or removed from the available models.</p>
-    <p class="mb-3">This can happen when AI providers update their model lineup or when we update the supported models list.</p>
-
-    <div class="mb-3">
-        <strong>To continue using AI features:</strong>
-        <ol class="mt-2 mb-0">
-            <li class="mb-2">Go to <a href="{% url 'settings' %}" class="alert-link">Settings</a></li>
-            <li class="mb-2">Select a new AI model from the available options</li>
-            <li>Save the article</li>
-        </ol>
-    </div>
-
-    <hr>
-    <p class="mb-0">
-        <a href="{% url 'settings' %}" class="alert-link">Open Settings</a>
-    </p>
+    <p>Choose another model in <a href="{% url 'settings' %}">Settings</a>.</p>
 </div>
 {% else %}
 <div class="alert alert-danger" role="alert">
-    <h4 class="alert-heading">AI Error</h4>
-    <p class="mb-0">An error occurred in the model <strong>{{ model_name }}</strong> ({{ error_type }}). Please retry later.</p>
+    <h4>AI Error</h4>
+    <p>An error occurred in the model <strong>{{ model_name }}</strong> ({{ error_type }}). Please retry later.</p>
 </div>
 {% endif %}

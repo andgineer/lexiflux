@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- `lexiflux/`: Django app (models, views, templates/, static/, admin, migrations); `webapp/`: the library and the reader (Vue 3, TypeScript).
+- `lexiflux/`: Django app (models, views, templates/, static/, admin, migrations); `webapp/`: the app with all its screens (Vue 3, TypeScript).
 - `tests/`: Python tests; `webapp/tests/`: Vitest tests.
 - `docs/`: MkDocs sources; `scripts/`: helper scripts; `docker/`: Dockerfiles; `ssl_certs/`: local dev certs.
 - Entrypoints: `manage` (symlink to `manage.py`), `tasks.py` (Invoke tasks).

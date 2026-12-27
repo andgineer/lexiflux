@@ -7,7 +7,7 @@ export interface Chapter extends Target {
   title: string;
 }
 
-export interface ServerPlace extends Target {
+interface ServerPlace extends Target {
   chapter: string | null;
   /** By this device's clock. */
   readAt: number;

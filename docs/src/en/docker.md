@@ -57,6 +57,17 @@ docker run -d -p 6100:8000 -e LEXIFLUX_ALLOWED_HOSTS="localhost,example.com" --n
 
 The value should be a comma-separated list of hostnames. This will replace the default `*` setting.
 
+#### HTTPS
+
+Reading without a connection on a phone needs HTTPS. Put a proxy with a certificate in front of the
+container; it must keep the host name and send the `X-Forwarded-Proto` header. With
+[Tailscale](https://tailscale.com/) on the computer and the phone it is one command:
+
+    tailscale serve --bg --https=443 http://127.0.0.1:6100
+
+Then open `https://<computer>.<tailnet>.ts.net` on the phone. Lexiflux in Docker asks nobody to log
+in, so never publish it on the open internet.
+
 ## Stopping Lexiflux Docker Container
 To stop the container you can use
 
@@ -67,6 +78,9 @@ To update you can use
 
     docker exec -it lexiflux ./manage update
     docker restart lexiflux
+
+An update from version 2.12.1 or older also needs the internet at that restart: the new app is
+downloaded then.
 
 But keep in mind that as with any update, it may break something.
 So it is better to make a [backup](docker.md#backup) before updating.

@@ -560,11 +560,11 @@ describe('Pronunciation button', () => {
 
   test('in a Wiktionary popup the play button sits beside the looked-up word', async () => {
     const article = '<div class="wiktionary"><div class="wiktionary-entries">'
-      + '<div class="wiktionary-entry"><span class="wiktionary-word fw-bold">spring</span> '
-      + '<span class="wiktionary-pos fst-italic">noun</span><ol class="wiktionary-senses mb-1"><li>весна</li></ol></div>'
-      + '<div class="wiktionary-entry"><span class="wiktionary-word fw-bold">spring</span> '
-      + '<span class="wiktionary-pos fst-italic">verb</span><ol class="wiktionary-senses mb-1"><li>прыгать</li></ol></div>'
-      + '</div><div class="wiktionary-attribution small text-muted">from Wiktionary</div></div>';
+      + '<div class="wiktionary-entry"><span class="wiktionary-word">spring</span> '
+      + '<span class="wiktionary-pos">noun</span><ol class="wiktionary-senses"><li>весна</li></ol></div>'
+      + '<div class="wiktionary-entry"><span class="wiktionary-word">spring</span> '
+      + '<span class="wiktionary-pos">verb</span><ol class="wiktionary-senses"><li>прыгать</li></ol></div>'
+      + '</div><div class="wiktionary-attribution">from Wiktionary</div></div>';
     replies({ article, html: true, pronounce: true }, recorded);
 
     const button = await popup();

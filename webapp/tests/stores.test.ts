@@ -106,6 +106,19 @@ describe("who is reading", () => {
     expect((await session.books().page("alice", 60)).html).toBe("Alice 60");
   });
 
+  it("stays offline when an answer from before the loss is read late", async () => {
+    const { session } = openApp();
+    await session.start();
+    let arrive = () => {};
+    const late = session.request(() => new Promise<void>((resolve) => (arrive = resolve)));
+    dispatchEvent(new Event("offline"));
+    arrive();
+    await late;
+    expect(session.online).toBe(false);
+    await session.askBoot();
+    expect(session.online).toBe(true);
+  });
+
   it("asks again by itself after an error of the server or a dropped request", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     server.failing = "/api/boot";

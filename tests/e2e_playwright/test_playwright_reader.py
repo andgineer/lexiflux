@@ -8,13 +8,13 @@ from urllib.parse import urlparse
 
 import pytest
 from django.utils import timezone
-from playwright.sync_api import Browser, BrowserContext, Page, Request, expect
+from playwright.sync_api import Browser, BrowserContext, Page, Request, Route, expect
 
 from lexiflux.models import Book, BookImage, BookPage, DevicePlace, Language
 from tests.e2e_playwright.conftest import long_page_text
 from tests.e2e_playwright.connection import Connection
 from tests.e2e_playwright.library_page import LibraryPage
-from tests.e2e_playwright.pages import ReaderPage
+from tests.e2e_playwright.pages import ReaderPage, until
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -605,6 +605,19 @@ class TestRequests:
         expect(reader.inline_translation()).to_have_text("Translation of p1w20")
         page.wait_for_timeout(500)
         assert asked == ["/translate"]
+
+    def test_the_article_buttons_stay_in_place_when_the_translation_arrives(self, reader):
+        held: list[Route] = []
+        reader.page.route("**/translate?*", lambda route: held.append(route))
+        reader.click_word("p1w20")
+        button = reader.article_button("Article")
+        expect(button).to_be_visible()
+        until(reader.page, lambda: held)
+        before = button.bounding_box()
+        held[0].continue_()
+        expect(reader.inline_translation()).to_contain_text("Translation of")
+        expect(reader.page.get_by_role("button", name="Play recording").first).to_be_visible()
+        assert button.bounding_box() == before
 
     def test_chat_asks_for_no_article(self, reader, fake_stream):
         reader.open_article("p1w20")

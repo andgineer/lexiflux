@@ -1,13 +1,13 @@
 # Inline translation
 
 The inline translation is the popup that opens inside the text when the reader selects a word
-or phrase. It answers at once and briefly; the sidebar articles (`ai-articles.md`) are the place
+or phrase. It answers at once and briefly; the articles (`ai-articles.md`) are the place
 for explanations. Each book language has its own inline translation in its settings.
 
 ## Options
 
 The popup is normally a Dictionary article, which uses one of three translators. The same three
-are offered for a Dictionary article in the sidebar. The popup can also be any AI article
+are offered for a Dictionary article beside the text. The popup can also be any AI article
 (`ai-articles.md`), but not a Site: a Site opens a web page, which the popup cannot show. The
 rules below are about the three translators.
 
@@ -22,7 +22,7 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
 
 - **LLM translation is the default** for new users (a Dictionary article with this
   translator). It is the only translator that picks the sense from the text, and it answers
-  within a second. It needs the free-pool keys and shares their daily quota with the sidebar
+  within a second. It needs the free-pool keys and shares their daily quota with the
   articles (Groq about 1,000 requests a day, Gemini about 500).
 - **Wiktionary** needs no keys and nothing installed, and it shows the whole range of senses.
   It does not choose among them, so the vocabulary history takes the LLM translation instead
@@ -34,7 +34,7 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
   on an unofficial endpoint.
 - Not offered: MyMemory (3 of 24 right); Linguee (no answer for any German item, no Serbian)
   and PONS (no answer for any item). Glosbe, Linguee, PONS and similar sites remain available
-  as Site articles in the sidebar.
+  as Site articles.
 
 ## No fallback
 
@@ -121,7 +121,7 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
     ("Schloss", then "schließen"). A capitalised German word that finds nothing, or only names,
     is looked up in lower case wherever it stands ("Schön" → schön).
   - Without a passage, English and Serbian words are taken as starting a sentence and German
-    ones as standing in mid-sentence. The popup and the sidebar both pass the passage.
+    ones as standing in mid-sentence. The popup and the articles both pass the passage.
   - A word clicked in lower case stays in lower case where the lemmatiser only capitalises it
     ("robin" is the bird, not the name "Robin"); a capitalised click keeps the lemmatiser's
     capital ("I").
@@ -230,7 +230,7 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
 - An AI article as the popup remembers its answer, as the popup shows it.
 - Every other Wiktionary or Google lookup asks the LLM (unless the popup's cache has the
   answer), and like every LLM translation it races two pool models: it spends one request from
-  the quota of each, the same free quota as the LLM popup and the sidebar articles.
+  the quota of each, the same free quota as the LLM popup and the AI articles.
 - Failed lookups are not remembered.
 - **Measured** (2026-09-26, Russian reader, real free pool): 50 of Alice in Wonderland's 200
   most frequent words at their first occurrence in the book (12 whose Wiktionary first sense was
@@ -300,10 +300,10 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
   a book language it has no data for), cannot be saved.
 - A Site cannot be saved as the inline translation.
 - The check spends no pool call and makes no network request.
-- Every translator can be chosen for the popup and for a sidebar Dictionary article; the choice
+- Every translator can be chosen for the popup and for a Dictionary article; the choice
   is not narrowed. Instead the editor describes the selected translator in one line: what it
   returns and where it fits best (LLM translation for the popup, Wiktionary's long sense list for
-  the sidebar, Google fast but blind to the sentence). The default popup translator is LLM
+  an article, Google fast but blind to the sentence). The default popup translator is LLM
   translation.
 
 ## Serbian: Lingea next to Glosbe

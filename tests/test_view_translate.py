@@ -160,34 +160,6 @@ def test_translate_view_retired_model_error(client, user, book):
 @allure.epic("Pages endpoints")
 @allure.feature("Reader")
 @pytest.mark.django_db
-def test_translate_keeps_the_whole_error_alert_despite_its_hr(client, user, book):
-    client.force_login(user)
-    language_preferences = LanguagePreferences.get_or_create_language_preferences(
-        user=user, language=book.language
-    )
-    language_preferences.inline_translation_type = "Translate"
-    language_preferences.inline_translation_parameters = {"model": "claude-sonnet-4-0"}
-    language_preferences.save()
-
-    response = client.get(
-        reverse("translate"),
-        {
-            "lexical-article": "0",
-            "book-code": book.code,
-            "book-page-number": "1",
-            "word-ids": "1.2",
-        },
-    )
-
-    article = response.json()["article"]
-    assert "<hr>" in article
-    assert "Open Settings" in article
-    assert article.count("<div") == article.count("</div>")
-
-
-@allure.epic("Pages endpoints")
-@allure.feature("Reader")
-@pytest.mark.django_db
 @pytest.mark.usefixtures("speech_platform")
 @patch("lexiflux.views.lexical_views.generate_article", return_value="AI answer<hr>more")
 def test_translate_inline_ai_goes_through_generate_article(mock_generate, client, user, book):

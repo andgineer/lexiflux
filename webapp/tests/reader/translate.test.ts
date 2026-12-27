@@ -452,4 +452,15 @@ describe("articles", () => {
     expect(open).toHaveBeenCalledTimes(2);
     expect(page.panel().querySelector("iframe")).toBeNull();
   });
+
+  test("a site that is not to open at once waits for the button", async () => {
+    await article();
+    const url = "https://glosbe.com/x";
+    page.streams[0].send({ event: "site", url, window: false }, { event: "done" });
+    page.streams[0].end();
+    await flush();
+    expect(open).not.toHaveBeenCalled();
+    page.panel().querySelector<HTMLButtonElement>(".open-window")?.click();
+    expect(open).toHaveBeenCalledWith(url, "Lexical-1", expect.any(String));
+  });
 });

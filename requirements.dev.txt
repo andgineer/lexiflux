@@ -162,7 +162,6 @@ django==6.0.5
     #   django-extensions
     #   django-stubs
     #   django-stubs-ext
-    #   django-widget-tweaks
 django-allauth==65.16.1
     # via -r requirements.txt
 django-debug-toolbar==6.3.0
@@ -173,8 +172,6 @@ django-stubs==6.0.4
     # via -r requirements.dev.in
 django-stubs-ext==6.0.4
     # via django-stubs
-django-widget-tweaks==1.5.1
-    # via -r requirements.txt
 ebooklib==0.20
     # via -r requirements.txt
 execnet==2.1.2

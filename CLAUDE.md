@@ -22,8 +22,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Testing and Quality
 - `source ./activate.sh && invoke test` - Run Python tests with pytest and generate Allure report
-- `source ./activate.sh && invoke selenium` - Run Selenium end-to-end tests
-- `source ./activate.sh && python -m pytest -m playwright tests` - Run the browser tests of the library, the reader and its reading point (headless; add `--headed` to watch). Needs `invoke buildjs` (again after every change in `webapp/`) and `playwright install chromium webkit`
+- `source ./activate.sh && invoke selenium` - Run the Selenium smoke test (one way through the app; needs Docker)
+- `source ./activate.sh && python -m pytest -m playwright tests` - Run the browser tests of the app and of the login, signup and error pages (headless; add `--headed` to watch). Needs `invoke buildjs` (again after every change in `webapp/`) and `playwright install chromium webkit`
 - `source ./activate.sh && LEXIFLUX_READING_POINT_SOAK=20 python -m pytest tests/e2e_playwright/test_playwright_reading_point.py` - The reading point's browser tests 20 times over; no retries: a flaky one is a lost place until proven otherwise
 - `source ./activate.sh && LEXIFLUX_REAL_LLM=1 python -m pytest -m real_llm tests` - Opt-in smoke of a real free-pool Article in the browser (free pool only, pool keys in `.env`)
 - `source ./activate.sh && LEXIFLUX_REAL_NET=1 python -m pytest -m real_net tests` - Opt-in smoke of the kaikki.org pages the Wiktionary translator reads (a changed layout looks like "no entry" everywhere otherwise) and one real Wikipedia search for book chat
@@ -59,15 +59,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Views**: Organized by feature in `lexiflux/views/` (reader, library, auth, language preferences, etc.)
 - **Language Processing**: `lexiflux/language/` - Text processing, translation, and NLP features
 - **Book Import**: `lexiflux/ebook/` - Support for EPUB, HTML, plain text, and URL imports
-- **AI Integration**: llmbroker (`lexiflux/language/broker.py`): the free-tier pool plus direct paid models (`gpt`, `gpt-fast`, `opus`); sidebar articles stream as NDJSON from `/translate/stream`; follow-up questions under a finished AI article stream from `/translate/ask` (free pool only, `lexiflux/language/follow_up.py`, `webapp/src/reader/followUps.ts`). Rules in `specs/ai-articles.md`
-- **Book chat**: the reader's Chat (`webapp/src/reader/bookChat.ts`) streams NDJSON from `/book/ask` (`lexiflux/views/book_chat_views.py`); `lexiflux/language/book_chat/` holds the spoiler limit (`scope.py`), the prompt (`prompt.py`, `Book chat.txt`), the free-pool tool loop (`chat.py`) and its tools (`tools.py`: `find_text`, `read_passage`, `search_book`, `find_book`, `search_wikipedia`); local E5 meaning search in `book_chat/meaning/` (its own runtime in `.speech`, one `BookMeaningIndex` per book); other books (`other_books.py`): the reader's lexiflux books, archived included, and, in single-user mode only, the local Calibre library read only (`calibre.py`), whose books Look inside imports, archived unless "Also add" is ticked (`look_inside.py`, `Book.archived`; the library's Show archived); Wikipedia search with no key (`wikipedia.py`). Rules in `specs/book-chat.md`
-- **Instant Anki**: `lexiflux/anki/` keeps a copy of each connected AnkiWeb account's collection (Anki's pylib, echo-words' store ported: `store.py`, on one asyncio loop thread `loop.py`, per account `registry.py`; logins in `accounts.py`, lookups to cards in `instant.py`); the Anki page connects AnkiWeb. Rules in `specs/anki.md`
+- **AI Integration**: llmbroker (`lexiflux/language/broker.py`): the free-tier pool plus direct paid models (`gpt-mini`, `gpt-fast`, `opus`); articles stream as NDJSON from `/translate/stream`; follow-up questions under a finished AI article stream from `/translate/ask` (free pool only, `lexiflux/language/follow_up.py`, `webapp/src/reader/followUps.ts`). Rules in `specs/ai-articles.md`
+- **Book chat**: the reader's Chat (`webapp/src/reader/bookChat.ts`) streams NDJSON from `/book/ask` (`lexiflux/views/book_chat_views.py`); `lexiflux/language/book_chat/` holds the spoiler limit (`scope.py`), the prompt (`prompt.py`, `Book chat.txt`), the free-pool tool loop (`chat.py`) and its tools (`tools.py`: `find_text`, `read_passage`, `search_book`, `find_book`, `search_wikipedia`); local E5 meaning search in `book_chat/meaning/` (its own runtime in `.speech`, one `BookMeaningIndex` per book); other books (`other_books.py`): the reader's lexiflux books, archived included, and, in single-user mode only, the local Calibre library read only (`calibre.py`), whose books Look inside imports, archived unless "Also add" is ticked (`look_inside.py`, `Book.archived`; the library's Archived filter); Wikipedia search with no key (`wikipedia.py`). Rules in `specs/book-chat.md`
+- **Instant Anki**: `lexiflux/anki/` keeps a copy of each connected AnkiWeb account's collection (Anki's pylib, echo-words' store ported: `store.py`, on one asyncio loop thread `loop.py`, per account `registry.py`; logins in `accounts.py`, lookups to cards in `instant.py`); the Anki settings connect AnkiWeb. Rules in `specs/anki.md`
   - Recordings for cards and the popup's play button (`/pronounce`) come from one speech worker (`lexiflux/speech/worker.py`) through a throwaway cache of WAV files per (language, looked-up text), shared by all users (`lexiflux/speech/recording_cache.py`); play presses jump the queue
 - **Inline translation**: three translators in `lexiflux/language/translation.py` (`AVAILABLE_TRANSLATORS`): `LLMTranslation` (default, free pool, 3 s limit), `Wiktionary` (online: a simplemma lemma plus the kaikki.org per-word pages, cached 30 days in the `WiktionaryPage` table; `lexiflux/language/wiktionary.py`), `Google` (JSON endpoint over httpx). No fallback between them. Rules in `specs/inline-translation.md`
 
 ### Frontend Architecture
-- **App** (`webapp/`, Vue 3, Pinia, Vite): the library at `/` and `/library` and the reader at `/reader`, online and offline; built by `invoke buildjs` into `lexiflux/static/lexiflux/app/` (not in git) and served by `lexiflux/views/app_views.py` with `/sw.js`, `/api/boot`, `/api/library`, `/api/books/<code>/text`; books kept on the device in `webapp/src/books/`, reading places in `webapp/src/places/`, the reader in `webapp/src/reader/` and `webapp/src/views/ReaderView.vue`; the built page carries a Content-Security-Policy that allows only our own origin; its build fails when the first load is over 120 KB
-- **Other pages** (settings, words export, dialogs): Django templates with Vue, Bootstrap and HTMX
+- **App** (`webapp/`, Vue 3, Pinia, Vite): all screens: the library at `/` and `/library` with adding and editing books under it, the reader at `/reader`, the settings under `/settings`; the library and the reader also work offline; built by `invoke buildjs` into `lexiflux/static/lexiflux/app/` (not in git) and served by `lexiflux/views/app_views.py` with `/sw.js`, `/api/boot`, `/api/library`, `/api/books/<code>/text` (other JSON endpoints in the views of their feature); books kept on the device in `webapp/src/books/`, reading places in `webapp/src/places/`, the reader in `webapp/src/reader/` and `webapp/src/views/ReaderView.vue`, the settings in `webapp/src/settings/` (not saved on the device); the built page carries a Content-Security-Policy that allows only our own origin; its build fails when the first load is over 120 KB. Rules in `specs/offline.md` and `specs/reading-point.md`
+- **Django templates** (`lexiflux/templates/`): login, signup and error pages with the app's look (`pages.css`, put into the app's build from `webapp/src/assets/`), and the alerts the server puts into the reader
 - **Reader modules** (`webapp/src/reader/`):
   - `viewport.ts` - The page's words on the screen: visible range, scrolling to a word
   - `reading.ts` - Opening a book, page turns, jumps, when the place is stored
@@ -79,7 +79,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Multi-format Book Reading**: EPUB, HTML, plain text, web pages with full image support
 - **Real-time Translation**: Click-to-translate with multiple AI models
 - **Language Learning**: Vocabulary tracking, Anki export, lexical analysis
-- **Reading Progress**: Position tracking, bookmarks, reading history
+- **Reading Progress**: The place of every device, Back/Forward, offline
 - **Multi-language Support**: Interface and content in multiple languages
 - **Image Handling**: Automatic download and storage of images from web imports
 
@@ -93,16 +93,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Testing Strategy
 - **Python Tests**: pytest with Django integration, coverage reporting
 - **JavaScript Tests**: Vitest in `webapp/tests/`
-- **E2E Tests**: Selenium with page object pattern; Playwright (`tests/e2e_playwright/`) for the library and the reader (Chromium and WebKit), the streaming AI panels and the inline popup, with `stream_article` and the pool replaced by scripted fakes; tests never reach kaikki.org (an autouse fixture refuses it; `tests/kaikki.py` serves the recorded pages in `tests/resources/wiktionary/`)
+- **E2E Tests**: one Selenium smoke test; Playwright (`tests/e2e_playwright/`) for every screen (Chromium and WebKit), the streaming AI panels and the inline popup, with `stream_article` and the pool replaced by scripted fakes; tests never reach kaikki.org (an autouse fixture refuses it; `tests/kaikki.py` serves the recorded pages in `tests/resources/wiktionary/`)
 - **Test Data**: Sample books and fixtures in `tests/resources/`
 - **CI/CD**: GitHub Actions with Allure reporting
 
 ### Development Patterns
-- Use `@smart_login_required` decorator for authentication
+- Use `@api_login_required` for JSON endpoints (401 as JSON) (`@smart_login_required` redirects to the login page instead)
 - Follow Django REST patterns for API endpoints
 - TypeScript interfaces for type safety
-- Vue.js for complex interactive forms
-- HTMX for server-side rendered dynamic content
+- Screens are Vue components in `webapp/`; the server answers them with JSON
+- Slow work started by a request runs in the background (`lexiflux/background.py`)
 - Images stored as BLOBs in BookImage model, served via serve_book_image view
 - URL imports automatically download and rewrite image references
 
@@ -113,13 +113,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `koyeb` - Production deployment with PostgreSQL
 - Offered AI models and their knobs in `lexiflux/language/ai_models.py`; users' own API keys are entered on the AI Keys page and stored encrypted in lexiflux's database (`lexiflux/language/key_store.py`); the server's keys come from the environment or `.env` and are the fallback in single-user mode only; multi-user mode never uses them (rules in `specs/ai-articles.md`)
 - Translation prompts in `lexiflux/resources/prompts/` (the popup's LLM translation uses `Inline translation.txt`)
-- Docker support with compose file for services (docker-compose.yaml for Selenium tests only)
+- Docker support with compose file for services (docker-compose.yml for Selenium tests only)
 - Separate docker-compose.postgres.yaml for PostgreSQL debugging (not for regular tests)
 
 ## Important Notes
 - Auto-login is enabled in development via `LEXIFLUX_SKIP_AUTH=true`
 - SSL certificates can be generated with `invoke keygen` or `invoke mkcert`
-- Vue.js components use `[[]]` delimiters to avoid Django template conflicts
 - **ALL documentation and code comments MUST be in English** - this is a strict project requirement
 
 ## CRITICAL KOYEB ENVIRONMENT RULES

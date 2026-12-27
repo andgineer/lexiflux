@@ -1,4 +1,4 @@
-export interface PlaceJson {
+interface PlaceJson {
   page: number;
   word: number;
   scroll: number;

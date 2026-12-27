@@ -6,7 +6,6 @@ django
 django-allauth
 httpx
 requests
-django-widget-tweaks
 django-extensions
 Werkzeug
 pyOpenSSL

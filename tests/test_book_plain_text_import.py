@@ -200,7 +200,6 @@ def test_import_plain_text_e2e():
         for word_idx in range(chapter[2] + 10):
             print(f"{word_idx}: {page.content[page.words[word_idx][0] : page.words[word_idx][1]]}")
         print(chapter[0], chapter[1], chapter[2])
-        print(page.extract_words(chapter[2], chapter[2] + 4))
 
 
 @allure.epic("Book import")

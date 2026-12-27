@@ -566,10 +566,11 @@ onBeforeUnmount(() => {
             class="bottom selected"
             aria-label="Selected word"
           >
+            <!-- Its place is kept, so that the articles do not move under the finger. -->
             <button
-              v-if="selection.canPlay"
               type="button"
               class="icon-button"
+              :style="{ visibility: selection.canPlay ? 'visible' : 'hidden' }"
               aria-label="Play recording"
               @click="translate.playSelection()"
             >

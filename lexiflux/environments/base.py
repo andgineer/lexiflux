@@ -49,7 +49,6 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.google",
     "allauth.socialaccount.providers.apple",
     "django_extensions",
-    "widget_tweaks",
     "lexiflux",
 ]
 
@@ -116,6 +115,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 # Built from webapp/ by `invoke buildjs`
 WEBAPP_DIR = BASE_DIR / "lexiflux" / "static" / "lexiflux" / "app"
+# Whether the server, when it starts without the built app, takes it from the release.
+DOWNLOAD_MISSING_APP = False
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field

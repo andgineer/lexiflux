@@ -26,3 +26,15 @@ If you remove the container, you will lose all your data.
 To backup your data, see the [Backup](docker.md#backup) section.
 
 To update to the latest version, see the [Update](docker.md#updates) section.
+
+## Reading without a connection
+
+Every book you open is saved on that device, so you can go on reading with no connection: turn
+pages, follow links, and see the translations and articles you opened there before. New
+translations, the chat and the settings need a connection.
+
+Lexiflux remembers where you stopped on each device, sends it to the server as soon as there is a
+connection, and offers you the place where you stopped on another one.
+
+Browsers allow this only at `localhost` or over HTTPS, so for a phone see
+[HTTPS](docker.md#https).

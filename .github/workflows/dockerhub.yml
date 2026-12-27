@@ -55,6 +55,18 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
+      # Git has no built app, so `./manage update` takes it from the release.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the app
+        run: |
+          npm --prefix webapp ci
+          npm --prefix webapp run build
+          tar -czf lexiflux-app.tar.gz -C lexiflux/static/lexiflux app
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -83,19 +95,20 @@ jobs:
       - name: Image digest
         run: echo ${{ steps.docker_build.outputs.digest }}
 
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      # Public only with the app attached; run again, it completes what an earlier run left.
+      - name: Create the release with the built app
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ needs.check_release.outputs.release_tag }}
-          release_name: Release ${{ needs.check_release.outputs.release_version }}
-          body:  |
-            Release for version v${{ needs.check_release.outputs.release_version }}
-            Docker image: https://hub.docker.com/r/andgineer/lexiflux/tags?page=&page_size=&ordering=&name=${{ needs.check_release.outputs.release_version }}
-          draft: false
-          prerelease: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.check_release.outputs.release_tag }}
+          VERSION: ${{ needs.check_release.outputs.release_version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" lexiflux-app.tar.gz --clobber
+            gh release edit "$TAG" --draft=false
+          else
+            gh release create "$TAG" lexiflux-app.tar.gz --verify-tag --title "Release $VERSION" --notes "Release for version v$VERSION
+          Docker image: https://hub.docker.com/r/andgineer/lexiflux/tags?page=&page_size=&ordering=&name=$VERSION"
+          fi
 
   no_release:
     needs: check_release

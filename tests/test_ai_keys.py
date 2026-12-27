@@ -114,11 +114,10 @@ def test_hint_html(text, html):
 @allure.epic("AI keys")
 @allure.feature("Keys from llmbroker")
 def test_hint_html_escapes_quotes_in_links():
-    text = hint_html('[key](https://x.io/a"onmouseover="alert(1)) and "q"', "alert-link")
+    text = hint_html('[key](https://x.io/a"onmouseover="alert(1)) and "q"')
     assert '"onmouseover="' not in text
     assert "&quot;" in text
     assert text.startswith('<a href="https://x.io/a&quot;onmouseover=&quot;alert(1"')
-    assert 'class="alert-link"' in text
 
 
 @allure.epic("AI keys")

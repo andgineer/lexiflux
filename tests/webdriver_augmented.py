@@ -1,7 +1,7 @@
 import collections
 import logging
 import pprint
-from typing import Optional, Any
+from typing import Any
 import allure
 import requests
 from django.urls import reverse
@@ -46,11 +46,6 @@ class PageTimer:
 
     def time_to_wait(self):
         return self.max_time - time.monotonic()
-
-
-class Page:
-    root = ""
-    projects = "projects"
 
 
 class WebDriverAugmented(RemoteWebDriver):
@@ -224,9 +219,6 @@ class WebDriverAugmented(RemoteWebDriver):
             raise
 
     def goto(self, page: str):
-        """
-        Open the page (see class Page).
-        """
         url_host = urllib.parse.urljoin(self.host_outer, page)
         url_docker = urllib.parse.urljoin(self.host, page)
         print(f"Goto URL: from host {url_host}", f"from docker: {url_docker}")
@@ -256,45 +248,6 @@ class WebDriverAugmented(RemoteWebDriver):
         if critical_errors:
             print(f"js critical errors: \n{pprint.pformat(critical_errors, indent=4)}")
         return not critical_errors
-
-    @property
-    def visible_texts(self) -> str:
-        """All visible text on the page."""
-        visible_elements = self.find_elements(
-            By.XPATH,
-            "//*[not(self::script) and not(self::style) and normalize-space(.) != '']/parent::*",
-        )
-        return "".join([element.text for element in visible_elements if element.text.strip()])
-
-    def get_errors_text(
-        self, wait_seconds: Optional[int] = 3, no_errors_exception: bool = True
-    ) -> str:
-        """All error text on the page.
-
-        Wait for the error panels to appear if `wait_seconds` is not None.
-        Raise TimeoutException if no error panel appear and `no_errors_exception`.
-        """
-        if wait_seconds is not None:
-            WebDriverWait(self, wait_seconds).until(
-                EC.presence_of_element_located((By.CSS_SELECTOR, ".alert.alert-danger")),
-                message="Expected error panels.",
-            )
-        return "\n".join(
-            [
-                element.text
-                for element in self.find_elements(By.CSS_SELECTOR, ".alert.alert-danger")
-                if element.text.strip()
-            ]
-        )
-
-    @property
-    def errors_text(self) -> str:
-        """All error text on the page.
-
-        Wait for the error panels to appear.
-        Raise TimeoutException if no error panel appear.
-        """
-        return self.get_errors_text()
 
     def take_screenshot(self, name: str = ""):
         """Take a screenshot and attach it to the allure report."""

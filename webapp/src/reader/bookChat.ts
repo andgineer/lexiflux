@@ -4,7 +4,7 @@ import type { Connection } from './connection';
 import { bindQuestionField, NEEDS_CONNECTION, refusalReason } from './followUps';
 import type { WordRange } from './viewport';
 
-export interface WordPos {
+interface WordPos {
   page: number;
   word: number;
 }
@@ -20,7 +20,7 @@ export interface BookPassage {
   book?: string;
 }
 
-export interface WikipediaPassage {
+interface WikipediaPassage {
   kind: 'wikipedia';
   edition: string;
   title: string;
@@ -39,7 +39,7 @@ interface Snapshot {
 
 type TurnState = 'asking' | 'done' | 'stopped' | 'failed' | 'no-reply';
 
-export interface CalibreOffer {
+interface CalibreOffer {
   calibre_id: number;
   title: string;
   author: string;
@@ -117,17 +117,17 @@ export interface ChatEnv {
   lookInsideStatus?(calibreId: number): Promise<LookInsideStatus | null>;
 }
 
-export const BOOK_CHAT_URL = '/book/ask';
-export const MEANING_URL = '/book/meaning-search';
-export const MEANING_RETRY_URL = '/book/meaning-search/retry';
-export const MEANING_POLL_MS = 3000;
-export const LOOK_INSIDE_URL = '/book/look-inside';
-export const LOOK_INSIDE_STATUS_URL = '/book/look-inside/status';
-export const LOOK_INSIDE_POLL_MS = 1000;
+const BOOK_CHAT_URL = '/book/ask';
+const MEANING_URL = '/book/meaning-search';
+const MEANING_RETRY_URL = '/book/meaning-search/retry';
+const MEANING_POLL_MS = 3000;
+const LOOK_INSIDE_URL = '/book/look-inside';
+const LOOK_INSIDE_STATUS_URL = '/book/look-inside/status';
+const LOOK_INSIDE_POLL_MS = 1000;
 const LOOK_INSIDE_PENDING = new Set(['reading', 'preparing', 'downloading']);
 const COULD_NOT_READ = "Couldn't read this book.";
 const MEANING_PENDING = new Set(['waiting', 'downloading', 'preparing']);
-export const MAX_SENT_TURNS = 50;
+const MAX_SENT_TURNS = 50;
 const LIMIT_WORDS = 5;
 const SUBJECT_CHARS = 80;
 const REFUSED = new Set([400, 403, 404]);
@@ -232,7 +232,7 @@ export function passageLine(passage: Passage, spoilers = false): string {
   return `p. ${passage.page}${chapter}: “${passage.preview}”`;
 }
 
-export function offerLine(view: OfferView): string {
+function offerLine(view: OfferView): string {
   const { title, author } = view.offer;
   switch (view.state) {
     case 'reading': return `Reading “${title}” from Calibre…`;

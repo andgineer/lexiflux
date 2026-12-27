@@ -10,7 +10,7 @@ import type { Connection } from "./connection";
 import type { FollowUps } from "./followUps";
 import { Pronunciation } from "./pronunciation";
 import { TranslationSpanManager } from "./TranslationSpanManager";
-import type { Viewport } from "./viewport";
+import { type Viewport, wordId } from "./viewport";
 
 export interface TranslationResponse {
   article?: string;
@@ -59,7 +59,7 @@ const TRANSLATION = "0";
 const VERSION_HEADER = "X-Lexiflux-Settings";
 const SPINNER = '<span class="spinner" role="status" aria-label="Loading"></span>';
 const WAITING_TRANSLATION = '<span class="needs-connection">Needs a connection</span>';
-export const WAITING_ARTICLE =
+const WAITING_ARTICLE =
   '<div class="article-waiting" role="status"><strong>Needs a connection</strong>' +
   "<p>You have not opened this on this device yet.</p>" +
   "<p>It loads by itself when the connection is back.</p></div>";
@@ -78,6 +78,8 @@ interface ArticleStream {
   isSent: boolean;
   /** Of the settings it is written by; undefined until the server tells. */
   version?: string | null;
+  /** The site is not to be opened by itself. */
+  onlyButton?: boolean;
 }
 
 /** The popups over the selected words and the articles about the latest ones. */
@@ -369,7 +371,7 @@ export class Translate {
       // Else the app only does not know the settings yet.
       if (this.#env.version(article) !== before) this.settingsChanged(article);
       signal.throwIfAborted();
-      return this.#readArticle(content, response.body.getReader(), signal);
+      return this.#readArticle(content, response.body.getReader(), stream);
     };
     showLoading();
     try {
@@ -380,7 +382,7 @@ export class Translate {
       this.#loaded.set(article, version);
       if (!saved) this.#keep(params, answer, version);
       if ("url" in answer) {
-        this.#showSite(article, content, answer.url, !saved);
+        this.#showSite(article, content, answer.url, !saved && !stream.onlyButton);
         return;
       }
       content.innerHTML = markdownEmphasis(answer.text);
@@ -399,8 +401,9 @@ export class Translate {
   async #readArticle(
     content: HTMLElement,
     reader: Parameters<typeof readNdjson>[0],
-    signal: AbortSignal,
+    stream: ArticleStream,
   ): Promise<SavedArticle | null> {
+    const { signal } = stream.stop;
     let text = "";
     let url: string | null = null;
     let done = false;
@@ -416,6 +419,7 @@ export class Translate {
         content.innerHTML = before + (event.html ?? "");
       } else if (event.event === "site") {
         url = event.url ?? "";
+        stream.onlyButton = event.window === false;
       } else {
         done = true;
       }
@@ -467,7 +471,7 @@ export class Translate {
     const { words } = this.#env.viewport;
     return [...words.querySelectorAll<HTMLElement>(".word")]
       .filter((word) => holds(range, word))
-      .map((word) => Number(word.id.slice("word-".length)));
+      .map(wordId);
   }
 }
 

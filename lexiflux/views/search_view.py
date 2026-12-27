@@ -3,7 +3,6 @@
 import logging
 import re
 from dataclasses import asdict, dataclass
-from html import escape
 
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404
@@ -43,56 +42,6 @@ def get_searchable_pages(
         normalized_content__icontains=normalized_term,
         number__gte=start_page,
     ).order_by("number")[:limit]
-
-
-def find_word_boundary(text: str, pos: int, direction: int) -> int:
-    """Find word boundary in given direction (-1 for left, 1 for right)."""
-    while 0 <= pos < len(text) and not text[pos].isspace():
-        pos += direction
-    return max(0, min(pos, len(text) - 1))
-
-
-def get_context_boundaries(
-    content: str,
-    word_start: int,
-    word_end: int,
-    context_words: int = 5,
-) -> tuple[int, int]:
-    """Get the start and end positions for context around a word."""
-    context_start = word_start
-    context_end = word_end
-
-    # Get words before
-    for _ in range(context_words):
-        while context_start > 0 and content[context_start - 1].isspace():
-            context_start -= 1
-        temp_pos = find_word_boundary(content, context_start - 1, -1)
-        if temp_pos <= 0:
-            break
-        context_start = temp_pos + 1
-
-    # Get words after
-    for _ in range(context_words):
-        while context_end < len(content) and content[context_end].isspace():
-            context_end += 1
-        temp_pos = find_word_boundary(content, context_end, 1)
-        if temp_pos >= len(content):
-            break
-        context_end = temp_pos
-
-    return context_start, context_end
-
-
-def create_highlighted_context(context: str, term_start: int, term_length: int) -> str:
-    """Create HTML-safe highlighted context."""
-    context = escape(context)
-    return (
-        f"{context[:term_start]}"
-        f'<span class="bg-warning">'
-        f"{context[term_start : term_start + term_length]}"
-        f"</span>"
-        f"{context[term_start + term_length :]}"
-    )
 
 
 def find_matches_in_page(  # pylint: disable=too-many-locals

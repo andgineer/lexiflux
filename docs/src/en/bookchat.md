@@ -4,11 +4,10 @@ Book chat answers questions about the book you are reading: who "he" is in the p
 screen, how a character got where he is, whether this plot is like another novel's. It works
 from your own copy of the book, so it also works for a book the AI has never seen.
 
-## The tab
+## The chat
 
-**Book chat** is the first tab of the `Sidebar` (the chat-bubble icon). It is there for every
-book, also with nothing selected. It opens by default when you have no AI articles; otherwise
-the first article opens, and Book chat is one tap away.
+The **Chat** button is in the reader for every book, also with nothing selected; with words selected
+it asks about them. The chat needs a connection.
 
 Type a question (up to 1,000 characters) and press Enter or **Send**. The AI gets the passage
 on your screen and decides itself whether that is enough or whether to search the book. While
@@ -82,10 +81,9 @@ add to the lexiflux library** (unticked).
 
 ## Archived books
 
-Every book you own has an **Archived** setting in its book settings (the library's edit
-dialog). An archived book is hidden from your library unless you tick **Show archived** there
-(remembered in this browser); then it shows with an "Archived" mark. Otherwise an archived book
-is an ordinary book: it opens, reads and is searched by Book chat as usual. Archiving does not
+Every book you own has an **Archived** setting in its book settings (the pencil
+beside it in the library). An archived book is hidden from your library; the **Archived** filter
+there shows it. Otherwise an archived book is an ordinary book: it opens, reads and is searched by Book chat as usual. Archiving does not
 hide a public book from other readers; making it private does.
 
 ## Search Wikipedia
@@ -112,7 +110,7 @@ there too:
 - If preparing fails, the line says why, with **Retry**.
 
 Meaning search works on Apple silicon Macs with macOS 14 or later, on Linux (also in Docker) and
-on Windows. Elsewhere Book chat works without it, and the tab says nothing about it.
+on Windows. Elsewhere Book chat works without it, and the chat says nothing about it.
 
 ## What is sent where
 

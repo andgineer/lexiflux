@@ -89,6 +89,10 @@ class ExceptionJSONResponseMiddleware:
                 {"error": error_message or "Bad request", "details": exception_args},
                 status=400,
             )
+        # A page is opened, so Django answers with the page of the error; the app's requests and
+        # the calibre plugin do not ask for HTML.
+        if "text/html" in request.headers.get("Accept", ""):
+            return None
         return JsonResponse(
             {"error": error_message or "Internal server error", "details": exception_args},
             status=500,

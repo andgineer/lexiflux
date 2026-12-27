@@ -39,7 +39,7 @@ For Koyeb's free tier.
 5. Choose branch (usually `main`)
 
 ### 2. Build Configuration
-- **Build command**: `uv pip install --system -r requirements.koyeb.txt && python manage.py collectstatic --noinput`
+- **Build command**: `npm --prefix webapp ci && npm --prefix webapp run build && uv pip install --system -r requirements.koyeb.txt && python manage.py collectstatic --noinput`
 - **Run command**: `python manage.py migrate && python manage.py runserver 0.0.0.0:$PORT`
 - **Port**: `8000`
 

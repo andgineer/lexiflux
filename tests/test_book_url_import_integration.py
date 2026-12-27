@@ -515,6 +515,7 @@ class TestUrlImportIntegration:
             for anchor, heading in headings.items():
                 page = book.pages.get(number=links[anchor]["page"])
                 word = links[anchor]["word"]
-                last = word + len(heading.split()) + 1
-                context, _ = page.extract_words(word, min(last, len(page.words)))
-                assert heading.split(":")[0] in context, f"{anchor} leads to {context!r}"
+                context = page.content[page.words[word][0] :]
+                assert context.startswith(heading.split(":")[0]), (
+                    f"{anchor} leads to {context[:60]!r}"
+                )

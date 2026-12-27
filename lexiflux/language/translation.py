@@ -224,7 +224,7 @@ TRANSLATOR_HINTS: dict[str, str] = {
         "The word as used in its sentence, in a word or two. Best for the inline popup."
     ),
     "Wiktionary": (
-        "Every sense Wiktionary lists, by part of speech: a long list. Best as a sidebar article."
+        "Every sense Wiktionary lists, by part of speech: a long list. Best as an article."
     ),
     "Google": (
         "Fast, but translates the word without its sentence; English and German get alternatives."
