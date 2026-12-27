@@ -10,6 +10,7 @@ os.environ["LEXIFLUX_SKIP_AUTH"] = "false"
 os.environ["LEXIFLUX_ENV_NAME"] = "test"
 
 from pytest_django.live_server_helper import LiveServer
+from django.db.backends.base.base import BaseDatabaseWrapper
 from django.test.testcases import LiveServerThread
 from wsgiref.simple_server import WSGIServer  # Non-threaded server
 
@@ -122,6 +123,18 @@ def start_docker_compose():
         print(e.stdout)
         print(e.stderr)
         raise RuntimeError("Docker Compose failed to start") from e
+
+
+_close_if_unusable_or_obsolete = BaseDatabaseWrapper.close_if_unusable_or_obsolete
+
+
+def _close_outside_transactions(connection):
+    """Background work done in the test's own thread must not end the transaction of the test."""
+    if not connection.in_atomic_block:
+        _close_if_unusable_or_obsolete(connection)
+
+
+BaseDatabaseWrapper.close_if_unusable_or_obsolete = _close_outside_transactions
 
 
 @pytest.fixture(scope="session")

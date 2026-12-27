@@ -1,4 +1,5 @@
 # Override ALLOWED_HOSTS to allow all hosts during testing
+import atexit
 import os
 import tempfile
 from pathlib import Path
@@ -51,3 +52,8 @@ SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 
 # A thread writing the history would race the test's transaction.
 HISTORY_TRANSLATION_IN_BACKGROUND = False
+
+# In memory, a thread that meets another one's write fails at once; on a file it waits, as in the app.
+_test_db = tempfile.TemporaryDirectory(prefix="lexiflux-tests-")
+atexit.register(_test_db.cleanup)
+DATABASES["default"]["TEST"] = {"NAME": f"{_test_db.name}/db.sqlite3"}  # noqa: F405

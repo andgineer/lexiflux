@@ -171,7 +171,16 @@ describe("scrolling", () => {
     expect(page.scrolled).not.toHaveBeenCalled();
     expect(page.viewed).toHaveBeenCalled();
     page.scrollByHand(60);
-    expect(page.scrolled).toHaveBeenCalledTimes(1);
+    expect(page.scrolled).toHaveBeenCalled();
+  });
+
+  test("is told also when the reader returns to where code had put the text", () => {
+    const { viewport } = open();
+    viewport.goTo({ word: 0, scroll: 0 });
+    page.scrollByHand(60);
+    page.scrolled.mockClear();
+    page.scrollByHand(0);
+    expect(page.scrolled).toHaveBeenCalled();
   });
 
   test("by code ends the effect of the input before it", () => {

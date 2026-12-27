@@ -9,7 +9,7 @@ from urllib.request import urlopen
 import pytest
 from django.conf import settings
 from django.test import Client
-from playwright.sync_api import Browser, Page, Playwright
+from playwright.sync_api import Browser, Page, Playwright, expect
 
 from lexiflux.language.book_chat.meaning import index
 from lexiflux.language.sentence_extractor import get_spacy_sentencizer
@@ -31,6 +31,10 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if HERE in item.path.parents:
             item.add_marker(pytest.mark.playwright)
+
+
+# The app asks again 5 seconds after a lost request; 5 is also the default here.
+expect.set_options(timeout=15_000)
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -46,6 +46,10 @@ export class Viewport {
   #anchor: PagePlace & { offset: number } = { word: -1, scroll: 0, offset: 0 };
   /** The reader did something that can scroll since the last scroll made by code. */
   #input = false;
+  /** Where code put the text: arriving there is no move of the reader. */
+  #aligned: number | null = null;
+  /** The text went somewhere before the browser told what the reader did. */
+  #unexplained = false;
   #resized: ResizeObserver | null = null;
   #size = "";
 
@@ -81,12 +85,18 @@ export class Viewport {
     this.#resized?.disconnect();
   }
 
-  readonly #noteInput = (): void => {
+  readonly #noteInput = (event: Event): void => {
     this.#input = true;
+    if (this.#unexplained && (event.type === "wheel" || event.type === "touchmove"))
+      this.#scrolled();
   };
 
   readonly #scrolled = (): void => {
-    if (this.#input) {
+    const isAligned = this.scroller.scrollTop === this.#aligned;
+    // Told once: the reader may scroll back to the same place.
+    this.#aligned = null;
+    this.#unexplained = !this.#input && !isAligned;
+    if (this.#input && !isAligned) {
       this.#setAnchor();
       this.#onScroll();
     }
@@ -139,6 +149,7 @@ export class Viewport {
       : -1;
     const taken = { word, scroll: word === -1 ? place.scroll : 0 };
     this.#anchor = { ...taken, offset: 0 };
+    this.#input = false;
     this.realign();
     return taken;
   }
@@ -220,6 +231,7 @@ export class Viewport {
 
   /** Puts the text back where it was after the layout changed. */
   readonly realign = (): void => {
+    const input = this.#input;
     this.#size = this.#sizeNow();
     const { word, scroll, offset } = this.#anchor;
     const element = word === -1 ? null : this.word(word);
@@ -232,6 +244,8 @@ export class Viewport {
       this.#scrollTo(scroll * Math.max(this.#textHeight() - this.scroller.clientHeight, 0));
     }
     this.showCutPopups();
+    // The reader may be in the middle of scrolling.
+    this.#input = input;
     this.#onView();
   };
 
@@ -267,6 +281,8 @@ export class Viewport {
     this.#space.style.height = `${Math.ceil(room)}px`;
     this.scroller.scrollTop = top;
     this.#input = false;
+    this.#aligned = this.scroller.scrollTop;
+    this.#unexplained = false;
   }
 
   #sizeNow(): string {

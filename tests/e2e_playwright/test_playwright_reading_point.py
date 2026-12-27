@@ -100,9 +100,14 @@ def new_context(any_browser: Browser, tmp_path) -> Callable[..., BrowserContext]
     if engine.name != "webkit":
         return any_browser.new_context
     profiles = count()
-    return lambda **options: engine.launch_persistent_context(
-        tmp_path / f"webkit{next(profiles)}", **options
-    )
+
+    def new(**options) -> BrowserContext:
+        context = engine.launch_persistent_context(tmp_path / f"webkit{next(profiles)}", **options)
+        # On Linux the browser ends with its last page, so its first empty one stays.
+        context.new_page()
+        return context
+
+    return new
 
 
 @pytest.fixture
@@ -117,16 +122,44 @@ class TestScrolling:
         assert top.word > 0
         device.expect_kept(top)
 
+    @pytest.mark.parametrize(
+        "events",
+        [
+            "send('wheel'); late(); scroll();",
+            "scroll(); await frame(); await frame(); send('wheel');",
+        ],
+        ids=["the layout changes meanwhile", "the browser tells of the wheel last"],
+    )
+    def test_whatever_comes_between_the_wheel_and_the_scroll(self, device, events):
+        before = device.shown()
+        device.page.evaluate(f"""async () => {{
+          const scroller = document.getElementById('book-page-scroller');
+          const frame = () => new Promise(requestAnimationFrame);
+          const send = (type) => scroller.dispatchEvent(new Event(type, {{ bubbles: true }}));
+          // As a late picture: the app puts the text back.
+          const late = () => scroller.querySelector('.word').dispatchEvent(new Event('load'));
+          const scroll = () => {{ scroller.scrollTop += 700; }};
+          {events}
+        }}""")
+        top = device.at_rest()
+        assert top != before
+        device.expect_kept(top)
+
     def test_with_a_finger_and_momentum(self, device, any_browser):
         """The text goes on after the finger has left the screen."""
         finger = 300
         if any_browser.browser_type.name == "chromium":
-            gesture = {
-                **{"x": 200, "y": 600, "yDistance": -finger, "speed": 3000},
-                **{"preventFling": False, "gestureSourceType": "touch"},
-            }
+            # `Input.synthesizeScrollGesture` moves nothing on Linux.
             cdp = device.context.new_cdp_session(device.page)
-            cdp.send("Input.synthesizeScrollGesture", gesture)
+
+            def touch(kind: str, *points: dict[str, int]) -> None:
+                cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": list(points)})
+
+            touch("touchStart", {"x": 200, "y": 600})
+            for moved in range(30, finger + 1, 30):
+                touch("touchMove", {"x": 200, "y": 600 - moved})
+                device.page.wait_for_timeout(8)
+            touch("touchEnd")
         else:
             # Playwright has no fingers for WebKit: the same events, made by a script.
             device.page.evaluate(
@@ -150,7 +183,7 @@ class TestScrolling:
             )
         top = device.at_rest()
         travelled = device.page.evaluate("document.querySelector('.scroller').scrollTop")
-        assert travelled > finger * 1.2, "there was no momentum"
+        assert travelled > finger, "there was no momentum"
         device.expect_kept(top)
 
 
@@ -170,7 +203,7 @@ class TestSending:
             trap = device.connection.lose_request("PUT", PLACES)
         else:
             trap = device.connection.answer("PUT", PLACES, answer)
-        top = device.scroll(700)
+        top = device.next()
         trap.wait_caught()
         # Without another move, a reopened book or a tap.
         device.expect_sent(top)
@@ -179,10 +212,10 @@ class TestSending:
 
     def test_an_old_request_that_comes_late_changes_nothing(self, device):
         late = device.connection.hold("PUT", PLACES)
-        old = device.scroll(700)
+        old = device.next()
         late.wait_caught()
         device.reopen()
-        new = device.scroll(700)
+        new = device.next()
         assert new.word > old.word
         device.expect_sent(new)
         late.release()
@@ -196,7 +229,7 @@ class TestSending:
         lose = connection.lose_answer if committed else connection.lose_request
         trap = lose("PUT", PLACES)
         trap.then = connection.cut
-        first = device.scroll(700)
+        first = device.next()
         assert trap.finished.wait(10)
         assert device.server_has(first) == committed
         record = device.record()

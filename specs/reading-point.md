@@ -48,7 +48,8 @@ devices run in their long form.
 - While scrolling: at the first movement, every quarter of a second and when it stops; also when the
   page is hidden or closed.
 - Scrolling counts only when the reader touched, clicked, turned the wheel or pressed a key since the
-  app itself last scrolled. After a change of the size, of the font or of a picture the text returns
+  app itself last took the text elsewhere. It counts also when the text is put back in the middle of
+  it, and when the browser tells of the scroll before the wheel or the finger. After a change of the size, of the font or of a picture the text returns
   to the stored word and nothing is stored.
 - The place is the first word that starts on the screen, or the last one above it when none does. A
   page without words keeps how far it is scrolled.

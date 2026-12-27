@@ -150,7 +150,9 @@ class TestOldAddresses:
 
 @pytest.mark.parametrize("address", ["/settings", "/settings/", "/settings/anki"])
 @pytest.mark.usefixtures("reader")
-def test_the_addresses_of_the_app(client, address):
+def test_the_addresses_of_the_app(client, address, settings, tmp_path):
+    settings.WEBAPP_DIR = tmp_path
+    (tmp_path / "index.html").write_text("<title>Lexiflux</title>")
     assert client.get(address).status_code == 200
 
 

@@ -88,7 +88,7 @@ class Device:
         self.book = book
         self.errors: list[str] = []
         context.on("weberror", lambda error: self.errors.append(str(error.error)))
-        self.page: Page = context.pages[0] if context.pages else context.new_page()
+        self.page: Page = context.pages[-1] if context.pages else context.new_page()
 
     @property
     def reader(self) -> ReaderPage:
