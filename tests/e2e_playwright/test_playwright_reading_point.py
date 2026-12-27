@@ -152,14 +152,21 @@ class TestScrolling:
             # `Input.synthesizeScrollGesture` moves nothing on Linux.
             cdp = device.context.new_cdp_session(device.page)
 
-            def touch(kind: str, *points: dict[str, int]) -> None:
-                cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": list(points)})
+            start = time.time()
 
-            touch("touchStart", {"x": 200, "y": 600})
+            # With its own times: the speed of the finger, not of the computer, gives the momentum.
+            def touch(kind: str, moved: int, *points: dict[str, int]) -> None:
+                event = {
+                    "type": kind,
+                    "touchPoints": list(points),
+                    "timestamp": start + moved / 3000,
+                }
+                cdp.send("Input.dispatchTouchEvent", event)
+
+            touch("touchStart", 0, {"x": 200, "y": 600})
             for moved in range(30, finger + 1, 30):
-                touch("touchMove", {"x": 200, "y": 600 - moved})
-                device.page.wait_for_timeout(8)
-            touch("touchEnd")
+                touch("touchMove", moved, {"x": 200, "y": 600 - moved})
+            touch("touchEnd", finger)
         else:
             # Playwright has no fingers for WebKit: the same events, made by a script.
             device.page.evaluate(
