@@ -63,14 +63,17 @@ AT_REST = f"""async ([code, wait]) => {{
   const scroller = document.getElementById('book-page-scroller');
   const until = performance.now() + wait;
   let still = 0;
+  let since = 0;
   let last = null;
   let record = null;
   let screen = null;
   while (performance.now() < until) {{
     await frame();
     still = scroller.scrollTop === last ? still + 1 : 0;
+    if (!still) since = performance.now();
     last = scroller.scrollTop;
-    if (still < 5) continue;
+    // On a busy computer the browser pauses in the middle of a scroll.
+    if (still < 5 || performance.now() - since < 200) continue;
     {SHOWN}
     screen = shown;
     record = await stored(code);
@@ -148,6 +151,24 @@ class Device:
             "(before) => document.getElementById('book-page-scroller').scrollTop !== before",
             arg=before,
         )
+
+    def scroll_to_end(self) -> Spot:
+        left = """() => {
+          const { scrollHeight, scrollTop, clientHeight } =
+            document.getElementById('book-page-scroller');
+          return scrollHeight - scrollTop - clientHeight;
+        }"""
+
+        def at_end() -> bool:
+            if self.page.evaluate(left) < 1:
+                return True
+            # Again and again: a picture that comes meanwhile ends the scroll.
+            self.page.mouse.wheel(0, 100_000)
+            return False
+
+        self.reader.scroller.hover()
+        self.until(at_end, lambda: "not at the end")
+        return self.at_rest()
 
     def scroll(self, pixels: int) -> Spot:
         self.wheel(pixels)

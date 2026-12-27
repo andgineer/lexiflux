@@ -177,11 +177,14 @@ export class Viewport {
    * wholly seen before is on the new screen from its top.
    */
   screenDown(): boolean {
-    const end = this.words.getBoundingClientRect().bottom;
-    if (end <= this.scroller.getBoundingClientRect().bottom + EDGE_TOLERANCE_PX) return false;
     const seenFrom = this.scroller.scrollTop;
     const seenTo = seenFrom + this.scroller.clientHeight;
     const pieces = this.#pieces();
+    // The margin below the last line alone would be an empty screen.
+    const end = pieces.length
+      ? pieces.reduce((lowest, { bottom }) => Math.max(lowest, bottom), 0)
+      : this.#textHeight();
+    if (end <= seenTo + EDGE_TOLERANCE_PX) return false;
     const cut = pieces.filter(
       ({ top, bottom }) =>
         top > seenFrom + EDGE_TOLERANCE_PX && top < seenTo && bottom > seenTo + EDGE_TOLERANCE_PX,

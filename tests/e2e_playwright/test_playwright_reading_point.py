@@ -475,8 +475,7 @@ class TestNoMoveOfTheReader:
 
     def test_next_at_the_end_of_the_book(self, device):
         device.reader.go_to_page(3)
-        device.wheel(100_000)
-        end = device.at_rest()
+        end = device.scroll_to_end()
         device.expect_sent(end)
         stored = end, device.record()["moveId"]
         for _ in range(3):
@@ -484,6 +483,18 @@ class TestNoMoveOfTheReader:
             device.page.keyboard.press("PageDown")
         assert device.shown() == end
         self.expect_unmoved(device, stored)
+
+    def test_next_with_only_the_margin_of_the_text_left(self, device):
+        device.reader.go_to_page(3)
+        device.scroll_to_end()
+        device.reader.scroller.hover()
+        device.page.mouse.wheel(0, -5)
+        device.page.wait_for_timeout(300)
+        end = device.at_rest()
+        device.page.get_by_role("button", name="Next page").click()
+        device.page.wait_for_timeout(300)
+        assert end.word != -1
+        assert device.shown() == end
 
 
 class TestJumps:

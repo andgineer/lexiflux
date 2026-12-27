@@ -116,6 +116,15 @@ describe("turning screens", () => {
     expect(viewport.screenDown()).toBe(false);
   });
 
+  test("down does not turn to an empty screen when only the margin below the text is left", () => {
+    const { viewport } = open(count(40));
+    page.below = 30;
+    page.scrollByHand(3 * LINE);
+    expect(viewport.visibleRange()?.last).toBe(39);
+    expect(viewport.screenDown()).toBe(false);
+    expect(page.scroller.scrollTop).toBe(3 * LINE);
+  });
+
   test("a line cut by the top edge goes on the top line of the next screen", () => {
     const { viewport } = open(count(200), 95);
     viewport.screenDown();

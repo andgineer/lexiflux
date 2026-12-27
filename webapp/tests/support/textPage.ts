@@ -16,6 +16,8 @@ export class TextPage {
   height: number;
   /** Px above the first line, as of a picture. */
   above = 0;
+  /** Px below the last line, as the margin of a paragraph. */
+  below = 0;
 
   constructor(
     height = 100,
@@ -43,7 +45,7 @@ export class TextPage {
 
   #textHeight(): number {
     const count = this.words.querySelectorAll(".word").length;
-    return this.above + Math.ceil(count / this.perLine) * LINE;
+    return this.above + Math.ceil(count / this.perLine) * LINE + this.below;
   }
 
   layOut(): void {
