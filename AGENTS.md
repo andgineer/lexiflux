@@ -8,7 +8,7 @@
 
 ## Build, Test, and Development Commands
 - Setup env: `pipx install invoke` then `. ./activate.sh` (uses uv; creates `.venv`).
-- Run server: `inv run` (auto-login; `--build` builds the app first) or `inv runssl` (HTTPS). Open http://127.0.0.1:8001 (`runssl`: https://127.0.0.1:8001).
+- Run server: `inv run` (auto-login; `--build` builds the app first, `--tailscale` opens it to your Tailscale devices) or `inv runssl` (HTTPS). Open http://127.0.0.1:8001 (`runssl`: https://127.0.0.1:8001).
 - Initialize DB: `inv init-db` (migrate, superuser, default user, sample data).
 - App: `inv buildjs` (runs `npm --prefix webapp run build`).
 - Python tests: `inv test` or `python -m pytest tests -q`.

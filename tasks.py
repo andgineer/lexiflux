@@ -1,5 +1,6 @@
 """Scripts for managing the project."""
 
+import json
 import shutil
 import sys
 import time
@@ -22,6 +23,9 @@ def get_allowed_doc_languages():
 
 ALLOWED_DOC_LANGUAGES = get_allowed_doc_languages()
 ALLOWED_VERSION_TYPES = ["release", "bug", "feature"]
+LOCAL_SERVER = "http://127.0.0.1:8001"
+# 443 and 8443 belong to phrase-gym.
+TAILSCALE_PORT = 8444
 
 
 @task
@@ -171,11 +175,31 @@ def apply_migrations(c: Context):
     c.run("LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=true ./manage migrate --noinput")
 
 
-@task(apply_migrations, help={"build": "Build the app (webapp/) first"})
-def run(c: Context, build=False):
+def open_to_tailscale(c: Context) -> None:
+    """The route stays in Tailscale, also after a restart of the computer."""
+    status = json.loads(c.run("tailscale status --json", hide=True).stdout)
+    address = f"{status['Self']['DNSName'].rstrip('.')}:{TAILSCALE_PORT}"
+    routes = json.loads(c.run("tailscale serve status --json", hide=True).stdout)
+    site = (routes.get("Web") or {}).get(address, {})
+    if any(handler.get("Proxy") != LOCAL_SERVER for handler in site.get("Handlers", {}).values()):
+        raise SystemExit(f"Another app already uses https://{address}")
+    c.run(f"tailscale serve --bg --yes --https={TAILSCALE_PORT} {LOCAL_SERVER}", hide=True)
+    print(f"On your Tailscale devices: https://{address}")
+
+
+@task(
+    apply_migrations,
+    help={
+        "build": "Build the app (webapp/) first",
+        "tailscale": "Open the server to your Tailscale devices; needed once",
+    },
+)
+def run(c: Context, build=False, tailscale=False):
     """Run local server"""
     if build:
         buildjs(c)
+    if tailscale:
+        open_to_tailscale(c)
     c.run("LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=true ./manage runserver 127.0.0.1:8001")
 
 

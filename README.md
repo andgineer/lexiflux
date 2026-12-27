@@ -102,9 +102,9 @@ certificate, create one with mkcert and configure the certificate paths in
 the `runssl` task.
 
 **Access from other devices (Tailscale).** `inv run` listens on 127.0.0.1 only.
-To open it from your other tailnet devices over HTTPS, publish it with
-`tailscale serve --bg --https=443 http://127.0.0.1:8001` and open
-`https://<machine>.<tailnet>.ts.net`. Undo with `tailscale serve --https=443 off`.
+To open it from your other tailnet devices over HTTPS, run `inv run --tailscale` once:
+it prints the address, `https://<machine>.<tailnet>.ts.net:8444`, which afterwards works with
+plain `inv run` too. Undo with `tailscale serve --https=8444 off`.
 The local settings accept any `*.ts.net` host and trust HTTPS from that proxy.
 `inv run` auto-logs-in everyone who can reach it, so expose it only with `tailscale serve`
 (tailnet only), never `tailscale funnel`.
