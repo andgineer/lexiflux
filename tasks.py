@@ -171,9 +171,11 @@ def apply_migrations(c: Context):
     c.run("LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=true ./manage migrate --noinput")
 
 
-@task(apply_migrations)
-def run(c: Context):
+@task(apply_migrations, help={"build": "Build the app (webapp/) first"})
+def run(c: Context, build=False):
     """Run local server"""
+    if build:
+        buildjs(c)
     c.run("LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=true ./manage runserver 127.0.0.1:8001")
 
 
