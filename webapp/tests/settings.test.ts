@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
+import AboutView from "../src/settings/AboutView.vue";
 import { useAnki } from "../src/settings/anki";
 import ArticleList from "../src/settings/ArticleList.vue";
 import {
@@ -15,7 +16,25 @@ import {
   titleFor,
 } from "../src/settings/articles";
 import { useWordsExport } from "../src/settings/wordsExport";
-import { json } from "./support/bookServer";
+import { useSession } from "../src/stores/session";
+import { BookServer, json } from "./support/bookServer";
+
+describe("About Lexiflux", () => {
+  it.each([
+    ["ru", "ru/"],
+    ["en", ""],
+    ["sr", ""],
+    [null, ""],
+  ])("links to the available guide for %s", (language, path) => {
+    setActivePinia(createPinia());
+    useSession().boot = { ...new BookServer().boot(), user_language: language };
+    const wrapper = mount(AboutView, {
+      global: { stubs: { SettingsScreen: { template: "<div><slot /></div>" } } },
+    });
+    expect(wrapper.get("a").attributes("href")).toBe(`https://andgineer.github.io/lexiflux/${path}`);
+    wrapper.unmount();
+  });
+});
 
 const article = (id: number, title: string, type = "Translate", parameters = {}): Article => ({
   id,
