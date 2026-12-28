@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { sendJson } from "../api";
 import AppIcon from "../components/AppIcon.vue";
 import FormField from "../components/FormField.vue";
+import { settingsUrl } from "../settingsUrl";
 import { useSession } from "../stores/session";
+import { useLeave } from "../useLeave";
 import { useWide } from "../useWide";
 import ArticleList from "./ArticleList.vue";
 import { type Article, DICTIONARY, type LanguageSettings, summary, typeLabel } from "./articles";
 import ChoiceCard from "./ChoiceCard.vue";
 import { useOverview } from "./overview";
+import { useSaveQueue } from "./saveQueue";
 import SettingsScreen from "./SettingsScreen.vue";
 import { useSaves } from "./useSaves";
-import { useAnswer } from "./useWork";
+import { useAnswer, useWork } from "./useWork";
 
 const SOMETHING_ELSE = "else";
 const NOT_USED =
@@ -25,18 +28,27 @@ const POPUP: Record<string, { label: string; hint: string }> = {
 };
 
 const route = useRoute();
+const router = useRouter();
+const leave = useLeave("/settings");
+const queue = useSaveQueue();
 const session = useSession();
 const wide = useWide();
 const menu = useOverview();
 const code = String(route.params.code);
 const address = `/settings/language/${encodeURIComponent(code)}`;
 const url = `/api/settings/${encodeURIComponent(code)}`;
-const { answer: settings, refusal, ask, drop } = useAnswer<LanguageSettings>(() => url);
+const { answer: settings, refusal, closing, ask, drop } = useAnswer<LanguageSettings>(() => url);
 const { saving, message, fields, save: send } = useSaves(() => {
   void session.askBoot();
   void menu.ask();
   return load();
 });
+
+const deletion = useWork();
+const askingToDelete = ref(false);
+const deleting = ref(false);
+const keepButton = useTemplateRef<HTMLElement>("keepButton");
+const deleteButton = useTemplateRef<HTMLElement>("deleteButton");
 
 const popup = ref<string | null>(null);
 const deck = ref("");
@@ -79,7 +91,8 @@ const chosenPopup = computed({
 });
 
 async function load(): Promise<void> {
-  if (!(await ask()) || !settings.value) return;
+  // Asking for the settings of a deleted language would make them again.
+  if (deleting.value || !(await ask()) || !settings.value) return;
   const { inline, anki_deck } = settings.value;
   const now = {
     popup: inline.type === DICTIONARY ? String(inline.parameters.dictionary) : SOMETHING_ELSE,
@@ -140,8 +153,41 @@ function useEverywhere(): void {
   void send("everywhere", use, NOT_USED);
 }
 
+async function askToDelete(): Promise<void> {
+  askingToDelete.value = true;
+  await nextTick();
+  keepButton.value?.focus();
+}
+
+async function keep(): Promise<void> {
+  askingToDelete.value = false;
+  await nextTick();
+  deleteButton.value?.focus();
+}
+
+async function remove(): Promise<void> {
+  askingToDelete.value = false;
+  deleting.value = true;
+  drop();
+  const gone = await queue.add(() =>
+    deletion.run(() => sendJson<{ last_language: string | null }>("DELETE", url)),
+  );
+  if (!gone) {
+    deleting.value = false;
+    void load();
+    return;
+  }
+  await Promise.all([session.askBoot(), menu.ask()]);
+  if (closing.aborted) return;
+  // Beside the menu there is always a language on the screen.
+  if (wide.value) void router.replace(settingsUrl(gone.last_language));
+  else leave();
+}
+
 // Leaving with the cursor still in the field.
-onBeforeUnmount(saveDeck);
+onBeforeUnmount(() => {
+  if (!deleting.value) saveDeck();
+});
 </script>
 
 <template>
@@ -149,6 +195,7 @@ onBeforeUnmount(saveDeck);
     <p v-if="refusal" role="alert">
       {{ refusal }}. <RouterLink to="/settings">Back to the settings</RouterLink>
     </p>
+    <p v-else-if="deleting" class="note" role="status">Deleting the language…</p>
     <p v-else-if="!settings" class="note" role="status">Loading the settings…</p>
     <template v-else>
       <div :class="wide ? 'columns' : 'form'">
@@ -257,6 +304,35 @@ onBeforeUnmount(saveDeck);
       >
         Use these settings for all languages
       </button>
+      <p v-if="settings.kept_because" class="note">{{ settings.kept_because }}</p>
+      <section v-else-if="askingToDelete" class="group everywhere" aria-label="Delete the language">
+        <p>
+          Delete {{ settings.name }}? All its settings will be deleted: the translation, the popup,
+          the articles and the Anki deck. This cannot be undone. Words waiting for export stay.
+        </p>
+        <div class="pair">
+          <button ref="keepButton" type="button" class="button light" @click="keep">Keep</button>
+          <button
+            type="button"
+            class="button danger main"
+            :disabled="!session.online"
+            @click="remove"
+          >
+            Delete
+          </button>
+        </div>
+      </section>
+      <button
+        v-else
+        ref="deleteButton"
+        type="button"
+        class="button danger everywhere"
+        :disabled="!session.online"
+        @click="askToDelete"
+      >
+        Delete {{ settings.name }}
+      </button>
+      <p v-if="deletion.message.value" class="error" role="alert">{{ deletion.message.value }}</p>
       <p v-if="message" class="error" role="alert">{{ message }}</p>
       <p class="note" role="status">{{ saving ? "Saving…" : done }}</p>
     </template>

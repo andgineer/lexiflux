@@ -299,6 +299,9 @@ sense, translated into Russian (2026-09-24 to 2026-09-26).
   that cannot serve the language pair (Google for a language it does not know, Wiktionary for
   a book language it has no data for), cannot be saved.
 - A Site cannot be saved as the inline translation.
+- A language can be deleted, after a confirmation: all its settings go, its looked up words and
+  the record of their exports stay. A language that has books in the library cannot be deleted,
+  because every book needs settings, and neither can the only language.
 - The check spends no pool call and makes no network request.
 - Every translator can be chosen for the popup and for a Dictionary article; the choice
   is not narrowed. Instead the editor describes the selected translator in one line: what it

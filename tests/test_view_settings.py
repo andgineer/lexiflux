@@ -7,7 +7,12 @@ from django.urls import reverse
 
 from lexiflux.language.translation import AVAILABLE_TRANSLATORS
 from lexiflux.language_preferences_default import DEFAULT_LEXICAL_ARTICLES
-from lexiflux.models import Language, LanguagePreferences, LexicalArticle
+from lexiflux.models import (
+    Language,
+    LanguagePreferences,
+    LexicalArticle,
+    TranslationHistory,
+)
 
 pytestmark = [
     pytest.mark.django_db,
@@ -567,3 +572,58 @@ class TestEverywhere:
 
     def test_a_language_without_settings(self, client, preferences):
         assert client.post(reverse("api_use_everywhere", args=["fr"])).status_code == 404
+
+
+class TestDelete:
+    @pytest.fixture
+    def french(self, reader, preferences):
+        return LanguagePreferences.get_or_create_language_preferences(
+            reader, Language.objects.get(google_code="fr")
+        )
+
+    @staticmethod
+    def delete(client, code="fr"):
+        return client.delete(reverse("api_language_settings", args=[code]))
+
+    def test_its_settings_go_and_its_words_stay(self, client, reader, french, book):
+        word = TranslationHistory.objects.create(
+            user=reader,
+            book=book,
+            term="pomme",
+            translation="apple",
+            source_language=french.language,
+            target_language=book.language,
+        )
+        assert ask(client, "fr").json()["kept_because"] == ""
+
+        # The second one is asked when the answer to the first was lost.
+        for _ in range(2):
+            response = self.delete(client)
+            assert response.status_code == 200
+            assert response.json()["last_language"] == "en"
+
+        assert not LanguagePreferences.objects.filter(pk=french.pk).exists()
+        assert not LexicalArticle.objects.filter(language_preferences_id=french.pk).exists()
+        assert TranslationHistory.objects.filter(pk=word.pk).exists()
+        assert client.get(reverse("api_words_export")).json()["selected"] == "fr"
+        client.get(reverse("boot"))
+        languages = client.get(reverse("api_settings")).json()["languages"]
+        assert "fr" not in [item["code"] for item in languages]
+
+    def test_a_language_with_books_stays(self, client, french, book):
+        book.language = french.language
+        book.save()
+        response = self.delete(client)
+        assert response.status_code == 400
+        assert "no books in it" in response.json()["error"]
+        assert ask(client, "fr").json()["kept_because"] == response.json()["error"]
+        assert LanguagePreferences.objects.filter(pk=french.pk).exists()
+
+    def test_the_only_language_stays(self, client, reader, french):
+        reader.language_preferences.exclude(pk=french.pk).delete()
+        response = self.delete(client)
+        assert response.status_code == 400
+        assert LanguagePreferences.objects.filter(pk=french.pk).exists()
+
+    def test_an_unknown_language(self, client, reader):
+        assert self.delete(client, "xx").status_code == 404

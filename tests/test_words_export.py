@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from lexiflux.background import Jobs
-from lexiflux.models import WordsExport
+from lexiflux.models import Language, WordsExport
 from lexiflux.views import words_export
 
 pytestmark = [
@@ -66,22 +66,57 @@ class TestOptions:
         assert answer["selected"] == code
         assert answer["words"] > 0
         assert answer["exported_before"] is False
-        assert datetime.fromisoformat(answer["since"]) == timezone.make_aware(
-            datetime(timezone.now().year, 1, 1)
-        )
         assert answer["deck"].startswith("Lexiflux - ")
         assert answer["decks"] == []
         assert answer["method"] == "ankiConnect"
 
     def test_without_words(self, client, approved_user):
         client.force_login(approved_user)
-        assert options(client).json() == {"selections": []}
+        assert options(client).json() == {"selections": [], "looked_up": False, "work": None}
+
+    def test_words_of_another_year_wait_until_they_are_exported(
+        self, client, approved_user, language, translation_history
+    ):
+        client.force_login(approved_user)
+        translation_history.last_lookup = timezone.now() - timedelta(days=800)
+        translation_history.save()
+
+        answer = options(client).json()
+
+        assert (answer["selected"], answer["words"]) == (language.google_code, 1)
+        assert count(client, language.google_code, answer["since"]).json() == {"words": 1}
+
+    def test_only_languages_with_waiting_words(
+        self, client, approved_user, language, language_group, translation_history
+    ):
+        """French is in the group, but has no words."""
+        client.force_login(approved_user)
+        ids = [item["id"] for item in options(client).json()["selections"]]
+        assert ids == [str(language_group.id), language.google_code]
+
+        translation_history.pk = None
+        translation_history.source_language = Language.objects.get(google_code="de")
+        translation_history.save()
+        export(client, language.google_code, "csvFile")
+
+        answer = options(client, language.google_code).json()
+        assert [item["id"] for item in answer["selections"]] == ["de"]
+        assert answer["selected"] == "de"
+
+    def test_after_everything_was_exported(
+        self, client, approved_user, language, translation_history
+    ):
+        client.force_login(approved_user)
+        export(client, language.google_code, "csvFile", id="same")
+        answer = options(client, language.google_code).json()
+        assert (answer["selections"], answer["looked_up"]) == ([], True)
+        assert answer["work"]["id"] == "same"
 
     def test_the_last_export_is_where_the_next_one_starts(
         self, client, approved_user, language, translation_history
     ):
         client.force_login(approved_user)
-        exported = timezone.now()
+        exported = timezone.now() - timedelta(hours=1)
         for ago, deck, method in ((5, "Old", "csvFile"), (0, "New", "ankiFile")):
             WordsExport.objects.create(
                 user=approved_user,
@@ -98,13 +133,13 @@ class TestOptions:
         assert abs(datetime.fromisoformat(answer["since"]) - exported) < timedelta(seconds=1)
         assert (answer["deck"], answer["method"]) == ("New", "ankiFile")
         assert sorted(answer["decks"]) == ["New", "Old"]
-        assert answer["words"] == 0
+        assert answer["words"] == 1
 
     def test_a_group_starts_from_the_last_export_of_any_of_its_languages(
         self, client, approved_user, language_group, translation_history
     ):
         client.force_login(approved_user)
-        exported = timezone.now()
+        exported = timezone.now() - timedelta(hours=1)
         WordsExport.objects.create(
             user=approved_user,
             language=language_group.languages.first(),
@@ -124,10 +159,6 @@ class TestOptions:
     ):
         client.force_login(approved_user)
         assert options(client).json()["selected"] == str(language_group.id)
-
-    def test_a_language_without_words(self, client, approved_user, translation_history):
-        client.force_login(approved_user)
-        assert options(client, "xx").status_code == 404
 
 
 class TestCount:

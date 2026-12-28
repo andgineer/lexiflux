@@ -4,7 +4,7 @@ from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Max
+from django.db.models import Count, Max, Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -23,6 +23,7 @@ from lexiflux.language.translation import (
 from lexiflux.language_preferences_default import create_default_language_preferences
 from lexiflux.models import (
     LEXICAL_ARTICLE_PARAMETERS,
+    Book,
     CustomUser,
     LanguagePreferences,
     LexicalArticle,
@@ -106,6 +107,7 @@ def _settings(user: CustomUser, preferences: LanguagePreferences) -> JsonRespons
             "anki_connected": accounts.login_of(user) is not None,
             "anki_instant": preferences.anki_instant,
             "anki_deck": instant.deck_of(preferences),
+            "kept_because": _kept_because(user, preferences),
             "languages": language_choices(),
             "types": LexicalArticleType.values,
             "models": editor_models(),
@@ -115,7 +117,40 @@ def _settings(user: CustomUser, preferences: LanguagePreferences) -> JsonRespons
     )
 
 
-@require_http_methods(["GET", "PUT"])
+def _kept_because(user: CustomUser, preferences: LanguagePreferences) -> str:
+    """Why the language cannot be deleted; empty when it can."""
+    books = Book.objects.filter(language=preferences.language)
+    if not user.is_superuser:
+        books = books.filter(Q(owner=user) | Q(shared_with=user) | Q(public=True))
+    if books.exists():
+        # The app makes settings for the language of every book.
+        return (
+            f"{preferences.language.name} can be deleted when the library has no books in it, "
+            "archived ones included."
+        )
+    if not user.language_preferences.exclude(pk=preferences.pk).exists():
+        return "The only language cannot be deleted."
+    return ""
+
+
+def _delete(user: CustomUser, code: str) -> JsonResponse:
+    """Only the settings: the looked up words and their exports stay."""
+    preferences = _own_preferences(user, code)
+    # None: deleted already, the app asks again when the answer was lost.
+    if preferences is not None:
+        if reason := _kept_because(user, preferences):
+            return refusal(reason)
+        with transaction.atomic():
+            if user.default_language_preferences_id == preferences.pk:
+                others = user.language_preferences.exclude(pk=preferences.pk)
+                user.default_language_preferences = others.order_by("language__name").first()
+                user.save()
+            preferences.delete()
+    default = user.default_language_preferences
+    return JsonResponse({"last_language": default and default.language_id})
+
+
+@require_http_methods(["GET", "PUT", "DELETE"])
 @api_login_required
 def language_settings(request: HttpRequest, code: str) -> JsonResponse:
     """PUT takes only what changes."""
@@ -123,6 +158,8 @@ def language_settings(request: HttpRequest, code: str) -> JsonResponse:
     language = find_language(code)
     if language is None:
         return refusal("There is no such language", status=404)
+    if request.method == "DELETE":
+        return _delete(user, code)
     preferences = LanguagePreferences.get_or_create_language_preferences(user, language)
     if request.method == "PUT":
         try:

@@ -1,18 +1,16 @@
 """Exporting words to Anki or other cards learning apps."""
 
 import logging
-from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import Max, Min, QuerySet
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.utils.timezone import is_naive, make_aware
 from django.views.decorators.http import require_GET, require_http_methods
 
-from lexiflux.anki import accounts
 from lexiflux.anki.anki_connect import export_words_to_anki_connect
 from lexiflux.anki.anki_file import export_words_to_anki_file
 from lexiflux.anki.csv_file import export_words_to_csv_file
@@ -23,7 +21,6 @@ from lexiflux.models import (
     CustomUser,
     Language,
     LanguageGroup,
-    LanguagePreferences,
     TranslationHistory,
     WordsExport,
 )
@@ -46,6 +43,25 @@ class Selection:
 
     def words(self, user: CustomUser) -> QuerySet[TranslationHistory]:
         return TranslationHistory.objects.filter(user=user, source_language__in=self.languages)
+
+
+@dataclass
+class Waiting:
+    """The words of a selection that no export has taken yet."""
+
+    selection: Selection
+    since: datetime
+    exported_before: bool
+    words: int
+
+
+def _waiting(user: CustomUser, selection: Selection) -> Waiting | None:
+    words = selection.words(user)
+    exports = WordsExport.objects.filter(user=user, language__in=selection.languages)
+    exported = exports.aggregate(Max("export_datetime"))["export_datetime__max"]
+    since = exported or words.aggregate(Min("last_lookup"))["last_lookup__min"]
+    count = words.filter(last_lookup__gte=since).count() if since else 0
+    return Waiting(selection, since, exported is not None, count) if count else None
 
 
 def preferred_language(user: CustomUser, languages: list[Language]) -> Language:
@@ -85,20 +101,11 @@ def find_selection(user: CustomUser, selected: Any) -> Selection | None:
     return language and Selection(language.google_code, language.name, [language], language)
 
 
-def _default(user: CustomUser, found: list[Selection]) -> Selection:
+def _default(user: CustomUser, found: list[Waiting]) -> Waiting:
     """The preferred language, or the group that it is in."""
-    languages = [item.main for item in found if not item.id.isdigit()]
+    languages = [item.selection.main for item in found if not item.selection.id.isdigit()]
     preferred = preferred_language(user, languages)
-    return next(item for item in found if preferred in item.languages)
-
-
-def _instant_anki(user: CustomUser, languages: Iterable[Language]) -> list[str]:
-    """The languages whose new words become cards without an export."""
-    if accounts.login_of(user) is None:
-        return []
-    off = LanguagePreferences.objects.filter(user=user, anki_instant=False)
-    codes = set(off.values_list("language_id", flat=True))
-    return [language.name for language in languages if language.google_code not in codes]
+    return next(item for item in found if preferred in item.selection.languages)
 
 
 def _since(value: Any) -> datetime:
@@ -109,37 +116,36 @@ def _since(value: Any) -> datetime:
 @require_GET
 @api_login_required
 def export_options(request: HttpRequest) -> JsonResponse:
-    """What can be exported, and how the `language` was exported the last time."""
+    """What waits for an export, and how the `language` was exported the last time.
+
+    A language with nothing left, as after its export, gives way to one that has words.
+    """
     user = get_custom_user(request)
-    found = selections(user)
+    found = [waiting for item in selections(user) if (waiting := _waiting(user, item))]
     if not found:
-        return JsonResponse({"selections": []})
-    selected = request.GET.get("language")
-    selection = next((item for item in found if item.id == selected), None)
-    if selection is None:
-        if selected:
-            return refusal("There are no words in this language", "language", status=404)
-        selection = _default(user, found)
-    last = (
-        WordsExport.objects.filter(user=user, language__in=selection.languages)
-        .order_by("-export_datetime")
-        .first()
-    )
-    year_start = make_aware(datetime(timezone.now().year, 1, 1))  # noqa: DTZ001
-    since = last.export_datetime if last else year_start
+        looked_up = TranslationHistory.objects.filter(user=user).exists()
+        return JsonResponse({"selections": [], "looked_up": looked_up, "work": _told(user)})
+    asked = request.GET.get("language")
+    chosen = next((item for item in found if item.selection.id == asked), None)
+    chosen = chosen or _default(user, found)
+    selection = chosen.selection
     return JsonResponse(
         {
             "selections": [
-                {"id": item.id, "name": item.name, "group": item.id.isdigit()} for item in found
+                {
+                    "id": item.selection.id,
+                    "name": item.selection.name,
+                    "group": item.selection.id.isdigit(),
+                }
+                for item in found
             ],
             "selected": selection.id,
-            "since": since,
-            "exported_before": last is not None,
-            "words": selection.words(user).filter(last_lookup__gte=since).count(),
+            "since": chosen.since,
+            "exported_before": chosen.exported_before,
+            "words": chosen.words,
             "deck": WordsExport.get_default_deck_name(user, selection.main),
             "decks": WordsExport.get_previous_deck_names(user),
             "method": WordsExport.get_last_export_format(user, selection.main),
-            "instant_anki": _instant_anki(user, selection.languages),
             "work": _told(user),
         },
     )

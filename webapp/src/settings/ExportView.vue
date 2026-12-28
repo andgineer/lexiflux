@@ -12,7 +12,7 @@ import { useAnswer } from "./useWork";
 import { type Export, type Method, useWordsExport, wordsText } from "./wordsExport";
 
 interface Options {
-  /** Empty: nothing was looked up yet, and there is nothing else in the answer. */
+  /** Those with words waiting. Empty: only `looked_up` and `work` are in the answer. */
   selections: { id: string; name: string; group: boolean }[];
   selected: string;
   since: string;
@@ -21,7 +21,8 @@ interface Options {
   deck: string;
   decks: string[];
   method: Method;
-  instant_anki: string[];
+  /** There are words, but all were exported. */
+  looked_up?: boolean;
   /** The last export, until the app has told of its end. */
   work: Export | null;
 }
@@ -57,10 +58,9 @@ const groups = computed(() => {
     { label: "Languages", items: all.filter(({ group }) => !group) },
   ].filter(({ items }) => items.length);
 });
-const buttonText = computed(() => {
-  if (words.isRunning) return "Exporting…";
-  if (count.value === 0) return "No words to export";
-  return count.value === null ? "Export words" : `Export ${wordsText(count.value)}`;
+const countText = computed(() => {
+  if (count.value === null) return entered.since ? "Counting the words…" : "";
+  return `${count.value ? wordsText(count.value) : "No words"} to export`;
 });
 
 async function load(): Promise<void> {
@@ -136,7 +136,11 @@ onBeforeUnmount(() => counting.abort());
     <p v-if="refusal" class="error" role="alert">{{ refusal }}</p>
     <p v-else-if="!answer" class="note" role="status">Loading your words…</p>
     <p v-else-if="!answer.selections.length">
-      Your translation history is empty. Please translate some words before exporting.
+      {{
+        answer.looked_up
+          ? "No words are waiting for export."
+          : "Your translation history is empty. Please translate some words before exporting."
+      }}
     </p>
     <form v-else class="form narrowed" novalidate @submit.prevent="start">
       <FormField v-slot="{ control }" label="Language" :error="words.fields.language">
@@ -154,11 +158,8 @@ onBeforeUnmount(() => counting.abort());
             </option>
           </template>
         </select>
+        <small role="status">{{ countText }}</small>
       </FormField>
-      <p v-if="answer.instant_anki.length" class="note">
-        New words in {{ answer.instant_anki.join(", ") }} become Anki cards by themselves. Export the
-        words from before that.
-      </p>
       <FormField v-slot="{ control }" label="Words since" :error="words.fields.since">
         <input
           v-model="entered.since"
@@ -171,7 +172,7 @@ onBeforeUnmount(() => counting.abort());
           {{
             answer.exported_before
               ? "Starts from your last export."
-              : "Starts from the beginning of the year: nothing was exported yet."
+              : "Starts from your first word: nothing was exported yet."
           }}
         </small>
       </FormField>
@@ -215,11 +216,13 @@ onBeforeUnmount(() => counting.abort());
         class="button"
         :disabled="words.isRunning || !session.online || count === 0"
       >
-        <span v-if="words.isRunning" class="spinner" aria-hidden="true"></span>{{ buttonText }}
+        <span v-if="words.isRunning" class="spinner" aria-hidden="true"></span>{{
+          words.isRunning ? "Exporting…" : "Export words"
+        }}
       </button>
-      <p v-if="words.done" role="status">{{ words.done }}</p>
-      <p v-if="words.message" class="error" role="alert">{{ words.message }}</p>
     </form>
+    <p v-if="words.done" role="status">{{ words.done }}</p>
+    <p v-if="words.message" class="error" role="alert">{{ words.message }}</p>
   </SettingsScreen>
 </template>
 

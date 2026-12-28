@@ -79,6 +79,8 @@ this is accepted for a reader's own server (see Risks).
   page says that nothing was taken.
 - An export takes the words looked up before it started; those looked up meanwhile are for the next
   one.
+- Words wait for an export until one takes them, however old they are. Only languages and groups
+  with waiting words are offered for an export.
 
 ## AnkiWeb login
 

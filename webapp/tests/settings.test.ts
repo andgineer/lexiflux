@@ -30,6 +30,7 @@ const SETTINGS: LanguageSettings = {
   user_language: "en",
   inline: { type: "Dictionary", parameters: { dictionary: "Google" } },
   articles: [article(1, "First"), article(2, "Second"), article(3, "Third")],
+  kept_because: "",
   anki_connected: true,
   anki_instant: true,
   anki_deck: "Deck",

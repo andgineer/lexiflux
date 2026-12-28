@@ -27,6 +27,8 @@ export interface LanguageSettings {
   user_language: string | null;
   inline: { type: string; parameters: Record<string, unknown> };
   articles: Article[];
+  /** Why the language cannot be deleted; empty when it can. */
+  kept_because: string;
   anki_connected: boolean;
   anki_instant: boolean;
   anki_deck: string;

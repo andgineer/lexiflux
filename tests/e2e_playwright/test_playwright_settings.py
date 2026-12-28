@@ -461,6 +461,37 @@ class TestLanguage:
         assert spanish.anki_deck == "Palabras"
         assert articles(spanish) == articles(english)
 
+    @pytest.mark.parametrize("size", [PHONE, COMPUTER], ids=["phone", "computer"])
+    def test_delete(self, logged_in_page, server_url, approved_user, english, size):
+        french = LanguagePreferences.get_or_create_language_preferences(
+            approved_user, Language.objects.get(pk="fr")
+        )
+        page = logged_in_page
+        page.set_viewport_size(PHONE)
+        goto(page, server_url, "", "Settings")
+        page.get_by_role("link", name=re.compile("^French")).click()
+        expect(page.get_by_role("heading", name="French", level=1)).to_be_visible()
+        page.set_viewport_size(size)
+        page.get_by_label("Deck").fill("Not saved again after that")
+        page.get_by_role("button", name="Delete French").click()
+        expect(page.get_by_role("button", name="Keep")).to_be_focused()
+        page.get_by_role("button", name="Keep").click()
+        page.get_by_role("button", name="Delete French").click()
+        expect(page.get_by_text("Words waiting for export stay.")).to_be_visible()
+        page.get_by_role("button", name="Delete", exact=True).click()
+        title = "Settings" if size == PHONE else re.compile("English|Serbian")
+        expect(page.get_by_role("heading", name=title, level=1)).to_be_visible()
+        expect(page.get_by_role("link", name=re.compile("^English"))).to_be_visible()
+        expect(page.get_by_role("link", name=re.compile("^French"))).to_have_count(0)
+        page.wait_for_timeout(500)
+        assert not LanguagePreferences.objects.filter(pk=french.pk).exists()
+        assert not LanguagePreferences.objects.filter(user=approved_user, language="fr").exists()
+
+    def test_a_language_with_books_has_no_delete(self, screen: Page, book):
+        screen.reload()
+        expect(screen.get_by_text("English can be deleted when")).to_be_visible()
+        expect(screen.get_by_role("button", name="Delete English")).to_have_count(0)
+
     def test_without_a_connection_and_back(self, screen: Page, english):
         screen.context.set_offline(True)
         expect(screen.get_by_text(OFFLINE)).to_be_visible()
@@ -980,7 +1011,8 @@ class TestExport:
     @pytest.fixture
     def screen(self, logged_in_page, server_url, words) -> Page:
         page = goto(logged_in_page, server_url, "/export", "Export words")
-        expect(page.get_by_role("button", name="Export 1 word")).to_be_enabled()
+        expect(page.get_by_text("1 word to export")).to_be_visible()
+        expect(page.get_by_role("button", name="Export words")).to_be_enabled()
         return page
 
     def test_an_empty_history(self, logged_in_page, server_url, english):
@@ -1018,21 +1050,21 @@ class TestExport:
         screen.get_by_role("radio", name="CSV file").check()
         expect(screen.get_by_label("Deck")).to_have_count(0)
         with screen.expect_download() as download:
-            screen.get_by_role("button", name="Export 1 word").click()
+            screen.get_by_role("button", name="Export words").click()
         file = tmp_path / "words.csv"
         download.value.save_as(file)
         assert download.value.suggested_filename.endswith(".csv")
         rows = list(csv.reader(file.read_text("utf-8").splitlines()))
         assert rows[1][:2] == [words.term, words.translation]
         expect(screen.get_by_text("Exported 1 word to")).to_be_visible()
-        expect(screen.get_by_role("button", name="No words to export")).to_be_disabled()
+        expect(screen.get_by_text("No words are waiting for export.")).to_be_visible()
         assert WordsExport.objects.count() == 1
 
     def test_an_anki_file(self, screen: Page, tmp_path):
         screen.get_by_role("radio", name="Anki file").check()
         screen.get_by_label("Deck").fill("Mine")
         with screen.expect_download() as download:
-            screen.get_by_role("button", name="Export 1 word").click()
+            screen.get_by_role("button", name="Export words").click()
         file = tmp_path / "words.apkg"
         download.value.save_as(file)
         assert zipfile.is_zipfile(file)
@@ -1048,7 +1080,7 @@ class TestExport:
             return 0
 
         with patch("lexiflux.views.words_export.export_words_to_anki_connect", slow):
-            screen.get_by_role("button", name="Export 1 word").dblclick()
+            screen.get_by_role("button", name="Export words").dblclick()
             expect(screen.get_by_role("button", name="Exporting…")).to_be_disabled()
             screen.get_by_role("button", name="Back").click()
             screen.get_by_role("link", name=re.compile("^Export words")).click()
@@ -1060,7 +1092,7 @@ class TestExport:
                 )
             ).to_be_visible(timeout=WAIT_MS)
         assert calls == [(language, [words.term], "Lexiflux - English")]
-        expect(screen.get_by_role("button", name="No words to export")).to_be_disabled()
+        expect(screen.get_by_text("No words are waiting for export.")).to_be_visible()
 
     def test_an_app_opened_anew_gets_the_file(self, screen: Page):
         gate = threading.Event()
@@ -1071,7 +1103,7 @@ class TestExport:
 
         screen.get_by_role("radio", name="CSV file").check()
         with patch("lexiflux.views.words_export.export_words_to_csv_file", slow):
-            screen.get_by_role("button", name="Export 1 word").click()
+            screen.get_by_role("button", name="Export words").click()
             until(screen, lambda: words_export.JOBS._jobs)
             screen.reload()
             expect(screen.get_by_role("button", name="Exporting…")).to_be_disabled()
@@ -1080,7 +1112,7 @@ class TestExport:
         expect(screen.get_by_text("Exported 1 word to")).to_be_visible()
         until(screen, lambda: not any(words_export.JOBS._jobs.values()))
         screen.reload()
-        expect(screen.get_by_role("button", name="No words to export")).to_be_disabled()
+        expect(screen.get_by_text("No words are waiting for export.")).to_be_visible()
         expect(screen.get_by_text("Exported 1 word to")).to_have_count(0)
 
     def test_a_file_that_another_device_took(self, screen: Page, connection, approved_user):
@@ -1094,7 +1126,7 @@ class TestExport:
         phone.force_login(approved_user)
         screen.get_by_role("radio", name="CSV file").check()
         with patch("lexiflux.views.words_export.export_words_to_csv_file", slow):
-            screen.get_by_role("button", name="Export 1 word").click()
+            screen.get_by_role("button", name="Export words").click()
             until(screen, lambda: words_export.JOBS.last(approved_user.pk))
             expect(screen.get_by_role("button", name="Exporting…")).to_be_visible()
             connection.cut()
@@ -1123,39 +1155,43 @@ class TestExport:
     def test_a_failure_is_told_and_can_be_tried_again(self, screen: Page):
         name = "lexiflux.views.words_export.export_words_to_anki_connect"
         with patch(name, side_effect=ValueError("Failed to connect to AnkiConnect.")):
-            screen.get_by_role("button", name="Export 1 word").click()
+            screen.get_by_role("button", name="Export words").click()
             expect(screen.get_by_role("alert")).to_have_text("Failed to connect to AnkiConnect.")
         with patch(name, return_value=1):
-            screen.get_by_role("button", name="Export 1 word").click()
+            screen.get_by_role("button", name="Export words").click()
             expect(screen.get_by_text("Successfully exported words to Anki.")).to_be_visible()
 
     def test_a_lost_answer_is_one_export(self, screen: Page, connection):
         screen.get_by_role("radio", name="CSV file").check()
         lost = connection.lose_answer("POST", "/api/export-words/")
         with screen.expect_download(timeout=WAIT_MS):
-            screen.get_by_role("button", name="Export 1 word").click()
+            screen.get_by_role("button", name="Export words").click()
             lost.wait_caught()
         until(screen, lambda: WordsExport.objects.count() == 1)
 
     def test_the_count_follows_the_date(self, screen: Page):
         tomorrow = (timezone.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
         screen.get_by_label("Words since").fill(tomorrow)
-        expect(screen.get_by_role("button", name="No words to export")).to_be_disabled()
+        expect(screen.get_by_text("No words to export")).to_be_visible()
+        expect(screen.get_by_role("button", name="Export words")).to_be_disabled()
         screen.get_by_label("Words since").fill("2020-01-01T00:00")
-        expect(screen.get_by_role("button", name="Export 1 word")).to_be_enabled()
+        expect(screen.get_by_text("1 word to export")).to_be_visible()
+        expect(screen.get_by_role("button", name="Export words")).to_be_enabled()
 
     def test_a_group_of_languages(self, logged_in_page, server_url, language_group, words):
         page = goto(logged_in_page, server_url, "/export", "Export words")
         choice = page.get_by_label("Language")
         expect(choice.locator("option:checked")).to_have_text("Test Group")
         choice.select_option("English")
-        expect(page.get_by_role("button", name="Export 1 word")).to_be_enabled()
+        expect(page.get_by_text("1 word to export")).to_be_visible()
+        expect(page.get_by_role("button", name="Export words")).to_be_enabled()
 
     def test_without_a_connection(self, screen: Page):
         screen.context.set_offline(True)
-        expect(screen.get_by_role("button", name="Export 1 word")).to_be_disabled()
+        expect(screen.get_by_role("button", name="Export words")).to_be_disabled()
         screen.context.set_offline(False)
-        expect(screen.get_by_role("button", name="Export 1 word")).to_be_enabled()
+        expect(screen.get_by_text("1 word to export")).to_be_visible()
+        expect(screen.get_by_role("button", name="Export words")).to_be_enabled()
 
 
 class TestReader:
