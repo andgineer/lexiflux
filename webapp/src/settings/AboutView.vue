@@ -11,7 +11,7 @@ const guideUrl = computed(() => {
 </script>
 
 <template>
-  <SettingsScreen title="About Lexiflux">
+  <SettingsScreen title="About Lexiflux" up="/library">
     <p>Version {{ session.boot?.version }}</p>
     <p>Lexiflux is an AI companion that helps you learn languages by reading books.</p>
     <p><a :href="guideUrl" target="_blank" rel="noopener">User Guide</a></p>

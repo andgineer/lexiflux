@@ -1,7 +1,7 @@
 # Anki
 
 Lexiflux can put every word you look up straight into your Anki collection on AnkiWeb, so
-the cards are on your phone after its next sync. **Export words** in the settings still
+the cards are on your phone after its next sync. **Export words** in the main menu still
 works as before, for words you looked up earlier and for readers who do not connect AnkiWeb.
 
 ## Connect AnkiWeb

@@ -82,11 +82,6 @@ function languageLine(userLanguage: string | null, articles: number): string {
           <span class="what">Anki <small v-if="ankiLine">{{ ankiLine }}</small></span>
           <AppIcon name="forward" :size="18" class="arrow" />
         </RouterLink>
-        <RouterLink class="row" to="/settings/export">
-          <AppIcon name="export" />
-          <span class="what">Export words <small>To Anki or a CSV file</small></span>
-          <AppIcon name="forward" :size="18" class="arrow" />
-        </RouterLink>
       </div>
     </section>
     <section class="group">
@@ -94,10 +89,6 @@ function languageLine(userLanguage: string | null, articles: number): string {
       <div class="card">
         <RouterLink class="row" to="/library/my-language">
           <AppIcon name="person" /><span class="what">My language</span>
-          <AppIcon name="forward" :size="18" class="arrow" />
-        </RouterLink>
-        <RouterLink class="row" to="/settings/about">
-          <AppIcon name="about" /><span class="what">About Lexiflux</span>
           <AppIcon name="forward" :size="18" class="arrow" />
         </RouterLink>
       </div>

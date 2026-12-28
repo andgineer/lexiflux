@@ -145,7 +145,7 @@ class TestOldAddresses:
             ("/language-preferences/?language=xx", "/settings"),
             ("/ai-keys/", "/settings/ai-keys"),
             ("/anki/", "/settings/anki"),
-            ("/words-export/", "/settings/export"),
+            ("/words-export/", "/export"),
         ],
     )
     def test_they_lead_to_the_new_screens(self, client, db_init, old, new):

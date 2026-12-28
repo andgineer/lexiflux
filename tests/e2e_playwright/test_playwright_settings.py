@@ -114,7 +114,8 @@ def reading_locks_nothing(transactional_db) -> None:
 
 
 def goto(page: Page, server_url: str, path: str, title: str) -> Page:
-    page.goto(f"{server_url}/settings{path}")
+    prefix = "" if path in ("/export", "/about") else "/settings"
+    page.goto(f"{server_url}{prefix}{path}")
     expect(page.get_by_role("heading", name=title, level=1)).to_be_visible()
     return page
 
@@ -149,8 +150,6 @@ class TestMenu:
             ("Another language", "Another language"),
             ("AI keys", "AI keys"),
             ("Anki", "Anki"),
-            ("Export words", "Export words"),
-            ("About Lexiflux", "About Lexiflux"),
         ):
             page.get_by_role("link", name=re.compile(f"^{link}")).first.click()
             expect(page.get_by_role("heading", name=title, level=1)).to_be_focused()
@@ -162,12 +161,36 @@ class TestMenu:
         page.get_by_role("button", name="Back").click()
         expect(library.page.get_by_role("heading", name="Library")).to_be_visible()
 
+    @pytest.mark.parametrize("viewport", [PHONE, COMPUTER])
+    def test_main_menu(self, logged_in_page, server_url, english, viewport):
+        page = logged_in_page
+        page.set_viewport_size(viewport)
+        LibraryPage(page, server_url).open()
+        menu = page.get_by_role("navigation", name="Main")
+        expect(menu.get_by_role("link")).to_have_text(
+            ["Library", "Export words", "Settings", "About"]
+        )
+        for link, path, title in (
+            ("Export words", "/export", "Export words"),
+            ("About", "/about", "About Lexiflux"),
+        ):
+            menu.get_by_role("link", name=link).click()
+            expect(page).to_have_url(server_url + path)
+            expect(page.get_by_role("heading", name=title, level=1)).to_be_visible()
+            expect(page.get_by_role("navigation", name="Settings")).to_have_count(0)
+            if viewport == PHONE:
+                page.get_by_role("button", name="Back").click()
+            else:
+                menu.get_by_role("link", name="Library").click()
+
     def test_on_a_computer_it_stands_beside_the_screen(self, logged_in_page, server_url, english):
         page = logged_in_page
         page.set_viewport_size(COMPUTER)
         # The language whose settings are the reader's newest.
         goto(page, server_url, "", "Serbian")
+        expect(page.get_by_role("navigation", name="Main")).to_have_css("flex-direction", "row")
         menu = page.get_by_role("navigation", name="Settings")
+        expect(menu).to_have_css("flex-direction", "column")
         expect(menu.get_by_role("link", name="Serbian")).to_have_class(re.compile("chosen"))
         menu.get_by_role("link", name="English").click()
         expect(page.get_by_role("heading", name="English", level=1)).to_be_visible()
@@ -191,6 +214,8 @@ class TestMenu:
             ("/ai-keys/", "AI keys"),
             ("/anki/", "Anki"),
             ("/words-export/", "Export words"),
+            ("/settings/export", "Export words"),
+            ("/settings/about", "About Lexiflux"),
         ],
     )
     def test_an_old_address(self, logged_in_page, server_url, english, old, title):
@@ -1028,6 +1053,8 @@ class TestExport:
         expect(screen.get_by_label("Language").locator("option:checked")).to_have_text("English")
         expect(screen.get_by_role("radio", name="Anki on this computer")).to_be_checked()
         expect(screen.get_by_label("Deck")).to_have_value("Lexiflux - English")
+        targets = screen.get_by_role("radiogroup", name="Send to").bounding_box()
+        assert screen.get_by_label("Deck").bounding_box()["y"] >= targets["y"] + targets["height"]
 
     def test_it_starts_from_the_last_export(
         self, logged_in_page, server_url, approved_user, language, words

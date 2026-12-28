@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { RouterLink, RouterView, useRoute } from "vue-router";
+import TopBar from "./components/TopBar.vue";
+import { useWide } from "./useWide";
 import { waitingForScreen } from "./router";
 import { useSession } from "./stores/session";
 
+const wide = useWide();
 const route = useRoute();
 const session = useSession();
 const starting = ref(true);
@@ -23,7 +26,14 @@ void start(session.start);
     <RouterLink v-if="!route.matched.length" to="/library">To the library</RouterLink>
   </p>
   <RouterView v-if="session.boot" v-slot="{ Component }">
-    <component :is="Component" :key="String(route.query['book-code'] ?? '')" />
+    <template v-if="route.meta.mainMenu">
+      <TopBar v-if="wide" />
+      <p v-if="!session.online" class="no-connection" role="status">No connection.</p>
+      <main :class="{ standalone: wide }">
+        <component :is="Component" />
+      </main>
+    </template>
+    <component v-else :is="Component" :key="String(route.query['book-code'] ?? '')" />
   </RouterView>
   <main v-else-if="!starting" class="unknown">
     <h1>Lexiflux</h1>
@@ -35,6 +45,12 @@ void start(session.start);
 </template>
 
 <style scoped>
+.standalone {
+  max-width: 592px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
 .unknown {
   display: flex;
   flex-direction: column;

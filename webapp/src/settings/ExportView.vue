@@ -132,7 +132,7 @@ onBeforeUnmount(() => counting.abort());
 </script>
 
 <template>
-  <SettingsScreen title="Export words">
+  <SettingsScreen title="Export words" up="/library">
     <p v-if="refusal" class="error" role="alert">{{ refusal }}</p>
     <p v-else-if="!answer" class="note" role="status">Loading your words…</p>
     <p v-else-if="!answer.selections.length">
@@ -176,6 +176,14 @@ onBeforeUnmount(() => counting.abort());
           }}
         </small>
       </FormField>
+      <ChoiceCard
+        v-model="entered.method"
+        label="Send to"
+        :options="METHODS"
+        :error="words.fields.method"
+        :disabled="words.isRunning"
+        @update:model-value="changed.method = true"
+      />
       <FormField
         v-if="entered.method !== 'csvFile'"
         v-slot="{ control }"
@@ -196,14 +204,6 @@ onBeforeUnmount(() => counting.abort());
           <option v-for="deck in answer.decks" :key="deck" :value="deck"></option>
         </datalist>
       </FormField>
-      <ChoiceCard
-        v-model="entered.method"
-        label="Send to"
-        :options="METHODS"
-        :error="words.fields.method"
-        :disabled="words.isRunning"
-        @update:model-value="changed.method = true"
-      />
       <p v-if="entered.method === 'ankiConnect'" class="note">
         <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Anki</a> must be running on
         the computer of the Lexiflux server, with the

@@ -22,7 +22,7 @@ registerRoute(new NavigationRoute(APP, { allowlist: SCREENS }));
 // says so and waits for it. Everything else, the API too, goes to the network.
 registerRoute(
   new NavigationRoute((options) => fetch(options.request).catch(() => APP(options)), {
-    allowlist: [/^\/settings(\/|\?|$)/],
+    allowlist: [/^\/(settings|export|about)(\/|\?|$)/],
   }),
 );
 

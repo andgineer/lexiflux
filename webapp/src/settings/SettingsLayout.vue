@@ -27,7 +27,7 @@ function isIn(address: string): boolean {
       No connection. Settings can be changed only with one. What you entered stays here.
     </p>
     <div class="columns">
-      <nav v-if="wide" aria-label="Settings">
+      <nav v-if="wide" class="sidebar" aria-label="Settings">
         <h2>Languages you read</h2>
         <RouterLink
           v-for="{ code, name } in menu.overview?.languages"
@@ -47,15 +47,9 @@ function isIn(address: string): boolean {
         <RouterLink to="/settings/anki" :class="{ chosen: isIn('/settings/anki') }">
           <AppIcon name="cards" :size="20" />Anki
         </RouterLink>
-        <RouterLink to="/settings/export" :class="{ chosen: isIn('/settings/export') }">
-          <AppIcon name="export" :size="20" />Export words
-        </RouterLink>
         <h2>App</h2>
         <RouterLink to="/library/my-language">
           <AppIcon name="person" :size="20" />My language
-        </RouterLink>
-        <RouterLink to="/settings/about" :class="{ chosen: isIn('/settings/about') }">
-          <AppIcon name="about" :size="20" />About
         </RouterLink>
       </nav>
       <main>
@@ -76,14 +70,14 @@ function isIn(address: string): boolean {
   padding: 24px 16px;
 }
 
-nav {
+.sidebar {
   display: flex;
   flex: 0 0 210px;
   flex-direction: column;
   gap: 2px;
 }
 
-nav h2 {
+.sidebar h2 {
   margin: 0;
   padding: 12px 14px 4px;
   color: var(--muted);
@@ -91,7 +85,7 @@ nav h2 {
   font-weight: 600;
 }
 
-nav a {
+.sidebar a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -103,7 +97,7 @@ nav a {
   text-decoration: none;
 }
 
-nav a.chosen {
+.sidebar a.chosen {
   background: var(--accent);
   font-weight: 600;
 }

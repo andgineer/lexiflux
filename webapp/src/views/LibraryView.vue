@@ -86,8 +86,7 @@ async function signOut() {
 <template>
   <div :class="wide ? 'wide' : 'narrow'">
     <div class="top">
-      <TopBar v-if="wide" />
-      <header v-else>
+      <header v-if="!wide">
         <h1>Library</h1>
         <button
           type="button"
@@ -98,16 +97,11 @@ async function signOut() {
         >
           <AppIcon name="search" />
         </button>
-        <RouterLink v-if="session.online" class="icon-button" to="/settings" aria-label="Settings">
-          <AppIcon name="settings" />
-        </RouterLink>
-        <button v-else type="button" class="icon-button" aria-label="Settings" disabled>
-          <AppIcon name="settings" />
-        </button>
         <RouterLink v-if="session.online" class="button add" to="/library/add">
           <AppIcon name="add" :size="20" />Add
         </RouterLink>
       </header>
+      <TopBar :compact="!wide" />
       <p v-if="!session.online" class="no-connection" role="status">
         No connection. Saved books open as usual.
       </p>

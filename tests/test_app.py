@@ -68,6 +68,8 @@ class TestAppPage:
             "/settings/language/de/article/7",
             "/settings/ai-keys",
             "/settings/anki",
+            "/export",
+            "/about",
             "/settings/export",
             "/settings/about",
             "/reader",

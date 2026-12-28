@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
         <p class="note">Change a deck’s name in that language’s settings.</p>
       </section>
       <div class="card">
-        <RouterLink class="row" to="/settings/export">
+        <RouterLink class="row" to="/export">
           <AppIcon name="export" />
           <span class="what">Export older words <small>Words from before you connected</small></span>
           <AppIcon name="forward" :size="18" class="arrow" />

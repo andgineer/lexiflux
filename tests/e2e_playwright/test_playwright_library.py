@@ -133,15 +133,18 @@ class TestOnline:
         page = library.page
         page.locator("body").press("Tab")
         names = []
-        for _ in range(11):
+        for _ in range(14):
             focused = page.locator(":focus")
             names.append(focused.get_attribute("aria-label") or focused.inner_text().split("\n")[0])
             assert focused.evaluate("e => getComputedStyle(e).outlineStyle") == "solid"
             page.keyboard.press("Tab")
         assert names == [
             "Search your books",
-            "Settings",
             "Add",
+            "Library",
+            "Export words",
+            "Settings",
+            "About",
             "Continue reading",
             "All",
             "English",
