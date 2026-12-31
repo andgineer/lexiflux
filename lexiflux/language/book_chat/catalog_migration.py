@@ -1,6 +1,7 @@
 """Explicit, reversible conversion of a single-user catalog. Never invoked by chat."""
 
 import hashlib
+import re
 import sqlite3
 import tempfile
 import uuid
@@ -40,7 +41,56 @@ def _stamp(source: sqlite3.Connection) -> str:
         digest.update(repr(tuple(row)).encode())
     for row in source.execute("SELECT book,start,vectors FROM batches ORDER BY book,start"):
         digest.update(row[2])
+    # A sync can refresh word counts and digests without changing any vectors.
+    for row in source.execute("SELECT * FROM documents ORDER BY id"):
+        digest.update(repr(tuple(row)).encode())
     return digest.hexdigest()
+
+
+def _candidate(base: Path, pending: Path) -> Path:
+    # The pointer itself is the resume record. Publishing consumes it atomically,
+    # so a previously active (and possibly edited) index can never be resumed.
+    if pending.exists():
+        name = pending.read_text(encoding="utf8")
+        if not re.fullmatch(rf"{base.stem}-[0-9a-f]{{32}}\.sqlite3", name):
+            raise ValueError("Invalid pending catalog generation")
+    else:
+        name = f"{base.stem}-{uuid.uuid4().hex}.sqlite3"
+        with tempfile.TemporaryDirectory(dir=base.parent) as directory:
+            staged = Path(directory) / "generation"
+            staged.write_text(name, encoding="utf8")
+            staged.replace(pending)
+    return base.with_name(name)
+
+
+def _seed(source: sqlite3.Connection, db: sqlite3.Connection) -> None:
+    # Seed once, in one transaction. Recopying old segments on resume could
+    # overwrite newer backfill segments or reintroduce retired postings.
+    with db:
+        db.execute(
+            "UPDATE control SET paused=(?)",
+            (source.execute("SELECT paused FROM control").fetchone()[0],),
+        )
+        if db.execute("SELECT 1 FROM books LIMIT 1").fetchone():
+            return
+        db.executemany(
+            "INSERT INTO books VALUES (?,?,?,?,?,?)",
+            source.execute("SELECT * FROM books"),
+        )
+        db.executemany(
+            "INSERT INTO documents VALUES (?,?,?,?,?)",
+            source.execute(
+                "SELECT d.* FROM documents d JOIN books b ON d.id=b.id "
+                "WHERE d.signature=? || b.signature AND d.length>0 AND d.digest!=''",
+                (lexicon.VERSION,),
+            ),
+        )
+        if db.execute("SELECT 1 FROM documents LIMIT 1").fetchone():
+            # Compaction after backfill filters out obsolete postings by segment.
+            db.executemany(
+                "INSERT INTO vocabulary VALUES (?,?,?,?,?)",
+                source.execute("SELECT * FROM vocabulary"),
+            )
 
 
 def _backfill(
@@ -105,19 +155,12 @@ def migrate(
             ).fetchone():
                 raise ValueError("Finish indexing first")
             token = f"{lexicon.VERSION}-{vector_codec.ENCODING}-{bits}-{_stamp(source)}"
-            target = base.with_name(f"{base.stem}-{token}.sqlite3")
+            pending = base.with_name(f"{base.stem}-{token}.pending")
+            target = _candidate(base, pending)
             with closing(sqlite3.connect(target)) as db:
                 db.execute("PRAGMA journal_mode=WAL")
                 db.executescript(store.SCHEMA + lexicon.SCHEMA)
-                with db:
-                    db.executemany(
-                        "INSERT OR IGNORE INTO books VALUES (?,?,?,?,?,?)",
-                        source.execute("SELECT * FROM books"),
-                    )
-                    db.execute(
-                        "UPDATE control SET paused=(?)",
-                        (source.execute("SELECT paused FROM control").fetchone()[0],),
-                    )
+                _seed(source, db)
                 vector_codec.convert(source, db, bits, checkpoint)
                 _backfill(db, entries, checkpoint)
                 _verify(db)
@@ -128,10 +171,5 @@ def migrate(
                 or store.snapshot(folder) != entries
             ):
                 raise ValueError("The selected catalog changed during migration")
-        published = base.with_name(f"{base.stem}-{uuid.uuid4().hex}.sqlite3")
-        target.replace(published)
-        with tempfile.TemporaryDirectory(dir=base.parent) as directory:
-            staged = Path(directory) / "generation"
-            staged.write_text(published.name, encoding="utf8")
-            staged.replace(marker)
-        return published
+        pending.replace(marker)
+        return target

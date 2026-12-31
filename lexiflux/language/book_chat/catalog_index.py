@@ -139,6 +139,14 @@ class Build:
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             request = self.db.execute("SELECT requested FROM control").fetchone()[0]
+            # Consuming a sync and scheduling its lexical pass must be atomic.
+            # A periodic rescan can interrupt that pass even without user input.
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS lexical_refresh "
+                "(id INTEGER PRIMARY KEY, last_id INTEGER)",
+            )
+            if request > 0:
+                self.db.execute("INSERT OR REPLACE INTO lexical_refresh VALUES (1,0)")
             self.db.execute("UPDATE control SET requested=0")
             _progress(self.db, "scanning")
         entries = store.snapshot(self.folder)
@@ -148,8 +156,10 @@ class Build:
                 self.db.execute("DELETE FROM documents")
                 self.db.execute("DELETE FROM vocabulary")
         _reconcile(self.db, entries, request > 0)
-        if request > 0:
-            self.retry_lexical(entries)
+        if refresh := self.db.execute("SELECT last_id FROM lexical_refresh").fetchone():
+            self.retry_lexical(entries, refresh[0])
+            with self.db:
+                self.db.execute("DELETE FROM lexical_refresh")
         pending = self.db.execute(
             "SELECT id,summary IS NULL AND error IS NULL AS needs_text FROM books "
             "WHERE metadata IS NULL OR (summary IS NULL AND error IS NULL) "
@@ -172,15 +182,15 @@ class Build:
             lexicon.compact(self.db)
         self.progress("ready")
 
-    def retry_lexical(self, entries: dict[int, store.Entry]) -> None:
+    def retry_lexical(self, entries: dict[int, store.Entry], last_id: int) -> None:
         # Missing rows in the original catalog are pre-migration books. Keep
         # that initial extraction opt-in, including after a rollback.
         migrated = store.active_path(self.folder) != store.cache_path(self.folder)
         pending = self.db.execute(
             "SELECT b.id FROM books b LEFT JOIN documents d ON d.id=b.id "
-            "WHERE b.summary IS NOT NULL AND (d.length=0 OR d.signature!=? || b.signature "
-            "OR (d.id IS NULL AND ?)) ORDER BY b.id",
-            (lexicon.VERSION, migrated),
+            "WHERE b.id>? AND b.summary IS NOT NULL AND "
+            "(d.length=0 OR d.signature!=? || b.signature OR (d.id IS NULL AND ?)) ORDER BY b.id",
+            (last_id, lexicon.VERSION, migrated),
         ).fetchall()
         try:
             for (key,) in pending:
@@ -192,10 +202,17 @@ class Build:
                 if store.fingerprint(entry.record) == entry.signature:
                     self.batch[key] = (lexicon.VERSION + entry.signature, document)
                 if len(self.batch) >= lexicon.SEGMENT_SIZE:
-                    self.flush()
+                    self.flush_refresh()
         finally:
             if self.batch:
-                self.flush()
+                self.flush_refresh()
+
+    def flush_refresh(self) -> None:
+        # Commit the cursor with the segment, including failed extractions, so a
+        # slow unreadable file cannot consume every subsequent scan window.
+        with self.db:
+            self.db.execute("UPDATE lexical_refresh SET last_id=?", (max(self.batch),))
+            self.flush()
 
     def flush(self) -> None:
         if self.batch:
