@@ -2,6 +2,8 @@
 
 import os
 import shutil
+import sqlite3
+from uuid import UUID
 import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -45,5 +47,13 @@ def test_send_selected_books(client, approved_user, live_server, tmp_path):
     books = Book.objects.filter(owner=approved_user).order_by("title")
     assert list(books.values_list("title", flat=True)) == ["Direct", "Rich text", "Single"]
     assert all(book.pages.exists() for book in books)
+    with sqlite3.connect(
+        (tmp_path / "library" / "metadata.db").as_uri() + "?mode=ro", uri=True
+    ) as db:
+        library_uuid = UUID(db.execute("SELECT uuid FROM library_id").fetchone()[0])
+        uuids = dict(db.execute("SELECT title,uuid FROM books"))
+    for book in books:
+        assert book.calibre_library_uuid == library_uuid
+        assert book.calibre_book_uuid == UUID(uuids[book.title])
     single = books.get(title="Single")
     assert f"http://{host}/reader?book-code={single.code}" in result.stdout

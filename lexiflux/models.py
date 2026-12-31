@@ -237,6 +237,8 @@ class Book(models.Model):  # type: ignore
     )
     # Hidden from the library unless the reader asks to see archived books.
     archived = models.BooleanField(default=False)
+    calibre_library_uuid = models.UUIDField(null=True, editable=False)
+    calibre_book_uuid = models.UUIDField(null=True, editable=False)
     # The id that the owner's device gave to the import, for when the server no longer has its job.
     import_id = models.UUIDField(null=True, blank=True, editable=False)
     # Of everything a device downloads. Blank: to be computed, after any change of the book.
@@ -287,6 +289,13 @@ class Book(models.Model):  # type: ignore
             counter += 1
 
         return unique_code
+
+    @classmethod
+    def visible_to(cls, user: CustomUser) -> "QuerySet[Book]":
+        books = cls.objects.select_related("author", "language").defer("anchor_map")
+        if not user.is_superuser:
+            books = books.filter(Q(owner=user) | Q(shared_with=user) | Q(public=True)).distinct()
+        return books
 
     def can_be_read_by(self, user: CustomUser) -> bool:
         """Check if the user can see the book."""
@@ -431,11 +440,16 @@ class BookPage(models.Model):  # type: ignore
         changed = kwargs.get("update_fields")
         # The words and sentences found while reading do not change the text.
         if changed is None or "content" in changed:
-            Book.forget_text_hash(self.book_id)
+            self.invalidate_search()
+
+    def invalidate_search(self) -> None:
+        Book.forget_text_hash(self.book_id)
+        BookDiscovery.objects.filter(book_id=self.book_id).delete()
+        BookMeaningIndex.objects.filter(book_id=self.book_id).delete()
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
         deleted = super().delete(*args, **kwargs)
-        Book.forget_text_hash(self.book_id)
+        self.invalidate_search()
         return deleted
 
     @property
@@ -1121,6 +1135,16 @@ class WiktionaryPage(models.Model):  # type: ignore
     def __str__(self) -> str:
         """Return the page URL."""
         return self.url  # type: ignore
+
+
+class BookDiscovery(models.Model):  # type: ignore
+    """An independent compressed vocabulary for one access-controlled book."""
+
+    book = models.OneToOneField(Book, on_delete=models.CASCADE, related_name="discovery")
+    version = models.CharField(max_length=64)
+    digest = models.CharField(max_length=64)
+    length = models.PositiveIntegerField()
+    forms = models.BinaryField()
 
 
 class BookMeaningIndex(models.Model):  # type: ignore

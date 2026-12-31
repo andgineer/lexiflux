@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 from django.db import IntegrityError, close_old_connections, transaction
 
+from lexiflux.language.book_chat import lexicon
 from lexiflux.language.book_chat.book_text import WordPos
 from lexiflux.language.book_chat.meaning import runtime
 from lexiflux.language.book_chat.meaning.chunks import CHUNKING_VERSION, book_chunks
@@ -99,9 +100,17 @@ class IndexBuilder:
     def __init__(self, autostart: bool = True) -> None:
         self.autostart = autostart
         self._queue: deque[int] = deque()
+        self._discovery: set[int] = set()
         self._states: dict[int, BuildState] = {}
         self._lock = threading.Condition()
         self._thread: threading.Thread | None = None
+
+    def request_discovery(self, book: Book) -> None:
+        with self._lock:
+            self._discovery.add(book.pk)
+            if book.pk not in self._states or self._states[book.pk].state == FAILED:
+                self._states.pop(book.pk, None)
+                self._add(book.pk)
 
     def request(self, book: Book) -> None:
         """Queue the book unless it has a current index, is queued, building or has failed."""
@@ -177,10 +186,18 @@ class IndexBuilder:
         return True
 
     def _build(self, book_id: int) -> None:
+        with self._lock:
+            discovery = book_id in self._discovery
+            self._discovery.discard(book_id)
         book = Book.objects.filter(pk=book_id).first()
         if book is None:
             self._forget(book_id)
             return
+        if discovery:
+            lexicon.index_import(book)
+            if not runtime.supported() or has_current_index(book):
+                self._forget(book_id)
+                return
         embedder = embedder_factory()
         embedder.prepare(lambda: self._set(book_id, DOWNLOADING))
         if has_current_index(book):
@@ -188,6 +205,7 @@ class IndexBuilder:
             self._forget(book_id)
             return
         self._set(book_id, PREPARING)
+        version = book.current_text_hash()
         chunks = book_chunks(book)
         vectors = np.zeros((len(chunks), DIMENSIONS), dtype=np.float32)
         for start in range(0, len(chunks), BATCH_CHUNKS):
@@ -195,14 +213,18 @@ class IndexBuilder:
             texts = [PASSAGE_PREFIX + chunk.text for chunk in batch]
             vectors[start : start + len(batch)] = embedder.embed(texts, BATCH_SECONDS)
             self._set(book_id, PREPARING, (start + len(batch)) * 100 // len(chunks))
-        self._save(book_id, chunks, vectors)
+        self._save(book_id, chunks, vectors, version)
         self._forget(book_id)
 
-    def _save(self, book_id: int, chunks: list, vectors: np.ndarray) -> None:
+    def _save(self, book_id: int, chunks: list, vectors: np.ndarray, version: str) -> None:
         stored = [[c.first.page, c.first.word, c.last.page, c.last.word] for c in chunks]
         try:
             with transaction.atomic():
-                if not Book.objects.filter(pk=book_id).exists():
+                if (
+                    not Book.objects.select_for_update()
+                    .filter(pk=book_id, text_hash=version)
+                    .exists()
+                ):
                     return
                 BookMeaningIndex.objects.update_or_create(
                     book_id=book_id,
@@ -219,6 +241,8 @@ class IndexBuilder:
     def _forget(self, book_id: int) -> None:
         with self._lock:
             self._states.pop(book_id, None)
+            if book_id in self._discovery:
+                self._add(book_id)
             self._lock.notify_all()
 
     def drain(self, timeout: float) -> bool:

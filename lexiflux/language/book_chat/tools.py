@@ -7,8 +7,9 @@ from typing import Any
 import numpy as np
 from django.db.models import TextField, Value
 from django.db.models.functions import Replace
+from pydantic import ValidationError
 
-from lexiflux.language.book_chat import other_books, wikipedia
+from lexiflux.language.book_chat import discovery, other_books, wikipedia
 from lexiflux.language.book_chat.book_text import UNSPACED_SCRIPT, BookText, WordPos
 from lexiflux.language.book_chat.evidence import (
     HIT_PREFIX,
@@ -25,6 +26,7 @@ from lexiflux.language.book_chat.meaning.runtime import QUERY_PREFIX
 from lexiflux.language.word_extractor import parse_words
 from lexiflux.models import Book, BookPage, html_to_text, normalize_for_search
 
+CATALOG_PAGE_SIZE = 25
 MAX_HITS = 8
 HIT_CONTEXT_WORDS = 15
 READ_PASSAGE_WORDS = 250
@@ -66,6 +68,7 @@ class ToolContext:
     meaning_supported: bool = False
     # Other books the find tool returned in this question, by ID.
     books: dict[str, BookText] = field(default_factory=dict, repr=False)
+    calibre_books: dict[str, CalibreOffer] = field(default_factory=dict)
     other_indexes: dict[str, MeaningIndex] = field(default_factory=dict, repr=False)
 
     def text_of(self, book: str | None) -> BookText:
@@ -73,6 +76,8 @@ class ToolContext:
 
     def commit(self, result: ToolResult) -> None:
         self.evidence.commit(result)
+        for offer in result.offers + result.catalog:
+            self.calibre_books[offer.search_id] = offer
         for book_id, book in result.books:
             if book_id not in self.books:
                 text = BookText(book, None)
@@ -123,16 +128,22 @@ class Tool:
     def parse(self, args: dict[str, Any]) -> str:
         """The tool's one argument; anything else the model sends is ignored."""
         value = args.get(self.argument)
+        if self.argument not in self.parameters.get("required", []) and not value:
+            return ""
         if not isinstance(value, str) or not value.strip():
             raise ToolArgumentError(f"`{self.argument}` must be a non-empty string")
         return " ".join(value.split())
 
     def parse_options(self, args: dict[str, Any]) -> dict[str, str]:
-        return {
+        options = {
             name: " ".join(args[name].split())
             for name in self.options
             if isinstance(args.get(name), str) and args[name].strip()
         }
+
+        if "page" in self.options and isinstance(args.get("page"), int):
+            options["page"] = str(args["page"])
+        return options
 
     def progress_line(self, ctx: ToolContext, value: str, options: dict[str, str]) -> str:
         book = options.get(BOOK_OPTION)
@@ -140,7 +151,7 @@ class Tool:
             return self.progress_in_book.format(title=ctx.books[book].book.title, value=value)
         if not ctx.spoilers and self.progress_spoilers_off is not None:
             return self.progress_spoilers_off
-        return self.progress.format(value, **options)
+        return self.progress.format(value or options.get("author") or "all books", **options)
 
 
 def _lang_code(text: BookText) -> str:
@@ -490,38 +501,62 @@ def _wikipedia_refused(ctx: ToolContext, query: str, options: dict[str, str]) ->
     return None
 
 
-def find_book(ctx: ToolContext, title: str, author: str | None = None) -> ToolResult:
+def find_book(ctx: ToolContext, title: str, author: str | None = None, **search: str) -> ToolResult:
+    if search:
+        return recommend_books(
+            ctx,
+            search.pop("query", f"{title} {author or ''}".strip()),
+            **search,
+        )
+    if not title and not author:
+        return ToolResult("Give a title or author to find_book.")
     matches = other_books.find_books(ctx.user, ctx.text.book, title, author)
-    wanted = f'"{title}"' + (f' by "{author}"' if author else "")
+    wanted = " ".join(filter(None, [title, author]))
     if not matches:
-        return ToolResult(f"No book matching {wanted} in the reader's books.")
+        return ToolResult(f"No other book matching {wanted}. Try fewer words or another spelling.")
+    return _book_results(ctx, matches, f"Books matching {wanted}:")
+
+
+def _book_results(
+    ctx: ToolContext,
+    matches: list[other_books.BookMatch],
+    heading: str,
+    *,
+    browsing: bool = False,
+    notes: dict[int, str] | None = None,
+) -> ToolResult:
     lines = []
     books: list[tuple[str, Book]] = []
     offers = []
     new = 0
     for match in matches:
-        name = f"“{match.title}” by {match.author}" if match.author else f"“{match.title}”"
+        name = f"“{match.title[:150]}”"
+        if match.author:
+            name += f" by {match.author[:100]}"
         if match.book is not None:
             book_id = ctx.known_book(match.book)
             if book_id is None:
                 new += 1
                 book_id = f"{BOOK_PREFIX}{len(ctx.books) + new}"
             books.append((book_id, match.book))
-            lines.append(
-                f"{book_id}: {name}, in the reader's lexiflux library."
-                " Search it whole with find_text"
-                f'{" or search_book" if ctx.meaning_supported else ""} and book="{book_id}".',
-            )
+            lines.append(f"{book_id}: {name}, in the reader's lexiflux library.")
         else:
-            offers.append(CalibreOffer(match.calibre_id or 0, match.title, match.author))
-            lines.append(
-                f"{name} is in the reader's Calibre library; its text is not available yet."
-                " Answer from what you know about it and tell the reader you can look inside"
-                " this book.",
-            )
+            offer = CalibreOffer(match.calibre_id or 0, match.title, match.author)
+            offers.append(offer)
+            source = "" if browsing else " is in the reader's Calibre library."
+            lines.append(f"{offer.search_id}: {name}{source}")
+        if notes and match.calibre_id:
+            lines.append(notes[match.calibre_id])
+    lines.append("Search a match with find_text using its ID as book.")
+    if offers:
+        lines.append(
+            f'Example: find_text(book="{offers[0].search_id}", text="...").'
+            " The first search imports a private archived copy automatically.",
+        )
     return ToolResult(
-        f"Books matching {wanted}:\n" + "\n".join(lines),
-        offers=tuple(offers),
+        "\n".join([heading, *lines]),
+        offers=() if browsing else tuple(offers),
+        catalog=tuple(offers) if browsing else (),
         books=tuple(books),
     )
 
@@ -529,7 +564,7 @@ def find_book(ctx: ToolContext, title: str, author: str | None = None) -> ToolRe
 _BOOK_PARAMETER = {
     "type": "string",
     "description": (
-        "Optional: the ID of another book that find_book returned, such as B1, to search it"
+        "Optional: use a library result ID such as B1 or C9 to search that book"
         " instead of the book the reader is reading."
     ),
 }
@@ -537,23 +572,129 @@ _BOOK_PARAMETER = {
 FIND_BOOK = Tool(
     name="find_book",
     description=(
-        "Find another book the reader has, by title and optionally author: in the reader's"
-        " lexiflux library or the reader's Calibre library. Use it when the question names"
-        " another book, author or series. Returns each match with an ID such as B1 for"
-        " searching it."
+        "Find another book by title, author or both across connected libraries."
+        " Use it when the question names another book, author or series."
+        " Returns a searchable ID for each match. For hybrid discovery use query for plots,"
+        " terms for required forms (alternatives separated by |), vocabulary to check spellings."
+        " Frequencies indicate book-level co-occurrence only. Similarity never proves a name."
     ),
     parameters={
         "type": "object",
         "properties": {
             "title": {"type": "string", "description": "Words of the book's title."},
             "author": {"type": "string", "description": "Optional: words of the author's name."},
+            **{
+                key: discovery.Search.model_json_schema()["properties"][key]
+                for key in ("query", "terms", "language", "vocabulary")
+            },
         },
-        "required": ["title"],
     },
     progress="Looking for “{}” in your books…",
     argument="title",
-    options=("author",),
+    options=("author", "query", "terms", "language", "vocabulary"),
     run=find_book,
+)
+
+
+def search_calibre(
+    ctx: ToolContext,
+    title: str = "",
+    author: str | None = None,
+    page: str = "1",
+) -> ToolResult:
+    try:
+        number = int(page)
+    except ValueError:
+        return ToolResult("Use a page number starting at 1.")
+    matches = other_books.find_books(ctx.user, ctx.text.book, title, author, calibre_only=True)
+    if not matches:
+        return ToolResult(
+            "No other Calibre books matched. Try a surname alone, another language,"
+            " or no filters to browse.",
+        )
+    pages = math.ceil(len(matches) / CATALOG_PAGE_SIZE)
+    if not 1 <= number <= pages:
+        return ToolResult(f"Choose a Calibre page from 1 to {pages}.")
+    start = (number - 1) * CATALOG_PAGE_SIZE
+    return _book_results(
+        ctx,
+        matches[start : start + CATALOG_PAGE_SIZE],
+        f"Calibre: {len(matches)} other matching books, page {number} of {pages}, by title.",
+        browsing=not (title or author) or len(matches) > other_books.MAX_MATCHES,
+    )
+
+
+def recommend_books(ctx: ToolContext, query: str, **options: str) -> ToolResult:
+    if len(query) > MAX_MEANING_QUERY_CHARS:
+        return ToolResult("Use up to 300 characters describing the plot or themes.")
+    try:
+        request = discovery.Search.model_validate({"query": query, **options})
+    except ValidationError:
+        return ToolResult("Check search arguments.")
+    items, coverage = discovery.discover(
+        ctx.user,
+        request,
+        exclude=ctx.text.book.pk,
+        timeout=ctx.remaining(),
+    )
+    matches = []
+    notes = {}
+    for item in items:
+        key = item.record.id if item.record else None
+        source = other_books.LEXIFLUX if item.book else other_books.CALIBRE
+        matches.append(other_books.BookMatch(source, item.title, item.author, item.book, key))
+        if key:
+            notes[key] = item.evidence[:200]
+        elif item.counts:
+            coverage.append(f"{item.title[:100]}: {item.evidence[:200]}")
+    heading = "\n".join(coverage)
+    if not matches:
+        return ToolResult(heading + " No other verified matches.")
+    result = _book_results(ctx, matches, heading, browsing=True, notes=notes)
+    if len(result.text) > MAX_TOOL_RESULT_CHARS:
+        return ToolResult("Too many matches. Narrow the query.")
+    return result
+
+
+RECOMMEND_BOOKS = Tool(
+    name="recommend_books",
+    description=(
+        "Find books in the reader's connected libraries by plot, themes, mood or subject."
+        " Describe the story or ideas in natural language, not just a title."
+        " Returns ranked books and searchable IDs. No import is needed for recommendations."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "query": {"type": "string", "description": "Themes or plot, up to 300 characters."},
+        },
+        "required": ["query"],
+    },
+    progress="Finding similar books…",
+    argument="query",
+    run=recommend_books,
+)
+
+
+SEARCH_CALIBRE = Tool(
+    name="search_calibre",
+    description=(
+        "Search the connected Calibre catalog, including books never imported into lexiflux."
+        " Give part of a title, part of an author name, both, or neither to browse by title."
+        " Use the returned book ID with find_text to read a match."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "title": FIND_BOOK.parameters["properties"]["title"],
+            "author": FIND_BOOK.parameters["properties"]["author"],
+            "page": {"type": "integer", "minimum": 1, "description": "Catalog page, default 1."},
+        },
+    },
+    progress="Looking for “{}” in Calibre…",
+    argument="title",
+    options=("author", "page"),
+    run=search_calibre,
 )
 
 FIND_TEXT = Tool(
@@ -670,8 +811,18 @@ TOOLS: dict[str, Tool] = {
 }
 
 
-def offered_tools(meaning: bool, wiki: bool = False) -> dict[str, Tool]:
+def offered_tools(
+    meaning: bool,
+    wiki: bool = False,
+    catalog: bool = False,
+    recommendations: bool = False,
+) -> dict[str, Tool]:
     left_out = {SEARCH_BOOK.name} if not meaning else set()
     if not wiki:
         left_out.add(SEARCH_WIKIPEDIA.name)
-    return {name: tool for name, tool in TOOLS.items() if name not in left_out}
+    tools = {name: tool for name, tool in TOOLS.items() if name not in left_out}
+    if catalog:
+        tools[SEARCH_CALIBRE.name] = SEARCH_CALIBRE
+        if recommendations:
+            tools[RECOMMEND_BOOKS.name] = RECOMMEND_BOOKS
+    return tools

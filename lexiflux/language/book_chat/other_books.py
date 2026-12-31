@@ -1,38 +1,24 @@
 """Other books the reader may ask about: in lexiflux or only in the reader's Calibre library."""
 
-import re
-import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
-from django.db.models import Q
-
-from lexiflux.language.book_chat import calibre
+from lexiflux.language.book_chat import calibre, discovery
+from lexiflux.language.book_chat.lexicon import metadata_words as words
 from lexiflux.models import Book
 
 MAX_MATCHES = 5
 LEXIFLUX = "lexiflux"
 CALIBRE = "calibre"
-_NOT_WORD = re.compile(r"[\W_]+")
-# Letters with no decomposition into a base letter and an accent.
-_FOLDED = str.maketrans({"đ": "d", "ø": "o", "ł": "l", "ß": "ss"})
 
 
-def words(text: str) -> list[str]:
-    plain = "".join(
-        char
-        for char in unicodedata.normalize("NFKD", text.casefold().translate(_FOLDED))
-        if not unicodedata.combining(char)
-    )
-    return _NOT_WORD.sub(" ", plain).split()
-
-
-def _contains(wanted: list[str], text: str) -> bool:
-    return set(wanted) <= set(words(text))
-
-
-def _author_matches(wanted: list[str], authors: list[str]) -> bool:
-    return not wanted or any(_contains(wanted, name) for name in authors)
+def _contains(wanted: list[str], text: str, *, partial: bool) -> bool:
+    if not wanted:
+        return True
+    parts = words(text)
+    if partial:
+        return all(any(word in part for part in parts) for word in wanted)
+    return set(wanted) <= set(parts)
 
 
 def _key(title: str, author: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -52,43 +38,53 @@ class BookMatch:
     calibre_id: int | None = None
 
 
-def _readable(user: Any) -> Any:
-    books = Book.objects.select_related("author", "language")
-    if getattr(user, "is_superuser", False):
-        return books.all()
-    return books.filter(Q(owner=user) | Q(shared_with=user) | Q(public=True)).distinct()
-
-
 def find_books(
     user: Any,
     open_book: Book,
     title: str,
     author: str | None = None,
+    *,
+    calibre_only: bool = False,
 ) -> list[BookMatch]:
-    """Matches in order: the reader's lexiflux books, archived included, then Calibre."""
+    """Up to five matches across libraries, or the Calibre catalog for pagination."""
     wanted_title = words(title)
     wanted_author = words(author or "")
-    if not wanted_title:
+    if not wanted_title and not wanted_author and not calibre_only:
         return []
 
     def matches(book_title: str, authors: list[str]) -> bool:
-        return _contains(wanted_title, book_title) and _author_matches(wanted_author, authors)
+        return _contains(wanted_title, book_title, partial=calibre_only) and (
+            not wanted_author
+            or any(_contains(wanted_author, name, partial=calibre_only) for name in authors)
+        )
 
+    items, _ = discovery.collect(user, discovery.Search(), exclude=open_book.pk, queue=False)
     found = [
         BookMatch(LEXIFLUX, book.title, book.author.name, book=book)
-        for book in _readable(user).exclude(pk=open_book.pk).order_by("id")
-        if matches(book.title, _lexiflux_authors(book))
+        for item in items
+        if (book := item.book) and matches(book.title, _lexiflux_authors(book))
     ]
     if not calibre.available():
-        return found[:MAX_MATCHES]
-    seen = {_key(open_book.title, open_book.author.name)}
-    seen |= {_key(match.title, match.author) for match in found}
-    for record in calibre.all_books():
-        if not matches(record.title, list(record.authors)):
+        return [] if calibre_only else found[:MAX_MATCHES]
+    existing = {_key(match.title, match.author): match.book for match in found}
+    seen = set()
+    if calibre_only:
+        found = []
+    else:
+        seen.update(existing)
+    for item in items:
+        record = item.record
+        if not record or not matches(record.title, list(record.authors)):
             continue
         key = _key(record.title, record.author)
         if key in seen:
             continue
         seen.add(key)
-        found.append(BookMatch(CALIBRE, record.title, record.author, calibre_id=record.id))
+        found.append(
+            BookMatch(CALIBRE, record.title, record.author, existing.get(key), record.id),
+        )
+        if not calibre_only and len(found) >= MAX_MATCHES:
+            break
+    if calibre_only:
+        return sorted(found, key=lambda match: match.title.casefold())
     return found[:MAX_MATCHES]

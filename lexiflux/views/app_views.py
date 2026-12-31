@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from django.conf import settings as django_settings
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Max
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.utils import timezone
@@ -55,10 +55,7 @@ def service_worker(request: HttpRequest) -> HttpResponse:  # noqa: ARG001
 
 
 def _visible_books(user: CustomUser) -> list[Book]:
-    books = Book.objects.select_related("author", "language").defer("anchor_map")
-    if not user.is_superuser:
-        books = books.filter(Q(owner=user) | Q(shared_with=user) | Q(public=True)).distinct()
-    return list(books)
+    return list(Book.visible_to(user))
 
 
 def _text_version(book: Book) -> str:

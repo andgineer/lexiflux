@@ -72,8 +72,7 @@ export interface ChatTurn {
   web: boolean;
   jumpFailed: boolean;
   offers?: OfferView[];
-  // The title of the book whose reading asked this question again.
-  askedAgainWith?: string;
+  askedAgainWith?: CalibreOffer;
 }
 
 interface BookChatEvent {
@@ -446,7 +445,7 @@ export class BookChat {
   private turnHtml(turn: ChatTurn): string {
     let html = '';
     if (turn.askedAgainWith) {
-      html += `<p class="book-chat-asked-again">Asked again with “${escapeHtml(turn.askedAgainWith)}”</p>`;
+      html += `<p class="book-chat-asked-again">Asked again with “${escapeHtml(turn.askedAgainWith.title)}”</p>`;
     }
     html += `<p class="book-chat-question">${escapeHtml(turn.snapshot.question)}</p>`;
     html += `<p class="book-chat-unsent" hidden>${NOT_SENT}</p>`;
@@ -543,7 +542,7 @@ export class BookChat {
     const next = this.reasks.shift();
     if (!next) return;
     next.view.state = 'asked';
-    await this.send(next.question, next.view.offer.title);
+    await this.send(next.question, next.view.offer);
   }
 
   private renderTurns(): void {
@@ -598,10 +597,10 @@ export class BookChat {
 
   async retry(turn: ChatTurn): Promise<void> {
     if (this.asking() || !this.turns.includes(turn) || turn.state === 'done') return;
-    await this.send(turn.snapshot.question);
+    await this.send(turn.snapshot.question, turn.askedAgainWith);
   }
 
-  private async send(question: string, askedAgainWith?: string): Promise<void> {
+  private async send(question: string, askedAgainWith?: CalibreOffer): Promise<void> {
     if (this.env.textIsCurrent) {
       const generation = this.generation;
       await this.env.textIsCurrent();
@@ -663,6 +662,7 @@ export class BookChat {
     );
     return JSON.stringify({
       book_code: this.env.bookCode(),
+      calibre_id: turn.askedAgainWith?.calibre_id,
       page: turn.snapshot.page,
       visible: turn.snapshot.visible,
       selection: turn.snapshot.selection,

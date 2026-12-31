@@ -96,5 +96,5 @@ class FakeCalibre:
         return self.library / folder / f"{name}.{fmt.lower()}"
 
     def use(self, monkeypatch) -> "FakeCalibre":
-        monkeypatch.setenv(calibre.CONFIG_DIR_ENV, str(self.config))
+        monkeypatch.setattr(calibre, "config_file", lambda: self.config / "global.py.json")
         return self

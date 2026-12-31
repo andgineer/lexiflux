@@ -16,7 +16,7 @@ precacheAndRoute(
 );
 
 const APP = createHandlerBoundToURL(`${import.meta.env.BASE_URL}index.html`);
-const SCREENS = [/^\/(library(\/(add|edit\/\d+|my-language))?|reader)?(\?|$)/];
+const SCREENS = [/^\/(library(\/(calibre|add|edit\/\d+|my-language))?|calibre|reader)?(\?|$)/];
 registerRoute(new NavigationRoute(APP, { allowlist: SCREENS }));
 // Their code is not saved, so the newest page asks for them. Without a connection the saved one
 // says so and waits for it. Everything else, the API too, goes to the network.

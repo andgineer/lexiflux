@@ -13,7 +13,7 @@ class LexifluxPlugin(InterfaceActionBase):
     description = "Send books to Lexiflux server"
     supported_platforms = ["windows", "osx", "linux"]
     author = "Lexiflux"
-    version = (1, 1, 1)
+    version = (1, 2, 0)
     minimum_calibre_version = (0, 7, 53)
 
     # Points to the actual UI implementation

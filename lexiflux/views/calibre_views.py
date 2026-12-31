@@ -16,6 +16,8 @@ from lexiflux.ebook.book_loader_base import BookLoaderBase
 from lexiflux.ebook.book_loader_epub import BookLoaderEpub
 from lexiflux.ebook.book_loader_html import BookLoaderHtml
 from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
+from lexiflux.language.book_chat import lexicon
+from lexiflux.language.book_chat.calibre import LANGUAGE_CODES, source_ids
 from lexiflux.models import APIToken, Author, Book, CustomUser, Language
 
 logger = logging.getLogger(__name__)
@@ -202,7 +204,7 @@ def _handle_json_upload(request: HttpRequest, user_email: str) -> JsonResponse:
     return JsonResponse({"error": f"Unknown opcode: {opcode}"}, status=400)
 
 
-def _import_book_file(file, filename: str, metadata: dict[str, Any], user_email: str) -> Book:  # noqa: PLR0912,C901
+def _import_book_file(file, filename: str, metadata: dict[str, Any], user_email: str) -> Book:
     """Import a book from an uploaded file."""
     file_extension = filename.rsplit(".", maxsplit=1)[-1].lower()
 
@@ -234,46 +236,10 @@ def _import_book_file(file, filename: str, metadata: dict[str, Any], user_email:
             except Exception:  # noqa: BLE001
                 logger.warning(f"Failed to delete temporary file: {tmp_file.name}")
 
-    # Create book with metadata override if provided
-    book = book_processor.create(user_email)
-
-    # Apply Calibre metadata if provided
-    if metadata:
-        if "title" in metadata and metadata["title"]:
-            book.title = metadata["title"]
-        if "authors" in metadata and metadata["authors"]:
-            # Handle authors properly - create or get Author instances
-
-            author_names = metadata["authors"]
-            if author_names:
-                # For now, just use the first author
-                # You might want to handle multiple authors differently
-                author_name = author_names[0] if isinstance(author_names, list) else author_names
-
-                # Get or create the author
-                author, created = Author.objects.get_or_create(
-                    name=author_name,
-                    defaults={"name": author_name},
-                )
-
-                book.author = author
-                if created:
-                    logger.info(f"Created new author: {author_name}")
-
-        if "language" in metadata and metadata["language"]:
-            # Try to match language code to existing Language model
-
-            try:
-                language = Language.objects.get(google_code=metadata["language"])
-                book.language = language
-            except Language.DoesNotExist:
-                logger.warning(f"Language {metadata['language']} not found in database")
-
-    book.save()
-    return book
+    return _finish_import(book_processor.create(user_email), metadata)
 
 
-def _import_book_from_path(  # noqa: C901
+def _import_book_from_path(
     file_path: str,
     filename: str,
     metadata: dict[str, Any],
@@ -294,39 +260,35 @@ def _import_book_from_path(  # noqa: C901
         raise ValueError(f"Unsupported file format: {file_extension}")
 
     book_processor = book_class(file_path, original_filename=filename)
-    book = book_processor.create(user_email)
+    return _finish_import(book_processor.create(user_email), metadata)
 
-    # Apply Calibre metadata if provided
-    if metadata:
-        if "title" in metadata and metadata["title"]:
-            book.title = metadata["title"]
-        if "authors" in metadata and metadata["authors"]:
-            author_names = metadata["authors"]
-            if author_names:
-                # For now, just use the first author
-                # You might want to handle multiple authors differently
-                author_name = author_names[0] if isinstance(author_names, list) else author_names
 
-                # Get or create the author
-                author, created = Author.objects.get_or_create(
-                    name=author_name,
-                    defaults={"name": author_name},
-                )
+def _finish_import(book: Book, metadata: dict[str, Any]) -> Book:
+    """Save Calibre metadata and make the edition available on the next Library refresh."""
+    if title := metadata.get("title"):
+        book.title = title
+    if authors := metadata.get("authors"):
+        name = authors[0] if isinstance(authors, list) else authors
+        book.author, created = Author.objects.get_or_create(name=name, defaults={"name": name})
+        if created:
+            logger.info("Created new author: %s", name)
+    if language := metadata.get("language"):
+        try:
+            book.language = Language.objects.get(google_code=LANGUAGE_CODES.get(language, language))
+        except Language.DoesNotExist:
+            logger.warning("Language %s not found in database", language)
 
-                book.author = author
-                if created:
-                    logger.info(f"Created new author: {author_name}")
-
-        if "language" in metadata and metadata["language"]:
-            # Try to match language code to existing Language model
-
-            try:
-                language = Language.objects.get(google_code=metadata["language"])
-                book.language = language
-            except Language.DoesNotExist:
-                logger.warning(f"Language {metadata['language']} not found in database")
-
+    book.calibre_library_uuid, book.calibre_book_uuid = source_ids(
+        metadata.get("library_uuid"),
+        metadata.get("book_uuid"),
+    )
     book.save()
+    if not book.calibre_book_uuid:
+        # Older plugins lack provenance. Refresh only reads existing edition digests.
+        try:
+            lexicon.index_import(book)
+        except Exception:  # noqa: BLE001
+            logger.exception("Could not index Calibre import %s for discovery", book.pk)
     return book
 
 

@@ -69,6 +69,10 @@ class CalibreOffer:
     title: str
     author: str
 
+    @property
+    def search_id(self) -> str:
+        return f"C{self.calibre_id}"
+
     def to_dict(self) -> dict[str, Any]:
         return {"calibre_id": self.calibre_id, "title": self.title, "author": self.author}
 
@@ -78,6 +82,8 @@ class ToolResult:
     text: str
     read: tuple[PassageRead | WikipediaRead, ...] = ()
     offers: tuple[CalibreOffer, ...] = ()
+    # Browsing a catalog grants search IDs without adding unrelated buttons.
+    catalog: tuple[CalibreOffer, ...] = ()
     # Other books the model may now search: (ID in this question, book).
     books: tuple[tuple[str, Any], ...] = ()
 

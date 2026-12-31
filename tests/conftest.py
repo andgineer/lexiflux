@@ -667,10 +667,14 @@ def no_real_calibre(request, tmp_path, monkeypatch):
 
     from lexiflux.language.book_chat import calibre, look_inside  # noqa: PLC0415
 
+    from lexiflux.language.book_chat import catalog_index  # noqa: PLC0415
+
+    monkeypatch.setattr(catalog_index, "WORKER", catalog_index.Scheduler(autostart=False))
+    monkeypatch.setattr(calibre, "FOLDER_FILE", tmp_path / "override" / "library")
     if request.node.get_closest_marker("real_calibre"):
         yield
         return
-    monkeypatch.setenv(calibre.CONFIG_DIR_ENV, str(tmp_path / "no-calibre-config"))
+    monkeypatch.setattr(calibre, "config_file", lambda: tmp_path / "no-calibre-config")
     monkeypatch.setattr(calibre, "converter", lambda: None)
     monkeypatch.setattr(look_inside, "JOBS", look_inside.Jobs(autostart=False))
     allowed = tmp_path.resolve()

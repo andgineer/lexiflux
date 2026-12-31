@@ -164,6 +164,8 @@ class UploadThread(QThread):
     def send(self, book, source, index):
         metadata = self.db.get_metadata(book.book_id)
         fields = {
+            "library_uuid": str(getattr(self.db, "library_id", "") or ""),
+            "book_uuid": str(getattr(metadata, "uuid", "") or ""),
             "title": metadata.title,
             "authors": list(metadata.authors or []),
             "language": str(metadata.language) if metadata.language else "en",

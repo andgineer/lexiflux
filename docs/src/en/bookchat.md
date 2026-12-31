@@ -4,6 +4,30 @@ Book chat answers questions about the book you are reading: who "he" is in the p
 screen, how a character got where he is, whether this plot is like another novel's. It works
 from your own copy of the book, so it also works for a book the AI has never seen.
 
+## Find a book before opening it
+
+Open **Library → Ask Library** and try “Which books have a plot like The Black Arrow?”
+It searches your books, including Archived, and a connected Calibre collection.
+Filters on the Books tab apply only to the list. Ask “Which of those do I have in Russian?”
+or specify “only in Lexiflux” to narrow the results. **Search coverage** shows how many
+books have word counts and meaning search. Similarity alone cannot confirm a character name.
+
+**Open in Lexiflux** resumes your place and keeps archived books archived. For a Calibre-only
+book, click **Show in Calibre**, select **Send to Lexiflux** on the desktop toolbar and return.
+Use **Find manually** if the desktop is elsewhere, then **Refresh results**. Connect or
+change the local collection and check progress under **Library → Calibre** in single-user mode.
+
+Plugin 1.2.0 and later send the library and book IDs so Lexiflux can recognize an import
+before indexing finishes. With older plugins, both copies must have identical indexed text
+in the same language. If the card still says **Show in Calibre** after a successful import,
+open the book from **Books**.
+
+Library chat needs a connection and an AI model. **Stop** cancels the request and **New chat**
+clears the conversation. The model receives the question, recent turns, matching titles,
+authors, languages, descriptions and counts. For quotes, it can check short excerpts up to
+your saved position in imported books. Library chat never imports a book or shares your
+conversation with reader chat. Indexing runs locally.
+
 ## The chat
 
 The **Chat** button is in the reader for every book, also with nothing selected; with words selected

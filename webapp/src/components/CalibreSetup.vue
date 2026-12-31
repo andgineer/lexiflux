@@ -53,6 +53,9 @@ async function copy(what: string, field: HTMLInputElement | null): Promise<void>
         <a href="https://calibre-ebook.com/" target="_blank" rel="noopener">Calibre</a> is a free
         program for e-books. Its plugin sends books straight to Lexiflux.
       </p>
+      <RouterLink v-if="session.boot?.single_user && session.online" to="/library/calibre">
+        Connect a local library for search
+      </RouterLink>
       <h2>First time</h2>
       <a v-if="session.online" class="button light" href="/api/calibre-plugin/" download>
         Download the plugin

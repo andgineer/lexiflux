@@ -45,6 +45,7 @@ nav {
 
 .compact {
   justify-content: space-evenly;
+  flex-wrap: wrap;
   gap: 0;
   padding: 0 4px;
 }

@@ -9,9 +9,11 @@ import lexiflux.views.ai_keys_views
 import lexiflux.views.anki_views
 import lexiflux.views.app_views
 import lexiflux.views.book_chat_views
+import lexiflux.views.calibre_library
 import lexiflux.views.calibre_views
 import lexiflux.views.import_views
 import lexiflux.views.lexical_views
+import lexiflux.views.library_chat
 import lexiflux.views.library_views
 import lexiflux.views.my_language_views
 import lexiflux.views.place_views
@@ -31,6 +33,8 @@ urlpatterns = [
     # the Vue app
     path("", lexiflux.views.app_views.app, name="home"),
     path("library", lexiflux.views.app_views.app, name="library"),
+    path("library/calibre", lexiflux.views.app_views.app, name="library_calibre"),
+    path("api/library/ask", lexiflux.views.library_chat.ask, name="ask_library"),
     path("library/add", lexiflux.views.app_views.app, name="add_book"),
     path("library/edit/<int:book_id>", lexiflux.views.app_views.app, name="edit_book"),
     path("library/my-language", lexiflux.views.app_views.app, name="my_language"),
@@ -150,6 +154,8 @@ urlpatterns = [
     path("ai-keys/", lexiflux.views.settings_views.old_address, {"to": "ai-keys"}),
     path("anki/", lexiflux.views.settings_views.old_address, {"to": "anki"}),
     path("words-export/", lexiflux.views.settings_views.old_address, {"to": "words-export"}),
+    path("calibre", lexiflux.views.app_views.app, name="calibre"),
+    path("api/calibre", lexiflux.views.calibre_library.library, name="api_calibre"),
     # calibre integration
     path(  # type: ignore[no-matching-overload]
         "calibre/handshake/",

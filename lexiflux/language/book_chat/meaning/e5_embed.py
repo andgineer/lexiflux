@@ -68,7 +68,6 @@ def main(arguments: list[str]) -> None:
     import sentencepiece  # noqa: PLC0415  # pyrefly: ignore[missing-import]
 
     model = Path(arguments[0])
-    texts = json.loads(Path(arguments[1]).read_text(encoding="utf-8"))
     session = onnxruntime.InferenceSession(
         str(model / "onnx" / "model_quantized.onnx"),
         sess_options=session_options(onnxruntime),
@@ -77,6 +76,12 @@ def main(arguments: list[str]) -> None:
     processor = sentencepiece.SentencePieceProcessor(
         model_file=str(model / "sentencepiece.bpe.model"),
     )
+    if arguments[1] == "-":
+        for line in sys.stdin.buffer:
+            sys.stdout.buffer.write(embed(session, processor, json.loads(line)).tobytes())
+            sys.stdout.buffer.flush()
+        return
+    texts = json.loads(Path(arguments[1]).read_text(encoding="utf-8"))
     sys.stdout.buffer.write(embed(session, processor, texts).tobytes())
 
 

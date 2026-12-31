@@ -1,0 +1,633 @@
+"""Read-only, permission-filtered discovery shared by Library and reader chat."""
+
+import hashlib
+import json
+import math
+import sqlite3
+import zlib
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
+from functools import cached_property
+from typing import Any, Literal
+
+import numpy as np
+import regex
+from pydantic import BaseModel, Field
+
+from lexiflux.language.book_chat import calibre, catalog_index, catalog_search, lexicon
+from lexiflux.language.book_chat import catalog_store as store
+from lexiflux.language.book_chat.meaning import index, runtime
+from lexiflux.models import Book, BookDiscovery, BookMeaningIndex
+
+TOP = 10
+MAX_FORMS = 20
+MIN_STEM = 3
+MAX_INSPECTED = 100_000
+# Calibre codes and their Lexiflux equivalents, plus Traditional Chinese.
+KNOWN_LANGUAGES = {*calibre.LANGUAGE_CODES, *calibre.LANGUAGE_CODES.values(), "zh-TW"}
+
+
+class Search(BaseModel):
+    query: str = Field(
+        default="",
+        max_length=300,
+        description="Describe plot or themes for meaning search, or give title/author keywords.",
+    )
+    source: Literal["both", "lexiflux", "calibre"] = "both"
+    language: str = Field(default="", max_length=12, description="Optional ISO language code.")
+    terms: str = Field(
+        default="",
+        max_length=240,
+        description=(
+            "Required words. Separate groups with spaces and alternative spellings, "
+            "inflections, translations or aliases with |. All groups must match."
+        ),
+    )
+    vocabulary: str = Field(
+        default="",
+        max_length=48,
+        description="Check attested spellings with * or ? wildcards. Append * for prefix.",
+    )
+    edits: int = Field(
+        default=0,
+        ge=0,
+        le=2,
+        description="Maximum edit distance for vocabulary lookup.",
+    )
+
+
+@dataclass
+class Item:
+    key: str
+    title: str
+    author: str
+    language: str
+    book: Book | None = None
+    record: calibre.CalibreBook | None = None
+    digest: str = ""
+    length: int = 0
+    segment: int = 0
+    lexical_failed: bool = False
+    semantic_failed: bool = False
+    vector: bool = False
+    full: bool = False
+    evidence: str = "Catalog metadata"
+    description: str = ""
+    counts: Counter[str] = field(default_factory=Counter)
+    aliases: list[str] = field(default_factory=list)
+
+    def identity(self) -> tuple[Any, ...] | None:
+        if self.record:
+            a, b = self.record.library_uuid, self.record.book_uuid
+        elif self.book:
+            a, b = self.book.calibre_library_uuid, self.book.calibre_book_uuid
+        else:
+            return None
+        return (a, b) if a and b else None
+
+    def edition_keys(self) -> set[tuple[Any, ...]]:
+        keys = {("source", key) for key in (self.key, *self.aliases)}
+        if identity := self.identity():
+            keys.add(("uuid", *identity))
+        if self.digest and self.language in KNOWN_LANGUAGES:
+            keys.add(("digest", self.digest, self.language))
+        return keys
+
+    def include(self, other: "Item") -> None:
+        self.book = self.book or other.book
+        self.record = self.record or other.record
+        self.aliases = sorted({*self.aliases, other.key, *other.aliases} - {self.key})
+
+    def card(self, ref: str) -> dict[str, Any]:
+        record = self.record
+        return {
+            "id": ref,
+            "title": self.title[:200],
+            "author": self.author[:200],
+            "language": self.language,
+            "evidence": self.evidence[:300],
+            "code": self.book.code if self.book else None,
+            "calibre": None
+            if record is None
+            else {
+                "library": record.library.name,
+                "id": str(record.id),
+                "url": calibre.show_book_url(record.library, record.id),
+            },
+        }
+
+    def describe(self, ref: str) -> str:
+        sources = (["Lexiflux"] if self.book else []) + (["Calibre"] if self.record else [])
+        return (
+            f"{ref} · {self.title[:150]} — {self.author[:100]} "
+            f"({self.language}, {', '.join(sources)}). {self.evidence[:240]}"
+        )
+
+
+@dataclass
+class ReaderEdition:
+    """Never expose the open edition through an unrestricted other-book search."""
+
+    book: Book
+
+    @cached_property
+    def digest(self) -> str:
+        indexed = (
+            BookDiscovery.objects.filter(book=self.book, version=lexicon.VERSION)
+            .values_list("digest", flat=True)
+            .first()
+        )
+        if indexed is not None:
+            return indexed
+        # A reader can ask about other books before the background index is ready.
+        plain = " ".join(lexicon.imported_text(self.book).split())
+        return hashlib.sha256(plain.encode()).hexdigest() if plain else ""
+
+    def matches(self, item: Item) -> bool:
+        if item.book == self.book or (item.digest and item.digest == self.digest):
+            return True
+        pair = self.book.calibre_library_uuid, self.book.calibre_book_uuid
+        if all(pair) and (identity := item.identity()):
+            return pair == identity
+        # Older imports lack provenance. This conservative fallback applies only
+        # to the reader's exclusion, never to merging Library results.
+        words = lexicon.metadata_words
+        return words(item.title) == words(self.book.title) and words(item.author) == words(
+            self.book.author.name,
+        )
+
+
+def merge(hits: list[Item], candidates: Iterable[Item] = ()) -> list[Item]:
+    """Keep the first hit per edition. Unranked copies can link hits or supply destinations."""
+    if not hits:
+        return []
+    preferred = {hit.key for hit in hits}
+    items = hits + [item for item in candidates if item.key not in preferred]
+    parent = list(range(len(items)))
+
+    def root(i: int) -> int:
+        while i != parent[i]:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    # A single copy may connect a text match and a UUID match seen separately.
+    # Always join at the earliest index so key iteration order cannot affect ranking.
+    known: dict[tuple[Any, ...], int] = {}
+    for i, item in enumerate(items):
+        for key in item.edition_keys():
+            a, b = root(i), root(known.setdefault(key, i))
+            parent[max(a, b)] = min(a, b)
+
+    result = []
+    for i, item in enumerate(items):
+        first = root(i)
+        if first >= len(hits):
+            continue
+        if first == i:
+            result.append(item)
+        else:
+            hits[first].include(item)
+    return result
+
+
+def inflections(word: str, language: str) -> set[str]:
+    """Small productive paradigms. Only attestations from matching documents count."""
+    forms = {word}
+    if len(word) < MIN_STEM or not word.isalpha():
+        return forms
+    if language == "en" and word.isascii():
+        if word.endswith("y") and word[-2] not in "aeiou":
+            forms.add(word[:-1] + "ies")
+        elif word.endswith(("s", "x", "ch", "sh", "z")):
+            forms.add(word + "es")
+        else:
+            forms.add(word + "s")
+    if language == "ru" and regex.fullmatch(r"\p{Cyrillic}+", word):
+        if word[-1] in "бвгджзклмнпрстфхцчшщ":
+            forms.update(word + ending for ending in ("а", "у", "ом", "е"))
+        elif word.endswith("а"):
+            forms.update(word[:-1] + ending for ending in ("ы", "и", "е", "у", "ой"))
+    return forms
+
+
+def _groups(request: Search) -> list[set[str]]:
+    # Single-token alternatives, including translated names proposed by the model.
+    groups = []
+    for word in request.terms.split():
+        alternatives = {
+            form
+            for x in word.split("|")
+            if x
+            for form in inflections(lexicon.normalize(x), request.language.lower())
+        }
+        if not alternatives:
+            continue
+        if len(alternatives) == 1 and len(parts := list(lexicon.tokens(word))) > 1:
+            groups.extend({lexicon.normalize(x)} for x in parts)
+        else:
+            groups.append(alternatives)
+    return groups
+
+
+def _coverage(name: str, items: list[Item]) -> str:
+    return (
+        f"{name}: {len(items)} records, {sum(i.length > 0 for i in items)} lexical, "
+        f"{sum(i.lexical_failed for i in items)} lexical failures, "
+        f"{sum(i.full for i in items)} with full text vectors, "
+        f"{sum(i.semantic_failed for i in items)} semantic failures. "
+        "Remaining records may match metadata only."
+    )
+
+
+def _imported(
+    user: Any,
+    request: Search,
+    reader: ReaderEdition | None,
+    queue: bool,
+) -> list[Item]:
+    books = Book.visible_to(user).order_by("pk")
+    if reader:
+        books = books.exclude(pk=reader.book.pk)
+    if request.language:
+        books = books.filter(language__google_code__iexact=request.language)
+    docs = {
+        row.book_id: row
+        for row in BookDiscovery.objects.filter(book__in=books, version=lexicon.VERSION).defer(
+            "forms",
+        )
+    }
+    ready = set(
+        BookMeaningIndex.objects.filter(
+            book__in=books,
+            model_revision=runtime.REVISION,
+            chunking_version=index.CHUNKING_VERSION,
+        ).values_list("book_id", flat=True),
+    )
+    items = []
+    for book in books:
+        doc = docs.get(book.pk)
+        item = Item(
+            "b:" + book.code,
+            book.title,
+            book.author.name,
+            book.language.google_code if book.language else "",
+            book=book,
+            lexical_failed=bool(doc and not doc.length),
+            digest=doc.digest if doc else "",
+            length=doc.length if doc else 0,
+            vector=book.pk in ready,
+            full=book.pk in ready,
+        )
+        if reader and reader.matches(item):
+            continue
+        if queue:
+            if doc is None:
+                index.BUILDER.request_discovery(book)
+            elif book.pk not in ready:
+                index.BUILDER.request(book)
+                item.semantic_failed = index.BUILDER.status(book)["state"] == index.FAILED
+        items.append(item)
+    return items
+
+
+def _catalog(request: Search, items: list[Item]) -> None:
+    folder = calibre.library_dir()
+    if not folder:
+        raise calibre.CalibreReadError("Disconnected")
+    entries = store.snapshot(folder)
+    by_id = {}
+    for key, entry in entries.items():
+        record = entry.record
+        code = record.language_code() or next(iter(record.languages), "")
+        if request.language and request.language.lower() != code.lower():
+            continue
+        signature = (
+            f"{folder.resolve()}:{record.library_uuid}:{record.book_uuid}:{key}:{entry.signature}"
+        )
+        item = Item(
+            "c:" + hashlib.sha256(signature.encode()).hexdigest(),
+            record.title,
+            record.author,
+            code,
+            record=record,
+        )
+        by_id[key] = item
+        items.append(item)
+    with store.connect(folder) as db:
+        for row in db.execute(
+            "SELECT id,signature,metadata IS NOT NULL,summary IS NOT NULL,error,description"
+            " FROM books",
+        ):
+            key, sig, meta, full, error, description = row
+            if (
+                (item := by_id.get(key))
+                and entries[key].signature == sig
+                and entries[key].description == description
+            ):
+                item.vector = bool(meta)
+                item.full = bool(full)
+                item.semantic_failed = bool(error)
+        for key, sig, segment, length, digest in db.execute("SELECT * FROM documents"):
+            if (item := by_id.get(key)) and sig == lexicon.VERSION + entries[key].signature:
+                item.segment, item.length, item.digest = segment, length, digest
+                item.lexical_failed = not length
+
+
+def collect(
+    user: Any,
+    request: Search,
+    exclude: int | None = None,
+    *,
+    queue: bool = True,
+) -> tuple[list[Item], list[str]]:
+    items = []
+    coverage = []
+    reader = ReaderEdition(Book.visible_to(user).get(pk=exclude)) if exclude is not None else None
+    if request.source != "calibre":
+        imports = _imported(user, request, reader, queue)
+        items.extend(imports)
+        coverage.append(_coverage("Lexiflux", imports))
+    if request.source != "lexiflux" and calibre.available():
+        records: list[Item] = []
+        try:
+            if queue:
+                catalog_index.WORKER.start()
+            _catalog(request, records)
+        except (sqlite3.Error, OSError, calibre.CalibreReadError, ValueError):
+            coverage.append("Calibre is disconnected or its index is unavailable.")
+            if reader:
+                records.clear()
+        else:
+            if reader:
+                records = [item for item in records if not reader.matches(item)]
+            coverage.append(_coverage("Calibre", records))
+        items.extend(records)
+    elif request.source == "calibre":
+        coverage.append("Calibre is unavailable.")
+    return items, coverage
+
+
+def _import_forms(items: list[Item]) -> Iterator[tuple[str, str, Item, int]]:
+    imports = {item.book.pk: item for item in items if item.book and item.length}
+    rows = BookDiscovery.objects.filter(book_id__in=imports, version=lexicon.VERSION)
+    for row in rows.iterator(chunk_size=8):
+        for form, count in json.loads(zlib.decompress(row.forms)).items():
+            yield lexicon.normalize(form), form, imports[row.book_id], count
+
+
+def _fuzzy_ranges(pattern: str) -> Iterator[tuple[str, str]]:
+    """Seek to the spelling first, then widen to progressively shorter prefixes."""
+    end = chr(0x10FFFF)
+    yield pattern, pattern + end
+    while pattern:
+        shorter = pattern[:-1]
+        # Skip the inner range already visited, including all its segments.
+        yield shorter, pattern
+        yield pattern + end, shorter + end
+        pattern = shorter
+
+
+def _catalog_forms(
+    items: list[Item],
+    pattern: str,
+    wanted: set[str],
+    *,
+    fuzzy: bool,
+) -> Iterator[tuple[str, str, int, bytes]]:
+    if not items or not calibre.available() or not (folder := calibre.library_dir()):
+        return
+    if any(i.record and i.record.library != folder for i in items):
+        return
+    with store.connect(folder) as db:
+        sql = "SELECT lookup,form,segment,postings FROM vocabulary "
+        if fuzzy and pattern:
+            for low, high in _fuzzy_ranges(pattern):
+                yield from db.execute(
+                    sql + "WHERE lookup>=? AND lookup<? ORDER BY lookup",
+                    (low, high),
+                )
+        elif pattern:
+            prefix = regex.split(r"[*?]", pattern)[0]
+            yield from db.execute(
+                sql + "WHERE lookup>=? AND lookup<? LIMIT ?",
+                (prefix, prefix + chr(0x10FFFF), MAX_INSPECTED + 1),
+            )
+        elif wanted:
+            yield from db.execute(
+                sql + "WHERE lookup IN (" + ",".join("?" * len(wanted)) + ")",
+                tuple(wanted),
+            )
+
+
+def _add_matches(records: dict[int, Item], segment: int, blob: bytes, form: str) -> int:
+    matched = 0
+    for doc, count in lexicon.unpacked(blob):
+        if (item := records.get(doc)) and item.segment == segment:
+            item.counts[form] = count
+            matched += 1
+    return matched
+
+
+def _lookup(items: list[Item], request: Search, wanted: set[str]) -> tuple[Counter[str], bool]:
+    forms: Counter[str] = Counter()
+    pattern = lexicon.normalize(request.vocabulary)
+    fuzzy = (
+        regex.compile(f"(?:{regex.escape(pattern)}){{e<={request.edits}}}")
+        if request.edits
+        else None
+    )
+
+    def matches(key: str) -> bool:
+        if not pattern:
+            return key in wanted
+        return bool(fuzzy.fullmatch(key)) if fuzzy else fnmatchcase(key, pattern)
+
+    partial = False
+    for inspected, (key, form, item, count) in enumerate(_import_forms(items)):
+        if pattern and inspected >= MAX_INSPECTED:
+            partial = True
+            break
+        if matches(key):
+            item.counts[form] = count
+            forms[form] += 1
+    records = {i.record.id: i for i in items if i.record and i.length}
+    rows = _catalog_forms(list(records.values()), pattern, wanted, fuzzy=bool(fuzzy))
+    for inspected, (key, form, segment, blob) in enumerate(rows):
+        if pattern and inspected >= MAX_INSPECTED:
+            partial = True
+            break
+        if not matches(key):
+            continue
+        if matched := _add_matches(records, segment, blob, form):
+            forms[form] += matched
+    return forms, partial
+
+
+def _lexical(items: list[Item], groups: list[set[str]]) -> dict[str, float]:
+    """BM25 using only the authorized, language-filtered documents."""
+    docs = [i for i in items if i.length]
+    if not docs or not groups:
+        return {}
+    avg = sum(i.length for i in docs) / len(docs)
+    scores = defaultdict(float)
+    for group in groups:
+        matches = {
+            i.key: sum(n for word, n in i.counts.items() if lexicon.normalize(word) in group)
+            for i in docs
+        }
+        df = sum(n > 0 for n in matches.values())
+        idf = math.log(1 + (len(docs) - df + 0.5) / (df + 0.5))
+        for item in docs:
+            tf = matches[item.key]
+            if tf:
+                scores[item.key] += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * item.length / avg))
+    return scores
+
+
+def _semantic(items: list[Item], query: np.ndarray) -> dict[str, float]:
+    scores = {}
+    for item in items:
+        if (
+            item.book
+            and item.vector
+            and (loaded := index.load_index(item.book))
+            and len(loaded.vectors)
+        ):
+            matrix = loaded.vectors
+            parts = [
+                matrix,
+                *np.array_split(matrix, min(len(matrix), catalog_index.SECTIONS)),
+            ]
+            centroids = np.stack([x.mean(axis=0) for x in parts])
+            similarities = (centroids @ query) / np.maximum(
+                np.linalg.norm(centroids, axis=1),
+                1e-12,
+            )
+            scores[item.key] = float(
+                0.45 * similarities[0]
+                + 0.30 * np.sort(similarities[1:])[-3:].mean()
+                + 0.25 * np.sort(matrix @ query)[-8:].mean(),
+            )
+    records = {i.record.id: i for i in items if i.record and i.vector}
+    if records and calibre.available() and (folder := calibre.library_dir()):
+        with store.connect(folder) as db:
+            db.execute("BEGIN")
+            matches = []
+            for row in db.execute("SELECT * FROM books WHERE metadata IS NOT NULL"):
+                item = records.get(row["id"])
+                if (
+                    item
+                    and item.record
+                    and item.record.library == folder
+                    and store.fingerprint(item.record) == row["signature"]
+                ):
+                    matches.append(catalog_search.score(row, query))
+            for match in sorted(matches, key=lambda m: -m.score)[: catalog_search.SHORTLIST]:
+                if match.full_text:
+                    catalog_search.rerank(db, match, query)
+                item = records[match.key]
+                item.description = match.description
+                scores[item.key] = match.score
+    return scores
+
+
+def discover(
+    user: Any,
+    request: Search,
+    exclude: int | None = None,
+    timeout: float = 20,
+) -> tuple[list[Item], list[str]]:
+    items, coverage = collect(user, request, exclude)
+    required = _groups(request)
+    words = {lexicon.normalize(t) for t in lexicon.tokens(request.query)}
+    groups = required or [
+        inflections(word, request.language.lower()) for word in sorted(words)[:24]
+    ]
+    if groups or request.vocabulary:
+        try:
+            forms, truncated = _lookup(items, request, set().union(*groups))
+        except (sqlite3.Error, OSError, ValueError, zlib.error):
+            coverage.append("Partial lexical results. Index unavailable.")
+            forms, truncated = Counter(), True
+        if request.vocabulary:
+            coverage.append(
+                "Attested forms (documents): "
+                + (
+                    ", ".join(f"{w[:60]} ({n})" for w, n in forms.most_common(MAX_FORMS))
+                    or "none found"
+                ),
+            )
+            if truncated:
+                coverage.append("Partial scan. Try a longer prefix.")
+            return [], coverage
+    candidates = items
+    lexical = _lexical(items, groups)
+    if required:
+        items = [
+            i
+            for i in items
+            if all(group.intersection(map(lexicon.normalize, i.counts)) for group in groups)
+        ]
+    semantic = {}
+    if request.query and any(i.vector for i in items):
+        try:
+            vector = index.embedder_factory().embed(
+                [runtime.QUERY_PREFIX + request.query],
+                min(20, timeout),
+            )[0]
+            semantic = _semantic(items, vector)
+        except (OSError, sqlite3.Error, RuntimeError, TimeoutError, ValueError):
+            coverage.append("Meaning search unavailable. Showing text and metadata matches.")
+    hits = _fuse(items, words, lexical, semantic, bool(request.query or required))
+    if hits and request.source == "calibre":
+        # A Calibre-only search can still open a verified, accessible local copy.
+        imports, _ = collect(user, Search(source="lexiflux"), exclude, queue=False)
+        candidates = [*candidates, *imports]
+    return merge(hits, candidates)[:TOP], coverage
+
+
+def _metadata_priority(item: Item, words: set[str]) -> int:
+    if not words:
+        return 0
+    title = set(map(lexicon.normalize, lexicon.tokens(item.title)))
+    author = set(map(lexicon.normalize, lexicon.tokens(item.author)))
+    if words in (title, author):
+        return 2
+    return int(words.issubset(title | author))
+
+
+def _fuse(
+    items: list[Item],
+    words: set[str],
+    lexical: dict[str, float],
+    semantic: dict[str, float],
+    require_match: bool,
+) -> list[Item]:
+    metadata = {}
+    for item in items:
+        evidence = []
+        if priority := _metadata_priority(item, words):
+            metadata[item.key] = priority
+            evidence.append("Matched title or author")
+        if item.key in semantic:
+            evidence.append("Full text similarity" if item.full else "Metadata similarity")
+        if item.counts:
+            evidence.append(
+                "In book: " + ", ".join(f"{w[:50]} × {n}" for w, n in item.counts.most_common(8)),
+            )
+        if item.description:
+            evidence.append(item.description)
+        if evidence:
+            item.evidence = ". ".join(evidence)
+    score: dict[str, float] = defaultdict(float)
+    for ranking in (lexical, semantic):
+        for rank, key in enumerate(sorted(ranking, key=lambda x: -ranking[x]), start=1):
+            score[key] += 1 / (60 + rank)
+    # A title hit must survive even when only incidental hits have both indexes.
+    ranked = sorted(items, key=lambda i: (-metadata.get(i.key, 0), -score.get(i.key, 0)))
+    if require_match:
+        ranked = [i for i in ranked if i.key in score or i.key in metadata]
+    return ranked

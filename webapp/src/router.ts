@@ -22,6 +22,8 @@ export const router = createRouter({
     { path: "/library/edit/:id(\\d+)", component: () => import("./views/EditBookView.vue") },
     { path: "/library/my-language", component: () => import("./views/MyLanguageView.vue") },
     { path: "/reader", component: () => import("./views/ReaderView.vue") },
+    { path: "/library/calibre", component: LibraryView },
+    { path: "/calibre", redirect: "/library/calibre" },
     { path: "/export", component: settings("ExportView"), meta: { mainMenu: true } },
     { path: "/about", component: settings("AboutView"), meta: { mainMenu: true } },
     {

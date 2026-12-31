@@ -296,6 +296,135 @@ small model; the book is never sent to a remote embedding service.
 - After a failure the line shows “Meaning search is unavailable for this book: <reason>.” with
   Retry, which starts the build again; new questions do not restart a failed build.
 
+## Ask Library
+
+Open **Ask Library** on Books or Calibre, including when there are no imported books.
+The conversation lives in the browser tab through tab switches and reader visits. **Stop**
+aborts the stream. **New chat** clears the thread. The composer shows the default scope,
+independent of Books filters. Ask for a source or language explicitly to narrow it.
+
+`POST /api/library/ask` accepts a question and an optional signed, user-bound conversation
+token. A refresh request revalidates cards without calling a model. The server retains the
+last five question/answer pairs in the signed response, up to 60 references and at most
+15 previous results in the next prompt. Tokens expire after 24 hours without renewal.
+Reader chat receives no Library turns. The model pool, 90-second budget, three tool rounds,
+6,000-character tool output and 32,000-character total prompt limit follow Book chat.
+
+- `discover_books` searches authorized Lexiflux books including Archived, plus the local
+  catalog in single-user mode. It reports coverage by collection. Metadata remains usable
+  while indexes build. Query words use BM25 and reciprocal rank fusion with E5 results.
+  Required groups such as `Richard|Дик forest|лес` filter candidates before shortlisting.
+  Counts refer to a whole book. They cannot establish a phrase or character identity.
+  Explicit English and Russian language filters enable limited regular inflections.
+  The model can propose other forms and translations, then check up to 20 attested
+  spellings with prefix, wildcard or edit-distance search. A bounded scan reports truncation.
+- `verify_passage` runs the reader’s exact search through the user’s saved word for an
+  imported result only. No saved place means no passage. On an image-only page, use
+  the last readable word before that page. Discard conversation history before replay
+  if a verified book becomes inaccessible, its text changes or the saved position
+  falls behind the verification limit. Chat has no import or web tool.
+  Reader chat also exposes discovery via `find_book` search options and `recommend_books`,
+  keeping its separate Look inside behavior.
+- The model cites references such as `[L1]`. The server resolves cards against current
+  permissions and source signatures. Vue renders plain answer text. Imported results open
+  the regular reader link without changing archive status. Source and language filters
+  constrain evidence. A verified accessible Lexiflux copy remains an opening destination
+  for a Calibre match even while the imported copy is waiting for indexing.
+- A Calibre-only card offers a user-initiated
+  [show-book link](https://manual.calibre-ebook.com/url_scheme.html) and selectable details.
+  The folder name uses underscores for spaces and UTF-8 hex for special characters.
+  Suppress the link for invalid IDs, the current-library placeholder and known ambiguous
+  names. Use **Send to Lexiflux** in Calibre. Browser focus or **Refresh results** rechecks
+  destinations after import.
+
+### Recognizing an import on refresh
+
+For an accessible import from plugin 1.2.0 or later, matching Calibre library and
+book UUIDs guarantee one card with **Open in Lexiflux**. This works before indexing
+and survives format conversion. No new question is needed.
+
+Without a matching UUID pair, including uploads from older plugins, recognition
+is best effort. Merge only when both current digests represent identical extracted
+text after whitespace normalization and both languages are known and equal.
+If extraction differs or a digest or language is missing, the import remains in
+Books and the Calibre result stays separate. Never use approximate text, metadata
+or semantic similarity as proof. When references merge, earlier citations to either
+accessible source resolve to the same card.
+
+### Storage and opt-in migration
+
+New catalog records supply original word forms and passage chunks from one extraction.
+The SQLite dictionary stores normalized keys, original forms, document frequencies and
+variable-length document-ID deltas with term counts. Each batch publishes a segment.
+Compaction drops obsolete versions. Scripts without word boundaries use grapheme units
+and adjacent pairs. The lexical cache contains no raw passages or Calibre word positions.
+Imported books use separate compressed per-book form counts in Django so access checks
+precede vocabulary reads. Search derives section and whole-book vectors from compatible
+reader indexes, leaving float32 reader vectors and word offsets intact.
+
+Run Django migrations before deploying. Existing float16 catalog batches keep their format.
+To backfill word counts after completing a scan, pause the worker, then run
+`LEXIFLUX_SKIP_AUTH=true python manage.py migrate_catalog --bits 16` locally.
+An experimental `--bits 8` converts cached passage batches directly. Neither mode embeds
+them again. Vocabulary backfill reads source text once and may run local conversion or OCR.
+Use **Sync** to retry failed word counts or refresh outdated tokenization and edition
+digests without rebuilding completed vectors. This corrects spaces around inline HTML
+and EPUB markup in existing lexical entries. Vector-only books still require the opt-in
+backfill for digest matching. Repeat the migration command to resume an interrupted
+migration. The worker lock, snapshot checks,
+row counts, SQLite integrity checks and sample queries precede an atomic generation switch.
+Allow space for the original, staging database, SQLite journals and compaction. Use
+`--rollback` to select the original, then resume and sync. No migration runs during chat.
+
+### Storage benchmark, December 2026
+
+Run `python -m scripts.benchmark_library --sample 64 --imports db.sqlite3` with an installed
+E5 model and a read-only source catalog. The script writes to a temporary directory. Supply
+`--judgments queries.json` mapping query strings to arrays of known relevant record IDs
+for a different collection. The reference cache held 1,437 records and occupied
+685,314,048 bytes. This comparison includes SQLite overhead, scale bytes, metadata and
+float16 summaries. It excludes lexical data, model downloads and OCR EPUBs.
+
+| Passage encoding | Rebuilt bytes | Conversion seconds | Batched ms/query | Top-ten overlap |
+|---|---:|---:|---:|---:|
+| float16 | 685,084,672 | 6.84 | 80.6 | 100% |
+| INT8 | 443,240,448 | 3.32 | 92.2 | 98.75% |
+| 6-bit | 262,881,280 | 8.58 | 301.6 | 95% |
+| 4-bit | 233,164,800 | 7.38 | 253.3 | 87.5% |
+
+The eight preselected queries cover plots, translated names and rare terms. All four
+encodings had 50% mean recall of known positives at ten and 8.75% known-positive precision
+at ten. The labels are incomplete. Timings cover batched exhaustive passage scoring,
+excluding query embedding. The small judgment set supports keeping float16 as the default.
+
+The 64-record sample stratified by script, language, size and format included PDF, MOBI and
+translated fiction. Extraction took 1,175.5 seconds, leaving two records without text.
+Peak process RSS was 331,481,088 bytes. Tokenization took 18.63 seconds. Vocabulary grew
+from 237,395 forms at 16 books to 352,958 at 32, 400,047 at 48 and 506,597 at 62.
+The same terms and documents produced the following measurements.
+
+| Index | Bytes after vacuum | Books/s including tokenization | Lookup ms | Replacement ms |
+|---|---:|---:|---:|---:|
+| Frequency postings | 20,455,424 | 2.60 | 0.032 | 89.7 |
+| SQLite FTS5, detail=none | 70,168,576 | 2.93 | 0.063 | 9.7 |
+
+The FTS5 test retained its normalized content column. This is not a contentless FTS5 size
+estimate. The compact format provides spelling and exact frequency evidence. Its segments
+used 33,345,536 bytes before a 2.54-second compaction, reaching 56,659,968 database bytes
+before vacuum. A separate four-import comparison used 1,314,816 bytes for compact postings
+and 2,891,776 bytes for FTS5. Existing Django passage vectors occupied 4,067,328 bytes
+and are excluded from catalog totals.
+
+A separate full-size run added word counts to a temporary copy of the existing
+float16 cache (685,658,112 bytes). Of 1,426 current catalog records, 1,415 supplied
+text, yielding 2,249,126 distinct forms. With SQLite overhead the combined database
+occupied 1,315,848,192 bytes before vacuum and **829,202,432 bytes (791 MiB)** after
+compaction and vacuum. The run took 68 minutes with four extraction workers and
+reused available OCR files. These sizes exclude the original cache, journals,
+temporary conversion files and OCR EPUBs. The catalog had changed since the
+1,437-record comparison above. This measurement exceeds the 500 MiB goal and
+does not establish the size of an INT8 build.
+
 ## Other books
 
 The reader's other books answer questions that compare or name them, with no key, account or
@@ -304,7 +433,7 @@ computer.
 
 ### Finding a book
 
-- The model has a find tool, by title and optionally author, and uses it when the question
+- The model uses `find_book` with a title, author or both when the question
   names another book, author or series.
 - It looks, in this order, and lists every match with where it was found: books the reader can
   open in the lexiflux library, archived ones included, other than the open one; then the
@@ -319,16 +448,68 @@ computer.
 
 ### The Calibre library
 
-- It is the library Calibre's own settings name as current; lexiflux finds it by itself, with no
-  setting. It is read only, never written. When Calibre is not installed or its library cannot
-  be read, only lexiflux is searched and nothing is said about it.
+- **Library → Calibre** opens `/library/calibre`. The old `/calibre` address redirects there. It shows the folder, connection status,
+  record count and progress of Book Chat imports during the current server session.
+- Automatic detection reads the current library from Calibre's standard preferences. The
+  reader can instead save an absolute folder path on the server. Lexiflux validates the
+  catalog before saving. Switching back to automatic detection removes the override.
+- Discovery and indexing only read the Calibre library. If the chosen library is unavailable, Book Chat searches only
+  lexiflux. It never silently switches to another Calibre folder.
 - **Calibre is used in single-user mode only.** In multi-user mode the server's disk belongs to
   no reader: no Calibre lookups and no offers.
+- When the catalog is readable, the prompt gives its record count. The model can call
+  `search_calibre` without any arguments to browse titles and authors, ordered by title,
+  25 per page. The optional `page` starts at 1. The results exclude the current book and
+  duplicate title-author pairs. The optional `title` and `author` filters accept partial words.
+  A matching lexiflux copy takes precedence, including an archived one.
+
+### Calibre recommendations
+
+- In single-user mode on platforms with local E5 support, the server starts a background
+  worker. **Calibre → Semantic search** reports the last scan, catalog coverage, full-text
+  coverage, failures and progress on the current book. The worker runs while the server is
+  running, even when the reader closes the browser.
+- **Pause** keeps completed results searchable and stops new work at the next checkpoint.
+  **Resume** continues from saved batches. **Sync now** rescans and retries failures.
+  **Rebuild index** discards the selected library's cached vectors after confirmation.
+- Each library has a separate SQLite cache under `.calibre/`. A single writer scans for
+  changes every 15 minutes. It checks the selected source file's path, size and modification
+  time, bibliographic data and index version. Removed records leave the index. Search also
+  checks current metadata and file signatures to exclude stale results between scans.
+- The first pass embeds titles, authors, tags and available descriptions. The second reads
+  each available book into overlapping passages. EPUB, HTML and text work directly. PDF
+  uses `pdftotext` when available. On macOS, `textutil` reads legacy Word documents.
+  Other files use Calibre's converter in a temporary folder.
+  Books without readable text remain searchable through their catalog data. The Calibre
+  screen lists each failure reason. Selecting a title opens its record in the connected
+  Calibre desktop library, even if the book file is missing. Group books by repair and show one
+  numbered guide per group. Include one-time OCR setup and explicit script selection for
+  Serbian Latin. Each row contains only the linked title and its retry action.
+  **Reindex** retries one failure. **Retry all failed books** and **Sync now** retry
+  every failed record and pick up changes without rebuilding unchanged successes.
+  Automatic scans pick up repaired files, including the PDF behind an image-only EPUB.
+- If an EPUB contains no readable text, try the same record’s PDF. If that PDF also
+  lacks text, run local OCRmyPDF, then convert the extracted text to EPUB with Calibre.
+  Use the catalog language, including Latin and Cyrillic support for Serbian. Cache
+  successful copies in `.calibre/ocr/` for indexing and Archived imports. OCR text can
+  contain mistakes. Original files and existing EPUBs stay unchanged.
+- **Add all OCR EPUBs to Calibre** is an explicit bulk export. Close Calibre and keep
+  the page open. Revalidate each source before invoking `calibredb add_format` with
+  `--dont-replace`. Skip records with existing EPUBs. Export is optional for search.
+  Reindexing affects discovery only. Use Send to Lexiflux in Calibre to import the book.
+- The low-priority local E5 process stays loaded across batches. The cache stores catalog
+  data, passage vectors, section vectors and a book vector. Indexing alone creates no
+  lexiflux books and sends no library text to a model service.
+- For similar plots or themes the model calls `recommend_books` with a short description
+  of the story or ideas. Ranking combines metadata, the whole text and sections and checks
+  the best passages of the leading candidates. Up to ten results include search IDs, the
+  type of evidence and brief catalog descriptions. These are similarity estimates.
+  The model receives coverage counts so it can explain when indexing is incomplete.
 
 ### Searching another book
 
-- Word search, reading around a hit and meaning search can search another lexiflux book that
-  the find tool returned in this question; any other book is refused.
+- Word and meaning searches accept IDs from this question's library or Calibre results
+  and the book the reader selected with **Look inside**. Passage lookup uses the resulting hits.
 - Another book is searched whole; the limit holds for the open book only.
 - Where meaning search runs, asking to search another book by meaning when its index is not
   ready queues its build, as for the open book, and the model is told meaning search for that
@@ -343,9 +524,10 @@ computer.
 
 ### A book only in Calibre
 
-- The find tool tells the model the book is in the reader's Calibre library and its text is not
-  available yet. The model answers from what it knows and says it can look inside the book.
-- Under that answer the chat offers: "“Title” by Author is in your Calibre library." with a
+- Catalog lookup alone reads metadata. Each match has an ID valid for this question.
+  The first text or meaning search with a Calibre ID imports a private archived copy and
+  searches it in the same turn. Word search works while the meaning index builds.
+- For individual matches that remain unread, the chat offers “Title” by Author with a
   **Look inside** button and an unticked checkbox **Also add to the lexiflux library**. One
   offer per book per answer; at most 3 offers under one answer.
 - **Look inside** reads the book's file from Calibre: EPUB first, then HTML, then plain text;
@@ -354,9 +536,9 @@ computer.
 - While it reads, the offer shows "Reading “Title” from Calibre…"; then, where meaning search
   runs, "Preparing meaning search for “Title”… 35%" (and the model-download line on first use).
 - When the book is ready, the same question is asked again automatically as a new turn from the
-  reader's current position, marked "Asked again with “Title”", and the find tool now returns
-  the book as a lexiflux book. The re-ask waits until a reply in progress ends and is then sent
-  with the checkboxes as they are, like Retry. If the index build fails the question is asked
+  reader's current position, marked "Asked again with “Title”". The model receives the
+  selected book as B1 and can search it immediately. The re-ask waits until a reply in progress
+  ends and is then sent with the checkboxes as they are, like Retry. If the index build fails the question is asked
   again anyway (word search works). New chat or a reload drops a pending re-ask; the server
   still finishes reading the book. Once sent, the offer reads "Read — asked again below".
 - A failed status check while reading keeps the progress line and checks again. Any failure (no
@@ -439,7 +621,8 @@ a link to them.
 
 | Service | Receives |
 |---|---|
-| Free-pool models (through llmbroker) | the book's title, author, language, the reader's language and position, the passage on screen, earlier turns, the question, and what the tools returned: book text within the limit, passages of the reader's other books, the titles and authors of matching books, and Wikipedia articles — all within the evidence limits |
+| Free-pool models (through llmbroker) | the book's title, author, language, the reader's language and position, the passage on screen, earlier turns, the question, and what the tools returned: book text within the limit, passages of the reader's other books, the Calibre record count, titles and authors from requested catalog pages or matches, short catalog descriptions and tags for recommendations, and Wikipedia articles — all within the evidence limits |
+| Library chat models (same pool) | question, bounded Library history, matching titles, authors, languages, sources, counts, short descriptions, spelling evidence and authorized passage excerpts. Folder paths, source UUIDs, action URLs and complete indexes stay local. |
 | Wikipedia | the model's query (at most 100 characters) and the edition searched, at most twice per question, only with Search Wikipedia on; nothing about the reader |
 | Hugging Face and PyPI | one download of the meaning-search model and its runtime per installation; no book text |
 

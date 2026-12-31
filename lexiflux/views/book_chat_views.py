@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user
-from lexiflux.language.book_chat import calibre
+from lexiflux.language.book_chat import calibre, catalog_index
 from lexiflux.language.book_chat import look_inside as look_inside_jobs
 from lexiflux.language.book_chat.book_text import ScopeRefusedError, WordPos
 from lexiflux.language.book_chat.chat import ask_book
@@ -48,6 +48,7 @@ class BookChatTurnBody(BaseModel):
 
 class BookChatBody(BaseModel):
     book_code: str = Field(min_length=1)
+    calibre_id: int | None = None
     page: int = Field(ge=1)
     visible: WordRangeBody | None = None
     selection: WordRangeBody | None = None
@@ -107,7 +108,15 @@ def _chat_request(user: Any, body: BookChatBody) -> BookChatRequest:
         )
     except ScopeRefusedError as exc:
         raise _RefusedError(str(exc), 400) from exc
+    imported = None
+    if body.calibre_id is not None and calibre.available():
+        job = look_inside_jobs.JOBS.get(body.calibre_id)
+        if job and job.state == look_inside_jobs.READY and job.book_id != book.pk:
+            imported = Book.objects.filter(pk=job.book_id, owner=user).first()
+    catalog_index.WORKER.start()
     return BookChatRequest(
+        imported_book=imported,
+        calibre_size=calibre.catalog_size(),
         scope=scope,
         title=book.title,
         author=book.author.name,

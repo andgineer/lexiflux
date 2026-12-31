@@ -1,11 +1,43 @@
 # Library chat and hybrid book search
 
-Proposed implementation plan. Extend [Book chat](../book-chat.md) with a Library
+Extend [Book chat](../book-chat.md) with a Library
 conversation that works before the reader opens any book. A single question
 searches accessible Lexiflux books, including Archived, and the connected Calibre
 library. Discovery is read-only. The reader chooses what to open or import.
 
-## 1. Put Calibre and chat in Library
+## Release sequence
+
+Review and ship each stage independently. Stage 1 is the current acceptance scope.
+Keep the hybrid retrieval and storage work already in the branch. Library chat must
+work with existing metadata and vectors even when word counts are absent and no
+catalog migration has run. A later stage blocks Stage 1 only if it breaks that
+experience, access control or reader privacy.
+
+| Stage | User outcome | Acceptance decision |
+| --- | --- | --- |
+| 1. Library chat | Find a book, then open it or select it in Calibre | Follow the same edition from question through plugin return |
+| 2. Hybrid search | Find attested spellings and combine them with plot matches | Check counts, ranking and coverage against fixtures |
+| 3. Storage | Upgrade the cache without losing access or search quality | Measure quality and size, interrupt, resume and roll back |
+
+## Stage 1. Library chat
+
+### Rules for every turn
+
+1. **One card per verified edition.** Use matching library and book UUIDs or
+   identical edition text in the same language. Missing indexes never invalidate
+   verified provenance. Keep separate translations and uncertain copies separate.
+   Check identity before offering an import and again on follow-up or refresh.
+2. **Discovery is read-only.** Only the reader initiates an import from Calibre.
+   Verify quotes only in an authorized Lexiflux copy through the saved reading
+   position. On an image-only page, stop at the preceding readable text. Before
+   reusing history, discard turns that could repeat a quote after access is lost,
+   the text changes, or the saved position moves back behind the verification limit.
+3. **Filters select evidence.** Source and language requests limit what may
+   establish a match. Offer an accessible, verified Lexiflux copy even for a
+   Calibre-only match. Never count its text as evidence for the Calibre search.
+   An unavailable source cannot supply an action or new evidence.
+
+### Library navigation
 
 Move Calibre from the root menu into Library. Connecting a collection, checking
 its coverage and finding a book belong together. Keep the progress display and
@@ -21,7 +53,8 @@ on its label so indexing stays discoverable.
   Preserve the clickable titles in the metadata-only error list. Reuse the same
   Calibre record links for chat results. Retain folder selection, auto-detection, sync, pause, resume, rebuild and errors.
 - Show Calibre even before setup in online single-user mode. Omit the tab and
-  block Calibre APIs and tools in multi-user mode. Keep Books usable offline.
+  block local catalog APIs and tools in multi-user mode. Preserve authenticated
+  plugin uploads. Keep Books usable offline.
 - Place **Ask Library** in the shared Library header, including on an empty
   Books tab. Open a side panel on wide screens and a full-screen conversation
   on phones. Keep the conversation across tab changes, with Stop and New chat.
@@ -29,7 +62,7 @@ on its label so indexing stays discoverable.
   filters never silently restrict it. Allow explicit source or language requests.
   Explain offline, missing model and disconnected catalog states separately.
 
-## 2. Deliver one conversation and two destinations
+### One conversation and two destinations
 
 Start with existing metadata and vector search so navigation and plugin handoff
 can ship independently of index changes.
@@ -62,9 +95,25 @@ can ship independently of index changes.
 6. Keep the plugin's existing conversion, confirmation and import workflow.
    Add optional source library and book UUIDs to the plugin request and retain
    provenance on successful imports, including reader chat's Archived imports.
-   Support older plugins. Refresh results on return to Library and offer a manual
-   refresh. Match by verified provenance or identical edition content. Keep
-   uncertain matches and different translations separate. Never merge by title alone.
+   Refresh results on return to Library and offer a manual refresh.
+
+### Plugin compatibility
+
+Apply these rules to accessible copies on refresh without requiring a new question.
+
+| Evidence available | Expected result |
+| --- | --- |
+| Current plugin (1.2.0 or later) supplies matching library and book UUIDs | Guarantee one card with **Open in Lexiflux**, even without text indexes or after format conversion. |
+| No matching UUID pair, including older plugins, but both current text digests match and both languages are known and equal | Recognize the edition and offer the same opening action. |
+| Neither proof is available | Keep copies separate. A successful import still appears in Books. |
+
+Older plugins support import with best-effort recognition. Conversions may change
+the extracted text. Do not require equivalent text across formats or a catalog
+backfill for Stage 1. Never infer identity from similar titles, authors, approximate
+text matches or vector scores.
+
+If two results become one verified edition, earlier citations to either valid
+source still resolve to the same card. Recheck access before resolving each citation.
 
 Library chat must never trigger the reader chat's automatic Archived import.
 Use a discovery-only tool set. Permit passage verification for authorized imported
@@ -72,36 +121,24 @@ books under existing reading and spoiler limits. For Calibre-only books explain
 when a quote requires import. Keep reader chat's existing Look inside behavior.
 Send the model only bounded result evidence under existing provider privacy rules.
 
-## 3. Benchmark before choosing storage
+### Stage 1 acceptance
 
-Use a reproducible read-only sample stratified by language, script, length and
-format. Include PDF, MOBI, translated fiction and books without extractable text.
-Write benchmark data outside the active index. Record extraction time, peak memory,
-indexing throughput, query latency, file sizes and temporary migration space.
+- **Django tests** cover both sources, Archived, missing indexes, private books,
+  stale references, duplicate titles, old and new plugins and changes in reading
+  position. Assert no discovery writes to Calibre or creates a Lexiflux book.
+- **Vue and Playwright** cover tab visibility, old URLs, offline mode, mobile
+  layout, follow-ups, streaming cancellation, validated links and plugin return.
+  Check a real desktop handoff with a disposable library and the installed plugin.
+- **End-to-end acceptance** starts with “Which books in my library have a plot
+  like The Black Arrow?” Include a relevant imported-only title and a Calibre-only
+  title. Open the first at its reading position. Select the second in Calibre,
+  send it through the current plugin, return and confirm one result opens in Lexiflux.
+  For legacy uploads, check both exact recognition and the separate-copy fallback.
+  Repeat without Calibre connected and with an empty Lexiflux library.
+- Update `specs/book-chat.md`, Library help, plugin documentation and privacy
+  disclosures as each stage ships.
 
-| Component for 1,437 Calibre records | Planning estimate |
-| --- | ---: |
-| Current float16 catalog | 650 MiB measured |
-| INT8 passage vectors with float16 metadata and summaries | ~330 MiB |
-| Original forms, dictionary, compressed posting lists and statistics | ~120–320 MiB |
-| Combined Calibre index | ~450–650 MiB |
-
-Aim for under 500 MiB if quality holds. Report the actual full build size including
-SQLite overhead. Measure imported-only books separately. Exclude existing Django
-book data, model downloads and any additional EPUB copies from the catalog figure.
-
-- Compare float16 with signed 8-, 6- and 4-bit passage vectors, including scales
-  and packing costs. Keep metadata, book and section vectors at float16. Start
-  with INT8 as the candidate. The earlier 200-book test found 99.2% top-ten
-  overlap for INT8. Repeat with natural-language queries, translated names,
-  rare terms and judged plot matches. Measure recall, top-ten relevance and
-  latency against the baseline. Ranking overlap alone cannot establish quality.
-- Compare compact postings with SQLite FTS5 using the same corpus and queries.
-  Measure vocabulary growth, incremental update cost and on-disk overhead.
-  Keep float16 if smaller formats materially harm retrieval. Publish measurements
-  and the chosen trade-off in the spec before enabling migration by default.
-
-## 4. Share retrieval across collections
+## Stage 2. Hybrid search
 
 - Use a common search interface over separate Calibre and Lexiflux sources.
   Reuse the existing Calibre worker and Django book pages. Derive book and
@@ -133,7 +170,48 @@ book data, model downloads and any additional EPUB copies from the catalog figur
   limiting results. Retain exact passage search for imported books. Share these
   discovery tools with reader chat without bypassing its evidence limits.
 
-## 5. Migrate and keep both indexes current
+### Stage 2 acceptance
+
+- **Search fixtures** include translations with unrelated character spellings,
+  inflections, false friends and a control book with a similar plot but no named
+  character. Verify exact counts, ranking, incomplete coverage and honest answers
+  when the name cannot be resolved.
+- Exercise mixed scripts with a vocabulary larger than the scan limit. Allow
+  partial results, but preserve exact spellings when fuzzy lookup is enabled.
+- Verify changed files, deletions and retries without modifying reader positions.
+
+## Stage 3. Storage and migration
+
+### Benchmark before choosing storage
+
+Use a reproducible read-only sample stratified by language, script, length and
+format. Include PDF, MOBI, translated fiction and books without extractable text.
+Write benchmark data outside the active index. Record extraction time, peak memory,
+indexing throughput, query latency, file sizes and temporary migration space.
+
+| Component for 1,437 Calibre records | Planning estimate |
+| --- | ---: |
+| Current float16 catalog | 650 MiB measured |
+| INT8 passage vectors with float16 metadata and summaries | ~330 MiB |
+| Original forms, dictionary, compressed posting lists and statistics | ~120–320 MiB |
+| Combined Calibre index | ~450–650 MiB |
+
+Aim for under 500 MiB if quality holds. Report the actual full build size including
+SQLite overhead. Measure imported-only books separately. Exclude existing Django
+book data, model downloads and any additional EPUB copies from the catalog figure.
+
+- Compare float16 with signed 8-, 6- and 4-bit passage vectors, including scales
+  and packing costs. Keep metadata, book and section vectors at float16. Start
+  with INT8 as the candidate. The earlier 200-book test found 99.2% top-ten
+  overlap for INT8. Repeat with natural-language queries, translated names,
+  rare terms and judged plot matches. Measure recall, top-ten relevance and
+  latency against the baseline. Ranking overlap alone cannot establish quality.
+- Compare compact postings with SQLite FTS5 using the same corpus and queries.
+  Measure vocabulary growth, incremental update cost and on-disk overhead.
+  Keep float16 if smaller formats materially harm retrieval. Publish measurements
+  and the chosen trade-off in the spec before enabling migration by default.
+
+### Migration and rollback
 
 Version vector encoding, tokenizer, extraction and posting formats independently.
 Use the current cache resolver and follow the [app home plan](app-home.md) when
@@ -155,23 +233,10 @@ library and record, preserve originals and handle library locks. Reconcile the
 new preferred source once without a conversion loop. Never write directly to
 Calibre's database or add a format as a side effect of a chat question.
 
-## 6. Verify before rollout
+### Stage 3 acceptance
 
-- **Django tests** cover mixed sources, archived and private books, missing
-  indexes, stale IDs, plugin provenance, duplicate titles, permissions, changed
-  files, interrupted migrations and rollback. Check that discovery creates no
-  books and never writes to Calibre.
-- **Search fixtures** include translations with unrelated character spellings,
-  inflections, false friends and a control book with a similar plot but no named
-  character. Verify exact counts, ranking, incomplete coverage and honest answers
-  when the name cannot be resolved.
-- **Vue and Playwright** cover tab visibility, old URLs, offline mode, mobile
-  layout, follow-ups, streaming cancellation, validated links and plugin return.
-  Check a real desktop handoff with a disposable library and the installed plugin.
-- **End-to-end acceptance** starts with “Which books in my library have a plot
-  like The Black Arrow?” Include a relevant imported-only title and a Calibre-only
-  title. Open the first at its reading position. Select the second in Calibre,
-  send it through the plugin, return and confirm one result opens in Lexiflux.
-  Repeat without Calibre connected and with an empty Lexiflux library.
-- Update `specs/book-chat.md`, Library help, plugin documentation and privacy
-  disclosures alongside the corresponding implementation stages.
+- Test interrupted conversion, lexical backfill, activation and rollback against a
+  disposable cache. Compare coverage, counts and representative searches before
+  and after switching. Keep migration opt-in until the quality comparison is adequate.
+- Publish [the measured sizes and trade-offs](../book-chat.md#storage-benchmark-december-2026).
+  The 500 MiB target is a storage objective and does not gate Library chat.

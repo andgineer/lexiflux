@@ -209,6 +209,60 @@ class TestFindingABook:
 
 @pytest.mark.django_db
 class TestCalibreLibrary:
+    def test_switch_library_and_restore_detection(
+        self, single_user, client, user, library, tmp_path
+    ):
+        client.force_login(user)
+        url = reverse("api_calibre")
+        library.add(1, "Old Song", files={"TXT": LIGHTHOUSE})
+        other = FakeCalibre(tmp_path / "other")
+        other.add(1, "New Song", files={"TXT": LIGHTHOUSE})
+        other.add(2, "Other Song")
+        first = calibre.book(1)
+        job = look_inside.JOBS.start(first, user, add=False)
+        assert client.get(url).json()["activity"][0]["state"] == "reading"
+        response = client.put(url, {"folder": str(other.library)}, content_type="application/json")
+        assert response.json()["index"]["indexed"] == 0
+        assert client.get(url, {"brief": "1"}).json()["custom"] == str(other.library)
+        assert response.json() == {
+            "index": response.json()["index"],
+            "custom": str(other.library),
+            "detected": str(library.library),
+            "count": 2,
+            "activity": [],
+        }
+        assert calibre.book(1).title == "New Song"
+        assert calibre.book_file(first, "TXT") == library.file(1, "TXT")
+        assert look_inside.JOBS.get(1) is None
+        look_inside.JOBS.run(job, first, user)
+        assert client.get(url).json()["activity"] == []
+        response = client.put(url, {"folder": None}, content_type="application/json")
+        assert response.json()["count"] == 1
+        assert response.json()["activity"][0]["title"] == "Old Song"
+        assert calibre.book(1).title == "Old Song"
+
+    def test_invalid_folder_keeps_current_library(
+        self, single_user, user, client, library, tmp_path
+    ):
+        client.force_login(user)
+        url = reverse("api_calibre")
+        (tmp_path / "metadata.db").write_bytes(b"invalid database")
+        for value in (123, "", "relative", str(tmp_path), str(tmp_path / "missing")):
+            response = client.put(url, {"folder": value}, content_type="application/json")
+            assert response.status_code == 400
+            assert "folder" in response.json()["fields"]
+            assert calibre.library_dir() == library.library
+
+    def test_multi_user_cannot_read_or_set_the_folder(self, multi_user, user, client, library):
+        client.force_login(user)
+        url = reverse("api_calibre")
+        assert client.get(url).status_code == 403
+        response = client.put(
+            url, {"folder": str(library.library)}, content_type="application/json"
+        )
+        assert response.status_code == 403
+        assert calibre.custom_folder() is None
+
     def test_the_library_is_the_one_calibres_settings_name_as_current(self, library):
         library.add(1, "Ocean Song", ("Ada Bell",), ("eng",), {"EPUB": EPUB, "MOBI": b"m"})
 
@@ -231,7 +285,6 @@ class TestCalibreLibrary:
         ],
     )
     def test_calibres_own_settings_folder_per_platform(self, monkeypatch, platform, env, expected):
-        monkeypatch.delenv(calibre.CONFIG_DIR_ENV)
         monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
         for name, value in env.items():
             monkeypatch.setenv(name, value)
@@ -242,7 +295,10 @@ class TestCalibreLibrary:
     def test_the_calibre_connection_cannot_write(self, library):
         import sqlite3  # noqa: PLC0415
 
-        with pytest.raises(sqlite3.OperationalError), calibre._connect(library.library) as db:
+        with (
+            pytest.raises(sqlite3.OperationalError),
+            calibre.connect_library(library.library) as db,
+        ):
             db.execute("CREATE TABLE written (a)")
 
     def test_the_library_is_never_written(self, single_user, user, arthur_book, library):
@@ -502,7 +558,99 @@ class TestSearchingAnotherBook:
 
 @pytest.mark.django_db
 class TestCalibreOffers:
-    def test_a_book_only_in_calibre_is_answered_from_knowledge_with_an_offer(
+    def test_browsing_and_author_only_lookup(
+        self, single_user, client, arthur_book, library, asking
+    ):
+        for number in range(1, 27):
+            library.add(number, f"Volume {number:02}", ("Ada Bell",))
+        asking["llms"] = FakeChatLLMs(
+            [
+                reply(
+                    calls=[call("search_calibre", "list"), call("search_calibre", "next", page=2)]
+                ),
+                reply(calls=[call("find_book", "author", author="Bell")]),
+                reply("Done."),
+            ]
+        )
+
+        events = _events(_post(client, _body(arthur_book)))
+        first, _, last = asking["llms"].calls
+        assert "connected (26 records)" in first["messages"][0]["content"]
+        specs = {s["function"]["name"]: s["function"]["parameters"] for s in first["tools"]}
+        assert set(specs["search_calibre"]["properties"]) == {"title", "author", "page"}
+        assert "terms" in specs["find_book"]["properties"]
+        results = tool_results(last["messages"])
+        assert "page 1 of 2" in results["list"]
+        assert "Volume 26" not in results["list"]
+        assert "C26: “Volume 26”" in results["next"]
+        assert "Volume 01" in results["author"]
+        assert look_inside.JOBS.get(26) is None
+        assert len(next(e for e in events if e["event"] == "answer")["offers"]) == 3
+
+    def test_recommendation_preserves_long_calibre_identity(
+        self, single_user, user, arthur_book, library
+    ):
+        title = "Ocean " * 26 + "Song"
+        author = "Ada " * 26 + "Bell"
+        library.add(9, title, (author,))
+        ctx = ctx_for(scope_at_cutoff(arthur_book), user)
+        result = tools.recommend_books(ctx, "Ocean")
+        ctx.commit(result)
+        offer = ctx.calibre_books["C9"]
+        assert (offer.title, offer.author) == (title, author)
+        assert title not in result.text and author not in result.text
+
+    def test_catalog_finds_partial_names_and_reuses_an_archived_copy(
+        self, single_user, user, arthur_book, library
+    ):
+        library.add(9, "Jekylla", ("Robert Stevenson",))
+        archived = lexiflux_book(user, "Jekylla", "Robert Stevenson", ["<p>x</p>"], archived=True)
+        ctx = ctx_for(scope_at_cutoff(arthur_book), user)
+        result = tools.search_calibre(ctx, title="jekyll", author="steven")
+        assert result.books == (("B1", archived),)
+        assert not result.offers
+
+    def test_multi_user_has_no_catalog_tool(self, multi_user, client, arthur_book, library, asking):
+        library.add(9, "Ocean Song")
+        asking["llms"] = FakeChatLLMs([reply("Done.")])
+        _events(_post(client, _body(arthur_book)))
+        first = asking["llms"].calls[0]
+        assert "search_calibre" not in [s["function"]["name"] for s in first["tools"]]
+        assert "Calibre" not in first["messages"][0]["content"]
+
+    def test_unknown_calibre_id_cannot_start_a_job(
+        self, single_user, client, arthur_book, library, asking
+    ):
+        library.add(9, "Ocean Song")
+        asking["llms"] = FakeChatLLMs(
+            [
+                reply(calls=[call("find_text", "c1", book="C9", text="Marta")]),
+                reply("Done."),
+            ]
+        )
+        _events(_post(client, _body(arthur_book)))
+        assert look_inside.JOBS.get(9) is None
+        assert "Not run" in tool_results(asking["llms"].calls[1]["messages"])["c1"]
+
+    def test_failed_import_does_not_end_the_chat(
+        self, single_user, client, user, arthur_book, library, asking, monkeypatch
+    ):
+        library.add(9, "Ocean Song")
+        job = run_job(9, user)
+        assert job.state == look_inside.FAILED
+        monkeypatch.setattr(look_inside.JOBS, "start", lambda *args, **kwargs: job)
+        asking["llms"] = FakeChatLLMs(
+            [
+                reply(calls=[call("search_calibre", "c1", author="Unknown")]),
+                reply(calls=[call("find_text", "c2", book="C9", text="Marta")]),
+                reply("Cannot read this copy."),
+            ]
+        )
+        events = _events(_post(client, _body(arthur_book)))
+        assert "could not read" in tool_results(asking["llms"].calls[2]["messages"])["c2"]
+        assert next(e for e in events if e["event"] == "answer")["offers"][0]["calibre_id"] == 9
+
+    def test_a_calibre_lookup_offers_both_a_search_id_and_a_button(
         self, single_user, client, user, arthur_book, library, asking
     ):
         library.add(9, "Ocean Song", ("Ada Bell", "Ivo Kern"), files={"MOBI": b"m"})
@@ -513,8 +661,9 @@ class TestCalibreOffers:
         events = _events(_post(client, _body(arthur_book)))
 
         result = tool_results(asking["llms"].calls[1]["messages"])["c1"]
-        assert "its text is not available yet" in result
-        assert "tell the reader you can look inside" in result
+        assert 'find_text(book="C9"' in result
+        assert "private archived copy" in result
+        assert look_inside.JOBS.get(9) is None
         (answer,) = [e for e in events if e["event"] == "answer"]
         assert answer["offers"] == [
             {"calibre_id": 9, "title": "Ocean Song", "author": "Ada Bell & Ivo Kern"}

@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from "vue";
-import { useRouter } from "vue-router";
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
+import { getJson } from "../api";
+import { readerUrl } from "../librarySearch";
+import { storeToRefs } from "pinia";
+import { useLibraryChat } from "../stores/libraryChat";
+import { useRoute, useRouter } from "vue-router";
 import AppIcon from "../components/AppIcon.vue";
 import BookRow from "../components/BookRow.vue";
 import ContinueCard from "../components/ContinueCard.vue";
@@ -17,6 +21,61 @@ const router = useRouter();
 const session = useSession();
 const library = useLibrary();
 const wide = useWide();
+const top = useTemplateRef<HTMLElement>("top");
+const topHeight = ref(0);
+let headerObserver: ResizeObserver | undefined;
+onMounted(() => {
+  const header = top.value!;
+  function measure() {
+    topHeight.value = header.getBoundingClientRect().height;
+  }
+  measure();
+  headerObserver = new ResizeObserver(measure);
+  headerObserver.observe(header);
+});
+onUnmounted(() => headerObserver?.disconnect());
+const route = useRoute();
+const CalibreView = defineAsyncComponent(() => import("../settings/settings").then(m => m.CalibreView));
+const LibraryChat = defineAsyncComponent(() => import("../components/LibraryChat.vue"));
+const { chatting } = storeToRefs(useLibraryChat());
+const opened = ref(chatting.value);
+const available = computed(() => session.online && session.boot?.single_user);
+const calibre = computed(() => available.value && route.path === "/library/calibre");
+interface Status {
+  custom: string | null;
+  detected: string | null;
+  count: number | null;
+  index: { state: string; failed: number; indexed: number; total: number } | null;
+}
+const catalog = ref<Status>();
+const indicator = computed(() => {
+  const status = catalog.value?.index;
+  if (!status || catalog.value?.count == null) return "";
+  if (status.state === "failed") return "Error";
+  if (status.state === "paused") return "Paused";
+  if (status.state === "unavailable") return "Unavailable";
+  if (status.state !== "ready") return status.total ? (status.indexed + status.failed) + "/" + status.total : "…";
+  return status.failed ? String(status.failed) + (status.failed === 1 ? " error" : " errors") : "";
+});
+
+watch([available, () => route.path], ([online, path], _, cleanup) => {
+  if (!online) {
+    catalog.value = undefined;
+    if (path === "/library/calibre") void router.replace("/library");
+    return;
+  }
+  if (path === "/library/calibre") return;
+  let active = true;
+  let timer: number;
+  async function poll() {
+    const status = await session.request(() => getJson<Status>("/api/calibre?brief=1")).catch(() => undefined);
+    if (!active) return;
+    catalog.value = status;
+    timer = window.setTimeout(poll, indicator.value.includes("/") ? 5000 : 30000);
+  }
+  void poll();
+  cleanup(() => { active = false; window.clearTimeout(timer); });
+}, { immediate: true });
 
 const filter = ref(ALL);
 const query = ref("");
@@ -31,7 +90,7 @@ const filters = computed(() => {
   const books = library.books ?? [];
   const languages = books.filter((book) => !book.archived).map((book) => book.languageName);
   const names = [...new Set(languages.filter((name) => name !== null))].sort();
-  if (books.some((book) => book.archived)) return [ALL, ...names, ARCHIVED];
+  if (books.some((book) => book.archived)) return [ALL, ARCHIVED, ...names];
   return names.length > 1 ? [ALL, ...names] : [];
 });
 
@@ -65,10 +124,6 @@ async function toggleFind() {
   findField.value?.focus();
 }
 
-function readerUrl(book: LibraryItem): string {
-  return `/reader?book-code=${encodeURIComponent(book.code)}`;
-}
-
 function openBook(book: LibraryItem, event: MouseEvent) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -85,8 +140,8 @@ async function signOut() {
 
 <template>
   <div :class="wide ? 'wide' : 'narrow'">
-    <div class="top">
-      <header v-if="!wide">
+    <div ref="top" class="top" :inert="chatting && !wide">
+      <header v-if="!wide && !calibre">
         <h1>Library</h1>
         <button
           type="button"
@@ -107,74 +162,108 @@ async function signOut() {
       </p>
     </div>
 
-    <main>
-      <div class="side">
-        <h1 v-if="wide">Library</h1>
-        <p v-if="session.online && session.boot?.user_language === null" class="ask">
-          Translations need to know which language you speak.
-          <RouterLink to="/library/my-language">Choose your language</RouterLink>
-        </p>
-        <ContinueCard
-          v-if="current"
-          :book="current"
-          :href="readerUrl(current)"
-          @click="openBook(current, $event)"
-        />
-        <RouterLink v-if="wide && session.online" class="button" to="/library/add">
-          <AppIcon name="add" :size="20" />Add book
-        </RouterLink>
-        <ImportNotice />
-      </div>
+    <div class="workspace" :class="{ chatting }" :style="{ '--library-header': topHeight + 'px' }">
+      <section class="collection" :inert="chatting && !wide">
+        <nav class="sections" aria-label="Library">
+          <RouterLink to="/library" :aria-current="!calibre ? 'page' : undefined">Books</RouterLink>
+          <RouterLink v-if="available" to="/library/calibre" :aria-current="calibre ? 'page' : undefined">
+            Calibre <small v-if="indicator" aria-hidden="true">{{ indicator }}</small>
+          </RouterLink>
+          <button type="button" class="button" :aria-expanded="chatting" @click="opened = true; chatting = !chatting">Ask Library</button>
+        </nav>
+        <main v-if="calibre" class="catalog">
+          <h1>Calibre</h1>
+          <CalibreView @status="catalog = $event" />
+        </main>
+        <main v-else>
+          <div class="side">
+            <h1 v-if="wide">Library</h1>
+            <p v-if="session.online && session.boot?.user_language === null" class="ask">
+              Translations need to know which language you speak.
+              <RouterLink to="/library/my-language">Choose your language</RouterLink>
+            </p>
+            <ContinueCard
+              v-if="current"
+              :book="current"
+              :href="readerUrl(current)"
+              @click="openBook(current, $event)"
+            />
+            <RouterLink v-if="wide && session.online" class="button" to="/library/add">
+              <AppIcon name="add" :size="20" />Add book
+            </RouterLink>
+            <ImportNotice />
+          </div>
 
-      <div class="list">
-        <div v-if="wide || finding" class="find">
-          <input
-            ref="findField"
-            v-model="query"
-            type="search"
-            aria-label="Search your books"
-            placeholder="Title or author"
-          />
-        </div>
-        <div v-if="session.online && filters.length" class="filters">
-          <button
-            v-for="name in filters"
-            :key="name"
-            type="button"
-            :aria-pressed="filter === name"
-            @click="filter = name"
-          >
-            {{ name }}
-          </button>
-        </div>
-        <ul v-if="rows.length" aria-label="Books">
-          <BookRow
-            v-for="book in rows"
-            :key="book.code"
-            :book="book"
-            :href="readerUrl(book)"
-            :online="session.online"
-            @open="openBook(book, $event)"
-          />
-        </ul>
-        <p v-else-if="library.books?.length" class="none">No books match.</p>
-        <p v-else-if="library.books" class="none">No books yet.</p>
-        <div v-else-if="library.failed" class="none" role="status">
-          <p>The list of your books did not load.</p>
-          <button type="button" class="button plain" @click="library.refresh">Try again</button>
-        </div>
+          <div class="list">
+            <div v-if="wide || finding" class="find">
+              <input
+                ref="findField"
+                v-model="query"
+                type="search"
+                aria-label="Search your books"
+                placeholder="Title or author"
+              />
+            </div>
+            <div v-if="session.online && filters.length" class="filters">
+              <button
+                v-for="name in filters"
+                :key="name"
+                type="button"
+                :aria-pressed="filter === name"
+                @click="filter = name"
+              >
+                {{ name }}
+              </button>
+            </div>
+            <ul v-if="rows.length" aria-label="Books">
+              <BookRow
+                v-for="book in rows"
+                :key="book.code"
+                :book="book"
+                :href="readerUrl(book)"
+                :online="session.online"
+                @open="openBook(book, $event)"
+              />
+            </ul>
+            <p v-else-if="library.books?.length" class="none">No books match.</p>
+            <p v-else-if="library.books" class="none">No books yet.</p>
+            <div v-else-if="library.failed" class="none" role="status">
+              <p>The list of your books did not load.</p>
+              <button type="button" class="button plain" @click="library.refresh">Try again</button>
+            </div>
 
-        <div v-if="session.online && !session.boot?.single_user" class="account">
-          <span>{{ session.boot?.user_name }}</span>
-          <button type="button" class="button plain" @click="signOut">Sign out</button>
-          <span v-if="signOutFailed" role="alert">Not signed out: no answer from the server.</span>
-        </div>
-      </div>
-    </main>
+            <div v-if="session.online && !session.boot?.single_user" class="account">
+              <span>{{ session.boot?.user_name }}</span>
+              <button type="button" class="button plain" @click="signOut">Sign out</button>
+              <span v-if="signOutFailed" role="alert">Not signed out: no answer from the server.</span>
+            </div>
+          </div>
+        </main>
+      </section>
+      <LibraryChat v-if="opened" v-show="chatting" :visible="chatting"
+        :folder="catalog?.count != null ? catalog.custom ?? catalog.detected : null"
+        @close="chatting = false" />
+    </div>
   </div>
 </template>
 
 <style scoped>
+.workspace { display: flex; align-items: flex-start; }
+.collection { flex: 1; min-width: 0; }
+.sections { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: auto;
+  padding: 12px 16px 8px; max-width: 1120px; }
+.sections a { display: flex; gap: 5px; align-items: center; min-height: 44px; text-decoration: none;
+  color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; }
+.sections a[aria-current] { color: var(--ink); border-color: var(--ink); }
+.sections small { font-size: 11px; color: var(--ink); background: var(--accent); padding: 2px 5px; border-radius: 6px; }
+.sections button { margin-left: auto; min-height: 44px; padding: 0 12px; }
+main.catalog { display: block; max-width: 600px; margin: auto; padding: 16px; }
+.narrow .sections { padding: 6px 10px; gap: 8px; font-size: 15px; }
+@media (min-width:800px) and (max-width:1120px) {
+  .chatting main { flex-direction: column; }
+  .chatting main .side, .chatting main .list { width: 100%; flex: auto; }
+}
+
 .top {
   position: sticky;
   z-index: 1;

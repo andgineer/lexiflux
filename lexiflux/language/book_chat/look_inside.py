@@ -13,7 +13,7 @@ from lexiflux.ebook.book_loader_base import BookLoaderBase
 from lexiflux.ebook.book_loader_epub import BookLoaderEpub
 from lexiflux.ebook.book_loader_html import BookLoaderHtml
 from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
-from lexiflux.language.book_chat import calibre
+from lexiflux.language.book_chat import calibre, catalog_store
 from lexiflux.language.book_chat.meaning import index as meaning_index
 from lexiflux.language.book_chat.meaning import runtime as meaning_runtime
 from lexiflux.models import Author, Book, Language
@@ -67,6 +67,8 @@ def _import(record: calibre.CalibreBook, path: Path, user: Any, add: bool) -> Bo
         book.title = record.title[:200] or book.title
         if record.authors:
             book.author, _ = Author.objects.get_or_create(name=record.author)
+        book.calibre_library_uuid = record.library_uuid
+        book.calibre_book_uuid = record.book_uuid
         book.owner = user
         book.public = False
         book.archived = not add
@@ -79,12 +81,13 @@ class Jobs:
 
     def __init__(self, autostart: bool = True) -> None:
         self.autostart = autostart
-        self._jobs: dict[int, Job] = {}
+        self._jobs: dict[tuple[Path, int], Job] = {}
         self._lock = threading.Lock()
 
     def start(self, record: calibre.CalibreBook, user: Any, add: bool) -> Job:
         with self._lock:
-            job = self._jobs.get(record.id)
+            key = (record.library, record.id)
+            job = self._jobs.get(key)
             if job is not None and job.state == READING:
                 return job
             if job is not None and job.state == READY:
@@ -95,7 +98,7 @@ class Jobs:
                         book.save(update_fields=["archived"])
                     return job
             job = Job(record.id, record.title, add)
-            self._jobs[record.id] = job
+            self._jobs[key] = job
         if self.autostart:
             job.thread = threading.Thread(
                 target=self.run,
@@ -107,14 +110,20 @@ class Jobs:
         return job
 
     def get(self, calibre_id: int) -> Job | None:
+        folder = calibre.library_dir()
         with self._lock:
-            return self._jobs.get(calibre_id)
+            return self._jobs.get((folder, calibre_id)) if folder else None
+
+    def activity(self, folder: Path) -> list[dict[str, Any]]:
+        with self._lock:
+            jobs = [job for (path, _), job in self._jobs.items() if path == folder]
+        return [job.to_dict() for job in reversed(jobs)]
 
     def run(self, job: Job, record: calibre.CalibreBook, user: Any) -> None:
         try:
             close_old_connections()
             with tempfile.TemporaryDirectory(prefix="lexiflux-calibre-") as workdir:
-                path = calibre.readable_file(record, Path(workdir))
+                path = catalog_store.for_import(record, Path(workdir))
                 book = _import(record, path, user, job.add)
             job.book_id = book.id
             meaning_index.BUILDER.request(book)

@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
           <input v-model="entered.public" class="switch" type="checkbox" role="switch" />
         </label>
         <label v-if="book.archived !== null" class="row">
-          <span class="what">Archived<small>Hidden from the library list</small></span>
+          <span class="what">Archived<small>Find this book under Archived in the Library</small></span>
           <input v-model="entered.archived" class="switch" type="checkbox" role="switch" />
         </label>
       </div>
