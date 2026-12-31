@@ -6,14 +6,16 @@ import math
 import sqlite3
 import zlib
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from functools import cached_property
+from heapq import nlargest
 from typing import Any, Literal
 
 import numpy as np
 import regex
+from django.db.models.functions import Length
 from pydantic import BaseModel, Field
 
 from lexiflux.language.book_chat import calibre, catalog_index, catalog_search, lexicon
@@ -213,21 +215,24 @@ def inflections(word: str, language: str) -> set[str]:
     return forms
 
 
-def _groups(request: Search) -> list[set[str]]:
-    # Single-token alternatives, including translated names proposed by the model.
-    groups = []
+# A group matches if all tokens of at least one alternative occur in the book.
+Group = list[set[str]]
+
+
+def _groups(request: Search) -> list[Group]:
+    groups: list[Group] = []
     for word in request.terms.split():
-        alternatives = {
-            form
-            for x in word.split("|")
-            if x
-            for form in inflections(lexicon.normalize(x), request.language.lower())
-        }
-        if not alternatives:
-            continue
-        if len(alternatives) == 1 and len(parts := list(lexicon.tokens(word))) > 1:
-            groups.extend({lexicon.normalize(x)} for x in parts)
-        else:
+        alternatives: Group = []
+        for spelling in word.split("|"):
+            if not spelling:
+                continue
+            parts = {lexicon.normalize(t) for t in lexicon.tokens(spelling)}
+            if len(parts) > 1:
+                alternatives.append(parts)
+            else:
+                token = next(iter(parts), lexicon.normalize(spelling))
+                alternatives.extend({form} for form in inflections(token, request.language.lower()))
+        if alternatives:
             groups.append(alternatives)
     return groups
 
@@ -259,12 +264,13 @@ def _imported(
             "forms",
         )
     }
-    ready = set(
+    # A completed image-only index has no vectors and needs no further build.
+    ready = dict(
         BookMeaningIndex.objects.filter(
             book__in=books,
             model_revision=runtime.REVISION,
             chunking_version=index.CHUNKING_VERSION,
-        ).values_list("book_id", flat=True),
+        ).values_list("book_id", Length("vectors")),
     )
     items = []
     for book in books:
@@ -278,8 +284,8 @@ def _imported(
             lexical_failed=bool(doc and not doc.length),
             digest=doc.digest if doc else "",
             length=doc.length if doc else 0,
-            vector=book.pk in ready,
-            full=book.pk in ready,
+            vector=bool(ready.get(book.pk)),
+            full=bool(ready.get(book.pk)),
         )
         if reader and reader.matches(item):
             continue
@@ -431,34 +437,58 @@ def _add_matches(records: dict[int, Item], segment: int, blob: bytes, form: str)
     return matched
 
 
-def _lookup(items: list[Item], request: Search, wanted: set[str]) -> tuple[Counter[str], bool]:
+def _lookup_imports(
+    items: list[Item],
+    pattern: str,
+    matches: Callable[[str], bool],
+    *,
+    fuzzy: bool,
+) -> tuple[Counter[str], bool]:
     forms: Counter[str] = Counter()
+    inspected = 0
+    for key, form, item, count in _import_forms(items):
+        # Imported dictionaries have no lookup order. Keep checking exact keys
+        # after the fuzzy budget runs out, without running more edit comparisons.
+        if pattern and key != pattern:
+            inspected += 1
+            if inspected > MAX_INSPECTED:
+                if fuzzy:
+                    continue
+                break
+        if matches(key):
+            item.counts[form] = count
+            forms[form] += 1
+    return forms, inspected > MAX_INSPECTED
+
+
+def _lookup(items: list[Item], request: Search, wanted: set[str]) -> tuple[Counter[str], bool]:
     pattern = lexicon.normalize(request.vocabulary)
+    if pattern and not request.edits and "*" not in pattern and "?" not in pattern:
+        wanted, pattern = {pattern}, ""
     fuzzy = (
         regex.compile(f"(?:{regex.escape(pattern)}){{e<={request.edits}}}")
-        if request.edits
+        if pattern and request.edits
         else None
     )
 
     def matches(key: str) -> bool:
         if not pattern:
             return key in wanted
-        return bool(fuzzy.fullmatch(key)) if fuzzy else fnmatchcase(key, pattern)
+        if fuzzy:
+            return key == pattern or bool(fuzzy.fullmatch(key))
+        return fnmatchcase(key, pattern)
 
-    partial = False
-    for inspected, (key, form, item, count) in enumerate(_import_forms(items)):
-        if pattern and inspected >= MAX_INSPECTED:
-            partial = True
-            break
-        if matches(key):
-            item.counts[form] = count
-            forms[form] += 1
+    forms, partial = _lookup_imports(items, pattern, matches, fuzzy=bool(fuzzy))
     records = {i.record.id: i for i in items if i.record and i.length}
     rows = _catalog_forms(list(records.values()), pattern, wanted, fuzzy=bool(fuzzy))
-    for inspected, (key, form, segment, blob) in enumerate(rows):
-        if pattern and inspected >= MAX_INSPECTED:
-            partial = True
-            break
+    inspected = 0
+    for key, form, segment, blob in rows:
+        # The first ordered fuzzy range returns every exact segment first.
+        if pattern and key != pattern:
+            inspected += 1
+            if inspected > MAX_INSPECTED:
+                partial = True
+                break
         if not matches(key):
             continue
         if matched := _add_matches(records, segment, blob, form):
@@ -466,24 +496,39 @@ def _lookup(items: list[Item], request: Search, wanted: set[str]) -> tuple[Count
     return forms, partial
 
 
-def _lexical(items: list[Item], groups: list[set[str]]) -> dict[str, float]:
+def _frequencies(item: Item, groups: list[Group]) -> list[int]:
+    """Count each attested form once per group, excluding incomplete alternatives."""
+    keys = {word: lexicon.normalize(word) for word in item.counts}
+    present = set(keys.values())
+    evidence: set[str] = set()
+    frequencies = []
+    for group in groups:
+        matched = {token for parts in group if parts <= present for token in parts}
+        evidence.update(matched)
+        frequencies.append(sum(n for word, n in item.counts.items() if keys[word] in matched))
+    for word, key in keys.items():
+        if key not in evidence:
+            del item.counts[word]
+    return frequencies
+
+
+def _lexical(items: list[Item], groups: list[Group], *, required: bool) -> dict[str, float]:
     """BM25 using only the authorized, language-filtered documents."""
     docs = [i for i in items if i.length]
     if not docs or not groups:
         return {}
     avg = sum(i.length for i in docs) / len(docs)
     scores = defaultdict(float)
-    for group in groups:
-        matches = {
-            i.key: sum(n for word, n in i.counts.items() if lexicon.normalize(word) in group)
-            for i in docs
-        }
-        df = sum(n > 0 for n in matches.values())
+    frequencies = {item.key: _frequencies(item, groups) for item in docs}
+    for group in range(len(groups)):
+        df = sum(counts[group] > 0 for counts in frequencies.values())
         idf = math.log(1 + (len(docs) - df + 0.5) / (df + 0.5))
         for item in docs:
-            tf = matches[item.key]
+            tf = frequencies[item.key][group]
             if tf:
                 scores[item.key] += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * item.length / avg))
+    if required:
+        return {key: score for key, score in scores.items() if all(frequencies[key])}
     return scores
 
 
@@ -544,33 +589,34 @@ def discover(
     required = _groups(request)
     words = {lexicon.normalize(t) for t in lexicon.tokens(request.query)}
     groups = required or [
-        inflections(word, request.language.lower()) for word in sorted(words)[:24]
+        [{form} for form in inflections(word, request.language.lower())]
+        for word in sorted(words)[:24]
     ]
     if groups or request.vocabulary:
         try:
-            forms, truncated = _lookup(items, request, set().union(*groups))
+            wanted = {token for group in groups for parts in group for token in parts}
+            forms, truncated = _lookup(items, request, wanted)
         except (sqlite3.Error, OSError, ValueError, zlib.error):
             coverage.append("Partial lexical results. Index unavailable.")
             forms, truncated = Counter(), True
         if request.vocabulary:
+            key = lexicon.normalize(request.vocabulary)
+            top = nlargest(
+                MAX_FORMS,
+                forms.items(),
+                key=lambda pair: (lexicon.normalize(pair[0]) == key, pair[1]),
+            )
             coverage.append(
                 "Attested forms (documents): "
-                + (
-                    ", ".join(f"{w[:60]} ({n})" for w, n in forms.most_common(MAX_FORMS))
-                    or "none found"
-                ),
+                + (", ".join(f"{w[:60]} ({n})" for w, n in top) or "none found"),
             )
             if truncated:
                 coverage.append("Partial scan. Try a longer prefix.")
             return [], coverage
     candidates = items
-    lexical = _lexical(items, groups)
+    lexical = _lexical(items, groups, required=bool(required))
     if required:
-        items = [
-            i
-            for i in items
-            if all(group.intersection(map(lexicon.normalize, i.counts)) for group in groups)
-        ]
+        items = [i for i in items if i.key in lexical]
     semantic = {}
     if request.query and any(i.vector for i in items):
         try:

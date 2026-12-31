@@ -314,10 +314,16 @@ Reader chat receives no Library turns. The model pool, 90-second budget, three t
   catalog in single-user mode. It reports coverage by collection. Metadata remains usable
   while indexes build. Query words use BM25 and reciprocal rank fusion with E5 results.
   Required groups such as `Richard|Дик forest|лес` filter candidates before shortlisting.
-  Counts refer to a whole book. They cannot establish a phrase or character identity.
+  Each group requires all the indexed tokens of at least one alternative. For
+  `東京太郎|Richard`, a book can match through the Japanese characters and adjacent
+  pairs or through `Richard`. Only complete alternatives contribute evidence.
+  Counts refer to tokens across a whole book. They cannot establish a phrase or
+  character identity.
   Explicit English and Russian language filters enable limited regular inflections.
   The model can propose other forms and translations, then check up to 20 attested
-  spellings with prefix, wildcard or edit-distance search. A bounded scan reports truncation.
+  spellings with prefix, wildcard or edit-distance search. Exact normalized spellings
+  take priority over more frequent neighbors. Edit comparisons have a separate scan
+  limit per source. Truncation is reported and does not limit exact document counts.
 - `verify_passage` runs the reader’s exact search through the user’s saved word for an
   imported result only. No saved place means no passage. On an image-only page, use
   the last readable word before that page. Discard conversation history before replay
@@ -360,7 +366,9 @@ Compaction drops obsolete versions. Scripts without word boundaries use grapheme
 and adjacent pairs. The lexical cache contains no raw passages or Calibre word positions.
 Imported books use separate compressed per-book form counts in Django so access checks
 precede vocabulary reads. Search derives section and whole-book vectors from compatible
-reader indexes, leaving float32 reader vectors and word offsets intact.
+reader indexes, leaving float32 reader vectors and word offsets intact. A completed
+image-only index has no full-text vectors. It remains searchable by metadata and
+discovery does not queue it again.
 
 Run Django migrations before deploying. Existing float16 catalog batches keep their format.
 To backfill word counts after completing a scan, pause the worker, then run

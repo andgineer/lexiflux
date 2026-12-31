@@ -1,5 +1,8 @@
 """End-to-end discovery with a disposable Calibre folder and a scripted model."""
 
+# Tests request the imported pytest fixtures by name.
+# ruff: noqa: F811
+
 import base64
 import io
 import json
@@ -30,15 +33,17 @@ from lexiflux.language.book_chat.evidence import CalibreOffer, Evidence
 from lexiflux.language.book_chat.meaning import index
 from lexiflux.models import APIToken, Book, BookDiscovery, BookPage, ReadingLoc
 from lexiflux.views.library_chat import Conversation, Verify
-from tests.test_book_chat import (
+from tests.test_book_chat import (  # noqa: F401
     FakeChatLLMs,
     _events,
+    arthur_book,
     call,
+    fake,
     reply,
     scope_at_cutoff,
     tool_results,
 )
-from tests.test_catalog_index import STORY, scan
+from tests.test_catalog_index import STORY, catalog, model, scan  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 
@@ -600,11 +605,106 @@ def test_multilingual_required_terms_and_counts(catalog, model, user):
     assert items[0].counts["Richard"] == 90
     assert "4 lexical" in str(coverage)
     request.language = "ru"
+    request.terms = "Дик лес"
     assert discovery.discover(user, request)[0][0].counts["Дика"] == 2
     assert not discovery.discover(user, discovery.Search(terms="Nonesuch"))[0]
     assert "Richard (1)" in str(
         discovery.discover(user, discovery.Search(vocabulary="Richrd", edits=1))[1]
     )
+
+
+def test_required_alternatives_match_complete_token_sets(catalog, model, user):
+    for key, text in enumerate(
+        ["東京太郎 森", "Richard 東京 forest", "東京 太郎 森", "東京太郎", "Richard"], 1
+    ):
+        catalog.add(key, f"Story {key}", files={"TXT": text.encode()})
+    scan(catalog)
+    hits, _ = discovery.discover(user, discovery.Search(terms="東京太郎|Richard 森|forest"))
+    counts = {item.record.id: item.counts for item in hits}
+    assert counts == {
+        1: lexicon.Document.parse("東京太郎 森").counts,
+        2: {"Richard": 1, "forest": 1},
+    }
+    assert all("東京太郎 ×" not in item.evidence for item in hits)
+
+
+def test_fuzzy_exact_import_survives_scan_and_result_limits(
+    catalog, model, user, arthur_book, monkeypatch
+):
+    # The exact spelling comes after many unrelated forms, while each neighbor
+    # is attested in more documents.
+    BookPage.objects.create(book=arthur_book, number=4, content="<p>Дик Дик</p>")
+    lexicon.index_import(arthur_book)
+    for key in (1, 2):
+        catalog.add(key, str(key), files={"TXT": "Дика Дику".encode()})
+    scan(catalog)
+    monkeypatch.setattr(discovery, "MAX_INSPECTED", 2)
+    monkeypatch.setattr(discovery, "MAX_FORMS", 2)
+    request = discovery.Search(vocabulary="ДИК", edits=1)
+    _, coverage = discovery.discover(user, request)
+    assert "Дик (1), Дика (2)" in str(coverage)
+    assert "Дику" not in str(coverage) and "Partial scan" in str(coverage)
+    request.source = "lexiflux"
+    request.edits = 0
+    assert "Дик (1)" in str(discovery.discover(user, request)[1])
+
+
+def test_fuzzy_exact_calibre_counts_all_segments(catalog, model, user, monkeypatch):
+    monkeypatch.setattr(lexicon, "SEGMENT_SIZE", 1)
+    for key in (1, 2, 3):
+        catalog.add(key, str(key), files={"TXT": "Дик ДИК Дика Дику".encode()})
+    scan(catalog)
+    monkeypatch.setattr(discovery, "MAX_INSPECTED", 1)
+    _, coverage = discovery.discover(user, discovery.Search(vocabulary="дик", edits=1))
+    assert "Дик (3)" in str(coverage) and "ДИК (3)" in str(coverage)
+    assert "Partial scan" in str(coverage)
+
+
+def test_image_only_import_has_no_searchable_vectors(multi_user, model, user, arthur_book):
+    arthur_book.pages.all().delete()
+    BookPage.objects.create(book=arthur_book, number=1, content='<img src="cover.jpg">')
+    index.BUILDER.request_discovery(arthur_book)
+    assert index.BUILDER.run_next()
+    assert not index.load_index(arthur_book).chunks
+    assert index.has_current_index(arthur_book)
+    hits, coverage = discovery.discover(user, discovery.Search(query=arthur_book.title))
+    assert hits[0].book == arthur_book and not hits[0].vector
+    assert "0 with full text vectors" in str(coverage)
+    assert not index.BUILDER.run_next() and not model.calls
+
+
+def test_catalog_changes_and_retry_preserve_reader_offsets(
+    catalog, model, user, arthur_book, monkeypatch
+):
+    place = ReadingLoc.objects.create(
+        book=arthur_book, user=user, page_number=2, word=7, last_access=timezone.now()
+    )
+    index.BUILDER.request_discovery(arthur_book)
+    assert index.BUILDER.run_next()
+    offsets = index.load_index(arthur_book).chunks
+    assert offsets
+    catalog.add(1, "Changed", files={"TXT": b"Original"})
+    catalog.add(2, "Deleted", files={"TXT": b"Original"})
+    assert scan(catalog)["lexical"] == 2
+    catalog.file(1, "TXT").write_bytes(b"Replacement Replacement")
+    with catalog.connect() as db:
+        db.execute("DELETE FROM books WHERE id=2")
+    assert not discovery.discover(user, discovery.Search(terms="Original"))[0]
+
+    def fail(record):
+        raise calibre.CalibreReadError("Temporary failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(catalog_store, "passages", fail)
+        assert scan(catalog)["failed"] == 1
+    assert catalog_index.WORKER.request(catalog.library, "retry", 1)
+    assert scan(catalog, None)["lexical"] == 1
+    assert not discovery.discover(user, discovery.Search(terms="Original"))[0]
+    (hit,), _ = discovery.discover(user, discovery.Search(terms="Replacement"))
+    assert hit.counts == {"Replacement": 2}
+    place.refresh_from_db()
+    assert (place.page_number, place.word) == (2, 7)
+    assert index.load_index(arthur_book).chunks == offsets
 
 
 def test_fuzzy_lookup_seeks_spelling_before_unrelated_scripts(catalog, model, user, monkeypatch):
