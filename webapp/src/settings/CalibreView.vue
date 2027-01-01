@@ -56,7 +56,16 @@ interface IndexStatus {
   message: string;
 }
 
+interface Candidate {
+  id: number;
+  title: string;
+  author: string;
+  token: string;
+  format: string;
+}
+
 interface Catalog {
+  conversion?: { id: number; title: string; state: "converting" | "added" | "failed"; error?: string; warning?: string };
   custom: string | null;
   detected: string | null;
   count: number | null;
@@ -91,14 +100,27 @@ const confirmRebuild = ref(false);
 const retryMessage = ref("");
 const exportMessage = ref("");
 const exporting = ref(false);
+const conversion = computed(() => catalog.value?.conversion);
+const converting = computed(() => conversion.value?.state === "converting");
+const connected = computed(() => catalog.value?.custom ?? catalog.value?.detected);
+const choices = ref<{ folder: string; books: Candidate[] }>();
+const filter = ref("");
+const conversionError = ref("");
+const matches = computed(() => {
+  const query = filter.value.toLowerCase().trim();
+  return choices.value?.books.filter(book =>
+    `${book.title} ${book.author} ${book.id}`.toLowerCase().includes(query),
+  ) ?? [];
+});
 const batch = ref<number>();
 const retrying = ref<Problem>();
-const active = computed(() => (status.value && !["ready", "paused", "unavailable", "failed"].includes(status.value.state)) || catalog.value?.activity.some(
+const active = computed(() => converting.value || (status.value && !["ready", "paused", "unavailable", "failed"].includes(status.value.state)) || catalog.value?.activity.some(
   (job) => job.state !== "ready" && job.state !== "failed",
 ));
 let timer: number | undefined;
 let closed = false;
 let latest = 0;
+let pendingConversion: number | undefined;
 
 async function update(action: "check" | "save" | "poll" | "sync" | "pause" | "resume" | "rebuild" | "retry", problem?: Problem) {
   const request = ++latest;
@@ -130,6 +152,18 @@ async function update(action: "check" | "save" | "poll" | "sync" | "pause" | "re
     if (action !== "poll" || result.custom !== catalog.value?.custom) confirmRebuild.value = false;
     if (action === "sync" && status.value?.failed) batch.value = status.value.failed;
     catalog.value = result;
+    if (choices.value && choices.value.folder !== connected.value) {
+      choices.value = undefined;
+      conversionError.value = filter.value = "";
+    }
+    if (choices.value) {
+      const excluded = new Set(result.index?.generated?.map(book => book.id));
+      if (conversion.value?.state === "added" && pendingConversion === conversion.value.id) {
+        excluded.add(conversion.value.id);
+      }
+      if (excluded.size) choices.value.books = choices.value.books.filter(book => !excluded.has(book.id));
+    }
+    if (!converting.value) pendingConversion = undefined;
     emit("status", result);
     if (batch.value && result.index) {
       if (result.index.state === "ready") {
@@ -172,6 +206,29 @@ async function update(action: "check" | "save" | "poll" | "sync" | "pause" | "re
   }
 }
 
+async function convert(book?: Candidate) {
+  if (busy.value || changed.value || converting.value) return;
+  busy.value = true;
+  conversionError.value = "";
+  ++latest;
+  window.clearTimeout(timer);
+  try {
+    if (book) {
+      await session.request(() => sendJson("POST", url, {
+        action: "convert", folder: choices.value?.folder, id: book.id, token: book.token,
+      }));
+      pendingConversion = book.id;
+    } else {
+      choices.value = await session.request(() => getJson<{ folder: string; books: Candidate[] }>(url + "?exports=1"));
+    }
+  } catch (err) {
+    conversionError.value = (err instanceof Refused && err.fault.error) || "Check your connection and retry.";
+  } finally {
+    busy.value = false;
+    if (!closed) await update("check");
+  }
+}
+
 async function exportBooks() {
   const books = status.value?.generated;
   const folder = catalog.value?.custom ?? catalog.value?.detected;
@@ -180,14 +237,16 @@ async function exportBooks() {
   ++latest;
   window.clearTimeout(timer);
   let added = 0;
+  let warning = "";
   try {
     for (const { id, token, title } of books) {
       if (closed) break;
       exportMessage.value = `Adding ${added + 1} of ${books.length} · ${title}`;
-      await session.request(() => sendJson("POST", url, { action: "export", folder, id, token }));
+      const saved = await session.request(() => sendJson<{ warning?: string }>("POST", url, { action: "export", folder, id, token }));
+      warning ||= saved.warning || "";
       added++;
     }
-    exportMessage.value = `Added ${added} EPUBs to Calibre. The next scan will pick them up.`;
+    exportMessage.value = `Added ${added} EPUBs to Calibre. ${warning || "The next scan will pick them up."}`;
   } catch (err) {
     const detail = err instanceof Refused ? err.fault.error : null;
     exportMessage.value = `Added ${added} of ${books.length}. ${detail || "Check your connection and retry."}`;
@@ -309,7 +368,7 @@ onScopeDispose(() => {
                   To add them to the same Calibre records, quit Calibre first and keep this page open.
                   Existing formats are preserved.</p>
                 <ul><li v-for="book in status.generated" :key="book.token">{{ book.title }}</li></ul>
-                <button class="button plain" :disabled="busy || !session.online" @click="exportBooks">
+                <button class="button plain" :disabled="busy || converting || changed || !session.online" @click="exportBooks">
                   {{ exporting ? "Adding EPUBs…" : "Add all OCR EPUBs to Calibre" }}
                 </button>
               </details>
@@ -340,6 +399,36 @@ onScopeDispose(() => {
         <p v-if="status.state !== 'unavailable'" class="note">
           Lexiflux indexes books locally and checks for changes every 15 minutes while running. Pausing keeps completed results searchable.
         </p>
+      </section>
+
+      <section v-if="catalog?.count != null" class="group">
+        <h2>Save EPUBs to Calibre</h2>
+        <div class="card">
+          <div class="inside">
+            <p class="note">Optional. Quit Calibre first. Choose a book to convert locally and add
+              an EPUB to its record. Original files and existing EPUBs stay unchanged.</p>
+            <span v-if="conversion" role="status">
+              <template v-if="converting">Converting “{{ conversion.title }}”. You can leave this page.</template>
+              <template v-else-if="conversion.state === 'added'">Added an EPUB for “{{ conversion.title }}”. {{ conversion.warning }}</template>
+              <template v-else>“{{ conversion.title }}” · {{ conversion.error }}</template>
+            </span>
+            <span v-if="conversionError" class="error" role="alert">{{ conversionError }}</span>
+            <button class="button plain" type="button" :disabled="busy || converting || changed || !session.online"
+              @click="convert()">{{ choices ? "Refresh list" : "Show eligible books" }}</button>
+            <template v-if="choices?.books.length">
+              <input v-model="filter" type="search" placeholder="Title, author or ID" aria-label="Filter eligible books" />
+              <ul v-if="matches.length">
+                <li v-for="book in matches" :key="book.token" class="problem">
+                  <span>{{ book.title }} · {{ book.author }}<br /><small>{{ book.format }} · ID {{ book.id }}</small></span>
+                  <button class="button plain" type="button" :aria-label="`Add EPUB for ${book.title}`"
+                    :disabled="busy || converting || changed || !session.online" @click="convert(book)">Add EPUB</button>
+                </li>
+              </ul>
+              <small v-else>No matching books.</small>
+            </template>
+            <small v-else-if="choices">No books eligible for conversion. Check searchable OCR copies separately.</small>
+          </div>
+        </div>
       </section>
 
       <form v-if="catalog" class="form" @submit.prevent="update('save')">

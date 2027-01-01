@@ -23,10 +23,10 @@ experience, access control or reader privacy.
 | Check | Evidence and limits |
 | --- | --- |
 | Library conversation | Chromium and WebKit use scripted model responses. They check the saved page and word, a token-authenticated plugin upload, return to Library and the newly opened book. The desktop URL handler and plugin were tested separately with disposable Calibre data. |
-| Ranking | Automated fixtures cover translated alternatives, duplicate-heavy shortlists, source failures, incomplete indexes and reading limits. No live-model test established how reliably answers explain an unresolved name. |
-| Relevance | Eight partially judged queries tested exhaustive passage scoring and Calibre semantic retrieval. A larger judged end-to-end hybrid comparison is still open. |
-| Space | [Measured sizes](../book-chat.md#int8-deployment-check-january-2027) include SQLite overhead. The earlier temporary compaction figure was database size before vacuum. It did not measure peak disk use across SQLite journals, conversion and OCR files. |
-| Optional export | Only explicit export of an OCR-generated EPUB is implemented. General storage of other converted formats is deferred. |
+| Ranking | Fixtures cover translations, duplicate-heavy shortlists, source failures and reading limits. [Real models](../library-live-results.md) checked unresolved names, incomplete coverage, counts, recommendations and empty sources. |
+| Relevance | [62 judged questions](../library-relevance-results.md) compared four encodings through hybrid discovery on 50 books, with fresh E5 passage samples and full lexical counts. INT8 matched float16 judged quality. Cross-language plot retrieval remains weak for both. |
+| Space | [Deployment](../book-chat.md#int8-deployment-check-january-2027) measured 480.1 MiB after vacuum. [Peak measurements](../library-space-results.md) include journals, open temporary files, conversion and OCR on an isolated fixture. |
+| Optional export | Per-book conversion and bulk OCR export require explicit action. Tested source changes, existing formats, pause and locks. Real Calibre registration and CLI lock refusal were exercised separately. |
 
 ## Stage 1. Library chat
 

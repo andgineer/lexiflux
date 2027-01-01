@@ -8,7 +8,6 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from lexiflux.ebook.book_loader_epub import read_epub
 from lexiflux.language.book_chat import calibre
 
 OCR_SECONDS = 3600
@@ -101,49 +100,3 @@ def publish(epub: Path, target: Path) -> None:
         staged = Path(directory) / "book.epub"
         shutil.copyfile(epub, staged)
         staged.replace(target)
-
-
-def export(folder: Path, key: int, token: str) -> None:
-    record = calibre.book(key)
-    if not record or record.library != folder or "EPUB" in record.formats:
-        raise calibre.CalibreReadError("Record changed. Refresh the list.")
-    source = calibre.source_file(record)
-    epub = cached(record, source)
-    if source.suffix.lower() != ".pdf" or epub.stem != token or not epub.is_file():
-        raise calibre.CalibreReadError("Source changed. Sync the library first.")
-    try:
-        book = read_epub(str(epub))
-        if not book.spine or not any(book.get_item_with_id(item) for item, _ in book.spine):
-            raise ValueError("Empty spine")
-    except Exception as exc:  # noqa: BLE001
-        raise calibre.CalibreReadError("Invalid EPUB. Regenerate the searchable copy.") from exc
-    converter = calibre.converter()
-    tool = shutil.which("calibredb")
-    if not tool and converter:
-        tool = str(converter.with_name("calibredb" + converter.suffix))
-    if not tool:
-        raise calibre.CalibreReadError("Calibre command line tools are unavailable.")
-    try:
-        subprocess.run(  # noqa: S603
-            [
-                tool,
-                "add_format",
-                "--dont-replace",
-                "--with-library",
-                str(folder),
-                str(key),
-                str(epub),
-            ],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=30,
-            check=True,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise calibre.CalibreReadError(
-            "Quit Calibre and check library write access, then retry.",
-        ) from exc
-    updated = calibre.book(key)
-    if not updated or updated.library != folder or not calibre.book_file(updated, "EPUB"):
-        raise calibre.CalibreReadError("Could not verify the new EPUB in Calibre.")

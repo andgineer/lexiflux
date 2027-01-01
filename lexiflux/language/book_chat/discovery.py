@@ -124,7 +124,7 @@ class Item:
     def describe(self, ref: str) -> str:
         sources = (["Lexiflux"] if self.book else []) + (["Calibre"] if self.record else [])
         return (
-            f"{ref} · {self.title[:150]} — {self.author[:100]} "
+            f"[{ref}] · {self.title[:150]} — {self.author[:100]} "
             f"({self.language}, {', '.join(sources)}). {self.evidence[:240]}"
         )
 
@@ -244,13 +244,21 @@ def _groups(request: Search) -> list[Group]:
 
 
 def _coverage(name: str, items: list[Item]) -> str:
-    return (
-        f"{name}: {len(items)} records, {sum(i.length > 0 for i in items)} lexical, "
+    if not items:
+        return f"{name}: 0 records. This search scope is empty."
+    lexical = sum(i.length > 0 for i in items)
+    full = sum(i.full for i in items)
+    status = (
+        f"{name}: {len(items)} records, {lexical} lexical, "
         f"{sum(i.lexical_failed for i in items)} lexical failures, "
-        f"{sum(i.full for i in items)} with full text vectors, "
-        f"{sum(i.semantic_failed for i in items)} semantic failures. "
-        "Remaining records may match metadata only."
+        f"{full} with full text vectors, "
+        f"{sum(i.semantic_failed for i in items)} semantic failures."
     )
+    if lexical < len(items):
+        status += f" Incomplete word search: {len(items) - lexical} without indexed text."
+    if full < len(items):
+        status += f" Incomplete meaning search: {len(items) - full} without full text vectors."
+    return status
 
 
 def _imported(
@@ -715,9 +723,11 @@ def _fuse(
         if evidence:
             item.evidence = ". ".join(evidence)
     score: dict[str, float] = defaultdict(float)
+    # A strong single-language match can lack word overlap in translation.
+    # Keep the first few ranks influential even in a short candidate list.
     for ranking in (lexical, semantic):
         for rank, key in enumerate(sorted(ranking, key=lambda x: -ranking[x]), start=1):
-            score[key] += 1 / (60 + rank)
+            score[key] += 1 / (3 + rank)
     # A title hit must survive even when only incidental hits have both indexes.
     ranked = sorted(items, key=lambda i: (-metadata.get(i.key, 0), -score.get(i.key, 0)))
     if require_match:

@@ -1,12 +1,15 @@
 """The local Calibre index, with a real SQLite catalog and deterministic embeddings."""
 
 import os
+import sqlite3
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from lexiflux.language.book_chat import (
     calibre,
+    catalog_export,
     catalog_index,
     catalog_ocr,
     catalog_search,
@@ -341,7 +344,143 @@ def test_export_preserves_formats_and_checks_source(catalog, client, user, monke
     assert export(epub.stem).status_code == 400
     assert not calls
     epub.write_bytes((Path(__file__).parent / "resources" / "genius.epub").read_bytes())
-    assert export(epub.stem).status_code == 200
+
+    def locked(*args):
+        raise sqlite3.OperationalError("busy")
+
+    monkeypatch.setattr(catalog_index.WORKER, "request", locked)
+    response = export(epub.stem)
+    assert response.status_code == 200
+    assert response.json()["added"] == 1 and "Sync" in response.json()["warning"]
     assert export(epub.stem).status_code == 400
     assert len(calls) == 1
     assert source.read_bytes() == b"scan"
+
+
+@pytest.fixture
+def conversion(catalog, monkeypatch, client, user):
+    client.force_login(user)
+    catalog.add(1, "Story", files={"TXT": STORY})
+    monkeypatch.setattr(catalog_export, "CONVERTER", catalog_export.Converter())
+    monkeypatch.setattr(calibre, "converter", lambda: Path("ebook-convert"))
+    monkeypatch.setattr(catalog_export.shutil, "which", lambda name: name)
+
+    def submit(**overrides):
+        data = {"action": "convert", "folder": str(catalog.library), "id": 1, **overrides}
+        response = client.post("/api/calibre", data, content_type="application/json")
+        if response.status_code == 202:
+            worker = catalog_export.CONVERTER.thread
+            worker.join(10)
+            assert not worker.is_alive()
+        return response
+
+    return submit
+
+
+@pytest.mark.parametrize("paused", [True, False])
+def test_choose_one_conversion_and_reconcile_once(
+    catalog, model, client, monkeypatch, conversion, paused
+):
+    original = catalog.file(1, "TXT")
+    catalog.add(2, "Missing")
+    catalog.add(3, "Existing", files={"EPUB": b"old", "MOBI": b"book"})
+    catalog.add(4, "Backup", files={"ORIGINAL_MOBI": b"backup"})
+    catalog.add(5, "Unsupported", files={"XYZ": b"other"})
+    calls = []
+    valid = (Path(__file__).parent / "resources" / "genius.epub").read_bytes()
+
+    def convert(program, source, target):
+        assert source == original and not target.is_relative_to(catalog.library)
+        calls.append("convert")
+        target.write_bytes(valid)
+
+    def add(args, **kwargs):
+        calls.append("register")
+        assert args[:6] == [
+            "calibredb",
+            "add_format",
+            "--dont-replace",
+            "--with-library",
+            str(catalog.library),
+            "1",
+        ]
+        with catalog.connect() as db:
+            db.execute(
+                "INSERT INTO data(book,format,name) SELECT book,'EPUB',name FROM data WHERE book=1"
+            )
+        catalog.file(1, "EPUB").write_bytes(Path(args[6]).read_bytes())
+
+    monkeypatch.setattr(calibre, "run_converter", convert)
+    monkeypatch.setattr(catalog_export.subprocess, "run", add)
+    assert "books" not in client.get("/api/calibre").json()
+    (book,) = client.get("/api/calibre?exports=1").json()["books"]
+    assert book["id"] == 1 and book["format"] == "TXT"
+    assert conversion(token=book["token"], folder="other").status_code == 400
+    assert conversion(token="stale").status_code == 400
+    assert not calls
+    # Only the successful source should be reindexed. Keep unrelated failures untouched.
+    with catalog.connect() as db:
+        db.execute("DELETE FROM books WHERE id>2")
+    scan(catalog)
+    if paused:
+        scan(catalog, "pause")
+    assert conversion(token=book["token"]).status_code == 202
+    assert client.get("/api/calibre").json()["conversion"]["state"] == "added"
+    assert original.read_bytes() == STORY
+    if paused:
+        assert scan(catalog, None)["state"] == "paused"
+    assert conversion(token=book["token"]).status_code == 400
+    assert not client.get("/api/calibre?exports=1").json()["books"]
+    assert scan(catalog, "resume" if paused else None)["indexed"] == 1
+    assert calibre.source_file(calibre.book(1)) == catalog.file(1, "EPUB")
+    with catalog_store.connect(catalog.library) as db:
+        assert db.execute("SELECT signature FROM books WHERE id=1").fetchone()[0] == (
+            catalog_store.fingerprint(calibre.book(1))
+        )
+    model.calls.clear()
+    scan(catalog, None)
+    assert not model.calls
+    assert calls == ["convert", "register"]
+
+
+@pytest.mark.parametrize(
+    "failure", ["changed", "switched", "existing", "invalid", "locked", "timeout"]
+)
+def test_conversion_failure_never_retries(catalog, client, monkeypatch, conversion, failure):
+    (book,) = client.get("/api/calibre?exports=1").json()["books"]
+    registrations = []
+
+    def convert(program, source, target):
+        if failure == "timeout":
+            raise subprocess.TimeoutExpired("ebook-convert", 300)
+        if failure == "invalid":
+            target.write_bytes(b"not an EPUB")
+            return
+        target.write_bytes((Path(__file__).parent / "resources" / "genius.epub").read_bytes())
+        if failure == "changed":
+            source.write_bytes(b"new edition")
+        if failure == "switched":
+            calibre.save_folder(catalog.root / "other")
+        if failure == "existing":
+            with catalog.connect() as db:
+                db.execute(
+                    "INSERT INTO data(book,format,name) SELECT book,'EPUB',name FROM data WHERE book=1"
+                )
+            catalog.file(1, "EPUB").write_bytes(b"other")
+
+    def locked(args, **kwargs):
+        registrations.append(args)
+        raise subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(calibre, "run_converter", convert)
+    monkeypatch.setattr(catalog_export.subprocess, "run", locked)
+    assert conversion(token=book["token"]).status_code == 202
+    job = catalog_export.CONVERTER.status(catalog.library)
+    assert job["state"] == "failed"
+    assert len(registrations) == int(failure == "locked")
+    if failure == "locked":
+        assert "Quit Calibre" in job["error"]
+    if failure == "existing":
+        assert catalog.file(1, "EPUB").read_bytes() == b"other"
+    if failure == "switched":
+        assert client.get("/api/calibre").json()["conversion"] is None

@@ -314,13 +314,14 @@ class Scheduler:
 
     def request(self, folder: Path, action: str, book_id: int | None = None) -> bool:
         with store.connect(folder) as db, db:
-            if action == "retry":
-                changed = db.execute(
-                    "UPDATE books SET error=NULL WHERE id=? AND error IS NOT NULL",
-                    (book_id,),
-                )
-                if not changed.rowcount:
-                    return False
+            if action in ("retry", "refresh"):
+                if action == "retry":
+                    changed = db.execute(
+                        "UPDATE books SET error=NULL WHERE id=? AND error IS NOT NULL",
+                        (book_id,),
+                    )
+                    if not changed.rowcount:
+                        return False
                 # Preserve a pending full sync or rebuild, and respect a paused index.
                 db.execute("UPDATE control SET requested=? WHERE requested=0", (RETRY_ONE,))
             elif action == "pause":

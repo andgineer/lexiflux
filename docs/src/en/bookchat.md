@@ -101,6 +101,19 @@ your regular list. Leave it unchecked to keep the copy archived.
 **Ask Library** never imports books. To check a quote there, first send the book from
 Calibre with **Send to Lexiflux** and open it in Lexiflux.
 
+## Save an EPUB in Calibre
+
+Search and indexing leave your Calibre files unchanged. To add an EPUB, quit Calibre,
+check the folder under **Library → Calibre**, then choose **Show eligible books**.
+Find the title, check the author and record ID, and click **Add EPUB**. Conversion runs
+locally in the background. Check the result under **Save EPUBs to Calibre**.
+
+Lexiflux keeps the original formats and skips records with an EPUB. For scans with
+a searchable OCR copy, use **Searchable OCR copies → Add all OCR EPUBs to Calibre**
+and keep the page open. OCR can contain mistakes. If the library is busy, close Calibre
+and retry. After a file change, refresh the list before trying again. The next scan
+uses the new EPUB. If indexing is paused, click **Resume** when ready.
+
 ## Archived books
 
 Every book you own has an **Archived** setting in its book settings (the pencil

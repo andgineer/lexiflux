@@ -7,7 +7,7 @@ from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_http_methods
 
 from lexiflux.auth import api_login_required
-from lexiflux.language.book_chat import calibre, catalog_index, catalog_ocr, look_inside
+from lexiflux.language.book_chat import calibre, catalog_export, catalog_index, look_inside
 from lexiflux.views.json_api import json_object, refusal
 
 
@@ -28,25 +28,43 @@ def _save(request: HttpRequest) -> JsonResponse | None:
     return None
 
 
+def _export(request: HttpRequest, data: dict, current: Path | None) -> JsonResponse:
+    key = data.get("id")
+    if (
+        current is None
+        or request.content_type != "application/json"
+        or data.get("folder") != str(current)
+        or type(key) is not int
+        or not 0 < key < 2**63
+        or not isinstance(data.get("token"), str)
+    ):
+        return refusal("Check the selected library and book.")
+    try:
+        if data["action"] == "convert":
+            catalog_export.CONVERTER.start(current, key, data["token"])
+            return JsonResponse({"started": key}, status=202)
+        warning = catalog_export.export_ocr(current, key, data["token"])
+    except (calibre.CalibreReadError, OSError) as exc:
+        return refusal(str(exc))
+    return JsonResponse({"added": key, "warning": warning})
+
+
+def _choices(current: Path | None) -> JsonResponse:
+    if not current:
+        return refusal("Select a Calibre library first.")
+    try:
+        return JsonResponse(
+            {"folder": str(current), "books": catalog_export.candidates(current)},
+        )
+    except (OSError, sqlite3.Error):
+        return refusal("Could not read the library. Quit Calibre and retry.")
+
+
 def _action(request: HttpRequest, current: Path | None) -> JsonResponse | None:
     data = json_object(request)
     action = data.get("action")
-    if action == "export":
-        key = data.get("id")
-        if (
-            current is None
-            or request.content_type != "application/json"
-            or data.get("folder") != str(current)
-            or type(key) is not int
-            or not 0 < key < 2**63
-            or not isinstance(data.get("token"), str)
-        ):
-            return refusal("Check the selected library and book.")
-        try:
-            catalog_ocr.export(current, key, data["token"])
-        except (calibre.CalibreReadError, OSError) as exc:
-            return refusal(str(exc))
-        return JsonResponse({"added": key})
+    if action in ("export", "convert"):
+        return _export(request, data, current)
     if action not in catalog_index.ACTIONS or current is None:
         return refusal("Select a Calibre library and a valid action.")
     if action == "retry":
@@ -73,6 +91,8 @@ def library(request: HttpRequest) -> JsonResponse:
     custom = calibre.custom_folder()
     detected = calibre.detected_folder()
     current = custom or detected
+    if request.method == "GET" and request.GET.get("exports"):
+        return _choices(current)
     if request.method == "POST":
         try:
             if response := _action(request, current):
@@ -96,5 +116,6 @@ def library(request: HttpRequest) -> JsonResponse:
         "index": catalog_index.status(current, brief=brief) if current else None,
     }
     if not brief:
+        result["conversion"] = catalog_export.CONVERTER.status(current) if current else None
         result["activity"] = look_inside.JOBS.activity(current) if current else []
     return JsonResponse(result)

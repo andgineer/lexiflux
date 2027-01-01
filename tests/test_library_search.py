@@ -231,6 +231,36 @@ def test_library_chat_without_catalog_or_word_counts(
     assert not BookDiscovery.objects.exists()
 
 
+def test_library_final_round_distinguishes_missing_name_from_similarity(
+    catalog, model, client, user, fake
+):
+    catalog.add(1, "The Outlaw Archers", files={"TXT": STORY})
+    catalog.add(2, "Missing File")
+    scan(catalog)
+    client.force_login(user)
+    fake["llms"] = FakeChatLLMs(
+        [
+            reply(calls=[call("discover_books", terms="Zelmorwyn")]),
+            reply(calls=[call("discover_books", query="Zelmorwyn")]),
+            reply(calls=[call("discover_books", vocabulary="Zelmorwyn*")]),
+            reply("I found no mention in the indexed text."),
+        ]
+    )
+    answer = _events(post(client, question="Which books mention Zelmorwyn?"))[-2]
+    assert not answer["cards"]
+    final = fake["llms"].calls[-1]["messages"][-1]["content"]
+    assert 'Search {"terms":"Zelmorwyn"}' in final
+    assert (
+        "Search returned no required term matches. Check coverage before drawing conclusions."
+        in final
+    )
+    assert "No word counts returned. Similarity alone cannot establish a mention." in final
+    assert "[L1] · The Outlaw Archers" in final
+    assert "Full text similarity" in final
+    assert "Incomplete word search: 1 without indexed text." in final
+    assert "Attested forms (documents): none found" in final
+
+
 def test_exact_title_survives_hybrid_ranking(catalog, model, user):
     for key in range(1, discovery.TOP + 1):
         text = f"The black arrow flew overhead. Chapter {key}."
@@ -824,3 +854,12 @@ def test_sync_repairs_backfill_and_outdated_tokens_without_embedding(
     assert extracted == [1, 2, 3, 4, 1, 2, 3]
     assert not model.calls
     assert len(discovery.discover(user, discovery.Search(terms="archers"))[0]) == 4
+
+
+def test_strong_semantic_match_survives_incidental_word_overlap():
+    # The first book is in translation. Only the other nine share query words.
+    books = [discovery.Item(str(i), "book", "", "") for i in range(10)]
+    semantic = {item.key: 10 - i for i, item in enumerate(books)}
+    lexical = {item.key: i for i, item in enumerate(books) if i}
+    ranked = discovery._fuse(books, set(), lexical, semantic, True)
+    assert ranked.index(books[0]) < ranked.index(books[5])

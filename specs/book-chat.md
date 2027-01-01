@@ -387,6 +387,17 @@ The worker fills missing word counts from the original files and reuses current
 counts. This may involve local format conversion or OCR. A completed segment survives
 interruption. Use **Sync** to retry failed extraction and update old edition digests.
 
+### Library acceptance, January 2027
+
+- [Live model results](library-live-results.md) cover the seven conversation cases
+  with disposable books. No reader's library was used for provider testing.
+- [Hybrid relevance and incremental costs](library-relevance-results.md) compare
+  float16 and signed 8-, 6- and 4-bit vectors on 62 judged queries. INT8 matched
+  float16 recall and nDCG. Cross-language plots were weak even at float16.
+- [Peak disk use](library-space-results.md) includes SQLite temporary files,
+  a real MOBI conversion and PDF OCR. The upgrade used 988.6 MiB extra on a
+  full-size fixture. Maintenance vacuum is separate and can need more space.
+
 ### INT8 deployment check, January 2027
 
 A 1,426-record catalog contained 832,370 passages across 52,688 batches. Conversion
@@ -533,6 +544,15 @@ computer.
   Use the catalog language, including Latin and Cyrillic support for Serbian. Cache
   successful copies in `.calibre/ocr/` for indexing and Archived imports. OCR text can
   contain mistakes. Original files and existing EPUBs stay unchanged.
+- **Show eligible books** reads the selected library on demand. **Add EPUB**
+  converts one selected source locally and validates the EPUB before registering
+  it with `calibredb add_format --dont-replace`. A changed source or library,
+  existing EPUB or lock prevents replacement. A successful addition schedules
+  discovery refresh, respecting pause. Neither chat nor indexing requests export.
+  In a disposable library Calibre 9.14 converted a TXT source and its add-format
+  implementation saved the EPUB without changing the TXT. With desktop Calibre
+  running, the normal CLI refused the write. The success check used Calibre's
+  command implementation through calibre-debug in the test fixture only.
 - **Add all OCR EPUBs to Calibre** is an explicit bulk export. Close Calibre and keep
   the page open. Revalidate each source before invoking `calibredb add_format` with
   `--dont-replace`. Skip records with existing EPUBs. Export is optional for search.
