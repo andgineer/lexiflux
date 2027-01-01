@@ -1,22 +1,39 @@
 """The library in the browsers of the phones it is made for: Chromium and WebKit."""
 
+import json
 import re
 from collections.abc import Iterator
 from datetime import timedelta
 from urllib.parse import urlparse
+from uuid import uuid4
 
 import pytest
+import requests
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import Browser, BrowserContext, Page, expect
 
-from lexiflux.language.book_chat import catalog_index
-from lexiflux.models import Author, Book, BookImage, BookPage, Language, ReadingLoc
+from lexiflux.language.book_chat import calibre, catalog_index
+from lexiflux.language.book_chat.meaning import index
+from lexiflux.models import (
+    APIToken,
+    Author,
+    Book,
+    BookImage,
+    BookPage,
+    DevicePlace,
+    Language,
+    ReadingLoc,
+)
 from tests.calibre_fakes import FakeCalibre
 from tests.conftest import USER_PASSWORD
+from tests.e2e_playwright.conftest import long_page_text
 from tests.e2e_playwright.connection import Connection, http_answer
+from tests.e2e_playwright.device import SHOWN
+from tests.e2e_playwright.fakes import chat_answer, chat_tool_call
 from tests.e2e_playwright.library_page import OFFLINE, LibraryPage, sign_in
+from tests.e2e_playwright.pages import ReaderPage
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -87,12 +104,79 @@ def library(logged_in_page: Page, server_url: str, books) -> LibraryPage:
     return LibraryPage(logged_in_page, server_url).open()
 
 
+def archived_story(user) -> Book:
+    book = new_book(user, "Archers in a civil war", "Ada", archived=True)
+    page = book.pages.get(number=2)
+    page.content = long_page_text(2)
+    page.save()
+    # The reader resumes from device history. The Library uses its summary in ReadingLoc.
+    place = {"page": 2, "word": 300, "scroll": 0}
+    saved = DevicePlace.objects.create(
+        user=user,
+        book=book,
+        device=uuid4(),
+        move=uuid4(),
+        seq=1,
+        **place,
+        history=[place],
+        current=0,
+        read_at=timezone.now(),
+    )
+    ReadingLoc(user=user, book=book).follow_newest_place(saved.read_at)
+    index.BUILDER.request_discovery(book)
+    assert index.BUILDER.drain(15)
+    return book
+
+
+def add_calibre_story(tmp_path, monkeypatch) -> None:
+    local = FakeCalibre(tmp_path / "mixed").use(monkeypatch)
+    local.add(
+        42,
+        "Forest Archers",
+        languages=("eng",),
+        files={"TXT": b"Archers in a civil war hide in the forest."},
+    )
+    with local.connect() as db:
+        db.execute("ALTER TABLE books ADD COLUMN uuid")
+        db.execute("UPDATE books SET uuid=?", (str(uuid4()),))
+        db.execute("CREATE TABLE library_id(uuid)")
+        db.execute("INSERT INTO library_id VALUES (?)", (str(uuid4()),))
+    catalog_index.WORKER.step(local.library)
+
+
+def send_story(server_url, user, *, legacy: bool, changed: bool) -> Book:
+    """Send the selected disposable record over HTTP without the reader's session cookie."""
+    record = calibre.book(42)
+    assert record and record.library_uuid and record.book_uuid
+    path = calibre.book_file(record, "TXT")
+    assert path
+    content = path.read_bytes()
+    if changed:
+        content += b" A different ending."
+    metadata = {"title": record.title, "authors": record.authors, "language": "eng"}
+    if not legacy:
+        metadata.update(library_uuid=str(record.library_uuid), book_uuid=str(record.book_uuid))
+    user.email = "reader@example.invalid"
+    user.save(update_fields=["email"])
+    token = APIToken.generate_for_user(user)
+    response = requests.post(
+        server_url + reverse("calibre_upload_book"),
+        headers={"Authorization": f"Bearer {token.token}"},
+        data={"metadata": json.dumps(metadata)},
+        files={"book_file": (path.name, content, "text/plain")},
+        timeout=15,
+    )
+    assert response.status_code == 200, response.text
+    imported = Book.objects.get(owner=user, code=response.json()["book_code"])
+    assert imported.calibre_library_uuid == (None if legacy else record.library_uuid)
+    assert imported.calibre_book_uuid == (None if legacy else record.book_uuid)
+    return imported
+
+
 class TestOnline:
     def test_library_chat(
         self, logged_in_page, server_url, single_user, tmp_path, monkeypatch, fake_book_chat_pool
     ):
-        from tests.e2e_playwright.fakes import chat_answer, chat_tool_call
-
         local = FakeCalibre(tmp_path / "chat").use(monkeypatch)
         local.add(1, "Forest Archers")
         page = logged_in_page
@@ -154,6 +238,16 @@ class TestOnline:
             panel.get_by_role("button", name="Close chat").click(trial=True)
             expect(panel.get_by_role("button", name="Ask", exact=True)).to_be_in_viewport(ratio=1)
 
+    @pytest.mark.parametrize(
+        ("has_import", "plugin"),
+        [
+            pytest.param(True, "current", id="mixed"),
+            pytest.param(True, None, id="disconnected"),
+            pytest.param(False, "current", id="empty-lexiflux"),
+            pytest.param(False, "legacy-exact", id="legacy-exact"),
+            pytest.param(False, "legacy-changed", id="legacy-separate"),
+        ],
+    )
     def test_return_from_reader_and_plugin(
         self,
         logged_in_page,
@@ -164,65 +258,86 @@ class TestOnline:
         monkeypatch,
         fake_book_chat_pool,
         meaning_embedder,
+        has_import,
+        plugin,
     ):
-        from uuid import uuid4
-        from tests.e2e_playwright.fakes import chat_answer, chat_tool_call
-        from lexiflux.language.book_chat.meaning import index
-
-        local = FakeCalibre(tmp_path / "mixed").use(monkeypatch)
-        local.add(
-            42, "Forest Archers", languages=("eng",), files={"TXT": b"Archers in a civil war"}
-        )
-        library_id, book_id = uuid4(), uuid4()
-        with local.connect() as db:
-            db.execute("ALTER TABLE books ADD COLUMN uuid")
-            db.execute("UPDATE books SET uuid=?", (str(book_id),))
-            db.execute("CREATE TABLE library_id(uuid)")
-            db.execute("INSERT INTO library_id VALUES (?)", (str(library_id),))
-        catalog_index.WORKER.step(local.library)
-        book = new_book(approved_user, "Archers in a civil war", "Ada", archived=True)
-        ReadingLoc.objects.create(
-            user=approved_user, book=book, page_number=2, word=0, last_access=timezone.now()
-        )
-        index.BUILDER.request_discovery(book)
-        assert index.BUILDER.drain(15)
+        if plugin:
+            add_calibre_story(tmp_path, monkeypatch)
+        book = archived_story(approved_user) if has_import else None
         page = logged_in_page
         page.set_viewport_size(COMPUTER)
-        page.goto(server_url + "/library")
+        library = LibraryPage(page, server_url).open()
+        if not book:
+            expect(page.get_by_text("No books yet.")).to_be_visible()
         page.get_by_role("button", name="Ask Library").click()
         panel = page.get_by_role("complementary", name="Ask Library")
+        expect(panel).to_contain_text(", and Calibre." if plugin else "Calibre disconnected.")
         fake_book_chat_pool.script.extend(
             [
                 chat_tool_call("discover_books", query="Archers in a civil war"),
-                chat_answer("Try [L1] and [L2]"),
+                chat_answer("Try [L1] and [L2]" if book and plugin else "Try [L1]"),
             ]
         )
         ask = panel.get_by_role("textbox")
         ask.fill("Which books in my library have a plot like The Black Arrow?")
         ask.press("Enter")
-        expect(panel.get_by_role("link", name="Show in Calibre")).to_have_attribute(
-            "href", "calibre://show-book/Calibre_Library/42"
-        )
-        panel.get_by_role("link", name="Open in Lexiflux").click()
-        expect(page).to_have_url(server_url + "/reader?book-code=" + book.code)
-        expect(page.locator("#words-container span.word").first).to_be_visible()
-        book.refresh_from_db()
-        assert book.archived
-        page.go_back()
-        expect(panel.get_by_role("link", name="Show in Calibre")).to_be_visible()
-        imported = new_book(
+        cards = panel.locator("section")
+        expect(cards).to_have_count(2 if book and plugin else 1)
+        assert list(Book.objects.all()) == ([book] if book else [])
+        show = panel.get_by_role("link", name="Show in Calibre")
+        if plugin:
+            expect(show).to_have_attribute("href", "calibre://show-book/Calibre_Library/42")
+        else:
+            expect(show).to_have_count(0)
+
+        reader = ReaderPage(page, server_url)
+        if book:
+            cards.filter(has_text=book.title).get_by_role("link", name="Open in Lexiflux").click()
+            expect(page).to_have_url(server_url + "/reader?book-code=" + book.code)
+            reader.expect_page(2)
+            page.wait_for_function(f"() => {{ {SHOWN} return shown.word === 300; }}")
+            book.refresh_from_db()
+            assert book.archived
+            page.go_back()
+        if not plugin:
+            expect(panel.get_by_role("link", name="Open in Lexiflux")).to_be_visible()
+            return
+
+        # Leave the OS protocol handler to the desktop check.
+        show.click(trial=True)
+        expect(panel.get_by_text("Send to Lexiflux")).to_be_visible()
+        imported = send_story(
+            server_url,
             approved_user,
-            "Forest Archers",
-            "Another",
-            calibre_library_uuid=library_id,
-            calibre_book_uuid=book_id,
+            legacy=plugin != "current",
+            changed=plugin != "legacy-exact",
         )
-        panel.get_by_role("button", name="Refresh results").click()
-        expect(panel.get_by_role("link", name="Open in Lexiflux")).to_have_count(2)
-        expect(panel.get_by_role("link", name="Show in Calibre")).to_have_count(0)
-        expect(
-            panel.locator("section").filter(has_text="Forest Archers").get_by_role("link")
-        ).to_have_attribute("href", "/reader?book-code=" + imported.code)
+        with page.expect_response("**/api/library/ask") as refresh:
+            if book:
+                page.evaluate("window.dispatchEvent(new Event('focus'))")
+            else:
+                panel.get_by_role("button", name="Refresh results").click()
+        assert refresh.value.ok and refresh.value.request.post_data_json["refresh"]
+        refresh.value.finished()
+        expect(library.titles()).to_have_text(["Forest Archers"])
+        expect(cards).to_have_count(2 if book else 1)
+        result = cards.filter(has_text="Forest Archers")
+        expect(result).to_have_count(1)
+        if plugin == "legacy-changed":
+            assert refresh.value.json()["cards"][0]["code"] is None
+            expect(show).to_be_visible()
+            expect(panel.get_by_role("link", name="Open in Lexiflux")).to_have_count(0)
+            link = library.book_link(imported.title)
+        else:
+            expect(show).to_have_count(0)
+            expect(result.get_by_text("Lexiflux", exact=True)).to_be_visible()
+            expect(result.get_by_text("Calibre", exact=True)).to_be_visible()
+            link = result.get_by_role("link", name="Open in Lexiflux")
+        expect(link).to_have_attribute("href", "/reader?book-code=" + imported.code)
+        link.click()
+        expect(page).to_have_url(server_url + "/reader?book-code=" + imported.code)
+        reader.expect_page(1)
+        expect(reader.word("forest")).to_be_visible()
 
     def test_calibre_library_tab(
         self, single_user, logged_in_page, server_url, tmp_path, monkeypatch

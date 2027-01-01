@@ -9,7 +9,7 @@ from django.db.models import TextField, Value
 from django.db.models.functions import Replace
 from pydantic import ValidationError
 
-from lexiflux.language.book_chat import discovery, other_books, wikipedia
+from lexiflux.language.book_chat import calibre, discovery, other_books, wikipedia
 from lexiflux.language.book_chat.book_text import UNSPACED_SCRIPT, BookText, WordPos
 from lexiflux.language.book_chat.evidence import (
     HIT_PREFIX,
@@ -141,8 +141,9 @@ class Tool:
             if isinstance(args.get(name), str) and args[name].strip()
         }
 
-        if "page" in self.options and isinstance(args.get("page"), int):
-            options["page"] = str(args["page"])
+        for name in ("page", "edits"):
+            if name in self.options and type(args.get(name)) is int:
+                options[name] = str(args[name])
         return options
 
     def progress_line(self, ctx: ToolContext, value: str, options: dict[str, str]) -> str:
@@ -569,6 +570,16 @@ _BOOK_PARAMETER = {
     ),
 }
 
+_DISCOVERY_OPTIONS = ("query", "terms", "language", "vocabulary", "edits", "source")
+
+
+def _find_book_parameters(ctx: ToolContext) -> dict[str, Any]:  # noqa: ARG001
+    properties = FIND_BOOK.parameters["properties"].copy()
+    if not calibre.available():
+        properties.pop("source")
+    return {"type": "object", "properties": properties}
+
+
 FIND_BOOK = Tool(
     name="find_book",
     description=(
@@ -585,13 +596,14 @@ FIND_BOOK = Tool(
             "author": {"type": "string", "description": "Optional: words of the author's name."},
             **{
                 key: discovery.Search.model_json_schema()["properties"][key]
-                for key in ("query", "terms", "language", "vocabulary")
+                for key in _DISCOVERY_OPTIONS
             },
         },
     },
     progress="Looking for “{}” in your books…",
     argument="title",
-    options=("author", "query", "terms", "language", "vocabulary"),
+    options=("author", *_DISCOVERY_OPTIONS),
+    parameters_for=_find_book_parameters,
     run=find_book,
 )
 

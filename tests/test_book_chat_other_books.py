@@ -578,7 +578,11 @@ class TestCalibreOffers:
         assert "connected (26 records)" in first["messages"][0]["content"]
         specs = {s["function"]["name"]: s["function"]["parameters"] for s in first["tools"]}
         assert set(specs["search_calibre"]["properties"]) == {"title", "author", "page"}
-        assert "terms" in specs["find_book"]["properties"]
+        assert {"terms", "source", "edits"} <= specs["find_book"]["properties"].keys()
+        assert tools.FIND_BOOK.parse_options({"edits": 1, "source": "calibre"}) == {
+            "edits": "1",
+            "source": "calibre",
+        }
         results = tool_results(last["messages"])
         assert "page 1 of 2" in results["list"]
         assert "Volume 26" not in results["list"]

@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 import numpy as np
 import regex
+from django.db import DatabaseError
 from django.db.models.functions import Length
 from pydantic import BaseModel, Field
 
@@ -161,12 +162,8 @@ class ReaderEdition:
         )
 
 
-def merge(hits: list[Item], candidates: Iterable[Item] = ()) -> list[Item]:
-    """Keep the first hit per edition. Unranked copies can link hits or supply destinations."""
-    if not hits:
-        return []
-    preferred = {hit.key for hit in hits}
-    items = hits + [item for item in candidates if item.key not in preferred]
+def _editions(items: list[Item]) -> dict[str, int]:
+    """Group verified copies without combining their evidence or changing their rank."""
     parent = list(range(len(items)))
 
     def root(i: int) -> int:
@@ -182,10 +179,19 @@ def merge(hits: list[Item], candidates: Iterable[Item] = ()) -> list[Item]:
         for key in item.edition_keys():
             a, b = root(i), root(known.setdefault(key, i))
             parent[max(a, b)] = min(a, b)
+    return {item.key: root(i) for i, item in enumerate(items)}
 
+
+def merge(hits: list[Item], candidates: Iterable[Item] = ()) -> list[Item]:
+    """Keep the first hit per edition. Unranked copies can link hits or supply destinations."""
+    if not hits:
+        return []
+    preferred = {hit.key for hit in hits}
+    items = hits + [item for item in candidates if item.key not in preferred]
+    editions = _editions(items)
     result = []
     for i, item in enumerate(items):
-        first = root(i)
+        first = editions[item.key]
         if first >= len(hits):
             continue
         if first == i:
@@ -532,7 +538,7 @@ def _lexical(items: list[Item], groups: list[Group], *, required: bool) -> dict[
     return scores
 
 
-def _semantic(items: list[Item], query: np.ndarray) -> dict[str, float]:
+def _import_scores(items: list[Item], query: np.ndarray) -> dict[str, float]:
     scores = {}
     for item in items:
         if (
@@ -556,26 +562,65 @@ def _semantic(items: list[Item], query: np.ndarray) -> dict[str, float]:
                 + 0.30 * np.sort(similarities[1:])[-3:].mean()
                 + 0.25 * np.sort(matrix @ query)[-8:].mean(),
             )
+    return scores
+
+
+def _catalog_scores(
+    items: list[Item],
+    candidates: list[Item],
+    query: np.ndarray,
+) -> dict[str, float]:
     records = {i.record.id: i for i in items if i.record and i.vector}
-    if records and calibre.available() and (folder := calibre.library_dir()):
-        with store.connect(folder) as db:
-            db.execute("BEGIN")
-            matches = []
-            for row in db.execute("SELECT * FROM books WHERE metadata IS NOT NULL"):
-                item = records.get(row["id"])
-                if (
-                    item
-                    and item.record
-                    and item.record.library == folder
-                    and store.fingerprint(item.record) == row["signature"]
-                ):
-                    matches.append(catalog_search.score(row, query))
-            for match in sorted(matches, key=lambda m: -m.score)[: catalog_search.SHORTLIST]:
-                if match.full_text:
-                    catalog_search.rerank(db, match, query)
-                item = records[match.key]
-                item.description = match.description
-                scores[item.key] = match.score
+    if not records:
+        return {}
+    if not calibre.available() or not (folder := calibre.library_dir()):
+        raise calibre.CalibreReadError("Disconnected")
+    with store.connect(folder) as db:
+        db.execute("BEGIN")
+        matches = []
+        for row in db.execute("SELECT * FROM books WHERE metadata IS NOT NULL"):
+            item = records.get(row["id"])
+            if (
+                item
+                and item.record
+                and item.record.library == folder
+                and store.fingerprint(item.record) == row["signature"]
+            ):
+                matches.append(catalog_search.score(row, query))
+        # Use unranked copies only to establish identity. Rerank the strongest
+        # eligible record per edition and leave all copies available to fusion.
+        editions = _editions(candidates)
+        shortlist: dict[int, catalog_search.Match] = {}
+        for match in sorted(matches, key=lambda m: -m.score):
+            shortlist.setdefault(editions[records[match.key].key], match)
+            if len(shortlist) >= catalog_search.SHORTLIST:
+                break
+        for match in shortlist.values():
+            if match.full_text:
+                catalog_search.rerank(db, match, query)
+    scores = {}
+    for match in shortlist.values():
+        item = records[match.key]
+        item.description = match.description
+        scores[item.key] = match.score
+    return scores
+
+
+def _semantic(
+    items: list[Item],
+    candidates: list[Item],
+    query: np.ndarray,
+    coverage: list[str],
+) -> dict[str, float]:
+    scores = {}
+    try:
+        scores.update(_import_scores(items, query))
+    except (DatabaseError, OSError, RuntimeError, ValueError, IndexError):
+        coverage.append("Lexiflux: meaning search unavailable.")
+    try:
+        scores.update(_catalog_scores(items, candidates, query))
+    except (sqlite3.Error, OSError, RuntimeError, ValueError, IndexError):
+        coverage.append("Calibre: meaning search unavailable.")
     return scores
 
 
@@ -617,6 +662,10 @@ def discover(
     lexical = _lexical(items, groups, required=bool(required))
     if required:
         items = [i for i in items if i.key in lexical]
+    if items and request.source == "calibre":
+        # An accessible import can link editions and supply a destination, never evidence.
+        imports, _ = collect(user, Search(source="lexiflux"), exclude, queue=False)
+        candidates = [*candidates, *imports]
     semantic = {}
     if request.query and any(i.vector for i in items):
         try:
@@ -624,14 +673,11 @@ def discover(
                 [runtime.QUERY_PREFIX + request.query],
                 min(20, timeout),
             )[0]
-            semantic = _semantic(items, vector)
         except (OSError, sqlite3.Error, RuntimeError, TimeoutError, ValueError):
             coverage.append("Meaning search unavailable. Showing text and metadata matches.")
+        else:
+            semantic = _semantic(items, candidates, vector, coverage)
     hits = _fuse(items, words, lexical, semantic, bool(request.query or required))
-    if hits and request.source == "calibre":
-        # A Calibre-only search can still open a verified, accessible local copy.
-        imports, _ = collect(user, Search(source="lexiflux"), exclude, queue=False)
-        candidates = [*candidates, *imports]
     return merge(hits, candidates)[:TOP], coverage
 
 

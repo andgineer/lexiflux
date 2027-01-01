@@ -72,8 +72,8 @@ What it cannot guarantee:
   without its opening lines; the article itself, once you open it, may still give the ending
   away.
 
-The limit covers only the book you are reading. Another book your question names is read
-whole: if you ask about it, you have most likely read it.
+In reader chat the limit applies only to the open book. If you ask about another book,
+the AI can search its entire text, even past your saved place in that book.
 
 ## Other books
 
@@ -85,23 +85,21 @@ books…"):
   such a book like the one you are reading ("Searching “Title” for "…"…"), and its passages join
   the passages read as "Title · Chapter — …". They are not links: opening that book would move
   your place in it.
-- **Your Calibre library**, when you run Lexiflux for yourself alone on the computer where
-  Calibre is (Lexiflux finds the library Calibre uses, with no setting; it never changes it).
-  Lexiflux in Docker or in multi-user mode does not look in Calibre.
+- **Your Calibre library** is available in single-user mode if the Lexiflux server can read
+  the library folder. Under **Library → Calibre**, choose **Detect automatically** to use
+  Calibre's current library or **Use a different folder** to select one yourself.
 
-A book only in Calibre is answered from what the AI knows about it, and under the answer you
-get an offer: "“Title” by Author is in your Calibre library." with **Look inside** and **Also
-add to the lexiflux library** (unticked).
+Browsing the catalog and getting recommendations leave the books in Calibre. If reader chat
+searches inside a Calibre-only book for words or passages, Lexiflux **automatically imports
+a private, archived copy** and searches it for the same answer. You can find the copy under
+**Library → Books → Archived**. Chat leaves the original in Calibre unchanged.
 
-- **Look inside** reads the book's file from Calibre ("Reading “Title” from Calibre…", then
-  "Preparing meaning search for “Title”… 35%" where meaning search works) and then asks your
-  question again by itself, marked "Asked again with “Title”"; the offer then reads "Read —
-  asked again below". Formats other than EPUB, HTML and plain text are converted with Calibre's
-  own converter when Calibre is installed. If the book cannot be read, the offer says "Couldn't
-  read this book."
-- With **Also add to the lexiflux library** unticked, the book is kept **archived**: hidden in
-  your library, but found by the next question about it without asking again. Ticked, it
-  becomes an ordinary book of your library.
+If the answer offers **Look inside**, click it to import the book and ask your question
+again automatically. Check **Also add to the lexiflux library** first to show the book in
+your regular list. Leave it unchecked to keep the copy archived.
+
+**Ask Library** never imports books. To check a quote there, first send the book from
+Calibre with **Send to Lexiflux** and open it in Lexiflux.
 
 ## Archived books
 
@@ -140,10 +138,12 @@ on Windows. Elsewhere Book chat works without it, and the chat says nothing abou
 
 | Who | What it receives |
 |---|---|
-| The free pool (the AI) | The book's title, author and language, how far you have read, the passage on your screen (at most its last 500 words), your question, the earlier questions and answers of this chat that are not marked "Not sent to the AI", the book excerpts its searches return (also from your other books), and the Wikipedia articles when Search Wikipedia is on |
-| Wikipedia | Only the short search query the AI writes (at most 100 characters) and which language's Wikipedia to search; nothing about you |
-| Your other books and Calibre | Nothing leaves your computer except the excerpts the AI's searches return, as above |
-| Meaning search | Nothing leaves your computer: the model runs locally, and the book is never sent to a remote service to build its index |
+| AI in reader chat | Your question, earlier turns allowed by your reading position and spoiler settings, your language, the open book's title, author and language, your position, the passage on screen and your selection. Searches can return excerpts from this book and other books, and Wikipedia articles when enabled. The AI also receives the connected Calibre catalog's size and can request pages of titles and authors. |
+| AI in Ask Library | Your question, recent Library turns and previous results. When checking a quote, the AI can receive short excerpts from imported books up to your saved position. |
+| AI in either chat when searching your library | Search coverage, matching titles, authors, sources, languages, tags, short descriptions, spellings and word counts, depending on the search. |
+| Wikipedia | The search query written by the AI (up to 100 characters) and the language edition, only when **Search Wikipedia** is on in reader chat. |
+| Local indexing | Lexiflux builds the indexes on your computer or server. The AI provider receives no book text during indexing. |
 
-Book chat uses the free pool only, never a paid model; it needs at least one free key (see
-[Keys](aimodels.md#keys)). The chat itself is kept only in your browser.
+Both chats use the free model pool and need at least one free key (see [Keys](aimodels.md#keys)).
+Your browser keeps each conversation separately. Lexiflux leaves folder paths, library and
+book UUIDs, action links and full search indexes out of the search results sent to the AI.
