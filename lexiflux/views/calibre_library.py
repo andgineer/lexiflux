@@ -109,6 +109,11 @@ def library(request: HttpRequest) -> JsonResponse:
         if request.method == "PUT":
             catalog_index.WORKER.wake.set()
     brief = request.method == "GET" and bool(request.GET.get("brief"))
+    return _status(custom, detected, brief)
+
+
+def _status(custom: Path | None, detected: Path | None, brief: bool) -> JsonResponse:
+    current = custom or detected
     result = {
         "custom": str(custom) if custom else None,
         "detected": str(detected) if detected else None,
@@ -116,6 +121,7 @@ def library(request: HttpRequest) -> JsonResponse:
         "index": catalog_index.status(current, brief=brief) if current else None,
     }
     if not brief:
-        result["conversion"] = catalog_export.CONVERTER.status(current) if current else None
+        if current and (job := catalog_export.CONVERTER.status(current)):
+            result["conversion"] = job
         result["activity"] = look_inside.JOBS.activity(current) if current else []
     return JsonResponse(result)

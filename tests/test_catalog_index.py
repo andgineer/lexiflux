@@ -483,4 +483,4 @@ def test_conversion_failure_never_retries(catalog, client, monkeypatch, conversi
     if failure == "existing":
         assert catalog.file(1, "EPUB").read_bytes() == b"other"
     if failure == "switched":
-        assert client.get("/api/calibre").json()["conversion"] is None
+        assert "conversion" not in client.get("/api/calibre").json()
