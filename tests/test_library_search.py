@@ -19,7 +19,6 @@ from ebooklib import epub
 from lexiflux.language.book_chat import (
     calibre,
     catalog_index,
-    catalog_migration,
     catalog_store,
     chat,
     discovery,
@@ -772,7 +771,7 @@ def test_codec(bits):
     assert np.max(np.abs(vector_codec.decode(blob, bits) - data)) < max(0.001, 2 / (2**bits))
 
 
-def test_sync_refreshes_old_digests_without_migrating_vector_only_books(catalog, model):
+def test_sync_refreshes_old_digests_and_vector_only_books(catalog, model):
     markup = b"<p>He saw <em>Arthur</em>.</p>"
     for key in (1, 2):
         catalog.add(key, f"Story {key}", files={"HTML": markup})
@@ -787,12 +786,12 @@ def test_sync_refreshes_old_digests_without_migrating_vector_only_books(catalog,
         )
     assert catalog_index.status(catalog.library)["lexical"] == 0
     status = scan(catalog)
-    assert status["lexical"] == 1 and status["indexed"] == status["searchable"] == 2
+    assert status["lexical"] == 2 and status["indexed"] == status["searchable"] == 2
     assert not model.calls
     assert catalog_store.active_path(catalog.library) == catalog_store.cache_path(catalog.library)
     with catalog_store.connect(catalog.library) as db:
         assert dict(db.execute("SELECT id,digest FROM documents")) == {
-            1: lexicon.Document.parse("He saw Arthur.").digest,
+            key: lexicon.Document.parse("He saw Arthur.").digest for key in (1, 2)
         }
 
 
@@ -815,9 +814,7 @@ def test_sync_repairs_backfill_and_outdated_tokens_without_embedding(
     monkeypatch.setattr(catalog_store, "read_text", read)
     with catalog_store.connect(catalog.library) as db, db:
         db.execute("DELETE FROM documents")
-    assert scan(catalog)["lexical"] == 0 and not extracted
-    catalog_migration.migrate(catalog.library, 16)
-    result = catalog_index.status(catalog.library)
+    result = scan(catalog)
     assert result["indexed"] == 4 and result["lexical_failed"] == 1
     with catalog_store.connect(catalog.library) as db, db:
         db.execute("UPDATE documents SET signature='old' WHERE id=2")
@@ -827,35 +824,3 @@ def test_sync_repairs_backfill_and_outdated_tokens_without_embedding(
     assert extracted == [1, 2, 3, 4, 1, 2, 3]
     assert not model.calls
     assert len(discovery.discover(user, discovery.Search(terms="archers"))[0]) == 4
-    catalog_migration.migrate(catalog.library, 16, rollback=True)
-    assert scan(catalog)["lexical"] == 0
-
-
-def test_interrupted_activation_and_rollback(catalog, model, user):
-    for key in (1, 2, 3):
-        catalog.add(key, str(key), files={"TXT": STORY + str(key).encode()})
-    scan(catalog)
-    original = catalog_store.cache_path(catalog.library)
-    model.calls.clear()
-    steps = []
-
-    def stop():
-        steps.append(1)
-        if len(steps) == 3:
-            raise InterruptedError
-
-    with pytest.raises(InterruptedError):
-        catalog_migration.migrate(catalog.library, 8, checkpoint=stop)
-    assert catalog_store.active_path(catalog.library) == original
-    result = catalog_migration.migrate(catalog.library, 8)
-    assert result != original and catalog_store.active_path(catalog.library) == result
-    assert not model.calls
-    with catalog_store.connect(catalog.library) as db:
-        assert catalog_store.passage_bits(db) == 8
-    assert (
-        len(discovery.discover(user, discovery.Search(terms="archers", query="civil war"))[0]) == 3
-    )
-    catalog.add(4, "Additional", files={"TXT": STORY})
-    assert scan(catalog)["indexed"] == 4
-    assert catalog_migration.migrate(catalog.library, 8, rollback=True) == original
-    assert scan(catalog)["indexed"] == 4

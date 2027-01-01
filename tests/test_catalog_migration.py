@@ -1,15 +1,17 @@
 """Exercise conversion, activation and lexical refresh against disposable catalogs."""
 
-from pathlib import Path
+import sqlite3
 
+import numpy as np
 import pytest
+from django.core.management import call_command
 
 from lexiflux.language.book_chat import (
     catalog_index,
     catalog_migration,
     catalog_store,
     discovery,
-    lexicon,
+    vector_codec,
 )
 from tests.test_catalog_index import catalog, model, scan  # noqa: F401
 
@@ -40,77 +42,80 @@ def matches(user):
     return {hit.record.id: (hit.counts["archers"], hit.digest) for hit in hits}
 
 
-def test_migrate_preserves_current_postings_and_digests(catalog, reads, model, user):
+def legacy(db):
+    """Restore the on-disk format used by the original vector-only catalog."""
+    with db:
+        for book, start, blob in db.execute("SELECT book,start,vectors FROM batches").fetchall():
+            matrix = vector_codec.decode(blob, 8)
+            db.execute(
+                "UPDATE batches SET vectors=? WHERE book=? AND start=?",
+                (vector_codec.encode(matrix, 16), book, start),
+            )
+        db.execute("PRAGMA user_version=1")
+
+
+def snapshot(db):
+    return list(map(tuple, db.execute("SELECT id,metadata,summary FROM books ORDER BY id")))
+
+
+def test_int8_default_and_worker_upgrade(catalog, reads, model, user):
     folder = catalog.library
     expected = matches(user)
-    assert expected == {
-        key: (key, lexicon.Document.parse("archers " * key).digest) for key in range(1, 6)
-    }
     with catalog_store.connect(folder) as db, db:
+        assert catalog_store.passage_bits(db) == 8
+        assert db.execute("PRAGMA page_size").fetchone()[0] == vector_codec.PAGE_SIZE
+        headers = snapshot(db)
+        assert all(len(row[1]) == 384 * 2 for row in headers)
+        legacy(db)
         db.execute("DELETE FROM documents WHERE id=3")
         db.execute("UPDATE documents SET signature='old' WHERE id=4")
         db.execute("UPDATE documents SET length=0,digest='' WHERE id=5")
-    before = matches(user)
-    assert before == {1: expected[1], 2: expected[2]}
+        db.execute("UPDATE control SET scanned=0")
+        db.execute("INSERT INTO lexical_refresh VALUES (1,4)")
     assert catalog_index.status(folder)["lexical"] == 2
-
-    def interrupt():
-        if reads:
-            raise InterruptedError
-
-    with pytest.raises(InterruptedError):
-        catalog_migration.migrate(folder, 8, checkpoint=interrupt)
-    assert reads == [3] and matches(user) == before
-    catalog_migration.migrate(folder, 8)
+    assert scan(catalog, None)["lexical"] == 5
     assert reads == [3, 4, 5] and not model.calls
-    status = catalog_index.status(folder)
-    assert status["lexical"] == status["indexed"] == 5 and not status["lexical_failed"]
     assert matches(user) == expected
     with catalog_store.connect(folder) as db:
-        frequency, postings = db.execute(
-            "SELECT frequency,postings FROM vocabulary WHERE form='archers'"
-        ).fetchone()
-        assert frequency == 5
-        assert list(lexicon.unpacked(postings)) == [(key, key) for key in range(1, 6)]
-
-    catalog_migration.migrate(folder, 8, rollback=True)
-    assert catalog_index.status(folder)["lexical"] == 2
-    assert matches(user) == before
+        assert catalog_store.passage_bits(db) == 8
+        assert snapshot(db) == headers
+        assert db.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+        for (blob,) in db.execute("SELECT vectors FROM batches"):
+            assert np.isfinite(vector_codec.decode(blob, 8)).all()
+    assert len(list(catalog_store.cache_path(folder).parent.glob("*.sqlite3"))) == 1
 
 
-def test_resume_interrupted_pointer_swap_and_retire_generation(
-    catalog, reads, model, monkeypatch, user
-):
+def test_interrupted_conversion_and_repeat_command(catalog, reads, model, user):
     folder = catalog.library
-    original = catalog_store.cache_path(folder)
-    with catalog_store.connect(folder) as db, db:
-        db.execute("DELETE FROM documents")
-    replace = Path.replace
+    with catalog_store.connect(folder) as db:
+        legacy(db)
+        original = list(map(tuple, db.execute("SELECT * FROM batches ORDER BY book,start")))
+        headers = snapshot(db)
+        steps = []
 
-    def interrupt(path, target):
-        if target == original.with_suffix(".generation"):
-            raise InterruptedError
-        return replace(path, target)
+        def interrupt():
+            steps.append(1)
+            if len(steps) == 3:
+                raise InterruptedError
 
-    with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", interrupt)
         with pytest.raises(InterruptedError):
-            catalog_migration.migrate(folder, 8)
-    assert catalog_store.active_path(folder) == original
-    assert reads == [1, 2, 3, 4, 5]
-    files = set(original.parent.glob("*.sqlite3"))
-    assert len(files) == 2
-    published = catalog_migration.migrate(folder, 8)
-    assert set(original.parent.glob("*.sqlite3")) == files == {original, published}
-    assert reads == [1, 2, 3, 4, 5] and not model.calls
-    assert set(matches(user)) == {2, 3, 4, 5}
-
-    with catalog_store.connect(folder) as db, db:
-        db.execute("UPDATE documents SET digest='mutated' WHERE id=2")
-    catalog_migration.migrate(folder, 8, rollback=True)
-    assert not matches(user)
-    assert catalog_migration.migrate(folder, 8) != published
-    assert matches(user)[2] == (2, lexicon.Document.parse("archers archers").digest)
+            catalog_migration.convert_passages(db, interrupt)
+        assert catalog_store.passage_bits(db) == 16
+        assert list(map(tuple, db.execute("SELECT * FROM batches ORDER BY book,start"))) == original
+    call_command("migrate_catalog")
+    call_command("migrate_catalog")
+    assert not model.calls and not reads
+    with catalog_store.connect(folder) as db:
+        assert snapshot(db) == headers
+        assert catalog_store.passage_bits(db) == 8
+        for book, start, blob in original:
+            current = db.execute(
+                "SELECT vectors FROM batches WHERE book=? AND start=?",
+                (book, start),
+            ).fetchone()[0]
+            assert current == vector_codec.encode(vector_codec.decode(blob, 16), 8)
+    hits, _ = discovery.discover(user, discovery.Search(terms="archers", query="civil war"))
+    assert len(hits) == 5
 
 
 @pytest.mark.parametrize("timeout", [False, True])
@@ -137,9 +142,36 @@ def test_interrupted_manual_refresh_resumes_automatically(
     assert reads == ([1, 2] if timeout else [1])
     catalog_index.Scheduler(autostart=False).step(folder)
     status = catalog_index.status(folder)
-    assert status["state"] == "ready" and status["lexical"] == 3
+    assert status["state"] == "ready" and status["lexical"] == 4
     assert status["lexical_failed"] == 1 and status["indexed"] == 5
     with catalog_store.connect(folder) as db, db:
         db.execute("UPDATE control SET scanned=0")
-    assert scan(catalog, None)["lexical"] == 3
-    assert reads == [1, 2, 3, 4] and not model.calls
+    assert scan(catalog, None)["lexical"] == 4
+    assert reads == [1, 2, 3, 4, 5] and not model.calls
+
+
+def test_rebuild_replaces_corrupt_legacy_vectors(catalog, model):
+    catalog.add(1, "Book", files={"TXT": b"An archer in the forest."})
+    assert scan(catalog)["indexed"] == 1
+    with catalog_store.connect(catalog.library) as db, db:
+        db.execute("PRAGMA user_version=1")
+        db.execute("UPDATE batches SET vectors=x'01'")
+    assert scan(catalog, "rebuild")["indexed"] == 1
+    with catalog_store.connect(catalog.library) as db:
+        assert catalog_store.passage_bits(db) == 8
+        blob = db.execute("SELECT vectors FROM batches").fetchone()[0]
+        assert vector_codec.decode(blob, 8).shape == (1, 384)
+
+
+def test_busy_catalog_action_is_retryable(catalog, user, client, monkeypatch):
+    client.force_login(user)
+
+    def locked(*args):
+        error = sqlite3.OperationalError("database is locked")
+        error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+        raise error
+
+    monkeypatch.setattr(catalog_index.WORKER, "request", locked)
+    response = client.post("/api/calibre", {"action": "pause"}, content_type="application/json")
+    assert response.status_code == 503
+    assert "retry" in response.content.decode()

@@ -1,25 +1,29 @@
-"""Offline opt-in. The default worker keeps the current vector precision."""
+"""Convert cached Calibre passage vectors without downloading a model."""
 
-from argparse import ArgumentParser
+import sqlite3
 from typing import Any
 
+from django.core.files import locks
 from django.core.management.base import BaseCommand, CommandError
 
-from lexiflux.language.book_chat import calibre, catalog_migration
+from lexiflux.language.book_chat import calibre, catalog_migration, catalog_store
 
 
 class Command(BaseCommand):  # type: ignore
-    help = "Backfill words and convert cached passage batches, or restore the previous catalog."
-
-    def add_arguments(self, parser: ArgumentParser) -> None:
-        parser.add_argument("--bits", type=int, choices=(16, 8), default=16)
-        parser.add_argument("--rollback", action="store_true")
+    help = "Convert Calibre passage vectors to INT8. The worker fills missing word counts."
 
     def handle(self, *args: Any, **options: Any) -> None:  # noqa: ARG002
         if not calibre.available() or not (folder := calibre.library_dir()):
             raise CommandError("Connect a Calibre library in single-user mode first")
-        try:
-            path = catalog_migration.migrate(folder, options["bits"], rollback=options["rollback"])
-        except ValueError as error:
-            raise CommandError(str(error)) from error
-        self.stdout.write(f"Active catalog size {path.stat().st_size:,} bytes")
+        path = catalog_store.active_path(folder)
+        if not path.is_file():
+            raise CommandError("Sync the catalog first")
+        with (path.parent / "worker.lock").open("ab") as handle:
+            if not locks.lock(handle, locks.LOCK_EX | locks.LOCK_NB):
+                raise CommandError("Pause indexing and retry")
+            try:
+                with catalog_store.connect(folder) as db:
+                    catalog_migration.convert_passages(db)
+            except (ValueError, sqlite3.Error) as error:
+                raise CommandError(str(error)) from error
+        self.stdout.write(f"Active INT8 catalog size {path.stat().st_size:,} bytes")

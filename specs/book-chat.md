@@ -357,7 +357,7 @@ Books and the Calibre result stays separate. Never use approximate text, metadat
 or semantic similarity as proof. When references merge, earlier citations to either
 accessible source resolve to the same card.
 
-### Storage and opt-in migration
+### Storage and automatic INT8 conversion
 
 New catalog records supply original word forms and passage chunks from one extraction.
 The SQLite dictionary stores normalized keys, original forms, document frequencies and
@@ -370,26 +370,56 @@ reader indexes, leaving float32 reader vectors and word offsets intact. A comple
 image-only index has no full-text vectors. It remains searchable by metadata and
 discovery does not queue it again.
 
-Run Django migrations before deploying. Existing float16 catalog batches keep their format.
-To backfill word counts after completing a scan, pause the worker, then run
-`LEXIFLUX_SKIP_AUTH=true python manage.py migrate_catalog --bits 16` locally.
-An experimental `--bits 8` converts cached passage batches directly. Neither mode embeds
-them again. Vocabulary backfill reads source text once and may run local conversion or OCR.
-Use **Sync** to retry failed word counts or refresh outdated tokenization and edition
-digests without rebuilding completed vectors. This corrects spaces around inline HTML
-and EPUB markup in existing lexical entries. Vector-only books still require the opt-in
-backfill for digest matching. Repeat the migration command to resume an interrupted
-migration. The worker lock, snapshot checks,
-row counts, SQLite integrity checks and sample queries precede an atomic generation switch.
-Allow space for the original, staging database, SQLite journals and compaction. Use
-`--rollback` to select the original, then resume and sync. No migration runs during chat.
+Apply Django migrations before launching the updated server. New Calibre catalogs
+use signed INT8 passage vectors with one float16 scale per passage. Metadata, book
+and section summaries retain float16. The worker converts older passage batches
+in place during its next scan without downloading a model or embedding again.
+A paused worker waits for **Resume**. To convert the vectors separately, run
+`LEXIFLUX_ENV=local LEXIFLUX_SKIP_AUTH=true python manage.py migrate_catalog`
+on the single-user server while indexing is idle.
+
+SQLite commits the vectors and format together after checking batch counts, sample
+similarity scores and database integrity. An interrupted transaction is retried
+on the next scan. Allow temporary space for SQLite journals and compaction.
+There is no retained backup generation. **Rebuild** recreates the disposable cache.
+
+The worker fills missing word counts from the original files and reuses current
+counts. This may involve local format conversion or OCR. A completed segment survives
+interruption. Use **Sync** to retry failed extraction and update old edition digests.
+
+### INT8 deployment check, January 2027
+
+A 1,426-record catalog contained 832,370 passages across 52,688 batches. Conversion
+left the passage count and the metadata and summary bytes unchanged. Before filling
+missing word counts the file shrank from 685,662,208 to 351,096,832 bytes. SQLite
+page layout matters. On that catalog a vector-only INT8 rebuild used 443,142,144
+bytes at 4 KiB per page and 350,775,296 bytes at 2 KiB. New caches use 2 KiB pages.
+
+The same eight queries below ran through the Calibre semantic shortlist and
+passage reranker before and after conversion. All 80 top-ten memberships were
+retained. Mean times were 155 and 162 ms respectively, excluding query embedding.
+This checks the semantic path. The earlier exhaustive benchmark and these eight
+queries cannot establish relevance across arbitrary hybrid searches.
+
+The full INT8 cache with word counts occupied **503,441,408 bytes (480.1 MiB)**.
+The five-worker backfill and compaction took 1,179 seconds. All 1,415 books with
+passages had word counts, covering 2,248,987 distinct forms. The remaining eleven
+records were searchable by metadata. The database reached 999,200,768 bytes
+before vacuum, excluding journals, temporary files and OCR derivatives.
+
+The four local Lexiflux imports used 263,005 bytes of compressed forms and
+274,432 bytes for the discovery table and unique index including SQLite overhead.
+These figures are separate from the Calibre database.
 
 ### Storage benchmark, December 2026
 
 Run `python -m scripts.benchmark_library --sample 64 --imports db.sqlite3` with an installed
 E5 model and a read-only source catalog. The script writes to a temporary directory. Supply
 `--judgments queries.json` mapping query strings to arrays of known relevant record IDs
-for a different collection. The reference cache held 1,437 records and occupied
+for a different collection. For codec comparisons, supply an original float16
+catalog via `--baseline PATH` if the active one is already INT8. The script skips
+this comparison when the original precision is unavailable. The historical run
+used 4 KiB SQLite pages. The reference cache held 1,437 records and occupied
 685,314,048 bytes. This comparison includes SQLite overhead, scale bytes, metadata and
 float16 summaries. It excludes lexical data, model downloads and OCR EPUBs.
 
@@ -403,7 +433,9 @@ float16 summaries. It excludes lexical data, model downloads and OCR EPUBs.
 The eight preselected queries cover plots, translated names and rare terms. All four
 encodings had 50% mean recall of known positives at ten and 8.75% known-positive precision
 at ten. The labels are incomplete. Timings cover batched exhaustive passage scoring,
-excluding query embedding. The small judgment set supports keeping float16 as the default.
+excluding query embedding. INT8 was selected for its size savings and high overlap.
+The 6- and 4-bit codecs remain benchmark options because decoding was slower and
+top-ten overlap fell.
 
 The 64-record sample stratified by script, language, size and format included PDF, MOBI and
 translated fiction. Extraction took 1,175.5 seconds, leaving two records without text.

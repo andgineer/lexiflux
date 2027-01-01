@@ -92,6 +92,20 @@ def measure_replacement(db, fts, stats, replacement):
     stats["fts_replace_s"] = now() - start
 
 
+def measure_deletion(db, fts, stats, key):
+    # Discard each timed deletion to keep the same corpus for compaction.
+    for prefix, conn, sql in [
+        ("postings", db, "DELETE FROM documents WHERE id=?"),
+        ("fts", fts, "DELETE FROM idx WHERE rowid=?"),
+    ]:
+        conn.execute("SAVEPOINT timing")
+        start = now()
+        conn.execute(sql, (key,))
+        stats[prefix + "_delete_ms"] = (now() - start) * 1000
+        conn.execute("ROLLBACK TO timing")
+        conn.execute("RELEASE timing")
+
+
 def benchmark_text(documents, root, label):
     with (
         closing(sqlite3.connect(root / f"{label}-postings")) as db,
@@ -134,6 +148,7 @@ def benchmark_text(documents, root, label):
         stats["postings_s"] += now() - start
         stats["segments_bytes"] = size(db)
         measure_replacement(db, fts, stats, replacement)
+        measure_deletion(db, fts, stats, replacement[0])
         start = now()
         lexicon.compact(db)
         stats["compact_s"] = now() - start
@@ -167,6 +182,9 @@ def extract(entries, selected):
 
 
 def vectors(db, root, queries):
+    if store.passage_bits(db) != codec.BASELINE:
+        print("Skipping codec comparison. Supply an original float16 cache with --baseline.")
+        return
     embedder = runtime.RuntimeEmbedder()
     if not embedder.installed():
         raise RuntimeError("Install meaning search first")
@@ -174,6 +192,7 @@ def vectors(db, root, queries):
     baseline = []
     for bits in codec.WIDTHS:
         with closing(sqlite3.connect(root / str(bits))) as out:
+            out.execute(f"PRAGMA page_size={codec.PAGE_SIZE}")
             out.execute("pragma synchronous=OFF")
             start = now()
             codec.convert(db, out, bits)
@@ -224,7 +243,8 @@ def vectors(db, root, queries):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sample", type=int, default=64)
+    parser.add_argument("--sample", type=int, default=64, help="Zero skips lexical extraction")
+    parser.add_argument("--baseline", type=Path, help="Original float16 catalog for this library")
     parser.add_argument(
         "--judgments",
         type=Path,
@@ -239,7 +259,7 @@ def main():
     folder = calibre.library_dir()
     if not folder:
         raise SystemExit("Connect a library first")
-    path = store.cache_path(folder)
+    path = args.baseline.resolve() if args.baseline else store.active_path(folder)
     with (
         tempfile.TemporaryDirectory() as temp,
         closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db,
@@ -266,6 +286,15 @@ def main():
             with closing(
                 sqlite3.connect(args.imports.resolve().as_uri() + "?mode=ro", uri=True),
             ) as imports:
+                if imports.execute(
+                    "SELECT 1 FROM sqlite_master WHERE name='lexiflux_bookdiscovery'",
+                ).fetchone():
+                    print(
+                        "production import count, compressed form bytes",
+                        imports.execute(
+                            "SELECT count(*),sum(length(forms)) FROM lexiflux_bookdiscovery",
+                        ).fetchone(),
+                    )
                 books = imports.execute("SELECT id FROM lexiflux_book")
                 benchmark_text(
                     (
@@ -292,7 +321,9 @@ def main():
                         "SELECT sum(length(vectors)) FROM lexiflux_bookmeaningindex",
                     ).fetchone()[0],
                 )
-        benchmark_text(extract(entries, sample(db, args.sample, queries) & fresh), root, "calibre")
+        if args.sample:
+            selected = sample(db, args.sample, queries) & fresh
+            benchmark_text(extract(entries, selected), root, "calibre")
         print(
             "peak RSS bytes",
             resource.getrusage(resource.RUSAGE_SELF).ru_maxrss

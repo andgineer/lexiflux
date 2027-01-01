@@ -1,5 +1,6 @@
 """The local Calibre library used by Book Chat in single-user mode."""
 
+import sqlite3
 from pathlib import Path
 
 from django.http import HttpRequest, JsonResponse
@@ -73,8 +74,16 @@ def library(request: HttpRequest) -> JsonResponse:
     detected = calibre.detected_folder()
     current = custom or detected
     if request.method == "POST":
-        if response := _action(request, current):
-            return response
+        try:
+            if response := _action(request, current):
+                return response
+        except sqlite3.OperationalError as exc:
+            if getattr(exc, "sqlite_errorcode", None) not in (
+                sqlite3.SQLITE_BUSY,
+                sqlite3.SQLITE_LOCKED,
+            ):
+                raise
+            return refusal("The catalog is busy. Please retry in a moment.", status=503)
     else:
         catalog_index.WORKER.start()
         if request.method == "PUT":

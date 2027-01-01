@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 from django.core.files import locks
 
-from lexiflux.language.book_chat import calibre, lexicon, vector_codec
+from lexiflux.language.book_chat import calibre, catalog_migration, lexicon, vector_codec
 from lexiflux.language.book_chat import catalog_store as store
 from lexiflux.language.book_chat.meaning import bulk, index, runtime
 
@@ -26,6 +26,7 @@ WITH_PDF = 4
 ACTIONS = ("pause", "resume", "sync", "rebuild", "retry")
 # A targeted retry wakes the worker without clearing unrelated errors.
 RETRY_ONE = -1
+REBUILD = 2
 
 
 class Interrupted(Exception):  # noqa: N818
@@ -136,6 +137,8 @@ class Build:
             _progress(self.db, state)
 
     def run(self) -> None:
+        if self.db.execute("SELECT requested FROM control").fetchone()[0] != REBUILD:
+            catalog_migration.convert_passages(self.db)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             request = self.db.execute("SELECT requested FROM control").fetchone()[0]
@@ -145,16 +148,18 @@ class Build:
                 "CREATE TABLE IF NOT EXISTS lexical_refresh "
                 "(id INTEGER PRIMARY KEY, last_id INTEGER)",
             )
-            if request > 0:
+            if request == REBUILD:
+                # Rebuild must also recover from unreadable or corrupt passage batches.
+                self.db.execute("DELETE FROM books")
+                self.db.execute("DELETE FROM documents")
+                self.db.execute("DELETE FROM vocabulary")
+                self.db.execute("DELETE FROM lexical_refresh")
+                self.db.execute(f"PRAGMA user_version={vector_codec.DEFAULT_VERSION}")
+            elif request > 0:
                 self.db.execute("INSERT OR REPLACE INTO lexical_refresh VALUES (1,0)")
             self.db.execute("UPDATE control SET requested=0")
             _progress(self.db, "scanning")
         entries = store.snapshot(self.folder)
-        if request == 2:  # noqa: PLR2004
-            with self.db:
-                self.db.execute("DELETE FROM books")
-                self.db.execute("DELETE FROM documents")
-                self.db.execute("DELETE FROM vocabulary")
         _reconcile(self.db, entries, request > 0)
         if refresh := self.db.execute("SELECT last_id FROM lexical_refresh").fetchone():
             self.retry_lexical(entries, refresh[0])
@@ -183,14 +188,11 @@ class Build:
         self.progress("ready")
 
     def retry_lexical(self, entries: dict[int, store.Entry], last_id: int) -> None:
-        # Missing rows in the original catalog are pre-migration books. Keep
-        # that initial extraction opt-in, including after a rollback.
-        migrated = store.active_path(self.folder) != store.cache_path(self.folder)
         pending = self.db.execute(
             "SELECT b.id FROM books b LEFT JOIN documents d ON d.id=b.id "
             "WHERE b.id>? AND b.summary IS NOT NULL AND "
-            "(d.length=0 OR d.signature!=? || b.signature OR (d.id IS NULL AND ?)) ORDER BY b.id",
-            (last_id, lexicon.VERSION, migrated),
+            "(d.length=0 OR d.signature!=? || b.signature OR d.id IS NULL) ORDER BY b.id",
+            (last_id, lexicon.VERSION),
         ).fetchall()
         try:
             for (key,) in pending:
@@ -326,7 +328,7 @@ class Scheduler:
             else:
                 db.execute(
                     "UPDATE control SET paused=0, requested=max(requested,?)",
-                    (2 if action == "rebuild" else 1,),
+                    (REBUILD if action == "rebuild" else 1,),
                 )
         self.start()
         self.wake.set()

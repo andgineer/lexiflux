@@ -7,8 +7,7 @@ library. Discovery is read-only. The reader chooses what to open or import.
 
 ## Release sequence
 
-Review and ship each stage independently. Stage 1 is the current acceptance scope.
-Keep the hybrid retrieval and storage work already in the branch. Library chat must
+Review and ship each stage independently. Library chat must
 work with existing metadata and vectors even when word counts are absent and no
 catalog migration has run. A later stage blocks Stage 1 only if it breaks that
 experience, access control or reader privacy.
@@ -17,7 +16,17 @@ experience, access control or reader privacy.
 | --- | --- | --- |
 | 1. Library chat | Find a book, then open it or select it in Calibre | Follow the same edition from question through plugin return |
 | 2. Hybrid search | Find attested spellings and combine them with plot matches | Check counts, ranking and coverage against fixtures |
-| 3. Storage | Upgrade the cache without losing access or search quality | Measure quality and size, interrupt, resume and roll back |
+| 3. Storage | Upgrade the cache without losing access or search quality | Measure size and quality, interrupt conversion and resume indexing |
+
+### Verification scope, January 2027
+
+| Check | Evidence and limits |
+| --- | --- |
+| Library conversation | Chromium and WebKit use scripted model responses. They check the saved page and word, a token-authenticated plugin upload, return to Library and the newly opened book. The desktop URL handler and plugin were tested separately with disposable Calibre data. |
+| Ranking | Automated fixtures cover translated alternatives, duplicate-heavy shortlists, source failures, incomplete indexes and reading limits. No live-model test established how reliably answers explain an unresolved name. |
+| Relevance | Eight partially judged queries tested exhaustive passage scoring and Calibre semantic retrieval. A larger judged end-to-end hybrid comparison is still open. |
+| Space | [Measured sizes](../book-chat.md#int8-deployment-check-january-2027) include SQLite overhead. The earlier temporary compaction figure was database size before vacuum. It did not measure peak disk use across SQLite journals, conversion and OCR files. |
+| Optional export | Only explicit export of an OCR-generated EPUB is implemented. General storage of other converted formats is deferred. |
 
 ## Stage 1. Library chat
 
@@ -201,17 +210,17 @@ SQLite overhead. Measure imported-only books separately. Exclude existing Django
 book data, model downloads and any additional EPUB copies from the catalog figure.
 
 - Compare float16 with signed 8-, 6- and 4-bit passage vectors, including scales
-  and packing costs. Keep metadata, book and section vectors at float16. Start
-  with INT8 as the candidate. The earlier 200-book test found 99.2% top-ten
+  and packing costs. Keep metadata, book and section vectors at float16. Use
+  INT8 for Calibre passages. The earlier 200-book test found 99.2% top-ten
   overlap for INT8. Repeat with natural-language queries, translated names,
   rare terms and judged plot matches. Measure recall, top-ten relevance and
   latency against the baseline. Ranking overlap alone cannot establish quality.
 - Compare compact postings with SQLite FTS5 using the same corpus and queries.
   Measure vocabulary growth, incremental update cost and on-disk overhead.
-  Keep float16 if smaller formats materially harm retrieval. Publish measurements
-  and the chosen trade-off in the spec before enabling migration by default.
+  Publish measurements and the chosen trade-off in the spec. Keep metadata,
+  book and section summaries at float16 and preserve reader precision.
 
-### Migration and rollback
+### In-place cache upgrade
 
 Version vector encoding, tokenizer, extraction and posting formats independently.
 Use the current cache resolver and follow the [app home plan](app-home.md) when
@@ -223,8 +232,10 @@ Reuse the startup, periodic and manual Calibre scans. Track source changes,
 deletions, folder switches and missing drives. Invalidate imported entries on
 content change or deletion and recheck access immediately. Keep metadata results
 available during builds. Report coverage and failures separately for lexical and
-semantic search. Resume after interruption, verify counts and sample searches,
-then atomically activate the new generation. Preserve rollback until verified.
+semantic search. Commit passage batches and their format in one SQLite transaction after checking
+counts and sample scores. Retry an interrupted conversion and resume the lexical
+scan at the last committed segment. The catalog is disposable. Retain no backup
+generation and use **Rebuild** if needed.
 
 Keep Calibre read-only by default. Treat saving converted EPUBs as a separate
 optional feature after discovery ships. If enabled explicitly, validate the EPUB,
@@ -235,8 +246,8 @@ Calibre's database or add a format as a side effect of a chat question.
 
 ### Stage 3 acceptance
 
-- Test interrupted conversion, lexical backfill, activation and rollback against a
-  disposable cache. Compare coverage, counts and representative searches before
-  and after switching. Keep migration opt-in until the quality comparison is adequate.
+- Test interrupted conversion and lexical backfill on a disposable cache.
+  Compare coverage, counts and representative searches across the switch.
+  New catalogs and the normal indexing worker use INT8 by default.
 - Publish [the measured sizes and trade-offs](../book-chat.md#storage-benchmark-december-2026).
   The 500 MiB target is a storage objective and does not gate Library chat.

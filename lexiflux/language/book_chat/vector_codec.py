@@ -10,6 +10,10 @@ from lexiflux.language.book_chat.meaning.runtime import DIMENSIONS
 BASELINE = 16
 ENCODING = 1
 INT8 = 8
+DEFAULT_BITS = INT8
+DEFAULT_VERSION = ENCODING * 100 + DEFAULT_BITS
+# 16 INT8 passages occupy 6,176 bytes. Avoid the unused space of two 4 KiB pages.
+PAGE_SIZE = 2048
 WIDTHS = (BASELINE, INT8, 6, 4)
 
 

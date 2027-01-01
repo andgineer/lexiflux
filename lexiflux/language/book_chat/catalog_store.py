@@ -80,9 +80,10 @@ def connect(folder: Path) -> Iterator[sqlite3.Connection]:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         if not db.execute("PRAGMA user_version").fetchone()[0]:
+            db.execute(f"PRAGMA page_size={vector_codec.PAGE_SIZE}")
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
-            db.execute("PRAGMA user_version=1")
+            db.execute(f"PRAGMA user_version={vector_codec.DEFAULT_VERSION}")
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='documents'").fetchone():
             db.executescript(lexicon.SCHEMA)
         yield db
