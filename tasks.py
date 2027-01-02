@@ -9,6 +9,8 @@ from pathlib import Path
 
 from invoke import Collection, Context, task
 
+from lexiflux.__about__ import __version__
+
 DOCS_PATH = Path("docs")
 DOCS_SRC_PATH = DOCS_PATH / "src"
 
@@ -31,18 +33,15 @@ TAILSCALE_PORT = 8444
 @task
 def version(_c: Context):
     """Show the current version."""
-    with open("lexiflux/__about__.py") as f:
-        version_line = f.readline()
-        version_num = version_line.split('"')[1]
-        print(version_num)
-        return version_num
+    print(__version__)
 
 
 def ver_task_factory(version_type: str):
     @task
-    def ver(c: Context):
-        """Bump the version."""
-        c.run(f"./scripts/verup.sh {version_type}")
+    def ver(c: Context, dry_run=False):
+        """Tag the current commit as the next version; --dry-run only previews it."""
+        suffix = " --dry-run" if dry_run else ""
+        c.run(f"python scripts/release.py {version_type}{suffix}")
 
     return ver
 
@@ -335,7 +334,8 @@ def mkcert(c: Context):
 @task
 def docker(c: Context):
     """Build docker image"""
-    c.run("docker build -t lexiflux:latest -f docker/Dockerfile .")
+    version_arg = f"--build-arg VERSION={__version__}"
+    c.run(f"docker build {version_arg} -t lexiflux:latest -f docker/Dockerfile .")
 
 
 @task

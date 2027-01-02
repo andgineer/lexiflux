@@ -121,6 +121,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - SSL certificates can be generated with `invoke keygen` or `invoke mkcert`
 - **ALL documentation and code comments MUST be in English** - this is a strict project requirement
 
+## Releases
+- `source ./activate.sh && invoke ver-release|ver-feature|ver-bug` - Release the current commit (`--dry-run` only previews the tag)
+- **The Git tag `vX.Y.Z` is the version; no committed file holds it.** The command tags the current pushed commit and pushes only the tag, so a release has no commit or test run of its own
+- `dockerhub.yml` looks up the CI run of that exact commit on the default branch, waits for it if needed, and publishes the image and the GitHub release only if it passed. After a failed or cancelled run, rerun CI, then the failed publish job
+- A container has no Git data and `./manage update` copies code from Git, so the version comes with the built app: the image and the release archive both have it in `static/lexiflux/app/release.txt`. Code that has neither (Koyeb) says `0.0.0`
+
 ## CRITICAL KOYEB ENVIRONMENT RULES
 1. **NEVER use the main .venv environment** (activated by activate.sh) for koyeb testing
 2. **ALWAYS use separate .venv-koyeb environment** for koyeb dependencies and testing

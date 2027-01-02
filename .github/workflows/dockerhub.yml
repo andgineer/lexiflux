@@ -1,59 +1,74 @@
-# This workflow build and push Docker image to docker hub.
-# And create a release on GitHub.
+# Builds the tagged commit, pushes its image to Docker Hub and creates the GitHub release
+# if the tests of the commit passed. To push a tag use `inv ver-release/feature/bug`.
 # https://docs.docker.com/build/ci/github-actions/cache/
 name: dockerhub
 
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types:
-      - completed
+  push:
+    tags: ['v*.*.*']
 
-permissions:
-  contents: write
-  actions: read
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
-  check_release:
-    if: github.event.workflow_run.conclusion == 'success'
+  checks:
+    name: Wait for CI to pass (runs no tests)
     runs-on: ubuntu-latest
-    outputs:
-      release_version: ${{ steps.check_tag.outputs.release_version }}
-      release_tag: ${{ steps.check_tag.outputs.release_tag }}
+    # Hosted jobs end after six hours; stop earlier and leave a clear timeout.
+    timeout-minutes: 300
+    permissions:
+      actions: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Fetch tags
-        run: git fetch --tags -f
-
-      - name: Check for tag and extract version
-        id: check_tag
+      - name: Ask GitHub for the CI result of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TEST_WORKFLOW: ci.yml
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          COMMIT_SHA="${{ github.event.workflow_run.head_sha }}"
-          TAG=$(git tag --points-at $COMMIT_SHA | grep '^v' | sort -V | tail -n 1)
-          if [ -n "$TAG" ]; then
-            VERSION=$(echo $TAG | cut -c 2-)
-            echo "release_version=$VERSION" >> $GITHUB_OUTPUT
-            echo "release_tag=$TAG" >> $GITHUB_OUTPUT
-            echo "Tag found: $TAG, Version: $VERSION"
-          else
-            echo "No tag found for commit $COMMIT_SHA"
-          fi
+          commit=${GITHUB_SHA:0:8}
+          missing=0
+          while true; do
+            found=$(gh run list --workflow "$TEST_WORKFLOW" --commit "$GITHUB_SHA" \
+              --branch "$BRANCH" --event push --limit 1 --json status,conclusion,url \
+              --jq '.[0] | if . == null then "missing"
+                elif .status == "completed" then "\(.conclusion) \(.url)"
+                else "running \(.url)" end') || found=unknown
+            read -r state url <<< "$found"
+            case "$state" in
+              success)
+                echo "CI passed for $commit: $url"
+                exit 0
+                ;;
+              running) echo "CI run for $commit is still running, checking again in 30 s: $url" ;;
+              unknown) echo "GitHub did not answer, checking again in 30 s" ;;
+              missing)
+                # A tag pushed right after its commit can arrive before GitHub lists the CI run.
+                missing=$((missing + 1))
+                echo "No CI run for $commit on $BRANCH yet, checking again in 30 s"
+                ;;
+              *) missing=10 ;;
+            esac
+            if [ "$missing" -ge 10 ]; then
+              echo "::error::Not published: the CI run for $commit on $BRANCH is $state." \
+                "Rerun CI, then rerun this job. $url"
+              exit 1
+            fi
+            sleep 30
+          done
 
   build:
-    needs: check_release
-    if: needs.check_release.outputs.release_version != ''
+    needs: checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
-      # A workflow_run checkout defaults to the branch tip, which may be a newer commit than CI tested
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Take the version from the tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       # Git has no built app, so `./manage update` takes it from the release.
       - name: Set up Node.js
@@ -61,10 +76,14 @@ jobs:
         with:
           node-version: 22
 
+      # The code in Git does not know its release, so the app that comes with it tells it.
       - name: Build the app
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           npm --prefix webapp ci
           npm --prefix webapp run build
+          echo "$VERSION" > lexiflux/static/lexiflux/app/release.txt
           tar -czf lexiflux-app.tar.gz -C lexiflux/static/lexiflux app
 
       - name: Set up QEMU
@@ -85,7 +104,8 @@ jobs:
           context: ./
           file: ./docker/Dockerfile
           push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/lexiflux:latest, ${{ secrets.DOCKER_HUB_USERNAME }}/lexiflux:${{ needs.check_release.outputs.release_version }}
+          build-args: VERSION=${{ steps.version.outputs.version }}
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/lexiflux:latest, ${{ secrets.DOCKER_HUB_USERNAME }}/lexiflux:${{ steps.version.outputs.version }}
           cache-from: type=registry,ref=user/app:latest
           cache-to: type=inline
           platforms: |-
@@ -99,8 +119,8 @@ jobs:
       - name: Create the release with the built app
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.check_release.outputs.release_tag }}
-          VERSION: ${{ needs.check_release.outputs.release_version }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" lexiflux-app.tar.gz --clobber
@@ -109,12 +129,3 @@ jobs:
             gh release create "$TAG" lexiflux-app.tar.gz --verify-tag --title "Release $VERSION" --notes "Release for version v$VERSION
           Docker image: https://hub.docker.com/r/andgineer/lexiflux/tags?page=&page_size=&ordering=&name=$VERSION"
           fi
-
-  no_release:
-    needs: check_release
-    if: needs.check_release.outputs.release_version == ''
-    runs-on: ubuntu-latest
-    steps:
-      - name: No release version found
-        run: |
-          echo "No release tag found. Skipping publication to Docker Hub."

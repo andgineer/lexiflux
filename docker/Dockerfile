@@ -29,6 +29,11 @@ COPY manage .
 COPY --from=node-builder /lexiflux/lexiflux/static/lexiflux/app /lexiflux/lexiflux/static/lexiflux/app
 
 RUN pip install --no-cache-dir -r requirements.txt gunicorn
+
+# The image has no Git data to take the version from.
+ARG VERSION
+RUN test -z "$VERSION" || echo "$VERSION" > lexiflux/static/lexiflux/app/release.txt
+
 RUN ./manage migrate
 RUN ./manage default-user
 

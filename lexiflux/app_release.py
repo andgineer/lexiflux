@@ -11,9 +11,13 @@ from pathlib import Path
 import httpx
 from django.conf import settings
 
-from lexiflux.__about__ import __version__
+from lexiflux.__about__ import UNKNOWN, __version__
 
 ARCHIVE_URL = "https://github.com/andgineer/lexiflux/releases/download/{tag}/lexiflux-app.tar.gz"
+LATEST_ARCHIVE_URL = (
+    "https://github.com/andgineer/lexiflux/releases/latest/download/lexiflux-app.tar.gz"
+)
+LATEST = "the latest release"
 FOLDER = "app"
 # The page last: until it is there, the page of the working version needs only its own files.
 PAGES = ("sw.js", "index.html")
@@ -45,7 +49,8 @@ def _fetch(url: str) -> bytes:
 def downloaded(tag: str) -> Iterator[Path]:
     """The whole app of the release, unpacked beside the working one."""
     try:
-        archive_bytes = _fetch(ARCHIVE_URL.format(tag=tag))
+        url = LATEST_ARCHIVE_URL if tag == LATEST else ARCHIVE_URL.format(tag=tag)
+        archive_bytes = _fetch(url)
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code == httpx.codes.NOT_FOUND:
             raise AppReleaseError(
@@ -86,6 +91,8 @@ def install_missing() -> bool:
     """Whether it was missing."""
     if not is_missing():
         return False
-    with downloaded(f"v{__version__}") as unpacked:
+    # An update from before the releases had the app leaves the latest code and no version.
+    release = __version__.partition("+")[0]
+    with downloaded(LATEST if release == UNKNOWN else f"v{release}") as unpacked:
         install(unpacked)
     return True

@@ -15,7 +15,7 @@
   - Filter: `inv test -k "reader or import"`.
 - JS tests: `npm --prefix webapp test`.
 - Lint/format: `inv pre` (pre-commit across repo).
-- Misc: `inv --list` to see all tasks; version bump `inv ver-feature|ver-bug|ver-release`; Docker image `inv docker`.
+- Misc: `inv --list` to see all tasks; release the current commit with `inv ver-feature|ver-bug|ver-release` (`--dry-run` only previews); Docker image `inv docker`.
 
 ## Coding Style & Naming Conventions
 - Python: 4-space indent; type hints preferred.
@@ -30,7 +30,7 @@
 - Django settings for tests: `pytest.ini` sets `DJANGO_SETTINGS_MODULE=tests.django_settings`.
 
 ## Commit & Pull Request Guidelines
-- Commits: clear, focused; reference issues (e.g., `Fix import flow (#99)`); version bumps as `Version vX.Y.Z` when applicable.
+- Commits: clear, focused; reference issues (e.g., `Fix import flow (#99)`).
 - Before PR: run `inv pre`, `npm --prefix webapp test`, and `inv test`; ensure CI is green.
 - PRs: include description, linked issues, screenshots for UI changes, and notes on tests/coverage.
 

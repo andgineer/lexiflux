@@ -14,7 +14,7 @@ from django.apps import apps
 from django.core.management import call_command
 
 from lexiflux import app_release
-from lexiflux.__about__ import __version__
+from lexiflux.__about__ import UNKNOWN
 from lexiflux.management.commands import update
 
 pytestmark = [allure.epic("Deployment"), allure.feature("Update")]
@@ -22,6 +22,7 @@ pytestmark = [allure.epic("Deployment"), allure.feature("Update")]
 OLD = {"index.html": "old page", "sw.js": "old worker", "assets/index-1.js": "old code"}
 NEW = {"index.html": "new page", "sw.js": "new worker", "assets/index-2.js": "new code"}
 NEWER_TAG = "v999.0.0"
+CURRENT = "2.13.0"
 
 
 def packed(files, folder="app/", links=()):
@@ -76,10 +77,19 @@ def release(monkeypatch):
     monkeypatch.setattr(
         app_release, "ARCHIVE_URL", f"http://127.0.0.1:{server.server_port}/{{tag}}/app.tar.gz"
     )
+    monkeypatch.setattr(
+        app_release, "LATEST_ARCHIVE_URL", f"http://127.0.0.1:{server.server_port}/latest"
+    )
+    use_version(monkeypatch, CURRENT)
     yield release
     server.shutdown()
     server.server_close()
     thread.join()
+
+
+def use_version(monkeypatch, version):
+    monkeypatch.setattr(app_release, "__version__", version)
+    monkeypatch.setattr(update, "__version__", version)
 
 
 @pytest.fixture
@@ -215,13 +225,15 @@ def test_without_the_sources_the_app_stays_too(release, git, server_dir, setting
 class TestCurrentVersion:
     @pytest.fixture(autouse=True)
     def current(self, git):
-        git["tag"] = f"v{__version__}"
+        git["tag"] = f"v{CURRENT}"
 
-    def test_the_missing_app_is_installed(self, release, settings, capsys):
+    @pytest.mark.parametrize("version", [CURRENT, f"{CURRENT}+gabcdef0"])
+    def test_the_missing_app_is_installed(self, release, settings, capsys, monkeypatch, version):
+        use_version(monkeypatch, version)
         (settings.WEBAPP_DIR / "index.html").unlink()
         call_command("update")
 
-        assert release.asked == [f"/v{__version__}/app.tar.gz"]
+        assert release.asked == [f"/v{CURRENT}/app.tar.gz"]
         assert files_in(settings.WEBAPP_DIR) == NEW
         assert "Already at the latest" in capsys.readouterr().out
 
@@ -256,6 +268,12 @@ class TestStart:
 
     def test_the_server_takes_the_missing_app(self, release, settings):
         self.start()
+        assert files_in(settings.WEBAPP_DIR) == NEW
+
+    def test_code_without_a_version_takes_the_latest_app(self, release, settings, monkeypatch):
+        use_version(monkeypatch, UNKNOWN)
+        self.start()
+        assert release.asked == ["/latest"]
         assert files_in(settings.WEBAPP_DIR) == NEW
 
     def test_a_failure_does_not_stop_the_server(self, release):

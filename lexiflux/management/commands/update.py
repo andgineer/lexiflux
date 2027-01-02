@@ -44,7 +44,7 @@ class Command(BaseCommand):  # type: ignore
 
     def parse_version_str(self, version: str) -> tuple[int, int, int]:
         """Parse a version string into a tuple of integers."""
-        return tuple(map(int, version.lstrip("v").split(".")))  # type: ignore
+        return tuple(map(int, version.lstrip("v").partition("+")[0].split(".")))  # type: ignore
 
     def handle(self, *args: Any, **options: Any) -> None:  # noqa: ARG002,C901
         """Handle the command."""
