@@ -1,262 +1,151 @@
 # Lexiflux refactoring plan
 
-Use one stage per implementation session. Start at 01 and proceed in order. The
-[review and rationale](../refactoring-rationale.md) uses the same stage numbers.
-The baseline is `3ce5147aa`. Always work from current main.
+Goal: simpler code, one place for each rule, focused modules, and fixes for bugs a reader can
+meet. Reasons, and what is deliberately left out, are in the
+[rationale](../refactoring-rationale.md). Checked against `5fba37c95`; follow names, not line
+numbers.
 
-## Instructions for every stage
+## Rules for every step
 
-1. Read AGENTS.md, the assigned stage, its rationale and the linked feature spec.
-   Fetch origin, inspect status and fast-forward main if needed. Preserve unrelated
-   work. Check the previous stage's final commit and successful checks before starting.
-2. For a fix, reproduce it in a failing regression test first. For a move, capture
-   current behavior in passing tests first. Keep the application usable at every
-   stage boundary. Update callers, fixtures and mocks in the same stage. Keep public
-   imports, routes, payloads and stored data compatible unless the stage says otherwise.
-3. Run the named tests and relevant neighboring suites. Python names below refer
-   to `tests/test_<name>.py`, frontend names to `webapp/tests/<name>.test.ts`.
-   Use the activated environment and the repository commands below. Inspect any
-   automatic formatting changes. For UI work verify narrow and wide layouts.
-4. Review the diff and stage only this stage's files. Commit as
-   `Refactor NN - <specific change>`. Fetch again. If main advanced, integrate
-   safely and repeat affected checks. Push this stage alone with
-   `git push origin HEAD:main`. Never force-push.
-5. Record the pushed SHA. Wait for **CI**, **Node.js CI**, **static source code
-   checks** and **docs** on that exact main push. Use GitHub Actions or the
-   commands below. Check all four conclusions. Missing, queued, skipped, cancelled
-   or failed runs do not establish success. A downstream release job or manual
-   deployment is outside this gate.
-6. On failure, inspect the logs, fix this stage and push a follow-up. Restart the
-   gate for the new SHA. If blocked, report the failing check and stop. After green
-   CI report stage, SHA, tests, run links and the next stage number. **Stop there.**
-   The next session receives that handoff. No separate progress-only push.
+1. One step per session, in order. Work on `main` in this folder. Leave unrelated uncommitted
+   changes alone and stage only this step's files.
+2. A bug fix starts with a failing test. A move starts with its existing tests passing and
+   changes no behavior: routes, payloads, stored data and the look of the screens stay the same.
+3. Update callers, tests and mock paths to the new module. Do not leave re-exports behind, except
+   in `lexiflux/models/__init__.py`.
+4. Delete more than you add. No new base classes, registries, settings or tables. If a step seems
+   to need one, stop and report.
+5. Before the commit, run `npm --prefix webapp test`, `npm --prefix webapp run build` and, each
+   after `source ./activate.sh &&`:
+   - `invoke pre`
+   - `python -m pytest tests`
+   - `python -m pytest -m playwright tests` for steps 1, 5 and 6, after the build
+6. Commit, push `main`, and wait until the CI, Node.js CI, static and docs workflows pass for that
+   commit. Fix a failure before the next step.
 
-```sh
-# Local checks. Run the full affected stack before pushing.
-inv pre
-python -m pytest tests -q
-npm --prefix webapp test
-npm --prefix webapp run build
+## 1. Fix three bugs
 
-# After pushing. Repeat the listing until all expected workflows have appeared.
-sha=$(git rev-parse HEAD)
-gh run list --branch main --event push --commit "$sha" --json databaseId,workflowName,headSha,status,conclusion,url
-# For each pending run, substitute the numeric ID from the listing.
-gh run watch RUN_ID --exit-status
-gh run view RUN_ID --log-failed
-```
+**Pictures with similar names break a page.** `lookup_image_in_database` in
+`views/reader_views.py` falls back to `filename__endswith=<basename>`, so `1.jpg` also matches
+`11.jpg` and raises `MultipleObjectsReturned`.
 
-Use `python manage.py makemigrations --check --dry-run` for model changes. Test
-new migrations on a fresh test database and an upgrade fixture. Keep remote
-services faked in regression tests. Never change CI, release versions or test
-expectations just to get a green run.
+- Look for the exact path, then a stored name equal to the basename, then one ending in
+  `/<basename>`. Use the last only when it is the single match; otherwise leave the source alone.
+  Select names only, never the image data.
+- `serve_book_image` must not raise when a name is stored twice: serve the first row.
+- In `ebook/book_loader_url.py`, give each distinct absolute URL its own file name within the book,
+  by adding a number to a name already taken. The same URL used twice keeps one name and one row.
+- Tests: `1.jpg` with `11.jpg`; `/a/logo.png` with `/b/logo.png`; the same picture twice; nested
+  EPUB paths. Suites: `test_book_url_import_images`, `test_view_reader`, `test_view_page`,
+  `test_app`.
 
-## 01. Keep Calibre uploads private
+**A saved book waits for the network.** `findBook` in `ReaderView.vue` awaits `library.open()`,
+which also awaits the server's list and every pending download.
 
-In `lexiflux/views/calibre_views.py`, retain the authenticated token's user through
-both upload paths. Set owner and private visibility explicitly before final save,
-as in `import_views._created`. Keep the status response and intentional public CLI
-imports unchanged. Test real tokens with normal and blank emails through multipart
-and JSON. Reload the book and verify ownership and denial to another user.
-Run `view_calibre`, `view_import` and `calibre_plugin`.
+- In `stores/library.ts`, separate "what the device has" from the refresh. Open the book as soon as
+  the device has it and refresh in the background.
+- When the device does not have it, await only the server's list, never the downloads. Keep waiting
+  while the list cannot be had, as now.
+- If the list arrives later without the open book, go to the library, as now.
+- Tests in `stores.test.ts` and the reader's Playwright tests: a saved book opens while the list
+  request hangs, and while another book's download hangs; an unknown code still ends in the library;
+  a revoked book still leaves the reader.
 
-## 02. Resolve authors consistently
+**Logging in to Anki again keeps the old key.** `accounts.connect` closes the open collection only
+when the account changes. For the same account the open store keeps the old key and writes it back
+after its next sync.
 
-Extract the library editor's deterministic first matching name or create behavior.
-Use it in `views/library_views.py`, `ebook/book_loader_base.py`, Calibre metadata
-and `language/book_chat/look_inside.py`. Preserve spelling and the first-author
-rule. Keep existing duplicate rows and their book associations. Test duplicate
-names in detected and supplied metadata, and creation for an unknown name.
-Run `view_library`, `book_base_import`, `view_calibre` and `book_chat_other_books`.
+- Close the store for the same account too, and save the new key while the registry still holds that
+  account's lock, so a status request cannot reopen the store with the old key in between. An
+  optional callable run by `registry.release_store` after the close is enough.
+- An error from the last sync with the old key is not reported for the same account.
+- Tests in `test_anki_accounts`: the fake returns a second key; after the next sync the second key
+  is stored; the same with a status request during the login. Also run `test_anki_store` and
+  `test_instant_anki`.
 
-## 03. Collapse the two Calibre import implementations
+## 2. One Calibre upload path
 
-Keep separate request decoding and response envelopes. Share one loader lookup
-with `views/import_views.py` and one Calibre path for create, metadata and save.
-Use scoped temporary resources for bytes and memory uploads. Leave Django-owned
-files to Django. Roll back Calibre database writes on failure. Preserve the web
-import job and CLI contracts. In `view_calibre` compare both transports for TXT,
-HTML and EPUB. Inject loader and post-create failures and assert cleanup of files,
-books, pages and images. Run `view_import` and `calibre_plugin` too.
+In `views/calibre_views.py` the multipart and JSON requests differ only in how they carry the bytes.
 
-## 04. Make image references unambiguous
+- Each handler decodes its request to a file name, content and metadata, then calls one import
+  function. Response formats stay as they are.
+- Use one table of loaders by extension, shared with `views/import_views.py`.
+- Use a temporary folder that is always removed.
+- Authenticate to a user, not an email. Set the owner and `public = False` as
+  `import_views._created` does, and share its removal of a book whose import failed. This removes
+  the ownerless book without separate code. Command-line imports keep their behavior.
+- Keep `_finish_import` and its discovery indexing.
+- Tests: both transports for TXT, HTML and EPUB; a failure after the book was created leaves no
+  book and no file; a token of a user with a blank email gives a private, owned book. Suites:
+  `test_view_calibre`, `test_view_import`, `test_calibre_plugin`.
 
-In `ebook/book_loader_url.py` allocate a stable, unique name per distinct resolved
-source within a book, after sanitization. Reuse names for repeated sources. Use
-the same mapping for placeholders, saved images and final URLs. In
-`views/reader_views.py` prefer exact paths and allow basename fallback only for
-a unique match. Handle ambiguous legacy rows without an exception or guessing.
-Keep text readable and retain access checks. Avoid loading blobs for name lookup.
-Test same basenames, query variants, repeated sources, legacy duplicates, nested
-EPUB paths, page rendering, offline chunks and direct image serving. Run
-`book_url_import_images`, `view_reader`, `view_page` and `app`.
+## 3. Split `views/lexical_views.py`
 
-## 05. Open saved books independently of downloads
+- One function resolves book, page, word IDs and term context for the popup, pronunciation,
+  articles and follow-ups. Missing, malformed or unknown word IDs give a 400. Each endpoint keeps
+  its own response format and version header, and pronunciation does no translation work.
+- Move remembering a lookup, its context and the later AI translation to
+  `lexiflux/language/history.py`.
+- Move the article dispatch (site, dictionary, AI) to `lexiflux/language/articles.py`.
+- Move `ndjson_response` to `views/json_api.py`; the two chat views import it from there.
+- The views keep only HTTP. Suites: `test_view_translate`, `test_view_pronounce`,
+  `test_term_context`, `test_follow_up`, `test_vocabulary_history`, `test_instant_anki`,
+  `test_book_chat`, `test_library_search`.
 
-Read [offline reading](../offline.md). In `webapp/src/stores/library.ts` expose
-list readiness independently of refresh and download completion. Update
-`views/ReaderView.vue` to proceed when the requested cached entry is available.
-On a cache miss await an authoritative list before redirecting. Preserve identity
-checks, revocation, offline retries and resume ordering. Add a `stores` test
-that blocks another kept book's text request until the cached page opens. Cover
-a slow list, unknown code, offline restart and changed user. Run `books`,
-`stores`, `firstLoad` and `reader/reading`.
+## 4. Split the Anki store and share the card text
 
-## 06. Serialize Anki credential replacement
+Use the layout that echo-words already has, so code can still be ported between them.
 
-Read [Anki](../anki.md). In `lexiflux/anki/accounts.py`, `registry.py` and
-`store.py`, coordinate same-account replacement with opening and active sync.
-Complete login before replacing credentials. Serialize persisted and in-memory
-key replacement with the account's existing synchronization boundary. Prevent
-a stale success or rejection from saving or deleting a newer key. Preserve
-failed-login recovery, account switching and environment credentials.
-Use the fake backend in `anki_accounts` to return two keys. Test idle and paused
-in-flight sync, old-key rejection and the next sync after reopening. Run
-`anki_store` and `instant_anki`. Never log credentials.
+- `anki/sync.py`: the `SyncBackend` protocol, `PylibSyncBackend`, request logging.
+- `anki/notes.py`: note type, fields, sound tags, media, finding and classifying notes. Most of
+  these are already plain functions at the end of `store.py`.
+- `anki/store.py`: the collection, its lock, sync schedule, login and the order of writes. Nothing
+  outside it changes a collection except functions it calls under its lock.
+- Shared types and errors go to the lowest module that needs them, without import cycles.
+- One function parses a remembered context, and one builds the three cards. `instant.py` and
+  `anki_common.py` use both; `csv_file.py` uses the parser. All take instant Anki's fallback for a
+  context without marks. Card text and CSV columns do not change.
+- Suites: `test_anki`, `test_anki_store`, `test_anki_accounts`, `test_anki_takeover`,
+  `test_instant_anki`, `test_words_export`, `test_speech_cards`.
 
-## 07. Freeze the rows for a new export
+## 5. Make the book chat a Vue component
 
-Read [Anki export rules](../anki.md). In `views/words_export.py` materialize the
-selected rows and required related data once at the cutoff. Derive count and
-output from the same collection. Adapt CSV, APKG and AnkiConnect input types
-together. Keep network and file generation outside database locks. Preserve
-group cutoffs and skipped counts. In `words_export` change an existing term
-and add another after selection. Verify original values and count, and that
-later lookups remain eligible. Run `anki` too. Stage 08 handles replay.
+`reader/bookChat.ts` builds HTML, finds elements by selector and rebinds listeners on every change.
 
-## 08. Replay completed exports without rebuilding them
+- A composable holds turns, flags, requests, stop, retry, meaning-search status and Look inside. It
+  knows nothing about the DOM.
+- `ChatPane.vue` and a turn component render that state with keys. Delete the HTML assembly, the
+  selector lookups and the listener rebinding.
+- The server requests for meaning search and Look inside go to their own small module.
+- Keep the class names that the Playwright tests use. Keep escaping, the hidden Wikipedia address
+  when spoilers are off, and every rule in `specs/book-chat.md`.
+- Port the tests of `reader/bookChat.test.ts` to the composable and the component. Add: progress in
+  one turn does not take the focus from an earlier one; closing stops all polling.
+- Do not merge it with `LibraryChat.vue`: their requests, results and rules differ.
 
-Keep a short-lived durable copy of each completed CSV or APKG with owner, export
-ID, original bytes, filename, type and expiry. Use an additive Django migration
-with a unique owner/ID pair. Save one artifact and the group's history records
-atomically. In `views/words_export.py` check completed IDs before revalidating
-mutable selection or starting work. Replay the original result after process
-restart. Preserve AnkiConnect's recorded result without resending notes.
+## 6. Split the reader screen
 
-Delete the artifact on acknowledgement. Enforce the original 15-minute limit
-even across restarts and repeated requests. Arrange expiry cleanup, including
-recovery after a stopped process. Keep export history. For an unavailable
-completed file return a terminal, clear expiry response and ensure
-`webapp/src/settings/wordsExport.ts` stops retrying it. Preserve supersession.
-Test byte identity for both formats after another lookup and a job registry
-reset, owner isolation, grouped exports, acknowledgement, expiry, legacy
-history and no replay loop. Run `words_export` and frontend `settings`.
+- Components for the top bar, the bottom bar and the article panel, each with its own styles.
+- One article-tab list for the three places that repeat it, with the differences as props.
+- A composable for finding, opening and closing the book. Every watcher and listener has one owner
+  that removes it.
+- `ReaderView.vue` keeps the layout and connects the parts. Reading places do not change.
+- Check by hand: reload in a book, Back and Forward, a link with a page number, turning a phone,
+  narrow and wide windows.
 
-## 09. Validate lexical selections once
+## 7. Move the remaining mixed modules
 
-In `views/lexical_views.py` extract a shared resolver for readable book, page,
-word IDs and context. Reuse it for inline lookup, pronunciation, article stream
-and follow-up where applicable. Preserve each endpoint's response format,
-permissions and version headers. Return a controlled client error for omitted,
-empty, malformed or out-of-bounds selections before starting work. Test first
-and last valid words and denied access. Run `view_translate`, `view_pronounce`,
-`term_context` and `follow_up`.
+Moves only, one commit each.
 
-## 10. Make history updates concurrency-safe
+- `language/wiktionary.py`: downloads and the page cache to one module, HTML to another. Lookup and
+  ranking stay. Suite: `test_wiktionary`.
+- `models.py` becomes a package: books, languages and preferences, places, history and exports,
+  Anki, indexes and caches. `__init__.py` re-exports every public name, including
+  `normalize_for_search`, which a migration imports. `makemigrations --check --dry-run` must find
+  nothing.
+- **After [theme search](library-theme-search.md) is done or dropped**, because it rewrites the same
+  code: split `book_chat/tools.py` into exact search, meaning search, other books and the tool list;
+  split `book_chat/discovery.py` into collecting books, word lookup, and ranking. Plan the exact cut
+  then, from the code that is left.
 
-Read [inline translation](../inline-translation.md). Move history mutation and
-enrichment out of `lexical_views.py`. Use atomic increments and conditional
-updates or equivalent serialization supported by SQLite and PostgreSQL.
-Preserve the winning translation, language, book and passage together. Keep
-the late-answer guard. Trigger Anki and background work only for committed
-data. Test overlapping lookups with controlled interleaving, a delayed LLM
-answer and a rollback. Run `vocabulary_history`, `view_translate` and `instant_anki`.
-
-## 11. Refresh only the changed book
-
-Pass the changed book code from `webapp/src/stores/session.ts` to the library.
-Update that book's metadata or own place through a keyed read in `books/books.ts`
-or `places/place.ts`. Preserve other consumers of the change signal. Coalesce
-bursts without dropping distinct codes or letting late reads win. Keep full
-reconciliation at startup and recovery. With 100 saved places, assert one move
-and one download notification each cause bounded reads independent of library
-size. Check deletion, sorting, acknowledgement and quota eviction. Run
-`stores`, `books`, `place` and `place.model`.
-
-## 12. Share card formatting
-
-Extract pure context parsing and three-card formatting in `lexiflux/anki/`.
-Use the formatter in `instant.py` and `anki_common.py`. Reuse only context
-parsing for `csv_file.py`. Preserve card order, markup, blanks, tags and
-CSV columns. Adopt the instant fallback for incomplete legacy context.
-Test parity of valid cards and safe fallback for each format. Run `anki`,
-`instant_anki` and `words_export`.
-
-## 13. Isolate the Anki backend
-
-Move the sync protocol and pylib adapter from `anki/store.py` to a backend
-module. Keep fakes injectable and existing imports usable. Leave sync scheduling,
-locking, cancellation, login policy and collection lifetime in the store.
-Run `anki_accounts` and `anki_store`, including full transfer and retry cases.
-
-## 14. Extract Anki note policies
-
-Move matching, classification and takeover selection into a focused module.
-Separate note-field and media helpers from the store's coordination methods.
-Keep all collection mutations under the existing lock. Preserve note IDs,
-deck placement, scheduling, audio reuse and matches for non-Lexiflux notes.
-Run `anki_takeover`, `anki_store`, `instant_anki` and the stage 06 regression.
-
-## 15. Separate chat requests from presentation
-
-Read [book chat](../book-chat.md). In `webapp/src/reader/bookChat.ts` extract
-stream handling, status requests and look-inside polling from DOM rendering.
-Expose conversation state and actions to the current UI. Retain spoiler limits,
-request snapshots, cancellation and retry semantics. Test stop, unmount, stale
-responses and switching books in `reader/bookChat`. Keep this stage visually
-unchanged.
-
-## 16. Give Vue ownership of chat turns
-
-Render keyed turns, passages and offers in `reader/ChatPane.vue` and small child
-components. Remove the corresponding HTML assembly, selector lookups and manual
-listener rebinding from `bookChat.ts`. Preserve escaping, links, scroll behavior
-and keyboard controls. In `reader/bookChat` verify progress preserves focus in
-an older turn, each action fires once, and unmount stops updates. Run the Python
-`book_chat` suite and check desktop and phone layouts.
-
-## 17. Simplify the reader screen
-
-Extract shared article-tab controls from `views/ReaderView.vue`, keeping responsive
-layout decisions in the parent. Move book opening and disposal into a focused
-composable. Keep one owner for each watcher and listener. Preserve deep links,
-page jumps, menu focus, article state and place capture. Move styles with their
-components. Run frontend `reader/`, `stores`, `firstLoad` and Python `app`.
-Exercise direct reload, back/forward and narrow/wide transitions.
-
-## 18. Separate place storage and sending
-
-Read [reading point](../reading-point.md). In `webapp/src/places/place.ts` keep
-the public Places API and one owner of sequence allocation and merge decisions.
-Extract local copy and IndexedDB operations, then request/response handling.
-Keep acknowledgement checks and the specified retry schedule unchanged.
-Run `place`, `place.model`, `offlineWorker`, `stores` and Python `places`.
-Exercise reload with unsent moves, storage failure, cross-device recovery and
-the existing Chromium and WebKit reading tests.
-
-## 19. Separate Wiktionary retrieval and display
-
-In `lexiflux/language/wiktionary.py` move HTTP and cache operations together
-and HTML rendering separately. Keep lookup, spelling and ranking independent
-of presentation. Preserve public imports, cache format, request limits, escaping
-and Serbian transliteration. Run `wiktionary` and `view_translate` with local
-fixtures. Assert cache hits, misses, failure recovery and output parity.
-
-## 20. Separate book chat search algorithms
-
-In `language/book_chat/tools.py` move literal matching and semantic retrieval
-into separate modules. Keep the tool registry, schemas and dispatch stable.
-Share existing result types. Test identical hit order, passage IDs, spoiler
-boundaries, unavailable indexes and other-book limits. Run `book_chat`,
-`book_chat_meaning` and `book_chat_other_books`.
-
-## 21. Split Django model declarations by domain
-
-Turn `lexiflux/models.py` into a `lexiflux/models/` package. Group books and
-pages, user and language settings, places, translation history and exports,
-Anki and caches. Re-export existing names from `__init__.py`. Use lazy Django
-relations where needed. Keep model names, app labels, tables, historical import
-paths and migration state unchanged. No schema migration in this stage.
-Verify Django checks, clean migration replay, zero migration drift and the full
-Python suite. Rerun both frontend commands and confirm the stage 01–20
-regressions remain green. Report any remaining large modules by responsibility.
+When all steps are done, delete this plan and its rationale.
