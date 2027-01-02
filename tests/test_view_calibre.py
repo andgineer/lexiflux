@@ -120,6 +120,7 @@ class TestCalibreUploadBook:
             ("Tide.HTML", f"<p>{STORY}</p>".encode(), STORY),
             ("genius.epub", Path("tests/resources/genius.epub").read_bytes(), "genius"),
         ],
+        ids=["txt", "html", "epub"],
     )
     def test_imports_each_format(self, client, token, send, extra, filename, content, text):
         metadata = {"title": "Calibre Title", "authors": ["Calibre Author"], "language": "sr"}
