@@ -313,6 +313,13 @@ Reader chat receives no Library turns. The model pool, 90-second budget, three t
 - `discover_books` searches authorized Lexiflux books including Archived, plus the local
   catalog in single-user mode. It reports coverage by collection. Metadata remains usable
   while indexes build. Query words use BM25 and reciprocal rank fusion with E5 results.
+  For plots, Library chat offers up to five common language codes from accessible
+  books. The model can supply translations in the same call. Each language gets
+  its own BM25 and semantic ranking. Books without a translation use the original
+  query. Interleave by distinct edition rank, breaking ties by BM25 and preserving
+  exact metadata priority. Explicit source and language filters apply first.
+  Required terms and vocabulary searches ignore plot translations.
+  See [the 62-query comparison](library-relevance-results.md#translating-plot-searches-january-2027).
   Required groups such as `Richard|Дик forest|лес` filter candidates before shortlisting.
   Each group requires all the indexed tokens of at least one alternative. For
   `東京太郎|Richard`, a book can match through the Japanese characters and adjacent
@@ -682,7 +689,7 @@ a link to them.
 | Service | Receives |
 |---|---|
 | Free-pool models (through llmbroker) | the book's title, author, language, the reader's language and position, the passage on screen, earlier turns, the question, and what the tools returned: book text within the limit, passages of the reader's other books, the Calibre record count, titles and authors from requested catalog pages or matches, short catalog descriptions and tags for recommendations, and Wikipedia articles — all within the evidence limits |
-| Library chat models (same pool) | question, bounded Library history, matching titles, authors, languages, sources, counts, short descriptions, spelling evidence and authorized passage excerpts. Folder paths, source UUIDs, action URLs and complete indexes stay local. |
+| Library chat models (same pool) | question, bounded Library history, up to five common language codes from accessible books, matching titles, authors, languages, sources, counts, short descriptions, spelling evidence and authorized passage excerpts. Folder paths, source UUIDs, action URLs and complete indexes stay local. |
 | Wikipedia | the model's query (at most 100 characters) and the edition searched, at most twice per question, only with Search Wikipedia on; nothing about the reader |
 | Hugging Face and PyPI | one download of the meaning-search model and its runtime per installation; no book text |
 

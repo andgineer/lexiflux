@@ -199,6 +199,7 @@ def rank(root, request, vector, bits):
 
 def evaluate(root, folder, entries, cases, widths=codec.WIDTHS):
     results = []
+    embeddings = []
     with bulk.batches(lambda: None) as embed:
         for i, (kind, query, terms, expected) in enumerate(cases):
             if not expected or not set(expected) <= entries.keys():
@@ -206,14 +207,14 @@ def evaluate(root, folder, entries, cases, widths=codec.WIDTHS):
             request = discovery.Search(query=query, terms=terms)
             start = perf_counter()
             vector = embed([runtime.QUERY_PREFIX + query])
-            embedding = (perf_counter() - start) * 1000
+            embeddings.append((perf_counter() - start) * 1000)
             shift = i % len(widths)
             rows = {
                 bits: rank(root, request, vector, bits) for bits in widths[shift:] + widths[:shift]
             }
-            results.append((kind, expected, rows, embedding))
+            results.append((kind, expected, rows))
     print("bits, group, queries, [R@10 P@10 nDCG@10 hit@1 overlap], mean ms, p95 ms")
-    print("mean query embedding ms", np.mean([r[3] for r in results]))
+    print("mean query embedding ms", np.mean(embeddings))
     for bits in widths:
         with (
             patch.object(calibre, "FOLDER_FILE", root / str(bits) / "folder"),
@@ -225,29 +226,86 @@ def evaluate(root, folder, entries, cases, widths=codec.WIDTHS):
                 db.execute("SELECT sum(length(vectors)) FROM batches").fetchone()[0],
             )
         for group in ["all", *sorted({r[0] for r in results})]:
-            scores = []
-            times = []
-            for kind, expected, rows, _ in results:
-                if group in ("all", kind):
-                    hits, ms = rows[bits]
-                    scores.append(metrics(hits, expected, rows[widths[0]][0]))
-                    times.append(ms)
-            print(
-                bits,
-                group,
-                len(scores),
-                np.mean(scores, axis=0).round(5),
-                np.mean(times),
-                np.percentile(times, 95),
-            )
+            summarize(results, widths[0], bits, group)
         print(
             "misses",
             [
                 i
-                for i, (_, expected, rows, _) in enumerate(results)
+                for i, (_, expected, rows) in enumerate(results)
                 if not set(expected).intersection(rows[bits][0])
             ],
         )
+
+
+def summarize(results, baseline, mode, group):
+    scores = []
+    times = []
+    for kind, expected, rows in results:
+        if group in ("all", kind):
+            hits, ms = rows[mode]
+            scores.append(metrics(hits, expected, rows[baseline][0]))
+            times.append(ms)
+    print(
+        mode,
+        group,
+        len(scores),
+        np.mean(scores, axis=0).round(5),
+        np.mean(times),
+        np.percentile(times, 95),
+    )
+
+
+def plot_cases(cases):
+    translations = json.loads(
+        Path(__file__).with_name("library_plot_translations.json").read_text(),
+    )
+    for kind, query, terms, expected in cases:
+        localized = translations.pop(query) if kind == "plot" else {}
+        variants = (
+            [f"{lang}: {localized.get(lang, query)}" for lang in ("en", "hr", "ru")]
+            if localized
+            else []
+        )
+        yield kind, expected, discovery.Search(query=query, terms=terms), variants
+    if translations:
+        raise ValueError("Unused plot translations")
+
+
+def compare_translations(root, cases):
+    results = []
+    with (
+        patch.object(calibre, "FOLDER_FILE", root / "8" / "folder"),
+        bulk.batches(lambda: None) as embed,
+        patch.object(index, "embedder_factory") as factory,
+    ):
+        embed([runtime.QUERY_PREFIX + "warm up"])
+        factory.return_value.embed.side_effect = lambda texts, _timeout: embed(texts)
+        for i, (kind, expected, original, translations) in enumerate(plot_cases(cases)):
+            rows = {}
+            requests = [original, original.model_copy(update={"translations": translations})]
+            for mode in (i % 2, 1 - i % 2):
+                start = perf_counter()
+                hits, coverage = discovery.discover(None, requests[mode])
+                elapsed = (perf_counter() - start) * 1000
+                if any("unavailable" in line or "Incomplete" in line for line in coverage):
+                    raise RuntimeError(coverage)
+                rows[mode] = [item.record.id for item in hits], elapsed
+            if not translations and rows[0][0] != rows[1][0]:
+                raise ValueError("Unexpected changes outside plot searches")
+            results.append((kind, expected, rows))
+            if translations:
+                print(
+                    "plot",
+                    i,
+                    [
+                        next((n for n, k in enumerate(rows[m][0], 1) if k in expected), None)
+                        for m in (0, 1)
+                    ],
+                )
+    print("Plot translation comparison (0 original, 1 translated). Includes warm query embedding.")
+    for group in ("all", "plot"):
+        for mode in (0, 1):
+            summarize(results, 0, mode, group)
 
 
 def main():
@@ -274,6 +332,7 @@ def main():
         patch.object(discovery, "_imported", return_value=[]),
     ):
         evaluate(args.workdir, folder, entries, cases)
+        compare_translations(args.workdir, cases)
 
 
 if __name__ == "__main__":

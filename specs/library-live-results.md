@@ -28,3 +28,14 @@ synthetic books, an isolated broker journal and real streaming requests.
 It checks the returned tool evidence, citations, source actions, unchanged
 Calibre metadata and unchanged import count. Routine test runs skip external
 calls. Browser and desktop handoff checks are separate.
+
+## Cross-language follow-up, January 2027
+
+An eighth case asks in English for a plot like *The Black Arrow* with an English
+import and a Russian Calibre book. The live model supplied a Cyrillic Russian
+description in the discovery call and cited both results. This case passed
+in three runs. Earlier runs also exposed inconsistent coverage reporting,
+citation formatting and a model confusing vocabulary document totals with
+occurrence counts. The updated guidance emphasizes source gaps and directs
+the model to required-term searches for occurrence counts. The final run
+passed all eight cases in 25.30 s. Model behavior can still vary.

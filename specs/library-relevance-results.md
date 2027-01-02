@@ -84,3 +84,35 @@ the document reference immediately and reclaim obsolete data during compaction
 (1.69 s here). FTS5 stored normalized content with detail disabled. Compact
 postings use less disk and preserve exact original forms and counts at the
 cost of slower replacements.
+
+## Translating plot searches, January 2027
+
+A follow-up compared the same 62 requests on INT8. It supplied English, Croatian
+and Russian versions of each of the 28 plot descriptions in one discovery call.
+The 34 requests for titles, names, rare words or required forms kept the same
+rankings. The benchmark uses [fixed translations](../scripts/library_plot_translations.json)
+so translation variability cannot change the comparison. Run the same command
+above to reproduce the sampled comparison. Translation generation and model
+response times are excluded.
+
+| Passage set | Requests | Recall@10 before → after | nDCG@10 before → after | Hit@1 before → after |
+| --- | --- | ---: | ---: | ---: |
+| 32 per book | All 62 | .5242 → .7903 | .4196 → .6337 | .3387 → .5000 |
+| 32 per book | 28 plots | .3036 → .8929 | .2235 → .6976 | .1786 → .5357 |
+| All 31,992 | All 62 | .5282 → .7782 | .4320 → .6144 | .3548 → .4839 |
+| All 31,992 | 28 plots | .3036 → .8571 | .2249 → .6288 | .1786 → .4643 |
+
+With all passages in the same 50-book pool, the English white whale description
+moved the Croatian *Moby Dick* from outside the top ten to first. The Russian
+tea party description moved the English *Alice* from outside the top ten to
+fifth. Three plots lost their top-ten hit, including the school tournament
+and the animal uprising. Interleaving gives each language a chance near the
+top but can push a correct lower-ranked match out. On this set breaking ties
+by BM25 gave higher nDCG than breaking ties by E5 similarity. These numbers
+describe the tuning set, not a prediction for another library.
+
+On the same machine mean plot search time with warm E5 rose from 22 to 40 ms
+for sampled passages and from 69 to 107 ms with all passages. The latter run
+used a disposable copy of the deployed catalog with the candidates restricted
+to the same pool. Both reuse the original index and embed all queries in one
+batch. No additional passage vectors or translations are stored in the index.

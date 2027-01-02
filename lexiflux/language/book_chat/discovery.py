@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from functools import cached_property
 from heapq import nlargest
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import numpy as np
 import regex
@@ -24,6 +24,7 @@ from lexiflux.language.book_chat import catalog_store as store
 from lexiflux.language.book_chat.meaning import index, runtime
 from lexiflux.models import Book, BookDiscovery, BookMeaningIndex
 
+MAX_QUERY = 300
 TOP = 10
 MAX_FORMS = 20
 MIN_STEM = 3
@@ -35,8 +36,16 @@ KNOWN_LANGUAGES = {*calibre.LANGUAGE_CODES, *calibre.LANGUAGE_CODES.values(), "z
 class Search(BaseModel):
     query: str = Field(
         default="",
-        max_length=300,
+        max_length=MAX_QUERY,
         description="Describe plot or themes for meaning search, or give title/author keywords.",
+    )
+    translations: list[Annotated[str, Field(max_length=315)]] = Field(
+        default_factory=list,
+        max_length=5,
+        description=(
+            "For plots only, translate query for each listed language. "
+            'Use "language code: plot description" strings. Keep query as the original.'
+        ),
     )
     source: Literal["both", "lexiflux", "calibre"] = "both"
     language: str = Field(default="", max_length=12, description="Optional ISO language code.")
@@ -632,13 +641,19 @@ def _semantic(
     return scores
 
 
-def discover(
-    user: Any,
+@dataclass
+class _Ranking:
+    request: Search
+    items: list[Item]
+    words: set[str]
+    lexical: dict[str, float]
+
+
+def _ranking(
+    items: list[Item],
     request: Search,
-    exclude: int | None = None,
-    timeout: float = 20,
-) -> tuple[list[Item], list[str]]:
-    items, coverage = collect(user, request, exclude)
+    coverage: list[str],
+) -> _Ranking:
     required = _groups(request)
     words = {lexicon.normalize(t) for t in lexicon.tokens(request.query)}
     groups = required or [
@@ -665,28 +680,108 @@ def discover(
             )
             if truncated:
                 coverage.append("Partial scan. Try a longer prefix.")
-            return [], coverage
-    candidates = items
+            return _Ranking(request, [], words, {})
     lexical = _lexical(items, groups, required=bool(required))
     if required:
-        items = [i for i in items if i.key in lexical]
-    if items and request.source == "calibre":
+        items = [item for item in items if item.key in lexical]
+    return _Ranking(request, items, words, lexical)
+
+
+def _plot_queries(request: Search, items: list[Item]) -> dict[str, str]:
+    if not request.query or request.vocabulary or request.terms:
+        return {}
+    available = {item.language.lower() for item in items}
+    queries = {}
+    for entry in request.translations:
+        code, _, text = entry.partition(":")
+        code, text = code.strip().lower(), text.strip()
+        if code in available and code and 0 < len(text) <= MAX_QUERY:
+            queries[code] = text
+    return queries
+
+
+def _rankings(items: list[Item], request: Search, coverage: list[str]) -> list[_Ranking]:
+    translations = _plot_queries(request, items)
+    if not translations:
+        return [_ranking(items, request, coverage)]
+    # Keep the original query for books in all other languages, including unknown ones.
+    groups: dict[str, list[Item]] = defaultdict(list)
+    for item in items:
+        language = item.language.lower()
+        groups[language if language in translations else ""].append(item)
+    rankings = []
+    for code, group in groups.items():
+        local = request
+        if code:
+            local = request.model_copy(update={"language": code, "query": translations[code]})
+        rankings.append(_ranking(group, local, coverage))
+    return rankings
+
+
+def _embed_queries(
+    rankings: list[_Ranking],
+    timeout: float,
+    coverage: list[str],
+) -> dict[str, np.ndarray]:
+    queries = list(
+        dict.fromkeys(
+            r.request.query for r in rankings if r.request.query and any(i.vector for i in r.items)
+        ),
+    )
+    if not queries:
+        return {}
+    try:
+        vectors = index.embedder_factory().embed(
+            [runtime.QUERY_PREFIX + query for query in queries],
+            min(20, timeout),
+        )
+        return dict(zip(queries, vectors, strict=True))
+    except (OSError, sqlite3.Error, RuntimeError, TimeoutError, ValueError):
+        coverage.append("Meaning search unavailable. Showing text and metadata matches.")
+        return {}
+
+
+def discover(
+    user: Any,
+    request: Search,
+    exclude: int | None = None,
+    timeout: float = 20,
+) -> tuple[list[Item], list[str]]:
+    items, coverage = collect(user, request, exclude)
+    rankings = _rankings(items, request, coverage)
+    if request.vocabulary:
+        return [], coverage
+    candidates = items
+    if request.source == "calibre" and any(r.items for r in rankings):
         # An accessible import can link editions and supply a destination, never evidence.
         imports, _ = collect(user, Search(source="lexiflux"), exclude, queue=False)
         candidates = [*candidates, *imports]
-    semantic = {}
-    if request.query and any(i.vector for i in items):
-        try:
-            vector = index.embedder_factory().embed(
-                [runtime.QUERY_PREFIX + request.query],
-                min(20, timeout),
-            )[0]
-        except (OSError, sqlite3.Error, RuntimeError, TimeoutError, ValueError):
-            coverage.append("Meaning search unavailable. Showing text and metadata matches.")
-        else:
-            semantic = _semantic(items, candidates, vector, coverage)
-    hits = _fuse(items, words, lexical, semantic, bool(request.query or required))
-    return merge(hits, candidates)[:TOP], coverage
+    vectors = _embed_queries(rankings, timeout, coverage)
+    combined = []
+    editions = _editions(candidates) if len(rankings) > 1 else {}
+    for ranking in rankings:
+        vector = vectors.get(ranking.request.query)
+        semantic = {} if vector is None else _semantic(ranking.items, candidates, vector, coverage)
+        hits = _fuse(
+            ranking.items,
+            ranking.words,
+            ranking.lexical,
+            semantic,
+            bool(request.query or request.terms.strip()),
+        )
+        if len(rankings) == 1:
+            return merge(hits, candidates)[:TOP], coverage
+        # Keep exact title/author hits first. Interleave local ranks with BM25 as tie-breaker.
+        seen = set()
+        for item in hits:
+            edition = editions[item.key]
+            if edition in seen:
+                continue
+            seen.add(edition)
+            priority = _metadata_priority(item, ranking.words)
+            combined.append(((-priority, len(seen), -ranking.lexical.get(item.key, 0)), item))
+    combined.sort(key=lambda pair: pair[0])
+    return merge([item for _, item in combined], candidates)[:TOP], coverage
 
 
 def _metadata_priority(item: Item, words: set[str]) -> int:

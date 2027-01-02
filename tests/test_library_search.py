@@ -31,7 +31,7 @@ from lexiflux.language.book_chat.book_text import BookText
 from lexiflux.language.book_chat.evidence import CalibreOffer, Evidence
 from lexiflux.language.book_chat.meaning import index
 from lexiflux.models import APIToken, Book, BookDiscovery, BookPage, ReadingLoc
-from lexiflux.views.library_chat import Conversation, Verify
+from lexiflux.views.library_chat import Conversation, Verify, _plot_languages
 from tests.test_book_chat import (  # noqa: F401
     FakeChatLLMs,
     _events,
@@ -574,6 +574,7 @@ def test_private_books_are_never_ranked_or_suggested(
         username="another", email="another@example.invalid"
     )
     monkeypatch.setattr(calibre, "library_dir", lambda: pytest.fail("Touched the local library"))
+    assert not _plot_languages(user_preferences)
     lexicon.index_import(arthur_book)
     query = discovery.Search(vocabulary="Quazz*")
     items, coverage = discovery.discover(user_preferences, query)
@@ -863,3 +864,78 @@ def test_strong_semantic_match_survives_incidental_word_overlap():
     lexical = {item.key: i for i, item in enumerate(books) if i}
     ranked = discovery._fuse(books, set(), lexical, semantic, True)
     assert ranked.index(books[0]) < ranked.index(books[5])
+
+
+def test_one_plot_request_searches_languages_and_keeps_original_fallback(
+    catalog, model, client, user, fake
+):
+    catalog.add(1, "Sea", languages=("eng",), files={"TXT": b"The whale swims."})
+    catalog.add(2, "More", languages=("hrv",), files={"TXT": b"Kapetan lovi kita."})
+    catalog.add(3, "Other", files={"TXT": b"A whale and a boat."})
+    scan(catalog)
+    model.calls.clear()
+    client.force_login(user)
+    fake["llms"] = FakeChatLLMs(
+        [
+            reply(
+                calls=[
+                    call(
+                        "discover_books",
+                        query="whale",
+                        translations=["hr: kita", "ru: кит", "unusable"],
+                    )
+                ]
+            ),
+            reply("Read [L1], [L2], [L3]."),
+        ]
+    )
+    answer = _events(post(client, question="A plot about a whale"))[-2]
+    description = fake["llms"].calls[0]["tools"][0]["function"]["description"]
+    assert "hr" in description and "en" in description
+    assert "ru" not in description.split("Plot languages:")[-1]
+    assert len(model.calls) == 1
+    assert set(model.calls[0][0]) == {"query: whale", "query: kita"}
+    cards = {card["title"]: card["evidence"] for card in answer["cards"]}
+    assert "kita × 1" in cards["More"]
+    assert "whale × 1" in cards["Other"] and "whale × 1" in cards["Sea"]
+
+
+def test_translations_respect_filters_and_lexical_fallback(catalog, model, user):
+    catalog.add(1, "Sea", languages=("eng",), files={"TXT": b"A whale."})
+    catalog.add(2, "More", languages=("hrv",), files={"TXT": b"Kapetan lovi kita."})
+    scan(catalog)
+    model.calls.clear()
+    model.failure = TimeoutError()
+    query = {"query": "whale", "translations": ["hr: kita"]}
+    hits, coverage = discovery.discover(user, discovery.Search(**query, language="hr"))
+    assert [i.title for i in hits] == ["More"]
+    assert model.calls[0][0] == ["query: kita"]
+    assert "Meaning search unavailable" in str(coverage)
+    hits, _ = discovery.discover(user, discovery.Search(**query, terms="whale"))
+    assert [i.title for i in hits] == ["Sea"]
+    assert model.calls[-1][0] == ["query: whale"]
+
+
+def test_plot_language_hints_use_primary_language_and_survive_offline_catalog(
+    catalog, user, arthur_book, monkeypatch
+):
+    catalog.add(1, "Sea", languages=("HRV", "rus"))
+    assert set(_plot_languages(user)) == {"en", "hr"}
+
+    def broken():
+        raise OSError("unavailable")
+
+    monkeypatch.setattr(calibre, "library_dir", broken)
+    assert _plot_languages(user) == ["en"]
+
+
+def test_plot_interleaving_ranks_distinct_editions(monkeypatch, user):
+    copies = [discovery.Item(f"e{i}", "Copy", "", "en", digest="same") for i in range(12)]
+    other = discovery.Item("other", "Other", "", "en")
+    russian = [discovery.Item(f"r{i}", "Other language", "", "ru") for i in range(12)]
+    items = [*copies, other, *russian]
+    monkeypatch.setattr(discovery, "collect", lambda *args: (items, []))
+    monkeypatch.setattr(discovery, "_fuse", lambda group, *args: group)
+    hits, _ = discovery.discover(user, discovery.Search(query="sea", translations=["ru: море"]))
+    assert hits[:4] == [copies[0], russian[0], other, russian[1]]
+    assert len(hits[0].aliases) == 11

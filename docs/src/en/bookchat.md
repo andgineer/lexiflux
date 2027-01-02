@@ -22,6 +22,10 @@ before indexing finishes. With older plugins, both copies must have identical in
 in the same language. If the card still says **Show in Calibre** after a successful import,
 open the book from **Books**.
 
+For plot questions, the model can translate your description into up to five common
+languages in your library. Lexiflux searches each language separately and combines
+the results. Ask for a specific language to limit the matches.
+
 Library chat needs a connection and an AI model. **Stop** cancels the request and **New chat**
 clears the conversation. The model receives the question, recent turns, matching titles,
 authors, languages, descriptions and counts. For quotes, it can check short excerpts up to
@@ -152,7 +156,7 @@ on Windows. Elsewhere Book chat works without it, and the chat says nothing abou
 | Who | What it receives |
 |---|---|
 | AI in reader chat | Your question, earlier turns allowed by your reading position and spoiler settings, your language, the open book's title, author and language, your position, the passage on screen and your selection. Searches can return excerpts from this book and other books, and Wikipedia articles when enabled. The AI also receives the connected Calibre catalog's size and can request pages of titles and authors. |
-| AI in Ask Library | Your question, recent Library turns and previous results. When checking a quote, the AI can receive short excerpts from imported books up to your saved position. |
+| AI in Ask Library | Your question, up to five language codes from accessible books, recent Library turns and previous results. When checking a quote, the AI can receive short excerpts from imported books up to your saved position. |
 | AI in either chat when searching your library | Search coverage, matching titles, authors, sources, languages, tags, short descriptions, spellings and word counts, depending on the search. |
 | Wikipedia | The search query written by the AI (up to 100 characters) and the language edition, only when **Search Wikipedia** is on in reader chat. |
 | Local indexing | Lexiflux builds the indexes on your computer or server. The AI provider receives no book text during indexing. |

@@ -104,7 +104,16 @@ def add_import(user):
 
 @pytest.mark.parametrize(
     "case",
-    ["unresolved", "partial", "count", "mixed", "disconnected", "empty-imports", "empty"],
+    [
+        "unresolved",
+        "partial",
+        "count",
+        "mixed",
+        "translated",
+        "disconnected",
+        "empty-imports",
+        "empty",
+    ],
 )
 def test_library_live(case, pool_home, monkeypatch, tmp_path, user, client):
     assert not Book.objects.exists()
@@ -121,9 +130,15 @@ def test_library_live(case, pool_home, monkeypatch, tmp_path, user, client):
             42,
             EXTERNAL,
             ("Kit Ashley",),
-            ("eng",),
+            ("rus" if case == "translated" else "eng",),
             files={
                 "TXT": (
+                    "В средневековой Англии молодой рыцарь узнаёт о предательстве опекуна. "
+                    "Лучники и разбойники помогают ему отомстить во время гражданской войны. "
+                    "Он спасает возлюбленную из замка."
+                ).encode()
+                if case == "translated"
+                else (
                     b"In medieval England a young knight uncovers his guardian's betrayal. "
                     b"Outlaws and archers aid his quest for revenge during a civil war. "
                     b"He falls in love with a disguised heiress and rescues her from a castle."
@@ -210,6 +225,12 @@ def test_library_live(case, pool_home, monkeypatch, tmp_path, user, client):
             expected.add(EXTERNAL)
         assert set(cards) == expected
         assert all("Full text similarity" in card["evidence"] for card in cards.values())
+        if case == "translated":
+            assert any(
+                re.match(r"ru\s*:", variant, re.I) and re.search("[а-яА-Я]", variant)
+                for search in searches
+                for variant in search.get("translations", [])
+            )
         if case == "disconnected":
             assert "Calibre is disconnected" in evidence
             assert "Calibre" in text
