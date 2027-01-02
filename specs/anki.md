@@ -18,7 +18,7 @@ this is accepted for a reader's own server (see Risks).
   is on for that book language. Nothing is backfilled: the export of words covers older history.
 - Each word gets the three notes the export makes: word → translation, the sentence with a
   blank, translation → word. A context without the term's marks puts the plain sentence on the
-  blank note.
+  blank note, and in the sentence column of the CSV export.
 - The translation is the history entry's, read when the card is written. A later LLM
   translation, a lookup in another passage or with another user language updates the word's
   notes in place; the notes keep their reviews and their deck.

@@ -7,6 +7,7 @@ from django.core.files.base import ContentFile
 from django.db.models import QuerySet
 from django.utils import timezone
 
+from lexiflux.anki.anki_common import sentence_with
 from lexiflux.models import Language, TranslationHistory
 
 
@@ -24,19 +25,13 @@ def export_words_to_csv_file(
     writer.writerow(["Term", "Translation", "Language", "Translation Language", "Sentence"])
 
     for term in terms:
-        context_parts = term.context.split(TranslationHistory.CONTEXT_MARK)
-        sentence_start = context_parts[1]
-        sentence_end = context_parts[2]
-
-        full_sentence = f"{sentence_start}_____{sentence_end}"
-
         writer.writerow(
             [
                 term.term,
                 term.translation,
                 term.source_language.name,
                 term.target_language.name,
-                full_sentence,
+                sentence_with(term.context, "_____"),
             ],
         )
 

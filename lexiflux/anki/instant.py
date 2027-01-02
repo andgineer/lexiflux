@@ -6,6 +6,7 @@ from typing import Any
 from django.db import transaction
 
 from lexiflux.anki import accounts, loop, registry
+from lexiflux.anki.anki_common import card_fields
 from lexiflux.anki.store import WordKey, nfc
 from lexiflux.models import AnkiWebAccount, AnkiWord, LanguagePreferences, TranslationHistory
 from lexiflux.speech import worker
@@ -16,24 +17,6 @@ WRITE_TIMEOUT_SECONDS = 600.0
 
 # The last failed write per account, for the Anki page; a successful write clears it.
 write_errors: dict[str, str] = {}
-
-
-def card_fields(history: TranslationHistory) -> tuple[tuple[str, str], ...]:
-    """The export's three notes: word → translation, sentence with a blank, translation → word."""
-    term, translation = history.term, history.translation
-    parts = history.context.split(TranslationHistory.CONTEXT_MARK)
-    if len(parts) >= 3:  # noqa: PLR2004 - before the term, the term's place, after it.
-        start, end = parts[1], parts[2]
-        sentence = f"{start}{term}{end}"
-        blank = f"{start}__({translation})___{end}"
-    else:
-        sentence = history.context
-        blank = sentence
-    return (
-        (term, f"{translation}<br><br>{sentence}"),
-        (blank, f"{term} ({translation})<br><br>{sentence}"),
-        (translation, f"{term}<br><br>{sentence}"),
-    )
 
 
 def deck_of(preferences: LanguagePreferences) -> str:

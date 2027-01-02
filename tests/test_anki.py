@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 
 import allure
@@ -7,10 +9,12 @@ from unittest.mock import patch, MagicMock
 import requests
 
 from lexiflux.models import TranslationHistory, Language
+from lexiflux.anki.anki_common import card_fields
 from lexiflux.anki.anki_connect import create_anki_notes_data, add_notes
 from lexiflux.anki.anki_file import export_words_to_anki_file
 from lexiflux.anki.anki_connect import export_words_to_anki_connect
 from lexiflux.anki.anki_connect import parse_error_message
+from lexiflux.anki.csv_file import export_words_to_csv_file
 
 
 @allure.epic("Pages endpoints")
@@ -67,6 +71,75 @@ def test_create_anki_notes():
     assert notes[0]["fields"]["Front"] == "hello"
     assert "bonjour" in notes[0]["fields"]["Back"]
     assert "hello world" in notes[0]["fields"]["Back"]
+
+
+CONTEXTS = pytest.mark.parametrize(
+    ("context", "sentence", "blank", "csv_sentence"),
+    [
+        pytest.param(
+            "Es ist Winter. {M}Die {M} ist kalt.{M} Sehr kalt.",
+            "Die Hand ist kalt.",
+            "Die __(рука)___ ist kalt.",
+            "Die _____ ist kalt.",
+            id="with marks",
+        ),
+        pytest.param(
+            "Die Hand ist kalt.",
+            "Die Hand ist kalt.",
+            "Die Hand ist kalt.",
+            "Die Hand ist kalt.",
+            id="without marks",
+        ),
+        pytest.param("", "", "", "", id="empty"),
+    ],
+)
+
+
+def hand(context):
+    return TranslationHistory(
+        term="Hand",
+        translation="рука",
+        context=context.replace("{M}", TranslationHistory.CONTEXT_MARK),
+        source_language=Language(name="German"),
+        target_language=Language(name="Russian"),
+    )
+
+
+@allure.epic("Pages endpoints")
+@allure.story("Words export")
+@allure.feature("Anki")
+@CONTEXTS
+def test_exported_and_instant_cards_have_the_same_text(context, sentence, blank, csv_sentence):
+    term = hand(context)
+    cards = (
+        ("Hand", f"рука<br><br>{sentence}"),
+        (blank, f"Hand (рука)<br><br>{sentence}"),
+        ("рука", f"Hand<br><br>{sentence}"),
+    )
+
+    assert create_anki_notes_data(term, "Test Model", "Test Deck") == [
+        {
+            "deckName": "Test Deck",
+            "modelName": "Test Model",
+            "fields": {"Front": front, "Back": back},
+            "tags": ["lexiflux"],
+        }
+        for front, back in cards
+    ]
+    assert card_fields(term) == cards
+
+
+@allure.epic("Pages endpoints")
+@allure.story("Words export")
+@allure.feature("CSV")
+@CONTEXTS
+def test_csv_columns(context, sentence, blank, csv_sentence):
+    content, _ = export_words_to_csv_file(Language(google_code="de"), [hand(context)])
+
+    assert list(csv.reader(io.StringIO(content.read().decode("utf-8")))) == [
+        ["Term", "Translation", "Language", "Translation Language", "Sentence"],
+        ["Hand", "рука", "German", "Russian", csv_sentence],
+    ]
 
 
 @allure.epic("Pages endpoints")

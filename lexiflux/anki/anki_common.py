@@ -7,41 +7,40 @@ from lexiflux.models import TranslationHistory
 NOTES_PER_TERM = 3
 
 
+def sentence_with(context: str, word: str) -> str:
+    """The remembered sentence with the word in the term's place, or as it is without marks."""
+    match context.split(TranslationHistory.CONTEXT_MARK):
+        case [_, before, after, *_]:
+            return f"{before}{word}{after}"
+    return context
+
+
+def card_fields(history: TranslationHistory) -> tuple[tuple[str, str], ...]:
+    """Three notes: word → translation, sentence with a blank, translation → word."""
+    term, translation = history.term, history.translation
+    sentence = sentence_with(history.context, term)
+    blank = sentence_with(history.context, f"__({translation})___")
+    return (
+        (term, f"{translation}<br><br>{sentence}"),
+        (blank, f"{term} ({translation})<br><br>{sentence}"),
+        (translation, f"{term}<br><br>{sentence}"),
+    )
+
+
 def create_anki_notes_data(
     term: TranslationHistory,
     model_name: str,
     deck_name: str,
 ) -> list[dict[str, Any]]:
     """Create Anki notes data for a given term."""
-    context_parts = term.context.split(TranslationHistory.CONTEXT_MARK)
-    sentence_start = context_parts[1]
-    sentence_end = context_parts[2]
-
-    full_sentence = f"{sentence_start}{term.term}{sentence_end}"
-    sentence_with_blank = f"{sentence_start}__({term.translation})___{sentence_end}"
-
     return [
         {
             "deckName": deck_name,
             "modelName": model_name,
-            "fields": {"Front": term.term, "Back": f"{term.translation}<br><br>{full_sentence}"},
+            "fields": {"Front": front, "Back": back},
             "tags": ["lexiflux"],
-        },
-        {
-            "deckName": deck_name,
-            "modelName": model_name,
-            "fields": {
-                "Front": sentence_with_blank,
-                "Back": f"{term.term} ({term.translation})<br><br>{full_sentence}",
-            },
-            "tags": ["lexiflux"],
-        },
-        {
-            "deckName": deck_name,
-            "modelName": model_name,
-            "fields": {"Front": term.translation, "Back": f"{term.term}<br><br>{full_sentence}"},
-            "tags": ["lexiflux"],
-        },
+        }
+        for front, back in card_fields(term)
     ]
 
 

@@ -247,14 +247,6 @@ def test_a_history_translation_matching_no_row_adds_nothing(connected, fake):
     assert not AnkiWord.objects.exists()
 
 
-def test_a_context_without_marks_gets_the_plain_sentence_on_the_blank_note():
-    history = TranslationHistory(term="Hand", translation="рука", context="Die Hand ist kalt.")
-
-    fields = instant.card_fields(history)
-
-    assert fields[1] == ("Die Hand ist kalt.", "Hand (рука)<br><br>Die Hand ist kalt.")
-
-
 def test_the_same_deck_for_two_languages_keeps_their_words_apart(client, connected, book, fake):
     german = Language.objects.get(name="German")
     for language in (book.language, german):
