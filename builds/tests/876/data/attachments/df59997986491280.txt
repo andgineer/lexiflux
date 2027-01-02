@@ -1,0 +1,8 @@
+2027-01-02 15:09:53,911 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 15:09:53,916 INFO store Anki [account] added the notes of en 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' in 'Deck en'
+2027-01-02 15:09:53,916 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 15:09:53,919 INFO store Anki [account] updated the notes of en 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' in 'Deck en'
+2027-01-02 15:09:53,924 INFO store Anki [account] added the recording lexiflux-en-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-c37ef17c.wav
+2027-01-02 15:09:53,926 INFO store Anki [account] next sync in 300 s
+2027-01-02 15:09:53,935 INFO store Anki [account] closed the collection

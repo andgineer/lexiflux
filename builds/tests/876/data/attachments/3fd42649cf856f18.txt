@@ -1,0 +1,31 @@
+2027-01-02 14:56:22,682 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:22,796 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 14:56:23,085 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,182 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,189 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,238 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,270 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,277 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,284 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,296 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,313 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,448 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 14:56:23,580 INFO lexical_views Selected text: page
+2027-01-02 14:56:23,590 INFO apps Lexiflux 0.0.0 is ready.
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/wsgiref/handlers.py", line 138, in run
+    self.finish_response()
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/django/core/servers/basehttp.py", line 175, in finish_response
+    super().finish_response()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/wsgiref/handlers.py", line 183, in finish_response
+    for data in self.result:
+                ^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/json_api.py", line 35, in <genexpr>
+    (_ndjson_line(event) for event in events),
+                                      ^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/articles.py", line 244, in article_events
+    for event in stream_article(req):
+                 ^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/tests/e2e_playwright/fakes.py", line 64, in _run
+    raise step
+tests.e2e_playwright.fakes.DroppedConnection: connection dropped

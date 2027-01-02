@@ -1,1 +1,0 @@
-2026-12-28 09:47:46,055 WARNING log Forbidden (Origin checking failed - https://computer.tailnet.ts.net does not match any trusted origins.): /translate/ask

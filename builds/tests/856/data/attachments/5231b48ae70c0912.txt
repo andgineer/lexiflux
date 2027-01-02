@@ -1,3 +1,0 @@
-INFO     lexiflux.anki.store:store.py:376 Anki [acc] opened the collection, downloading it from AnkiWeb
-INFO     lexiflux.anki.store:store.py:376 Anki [acc] opened the collection, downloading it from AnkiWeb
-INFO     lexiflux.anki.store:store.py:410 Anki [acc] closed the collection

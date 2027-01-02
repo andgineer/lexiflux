@@ -1,0 +1,2 @@
+2027-01-02 14:51:40,695 WARNING log Bad Request: /api/library/ask
+2027-01-02 14:51:40,697 WARNING log Forbidden: /api/calibre

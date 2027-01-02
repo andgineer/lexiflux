@@ -1,0 +1,24 @@
+ERROR    lexiflux.middleware:middleware.py:70 Exception: invalid literal for int() with base 10: ''
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/django/core/handlers/base.py", line 198, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/auth.py", line 78, in wrapper
+    return login_required(view_func)(request, *args, **kwargs)  # type: ignore[arg-type,operator]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/django/contrib/auth/decorators.py", line 59, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/api.py", line 37, in _wrapped_view
+    return view_func(request, params, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/lexical_views.py", line 141, in translate_stream
+    selection = _selection(user, params.book_code, params.book_page_number, params.word_ids)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/lexical_views.py", line 65, in _selection
+    ids = _parse_word_ids(word_ids)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/lexical_views.py", line 58, in _parse_word_ids
+    return [int(_id) for _id in word_ids.split(".")]
+            ^^^^^^^^
+ValueError: invalid literal for int() with base 10: ''

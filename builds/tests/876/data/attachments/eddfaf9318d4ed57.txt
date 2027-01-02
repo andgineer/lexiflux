@@ -1,0 +1,31 @@
+2027-01-02 15:11:35,725 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,735 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,746 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,749 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2027-01-02 15:11:35,754 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,757 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2027-01-02 15:11:35,759 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,762 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,764 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,767 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,769 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,771 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,772 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2027-01-02 15:11:35,777 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,789 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,792 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,794 INFO store Anki [ff8d9819fc0e12bf] closed the collection
+2027-01-02 15:11:35,796 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,798 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2027-01-02 15:11:35,802 INFO store Anki [ff8d9819fc0e12bf] opened the collection
+2027-01-02 15:11:35,804 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,806 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,809 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,812 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,815 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,818 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,823 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,823 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,826 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,831 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:11:35,836 INFO store Anki [ff8d9819fc0e12bf] closed the collection

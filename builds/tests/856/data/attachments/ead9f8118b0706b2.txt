@@ -1,2 +1,0 @@
-2026-12-28 09:49:03,377 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
-2026-12-28 09:49:03,379 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

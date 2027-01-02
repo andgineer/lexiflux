@@ -1,2 +1,0 @@
-2026-12-28 09:59:27,325 INFO _client HTTP Request: GET https://translate.googleapis.com/translate_a/single?client=dict-chrome-ex&sl=en&tl=ru&dt=t&dt=bd&q=spring "HTTP/1.1 429 Too Many Requests"
-2026-12-28 09:59:27,326 WARNING translation Google client dict-chrome-ex refused: HTTP 429

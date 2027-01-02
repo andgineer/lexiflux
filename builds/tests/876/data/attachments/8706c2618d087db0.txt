@@ -1,0 +1,2 @@
+2027-01-02 15:09:40,883 INFO _client HTTP Request: GET http://127.0.0.1:40765/v2.13.0/app.tar.gz "HTTP/1.0 404 Not Found"
+2027-01-02 15:09:40,884 ERROR apps The release v2.13.0 has no app yet. A new release gets it within an hour. Start again to try again.

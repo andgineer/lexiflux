@@ -1,0 +1,15 @@
+2027-01-02 15:06:59,675 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:07:00,000 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+-02 15:07:00,522 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:07:00,535 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,539 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,553 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:07:00,554 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,557 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,711 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:07:00,713 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,716 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,722 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,726 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 15:07:00,741 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:07:00,748 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

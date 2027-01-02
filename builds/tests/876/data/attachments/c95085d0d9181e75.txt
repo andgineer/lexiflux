@@ -1,0 +1,44 @@
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.accounts:accounts.py:387 Anki [f7faa8d2b759b8e4] connected with the reader's own login
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:177 Anki [f7faa8d2b759b8e4] opened the collection, downloading it from AnkiWeb
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:320 Anki [f7faa8d2b759b8e4] next sync in 300 s
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:211 Anki [f7faa8d2b759b8e4] closed the collection
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.accounts:accounts.py:387 Anki [27b677683f02ace6] connected with the reader's own login
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:177 Anki [27b677683f02ace6] opened the collection, downloading it from AnkiWeb
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:320 Anki [27b677683f02ace6] next sync in 300 s
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:211 Anki [27b677683f02ace6] closed the collection
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.accounts:accounts.py:387 Anki [f7faa8d2b759b8e4] connected with the reader's own login
+INFO     lexiflux.anki.store:store.py:177 Anki [f7faa8d2b759b8e4] opened the collection
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:211 Anki [f7faa8d2b759b8e4] closed the collection

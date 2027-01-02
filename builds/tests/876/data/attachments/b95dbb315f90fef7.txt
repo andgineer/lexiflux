@@ -1,0 +1,22 @@
+2027-01-02 15:08:32,376 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,486 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 15:08:32,766 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 15:08:32,769 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,772 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,774 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,777 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,780 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,782 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,783 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for de reference audio.
+2027-01-02 15:08:32,807 WARNING worker could not record 'Über': No fake voice for de
+2027-01-02 15:08:32,808 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,811 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,814 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,817 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 15:08:32,824 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'Über'
+2027-01-02 15:08:32,824 INFO store Anki [d108b279434fe1d5] added the notes of de 'Über' in 'Lexiflux - German'
+2027-01-02 15:08:32,826 INFO apps Lexiflux 0.0.0 is ready.
+Coach is using Piper for de reference audio.
+2027-01-02 15:08:32,830 WARNING worker could not record 'Über': No fake voice for de
+2027-01-02 15:08:32,840 INFO store Anki [d108b279434fe1d5] closed the collection

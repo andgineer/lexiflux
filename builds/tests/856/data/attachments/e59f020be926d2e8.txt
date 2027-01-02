@@ -1,2 +1,0 @@
-WARNING  root:reader_views.py:69 Warning: Image not found in database for src: x
-WARNING  root:reader_views.py:69 Warning: Image not found in database for src: x

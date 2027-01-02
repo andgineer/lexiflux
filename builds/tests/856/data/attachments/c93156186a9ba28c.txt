@@ -1,2 +1,0 @@
-2026-12-28 09:48:00,348 INFO lexical_views Selected text: page
-2026-12-28 09:48:00,348 WARNING lexical_views Dictionary article failed: not_found

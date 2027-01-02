@@ -1,2 +1,0 @@
-INFO     lexiflux.views.import_views:import_views.py:267 Generated new API token 'Calibre Plugin' for user , removed 0 old tokens
-INFO     lexiflux.views.import_views:import_views.py:267 Generated new API token 'Calibre Plugin' for user , removed 1 old tokens

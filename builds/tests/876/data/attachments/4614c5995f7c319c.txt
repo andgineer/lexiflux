@@ -1,0 +1,4 @@
+2027-01-02 14:53:09,940 INFO calibre_views Calibre upload authenticated for user 
+2027-01-02 14:53:09,947 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 14:53:09,947 WARNING calibre_views Language unknown_lang_code not found in database
+2027-01-02 14:53:09,954 INFO calibre_views Successfully imported book from Calibre JSON: Tide

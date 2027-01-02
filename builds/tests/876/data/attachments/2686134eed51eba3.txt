@@ -1,0 +1,4 @@
+2027-01-02 15:09:29,452 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 15:09:29,454 INFO store Anki [account] next sync in 300 s
+2027-01-02 15:09:29,455 WARNING notes note type Lexiflux Translation Model has fields ('Front', 'Back') and templates ('Card 1', 'Wrong'); expected ('Front', 'Back') and ('Card 1',)
+2027-01-02 15:09:29,456 INFO store Anki [account] closed the collection

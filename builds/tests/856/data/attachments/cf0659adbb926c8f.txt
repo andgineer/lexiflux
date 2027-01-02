@@ -1,2 +1,0 @@
-INFO     root:timing.py:14 Iterate over pages and save them completed in 0.001 seconds
-WARNING  lexiflux.language.book_chat.meaning.index:index.py:173 could not prepare meaning search for book 1: no model

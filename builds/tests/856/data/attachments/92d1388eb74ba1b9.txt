@@ -1,2 +1,0 @@
-Coach is using Piper for en reference audio.
-2026-12-28 09:59:41,801 INFO worker no open Anki collection for 'window'; its recording is discarded

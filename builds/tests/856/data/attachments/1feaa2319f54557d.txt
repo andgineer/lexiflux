@@ -1,2 +1,0 @@
-INFO     lexiflux.language.book_chat.calibre:calibre.py:146 could not read the Calibre library: file is not a database
-INFO     lexiflux.language.book_chat.calibre:calibre.py:146 could not read the Calibre library: file is not a database
