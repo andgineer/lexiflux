@@ -280,7 +280,7 @@ export class FollowUps {
   }
 }
 
-export function bindQuestionField(
+function bindQuestionField(
   form: HTMLFormElement,
   field: HTMLInputElement,
   onInput: () => void,

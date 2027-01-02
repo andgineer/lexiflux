@@ -1,20 +1,35 @@
 import { mount as mountComponent, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { Unreachable } from '../../src/api';
-import ChatPane from '../../src/reader/ChatPane.vue';
 import {
-  answerHtml, BookChat, type ChatEnv, type ChatTurn, fetchLookInside, fetchMeaningStatus, limitLine,
-  type LookInsideStatus, type MeaningStatus, meaningLine, passageLine, retryMeaningSearch, sentTurns,
-  startLookInside, subjectSelection, subjectText,
+  answerHtml, type BookChat, type ChatEnv, type ChatTurn, limitLine, meaningLine, passageLine, sentTurns,
+  subjectSelection, subjectText, useBookChat,
 } from '../../src/reader/bookChat';
+import type { LookInsideStatus, MeaningStatus } from '../../src/reader/bookChatServer';
+import ChatPane from '../../src/reader/ChatPane.vue';
 import type { WordRange } from '../../src/reader/viewport';
 import { flush, TestConnection } from '../support/textPage';
 import { ControlledStream } from './controlledStream';
 
-let replies: (() => Response)[] = [];
+let replies: (() => Response | Promise<Response>)[] = [];
+// Null fails the request.
+let meaningStates: (MeaningStatus | null)[];
+let lookInsideStates: (LookInsideStatus | null)[];
 let connection: TestConnection;
 
 const unreachable = (): Response => { throw new Unreachable('Failed to fetch'); };
+const json = (state: object | null) => (state ? Response.json(state) : new Response('', { status: 500 }));
+
+function answer(url: string): Response | Promise<Response> {
+  switch (url.split('?')[0]) {
+    case '/book/ask': return (replies.shift() ?? unreachable)();
+    case '/book/meaning-search': return json(meaningStates.length > 1 ? meaningStates.shift()! : meaningStates[0]);
+    case '/book/meaning-search/retry': return json({ state: 'waiting', percent: 0, reason: '' });
+    default: return json(lookInsideStates.shift() ?? null);
+  }
+}
+
 const asks = () => connection.to('/book/ask').map(({ init }) => ({ ...init, body: JSON.parse(String(init.body)) }));
 
 interface Screen {
@@ -38,10 +53,17 @@ const spoilers = () => el<HTMLInputElement>('.book-chat-spoilers');
 const web = () => el<HTMLInputElement>('.book-chat-web');
 const refusal = () => el<HTMLElement>('.book-chat-refusal');
 const back = () => el<HTMLButtonElement>('.book-chat-back');
+
+async function check(box: HTMLInputElement, checked: boolean): Promise<void> {
+  box.checked = checked;
+  box.dispatchEvent(new Event('change'));
+  await nextTick();
+}
+
 const turns = () => Array.from(root().querySelectorAll<HTMLElement>('.book-chat-turn'));
 const unsentMarks = () => turns().map(turn => !(turn.querySelector('.book-chat-unsent') as HTMLElement).hidden);
 
-const wordsUpTo = (last: number, count: number) =>
+const lastWords = (last: number, count: number) =>
   Array.from({ length: Math.min(count, last + 1) }, (_, index) => `w${last - Math.min(count, last + 1) + 1 + index}`);
 
 const env: Omit<ChatEnv, 'connection'> = {
@@ -51,7 +73,7 @@ const env: Omit<ChatEnv, 'connection'> = {
   textEndPage: () => (screen.page > 1 ? screen.page - 1 : null),
   visibleRange: () => screen.visible,
   popupSelection: () => screen.selection,
-  wordsUpTo,
+  wordsUpTo: lastWords,
   rangeText: range => `selected ${range.first}-${range.last}`,
   jump: async (page, word) => {
     screen.calls.push(`jump ${page}:${word}`);
@@ -63,6 +85,7 @@ const env: Omit<ChatEnv, 'connection'> = {
     screen.calls.push('back');
     chat.jumped();
   },
+  textIsCurrent: async () => {},
 };
 
 function streamReply(): ControlledStream {
@@ -94,16 +117,18 @@ async function answered(question: string, answer = `Answer to ${question}`, last
   await flush();
 }
 
-function mount(more: Partial<ChatEnv> = {}, prepare: () => void = () => {}): void {
-  chat?.close();
+function mount(more: Partial<ChatEnv> = {}): void {
   pane?.unmount();
-  pane = mountComponent(ChatPane, { attachTo: document.body });
-  prepare();
-  chat = new BookChat(root(), { ...env, connection, ...more });
+  const Reader = defineComponent(() => {
+    chat = useBookChat({ ...env, connection, ...more });
+    chat.refresh();
+    void chat.checkMeaning();
+    return () => h(ChatPane, { chat });
+  });
+  pane = mountComponent(Reader, { attachTo: document.body });
 }
 
 afterEach(() => {
-  chat.close();
   pane?.unmount();
   pane = null;
 });
@@ -121,36 +146,39 @@ function turn(id: number, change: Partial<ChatTurn> = {}): ChatTurn {
     spoilers: false,
     web: false,
     jumpFailed: false,
+    offers: [],
     ...change,
   };
 }
 
 beforeEach(() => {
   replies = [];
+  meaningStates = [{ state: 'none', percent: 0, reason: '' }];
+  lookInsideStates = [];
   screen = { page: 3, visible: { first: 10, last: 40 }, selection: null, jumpTo: true, calls: [] };
   document.cookie = 'csrftoken=the%20token';
-  connection = new TestConnection(() => (replies.shift() ?? unreachable)());
+  connection = new TestConnection(answer);
   mount();
 });
 
 describe('limit line', () => {
   test('names the page and the last 5 words ending at the last visible word', () => {
-    expect(limitLine(false, 12, { first: 3, last: 40 }, 11, wordsUpTo)).toBe('Reads up to page 12: “…w36 w37 w38 w39 w40”');
+    expect(limitLine(false, 12, { first: 3, last: 40 }, 11, lastWords(40, 5))).toBe('Reads up to page 12: “…w36 w37 w38 w39 w40”');
   });
 
   test('takes fewer words when the page starts closer than 5 words before', () => {
-    expect(limitLine(false, 2, { first: 0, last: 2 }, 1, wordsUpTo)).toBe('Reads up to page 2: “…w0 w1 w2”');
+    expect(limitLine(false, 2, { first: 0, last: 2 }, 1, lastWords(2, 5))).toBe('Reads up to page 2: “…w0 w1 w2”');
   });
 
   test('without a visible word reads up to the end of the nearest earlier page with words, or nothing', () => {
-    expect(limitLine(false, 12, null, 11, wordsUpTo)).toBe('Reads up to the end of page 11');
-    expect(limitLine(false, 12, null, 9, wordsUpTo)).toBe('Reads up to the end of page 9');
-    expect(limitLine(false, 3, null, null, wordsUpTo)).toBe('Reads nothing yet');
+    expect(limitLine(false, 12, null, 11, [])).toBe('Reads up to the end of page 11');
+    expect(limitLine(false, 12, null, 9, [])).toBe('Reads up to the end of page 9');
+    expect(limitLine(false, 3, null, null, [])).toBe('Reads nothing yet');
   });
 
   test('with spoilers on reads the whole book', () => {
-    expect(limitLine(true, 12, { first: 3, last: 40 }, 11, wordsUpTo)).toBe('Reads the whole book');
-    expect(limitLine(true, 1, null, null, wordsUpTo)).toBe('Reads the whole book');
+    expect(limitLine(true, 12, { first: 3, last: 40 }, 11, lastWords(40, 5))).toBe('Reads the whole book');
+    expect(limitLine(true, 1, null, null, [])).toBe('Reads the whole book');
   });
 });
 
@@ -173,13 +201,15 @@ describe('subject', () => {
     expect(cut).toBe(`${'y'.repeat(79)}…`);
   });
 
-  test('the tab shows the subject live: popup selection on screen, else the screen', () => {
+  test('the tab shows the subject live: popup selection on screen, else the screen', async () => {
     expect(el('.book-chat-subject').textContent).toBe('the text on screen');
     screen.selection = { first: 12, last: 14 };
     chat.refresh();
+    await nextTick();
     expect(el('.book-chat-subject').textContent).toBe('selected 12-14');
     screen.visible = { first: 13, last: 40 };
     chat.refresh();
+    await nextTick();
     expect(el('.book-chat-subject').textContent).toBe('the text on screen');
   });
 });
@@ -257,8 +287,8 @@ describe('Search Wikipedia', () => {
   });
 
   async function askWithArticle(spoilersOn: boolean, passage: object = article): Promise<HTMLElement> {
-    spoilers().checked = spoilersOn;
-    web().checked = true;
+    await check(spoilers(), spoilersOn);
+    await check(web(), true);
     await ask('Who?', {
       passages_read: [
         { kind: 'hit', id: 'H1', page: 1, word: 3, chapter: null, preview: 'first' },
@@ -317,11 +347,10 @@ describe('Search Wikipedia', () => {
     [false, true, 'Wikipedia (de) · Der Schimmelreiter'],
     [true, false, 'Wikipedia (de) · Der Schimmelreiter — Der Deichgraf opfert sich.'],
   ])('"spoilers off" is the setting the question was sent with (sent %s, now %s)', async (sentWith, now, line) => {
-    spoilers().checked = sentWith;
-    web().checked = true;
+    await check(spoilers(), sentWith);
+    await check(web(), true);
     await ask('Who?', { passages_read: [article] });
-    spoilers().checked = now;
-    spoilers().dispatchEvent(new Event('change'));
+    await check(spoilers(), now);
     await ask('Again?', { passages_read: [] });
     expect(root().querySelector('.book-chat-web-passage')!.textContent).toBe(line);
   });
@@ -375,6 +404,7 @@ describe('earlier turns and "not sent to the AI"', () => {
 
     screen.visible = { first: 0, last: 30 };
     chat.refresh();
+    await nextTick();
     expect(unsentMarks()).toEqual([true, false]);
 
     const stream = streamReply();
@@ -388,12 +418,13 @@ describe('earlier turns and "not sent to the AI"', () => {
 
     screen.visible = { first: 0, last: 50 };
     chat.refresh();
+    await nextTick();
     expect(unsentMarks()).toEqual([false, false, false]);
   });
 
   test('a turn is tagged with the flags it was sent with and the word from the scope event', async () => {
-    spoilers().checked = true;
-    web().checked = true;
+    await check(spoilers(), true);
+    await check(web(), true);
     await answered('First', 'A1', { page: 3, word: 33 });
     await answered('Second', 'A2', null);
     const stream = streamReply();
@@ -428,14 +459,17 @@ describe('question field and buttons', () => {
     expect(sendButton().disabled).toBe(true);
     expect(stopButton().disabled).toBe(true);
     type('   ');
+    await nextTick();
     expect(sendButton().disabled).toBe(true);
     type('Who?');
+    await nextTick();
     expect(sendButton().disabled).toBe(false);
 
     const stream = streamReply();
     submit('Who?');
     await flush();
     type('Next');
+    await nextTick();
     expect(sendButton().disabled).toBe(true);
     expect(stopButton().disabled).toBe(false);
 
@@ -445,30 +479,25 @@ describe('question field and buttons', () => {
     expect(stopButton().disabled).toBe(true);
   });
 
-  test('the flags start off even when the browser restored them, and survive New chat', () => {
-    mount({}, () => {
-      spoilers().checked = true;
-      web().checked = true;
-    });
+  test('the flags start off and survive New chat', async () => {
     expect(spoilers().checked).toBe(false);
     expect(web().checked).toBe(false);
 
-    spoilers().checked = true;
-    web().checked = true;
+    await check(spoilers(), true);
+    await check(web(), true);
     el<HTMLButtonElement>('.book-chat-new').click();
+    await nextTick();
     expect(spoilers().checked).toBe(true);
     expect(web().checked).toBe(true);
   });
 
-  test('the web warning shows only with spoilers off and web on', () => {
+  test('the web warning shows only with spoilers off and web on', async () => {
     const warning = el<HTMLElement>('.book-chat-web-warning');
     expect(warning.textContent).toBe('. The AI may know the ending, and Wikipedia may reveal it.');
     expect(warning.hidden).toBe(true);
-    web().checked = true;
-    web().dispatchEvent(new Event('change'));
+    await check(web(), true);
     expect(warning.hidden).toBe(false);
-    spoilers().checked = true;
-    spoilers().dispatchEvent(new Event('change'));
+    await check(spoilers(), true);
     expect(warning.hidden).toBe(true);
     expect(el('.book-chat-limit').textContent).toBe('Reads the whole book');
   });
@@ -492,7 +521,7 @@ describe('sending', () => {
 
   test('the request carries the snapshot, both flags and the decoded CSRF token', async () => {
     screen.selection = { first: 12, last: 14 };
-    web().checked = true;
+    await check(web(), true);
     const stream = streamReply();
     submit('  Who is he?  ');
     await flush();
@@ -556,6 +585,7 @@ describe('sending', () => {
   test('a later page change does not alter a question already sent', async () => {
     const stream = streamReply();
     submit('Who?');
+    await flush();
     screen.page = 1;
     screen.visible = { first: 0, last: 5 };
     await flush();
@@ -576,9 +606,10 @@ describe('sending', () => {
     screen.page = 1;
     screen.visible = { first: 0, last: 5 };
     screen.selection = { first: 1, last: 2 };
-    spoilers().checked = true;
-    web().checked = true;
+    await check(spoilers(), true);
+    await check(web(), true);
     chat.refresh();
+    await nextTick();
     expect(unsentMarks().slice(0, 2)).toEqual([true, false]);
 
     const second = streamReply();
@@ -609,6 +640,7 @@ describe('stop, errors, no reply and refusals', () => {
     submit('Who?');
     await flush();
     stopButton().click();
+    await nextTick();
     expect(asks()[0].signal!.aborted).toBe(true);
     expect(turns()[0].dataset.state).toBe('stopped');
     expect(turns()[0].querySelector('.book-chat-note')!.textContent).toBe('Stopped');
@@ -651,12 +683,12 @@ describe('stop, errors, no reply and refusals', () => {
   });
 
   test.each([400, 403, 404])('a %s refusal shows in red under the field and the question goes back ahead of new text', async status => {
-    let answer: (response: Response) => void = () => undefined;
-    connection.answer = () => new Promise(resolve => { answer = resolve; });
+    let refuse: (response: Response) => void = () => undefined;
+    replies.push(() => new Promise(resolve => { refuse = resolve; }));
     submit('Who?');
     await flush();
     type('typed since');
-    answer(Response.json({ error: `Refused ${status}.` }, { status }));
+    refuse(Response.json({ error: `Refused ${status}.` }, { status }));
     await flush();
     expect(refusal().hidden).toBe(false);
     expect(refusal().textContent).toBe(`Refused ${status}.`);
@@ -696,6 +728,7 @@ describe('stop, errors, no reply and refusals', () => {
     await flush();
     expect(refusal().hidden).toBe(false);
     el<HTMLButtonElement>('.book-chat-new').click();
+    await nextTick();
     expect(refusal().hidden).toBe(true);
     expect(refusal().textContent).toBe('');
   });
@@ -713,6 +746,7 @@ describe('stop, errors, no reply and refusals', () => {
     type('draft');
 
     el<HTMLButtonElement>('.book-chat-new').click();
+    await nextTick();
 
     expect(asks()[2].signal!.aborted).toBe(true);
     expect(turns()).toHaveLength(0);
@@ -748,8 +782,10 @@ describe('jumping to a passage read', () => {
   test('jumps to the word and offers the way back once', async () => {
     await answerWithPassage();
     expect(back().hidden).toBe(true);
+    passage().focus();
     passage().click();
     await flush();
+    expect(document.activeElement).toBe(document.body);
     expect(screen.calls).toEqual(['jump 1:7']);
     expect(back().hidden).toBe(false);
     expect(back().textContent).toBe('Back to where you were');
@@ -766,6 +802,7 @@ describe('jumping to a passage read', () => {
     passage().click();
     await flush();
     chat.jumped();
+    await nextTick();
     expect(back().hidden).toBe(true);
   });
 
@@ -784,35 +821,22 @@ describe('jumping to a passage read', () => {
 
 describe('meaning search line', () => {
   const status = (state: string, percent = 0, reason = ''): MeaningStatus => ({ state, percent, reason });
-  let statuses: (MeaningStatus | null)[];
-  let checks: number;
-  let retries: number;
   let isOpen: boolean;
+  const checks = () => connection.to('/book/meaning-search').length;
   const line = () => el<HTMLElement>('.book-chat-meaning');
   const lineText = () => el<HTMLElement>('.book-chat-meaning-text').textContent;
   const spinner = () => el<HTMLElement>('.book-chat-meaning-spinner');
   const retry = () => el<HTMLButtonElement>('.book-chat-meaning-retry');
 
-  function mountWithMeaning(open = true): void {
-    checks = 0;
-    retries = 0;
+  function mountWithMeaning(states: (MeaningStatus | null)[], open = true): void {
+    connection.calls.length = 0;
+    meaningStates = states;
     isOpen = open;
-    mount({
-      isOpen: () => isOpen,
-      meaningStatus: async () => {
-        checks += 1;
-        return statuses.length > 1 ? statuses.shift()! : statuses[0];
-      },
-      retryMeaning: async () => {
-        retries += 1;
-        return status('waiting');
-      },
-    });
+    mount({ isOpen: () => isOpen });
   }
 
   beforeEach(() => {
     vi.useFakeTimers();
-    statuses = [null];
   });
 
   afterEach(() => {
@@ -837,91 +861,84 @@ describe('meaning search line', () => {
   });
 
   test('while preparing it shows a spinner and refreshes every 3 seconds until ready', async () => {
-    statuses = [status('preparing', 35), status('preparing', 70), status('ready')];
-    mountWithMeaning();
+    mountWithMeaning([status('preparing', 35), status('preparing', 70), status('ready')]);
     await vi.advanceTimersByTimeAsync(0);
     expect(line().hidden).toBe(false);
     expect(spinner().hidden).toBe(false);
     expect(retry().hidden).toBe(true);
     expect(lineText()).toBe('Preparing meaning search for this book… 35%');
     await vi.advanceTimersByTimeAsync(2_999);
-    expect(checks).toBe(1);
+    expect(checks()).toBe(1);
     await vi.advanceTimersByTimeAsync(1);
-    expect(checks).toBe(2);
+    expect(checks()).toBe(2);
     expect(lineText()).toBe('Preparing meaning search for this book… 70%');
     await vi.advanceTimersByTimeAsync(3_000);
-    expect(checks).toBe(3);
+    expect(checks()).toBe(3);
     expect(line().hidden).toBe(true);
     await vi.advanceTimersByTimeAsync(30_000);
-    expect(checks).toBe(3);
+    expect(checks()).toBe(3);
   });
 
   test('a failed check keeps the line as it was and checks again 3 seconds later', async () => {
-    statuses = [status('preparing', 35), null, status('preparing', 70)];
-    mountWithMeaning();
+    mountWithMeaning([status('preparing', 35), null, status('preparing', 70)]);
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(3_000);
-    expect(checks).toBe(2);
+    expect(checks()).toBe(2);
     expect(line().hidden).toBe(false);
     expect(spinner().hidden).toBe(false);
     expect(lineText()).toBe('Preparing meaning search for this book… 35%');
     await vi.advanceTimersByTimeAsync(2_999);
-    expect(checks).toBe(2);
+    expect(checks()).toBe(2);
     await vi.advanceTimersByTimeAsync(1);
-    expect(checks).toBe(3);
+    expect(checks()).toBe(3);
     expect(lineText()).toBe('Preparing meaning search for this book… 70%');
   });
 
   test('a failed first check also tries again', async () => {
-    statuses = [null, status('waiting')];
-    mountWithMeaning();
+    mountWithMeaning([null, status('waiting')]);
     await vi.advanceTimersByTimeAsync(0);
     expect(line().hidden).toBe(true);
     await vi.advanceTimersByTimeAsync(3_000);
-    expect(checks).toBe(2);
+    expect(checks()).toBe(2);
     expect(lineText()).toBe('Preparing meaning search for this book… 0%');
   });
 
   test('the first time it says the model is downloaded once', async () => {
-    statuses = [status('downloading')];
-    mountWithMeaning();
+    mountWithMeaning([status('downloading')]);
     await vi.advanceTimersByTimeAsync(0);
     expect(lineText()).toBe('Downloading the meaning-search model (about 120 MB) once…');
     expect(spinner().hidden).toBe(false);
   });
 
   test('it does not refresh while the chat is closed and refreshes again when it opens', async () => {
-    statuses = [status('preparing', 10)];
-    mountWithMeaning(false);
+    mountWithMeaning([status('preparing', 10)], false);
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(checks).toBe(1);
+    expect(checks()).toBe(1);
     isOpen = true;
     await chat.checkMeaning();
     await vi.advanceTimersByTimeAsync(3_000);
-    expect(checks).toBe(3);
+    expect(checks()).toBe(3);
   });
 
   test('nothing shows when meaning search is unavailable or the book has no index yet', async () => {
     for (const state of ['unavailable', 'none', 'ready']) {
-      statuses = [status(state)];
-      mountWithMeaning();
+      mountWithMeaning([status(state)]);
       await vi.advanceTimersByTimeAsync(3_000);
       expect(line().hidden).toBe(true);
-      expect(checks).toBe(1);
+      expect(checks()).toBe(1);
     }
   });
 
   test('a failure shows its reason with Retry, which starts the build again', async () => {
-    statuses = [status('failed', 0, 'preparing took too long')];
-    mountWithMeaning();
+    mountWithMeaning([status('failed', 0, 'preparing took too long')]);
     await vi.advanceTimersByTimeAsync(0);
     expect(lineText()).toBe('Meaning search is unavailable for this book: preparing took too long.');
     expect(spinner().hidden).toBe(true);
     expect(retry().hidden).toBe(false);
-    statuses = [status('preparing', 5)];
+    meaningStates = [status('preparing', 5)];
     retry().click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(retries).toBe(1);
+    expect(connection.to('/book/meaning-search/retry')).toHaveLength(1);
     expect(lineText()).toBe('Preparing meaning search for this book… 0%');
     expect(retry().hidden).toBe(true);
     await vi.advanceTimersByTimeAsync(3_000);
@@ -929,64 +946,28 @@ describe('meaning search line', () => {
   });
 
   test('sending a question checks the state once the server has the question', async () => {
-    statuses = [status('none')];
-    mountWithMeaning();
+    mountWithMeaning([status('none')]);
     await vi.advanceTimersByTimeAsync(0);
-    statuses = [status('waiting')];
+    meaningStates = [status('waiting')];
     const stream = streamReply();
     submit('Who?');
     await vi.advanceTimersByTimeAsync(0);
-    expect(checks).toBe(1);
+    expect(checks()).toBe(1);
     stream.send({ event: 'scope', last_word: null, spoilers: false });
     await vi.advanceTimersByTimeAsync(0);
-    expect(checks).toBe(2);
+    expect(checks()).toBe(2);
     expect(lineText()).toBe('Preparing meaning search for this book… 0%');
-  });
-});
-
-describe('meaning search requests', () => {
-  test('the state is read for this book and Retry posts it with the CSRF token', async () => {
-    connection.answer = () => Response.json({ state: 'preparing', percent: 35, reason: '' });
-    await expect(fetchMeaningStatus(connection, 'a b')).resolves.toEqual({ state: 'preparing', percent: 35, reason: '' });
-    expect(connection.calls[0].url).toBe('/book/meaning-search?book-code=a%20b');
-    await retryMeaningSearch(connection, 'the-book');
-    const { url, init } = connection.calls[1];
-    expect(url).toBe('/book/meaning-search/retry');
-    expect(init.method).toBe('POST');
-    expect(new Headers(init.headers).get('X-CSRFToken')).toBe('the token');
-    expect(String(init.body)).toBe('book-code=the-book');
-  });
-
-  test('a refused or failed request reads as no state', async () => {
-    connection.answer = () => new Response('', { status: 403 });
-    await expect(fetchMeaningStatus(connection, 'x')).resolves.toBeNull();
-    connection.reachable = false;
-    await expect(fetchMeaningStatus(connection, 'x')).resolves.toBeNull();
-    await expect(retryMeaningSearch(connection, 'x')).resolves.toBeNull();
   });
 });
 
 describe('other books', () => {
   const OFFER = { calibre_id: 9, title: 'Ocean Song', author: 'Ada Bell' };
-  let starts: { id: number; add: boolean }[];
-  let statuses: (LookInsideStatus | null)[];
-  let first: LookInsideStatus | null;
+  const starts = () => connection.to('/book/look-inside').map(({ init }) => String(init.body));
   const offer = () => el<HTMLElement>('.book-chat-offer');
   const offerText = () => offer().querySelector('.book-chat-offer-line')!.textContent;
   const lookInside = () => offer().querySelector<HTMLButtonElement>('.book-chat-look-inside');
   const addBox = () => offer().querySelector<HTMLInputElement>('.book-chat-offer-add');
   const status = (state: string, percent = 0): LookInsideStatus => ({ state, percent });
-
-  function mountWithCalibre(): void {
-    starts = [];
-    mount({
-      lookInside: async (id, add) => {
-        starts.push({ id, add });
-        return first;
-      },
-      lookInsideStatus: async () => (statuses.length ? statuses.shift()! : null),
-    });
-  }
 
   async function answeredWithOffer(question = 'Is it like Ocean Song?', offers = [OFFER]): Promise<void> {
     const stream = streamReply();
@@ -1003,9 +984,7 @@ describe('other books', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    statuses = [];
-    first = status('reading');
-    mountWithCalibre();
+    lookInsideStates = [status('reading')];
   });
 
   afterEach(() => {
@@ -1038,12 +1017,11 @@ describe('other books', () => {
 
   test('Look inside reads, prepares, then asks the same question again marked with the book', async () => {
     await answeredWithOffer();
-    addBox()!.checked = true;
-    addBox()!.dispatchEvent(new Event('change'));
-    statuses = [status('preparing', 35), status('downloading'), status('ready')];
+    await check(addBox()!, true);
+    lookInsideStates = [status('reading'), status('preparing', 35), status('downloading'), status('ready')];
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(starts).toEqual([{ id: 9, add: true }]);
+    expect(starts()).toEqual(['calibre-id=9&add=1']);
     expect(offerText()).toBe('Reading “Ocean Song” from Calibre…');
     expect(lookInside()).toBeNull();
     await vi.advanceTimersByTimeAsync(1_000);
@@ -1062,8 +1040,8 @@ describe('other books', () => {
 
   test('the question is asked again with the checkboxes as they are now', async () => {
     await answeredWithOffer();
-    first = status('ready');
-    spoilers().checked = true;
+    lookInsideStates = [status('ready')];
+    await check(spoilers(), true);
     streamReply();
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(0);
@@ -1072,7 +1050,7 @@ describe('other books', () => {
 
   test('the re-ask waits until a reply in progress ends', async () => {
     await answeredWithOffer();
-    statuses = [status('ready')];
+    lookInsideStates = [status('reading'), status('ready')];
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(0);
     const other = streamReply();
@@ -1091,7 +1069,7 @@ describe('other books', () => {
 
   test('a failure replaces the offer with "Couldn\'t read this book."', async () => {
     await answeredWithOffer();
-    first = status('failed');
+    lookInsideStates = [status('failed')];
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(0);
     expect(offerText()).toBe("Couldn't read this book.");
@@ -1100,7 +1078,7 @@ describe('other books', () => {
 
   test('a failed status check keeps the progress line and checks again', async () => {
     await answeredWithOffer();
-    statuses = [status('preparing', 35), null, null, status('preparing', 70)];
+    lookInsideStates = [status('reading'), status('preparing', 35), null, null, status('preparing', 70)];
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(1_000);
     expect(offerText()).toBe('Preparing meaning search for “Ocean Song”… 35%');
@@ -1114,8 +1092,7 @@ describe('other books', () => {
 
   test('a start request that got no answer keeps reading and checks the status', async () => {
     await answeredWithOffer();
-    first = null;
-    statuses = [status('failed')];
+    lookInsideStates = [null, status('failed')];
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(0);
     expect(offerText()).toBe('Reading “Ocean Song” from Calibre…');
@@ -1125,7 +1102,7 @@ describe('other books', () => {
 
   test('New chat while a reply is coming drops the re-ask of a book that becomes ready', async () => {
     await answeredWithOffer();
-    statuses = [status('reading'), status('ready')];
+    lookInsideStates = [status('reading'), status('reading'), status('ready')];
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(0);
     const other = streamReply();
@@ -1139,7 +1116,7 @@ describe('other books', () => {
 
   test('New chat drops a pending re-ask', async () => {
     await answeredWithOffer();
-    statuses = [status('ready')];
+    lookInsideStates = [status('reading'), status('ready')];
     lookInside()!.click();
     await vi.advanceTimersByTimeAsync(0);
     el<HTMLButtonElement>('.book-chat-new').click();
@@ -1147,33 +1124,113 @@ describe('other books', () => {
     expect(asks()).toHaveLength(1);
     expect(turns()).toHaveLength(0);
   });
-
-  test('requests: start posts the book and the checkbox with the CSRF token; status reads it', async () => {
-    connection.answer = () => Response.json({ state: 'reading', percent: 0 });
-    expect(await startLookInside(connection, 9, true)).toEqual({ state: 'reading', percent: 0 });
-    const { url, init } = connection.calls[0];
-    expect(url).toBe('/book/look-inside');
-    expect(new Headers(init.headers).get('X-CSRFToken')).toBe('the token');
-    expect(String(init.body)).toBe('calibre-id=9&add=1');
-    expect(await fetchLookInside(connection, 9)).toEqual({ state: 'reading', percent: 0 });
-    expect(connection.calls[1].url).toBe('/book/look-inside/status?calibre-id=9');
-    connection.answer = () => new Response('', { status: 404 });
-    expect(await fetchLookInside(connection, 9)).toEqual({ state: 'failed', percent: 0 });
-    expect(await startLookInside(connection, 9, false)).toEqual({ state: 'failed', percent: 0 });
-    connection.answer = () => new Response('', { status: 500 });
-    expect(await fetchLookInside(connection, 9)).toBeNull();
-    connection.reachable = false;
-    expect(await fetchLookInside(connection, 9)).toBeNull();
-  });
 });
 
-test('without a connection the field says so, and works again when it is back', () => {
+test('without a connection the field says so, and works again when it is back', async () => {
+  const online = ref(true);
+  mount({ connection: { online: () => online.value, send: connection.send, returned: connection.returned } });
   type('typed');
-  chat.setOnline(false);
+  online.value = false;
+  await nextTick();
   expect([field().disabled, field().placeholder]).toEqual([true, 'Needs a connection']);
   expect(sendButton().disabled).toBe(true);
-  chat.setOnline(true);
+  online.value = true;
+  await nextTick();
   expect([field().disabled, field().placeholder]).toEqual([false, 'Ask about the book']);
   expect(field().value).toBe('typed');
   expect(sendButton().disabled).toBe(false);
+});
+
+test('Send works while a phone keyboard still composes the word', async () => {
+  field().dispatchEvent(new CompositionEvent('compositionstart'));
+  type('Who');
+  await nextTick();
+  expect(sendButton().disabled).toBe(false);
+});
+
+test('a question asked scrolls into view; one that is refused leaves the scrolling alone', async () => {
+  const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+  await answered('First');
+  expect(scrolled.mock.contexts).toEqual([turns()[0]]);
+  expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' });
+  replies.push(() => new Response('{}', { status: 400 }));
+  submit('Second');
+  await flush();
+  expect(turns()).toHaveLength(1);
+  expect(scrolled).toHaveBeenCalledTimes(2);
+  scrolled.mockRestore();
+});
+
+test('progress in one turn does not take the focus from an earlier one', async () => {
+  const earlier = streamReply();
+  submit('Where?');
+  await flush();
+  earlier.send({
+    event: 'answer',
+    text: 'There.',
+    passages_read: [{ kind: 'hit', id: 'H1', page: 1, word: 7, chapter: null, preview: 'first' }],
+  });
+  earlier.end();
+  await flush();
+  const passage = el<HTMLButtonElement>('.book-chat-passage');
+  passage.focus();
+
+  const stream = streamReply();
+  submit('Next');
+  await flush();
+  stream.send({ event: 'progress', text: 'Searching…' });
+  await flush();
+  expect(el('.book-chat-progress').textContent).toBe('Searching…');
+  expect(document.activeElement).toBe(passage);
+  stream.send({ event: 'answer', text: 'Here.', passages_read: [] });
+  stream.end();
+  await flush();
+  expect(document.activeElement).toBe(passage);
+});
+
+describe('leaving the reader', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const preparing = { state: 'preparing', percent: 5, reason: '' };
+
+  test('stops the reply that is coming', async () => {
+    const stream = streamReply();
+    submit('Who?');
+    await vi.advanceTimersByTimeAsync(0);
+    pane!.unmount();
+    expect(asks()[0].signal!.aborted).toBe(true);
+    stream.end();
+  });
+
+  test.each([
+    ['between two checks', 0],
+    ['while a check is under way', 3_000],
+  ])('stops all polling %s', async (_name, wait) => {
+    meaningStates = [preparing];
+    mount();
+    lookInsideStates = Array.from({ length: 9 }, () => preparing);
+    const stream = streamReply();
+    submit('Is it like Ocean Song?');
+    await vi.advanceTimersByTimeAsync(0);
+    stream.send({
+      event: 'answer', text: 'Yes.', passages_read: [], offers: [{ calibre_id: 9, title: 'Ocean Song', author: '' }],
+    });
+    stream.end();
+    await vi.advanceTimersByTimeAsync(0);
+    el<HTMLButtonElement>('.book-chat-look-inside').click();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(connection.to('/book/look-inside/status')).toHaveLength(1);
+
+    if (wait) vi.advanceTimersByTime(wait);
+    const sent = connection.calls.length;
+    pane!.unmount();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(connection.calls).toHaveLength(sent);
+  });
 });

@@ -15,13 +15,7 @@ import type { Chapter, LookupKey, Page, Target } from "../books/types";
 import AppIcon from "../components/AppIcon.vue";
 import { momentText } from "../lastRead";
 import { deviceName } from "../places/background";
-import {
-  BookChat,
-  fetchLookInside,
-  fetchMeaningStatus,
-  retryMeaningSearch,
-  startLookInside,
-} from "../reader/bookChat";
+import { useBookChat } from "../reader/bookChat";
 import BookMenu, { type MenuPart } from "../reader/BookMenu.vue";
 import ChatPane from "../reader/ChatPane.vue";
 import { FollowUps } from "../reader/followUps";
@@ -62,7 +56,6 @@ const device = deviceName().toLowerCase();
 const scroller = useTemplateRef<HTMLElement>("scroller");
 const words = useTemplateRef<HTMLElement>("words");
 const space = useTemplateRef<HTMLElement>("space");
-const chatPane = useTemplateRef<{ root: HTMLElement }>("chatPane");
 
 /** The open part of the panel: the chat or the id of an article. */
 const tab = ref<string | null>(null);
@@ -81,7 +74,6 @@ const slow = ref(false);
 let viewport: Viewport;
 let translate: Translate;
 let followUps: FollowUps;
-let chat: BookChat | null = null;
 const contentElements = new Map<string, HTMLElement>();
 const chatElements = new Map<string, HTMLElement>();
 const closing = new AbortController();
@@ -106,10 +98,28 @@ const reading = useReading({
     shownVersion = version;
     pictures.show(words.value as HTMLElement);
   },
-  onMoved: () => chat?.refresh(),
-  onJumped: () => chat?.jumped(),
+  onMoved: () => chat.refresh(),
+  onJumped: () => chat.jumped(),
 });
 const { page, word, loading, canGoBack, canGoForward, notice, failed } = reading;
+
+const chat = useBookChat({
+  connection,
+  isOpen: () => tab.value === CHAT,
+  bookCode: () => code,
+  page: () => page.value,
+  textEndPage: () => reading.textEndPage.value,
+  visibleRange: () => viewport.visibleRange(),
+  popupSelection: () => {
+    const ids = translate.selection?.ids;
+    return ids ? { first: ids[0], last: ids[ids.length - 1] } : null;
+  },
+  wordsUpTo: (last, count) => viewport.wordsUpTo(last, count),
+  rangeText: (range) => viewport.rangeText(range),
+  jump: (number, wordId) => reading.jump({ page: number, word: wordId }),
+  back: async () => void (await reading.back()),
+  textIsCurrent,
+});
 
 const chapter = computed(() => chapterAt(contents.value, { page: page.value, word: word.value }));
 const progress = computed(() =>
@@ -170,7 +180,7 @@ function mountParts(): void {
       space: space.value as HTMLElement,
     },
     reading.scrolled,
-    () => chat?.refresh(),
+    () => chat.refresh(),
   );
   followUps = new FollowUps(connection, (id) => chatElements.get(id) ?? null);
   translate = new Translate({
@@ -195,27 +205,8 @@ function mountParts(): void {
     onChange: selectionChanged,
     textIsCurrent,
   });
-  chat = new BookChat((chatPane.value as { root: HTMLElement }).root, {
-    connection,
-    isOpen: () => tab.value === CHAT,
-    bookCode: () => code,
-    page: () => page.value,
-    textEndPage: () => reading.textEndPage.value,
-    visibleRange: () => viewport.visibleRange(),
-    popupSelection: () => {
-      const ids = translate.selection?.ids;
-      return ids ? { first: ids[0], last: ids[ids.length - 1] } : null;
-    },
-    wordsUpTo: (last, count) => viewport.wordsUpTo(last, count),
-    rangeText: (range) => viewport.rangeText(range),
-    jump: (number, wordId) => reading.jump({ page: number, word: wordId }),
-    back: async () => void (await reading.back()),
-    textIsCurrent,
-    meaningStatus: () => fetchMeaningStatus(connection, code),
-    retryMeaning: () => retryMeaningSearch(connection, code),
-    lookInside: (id, add) => startLookInside(connection, id, add),
-    lookInsideStatus: (id) => fetchLookInside(connection, id),
-  });
+  chat.refresh();
+  void chat.checkMeaning();
 }
 
 function selectionChanged(): void {
@@ -223,7 +214,7 @@ function selectionChanged(): void {
   subject.value = translate.subject;
   // On a phone the panel takes the place of the text; on a computer it waits for the next word.
   if (!subject.value && article.value && !wide.value) tab.value = null;
-  chat?.refresh();
+  chat.refresh();
 }
 
 /** Knows the book before it is opened; leaves when there is no such book. */
@@ -297,11 +288,12 @@ function closePanel(): void {
 
 watch(tab, async (name) => {
   await nextTick();
-  viewport?.fit();
+  if (!viewport) return;
+  viewport.fit();
   if (name && name !== CHAT) translate.openArticle(name);
   if (name && translate.popup) viewport.showBottom(translate.popup);
-  if (name === CHAT) void chat?.checkMeaning();
-  chat?.refresh();
+  if (name === CHAT) void chat.checkMeaning();
+  chat.refresh();
 });
 
 // After the popup of the panel's word was moved by the panel: the marks on the screen changed.
@@ -323,16 +315,14 @@ watch(
 
 watch(settings.style, async () => {
   await nextTick();
-  viewport?.realign();
-  chat?.refresh();
+  if (!viewport) return;
+  viewport.realign();
+  chat.refresh();
 });
 
 watch(
   () => session.online,
-  (online) => {
-    chat?.setOnline(online);
-    followUps?.setOnline(online);
-  },
+  (online) => followUps?.setOnline(online),
 );
 
 watch(menu, async (part) => {
@@ -439,7 +429,6 @@ onBeforeUnmount(() => {
   reading.close();
   if (!viewport) return;
   translate.leavePage();
-  chat?.close();
   pictures.drop();
   viewport.destroy();
 });
@@ -672,7 +661,7 @@ onBeforeUnmount(() => {
               <AppIcon name="close" />
             </button>
           </div>
-          <ChatPane v-show="tab === CHAT" ref="chatPane" />
+          <ChatPane v-show="tab === CHAT" :chat="chat" />
           <div v-show="article" class="article">
             <div v-if="subject" class="about-word">
               <div>

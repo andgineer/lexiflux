@@ -1,29 +1,71 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { useTemplateRef, watch } from "vue";
 import AppIcon from "../components/AppIcon.vue";
+import { type BookChat, meaningLine } from "./bookChat";
+import ChatTurn from "./ChatTurn.vue";
+import { NEEDS_CONNECTION } from "./followUps";
 
-// Without bindings: what changes here is written by the chat's own code.
-const root = useTemplateRef<HTMLElement>("root");
-defineExpose({ root });
+const props = defineProps<{ chat: BookChat }>();
+const {
+  turns,
+  question,
+  spoilers,
+  web,
+  refusal,
+  canGoBack,
+  online,
+  asking,
+  canAsk,
+  limit,
+  subject,
+  unsent,
+  meaning,
+  meaningPending,
+  canRetryMeaning,
+} = props.chat;
+const list = useTemplateRef<HTMLElement>("list");
+
+watch(
+  () => asking.value?.id,
+  (id) => id && list.value?.lastElementChild?.scrollIntoView({ block: "nearest" }),
+  { flush: "post" },
+);
+
+function onEnter(event: KeyboardEvent): void {
+  // Enter that confirms an input-method composition is not a send.
+  if (event.isComposing) event.preventDefault();
+}
 </script>
 
 <template>
-  <div id="book-chat" ref="root" class="chat">
+  <div id="book-chat" class="chat">
     <div class="messages">
-      <p class="book-chat-empty">
+      <p class="book-chat-empty" :hidden="turns.length > 0">
         Ask about the text on screen or anything you have read so far.
       </p>
-      <div class="book-chat-turns"></div>
+      <div ref="list" class="book-chat-turns">
+        <ChatTurn
+          v-for="turn in turns"
+          :key="turn.id"
+          :chat="chat"
+          :turn="turn"
+          :unsent="unsent.has(turn)"
+          :busy="!!asking"
+        />
+      </div>
     </div>
     <div class="controls">
-      <button type="button" class="link book-chat-back" hidden>Back to where you were</button>
+      <button type="button" class="link book-chat-back" :hidden="!canGoBack" @click="chat.goBack()"
+        >Back to where you were</button
+      >
       <div class="about">
-        <span>About: <strong class="book-chat-subject"></strong></span>
-        <button type="button" class="book-chat-new">
+        <span>About: <strong class="book-chat-subject">{{ subject }}</strong></span>
+        <button type="button" class="book-chat-new" @click="chat.newChat()">
           <AppIcon name="compose" :size="18" />New chat
         </button>
       </div>
-      <form class="book-chat-form">
+      <form class="book-chat-form" @submit.prevent="chat.ask()">
+        <!-- Not v-model: it waits for the end of a composition, and phone keyboards compose every word. -->
         <input
           type="text"
           class="book-chat-field"
@@ -31,33 +73,57 @@ defineExpose({ root });
           maxlength="1000"
           enterkeyhint="send"
           aria-label="Ask about the book"
+          :value="question"
+          :disabled="!online"
+          :placeholder="online ? 'Ask about the book' : NEEDS_CONNECTION"
+          @input="question = ($event.target as HTMLInputElement).value"
+          @keydown.enter="onEnter"
         />
-        <button type="submit" class="send-button book-chat-send" aria-label="Send" disabled>
+        <button
+          type="submit"
+          class="send-button book-chat-send"
+          aria-label="Send"
+          :disabled="!canAsk"
+          :hidden="!!asking"
+        >
           <AppIcon name="send" />
         </button>
-        <button type="button" class="send-button book-chat-stop" aria-label="Stop" disabled hidden>
+        <button
+          type="button"
+          class="send-button book-chat-stop"
+          aria-label="Stop"
+          :disabled="!asking"
+          :hidden="!asking"
+          @click="chat.stop()"
+        >
           <AppIcon name="stop" />
         </button>
       </form>
-      <p class="refusal book-chat-refusal" hidden></p>
+      <p class="refusal book-chat-refusal" :hidden="!refusal">{{ refusal }}</p>
       <div class="flags">
         <label>
-          <input type="checkbox" class="book-chat-spoilers" autocomplete="off" />Allow spoilers
+          <input v-model="spoilers" type="checkbox" class="book-chat-spoilers" autocomplete="off" />Allow spoilers
         </label>
         <label>
-          <input type="checkbox" class="book-chat-web" autocomplete="off" />Search Wikipedia
+          <input v-model="web" type="checkbox" class="book-chat-web" autocomplete="off" />Search Wikipedia
         </label>
       </div>
       <p class="limit">
-        <span class="book-chat-limit"></span
-        ><span class="book-chat-web-warning" hidden
+        <span class="book-chat-limit">{{ limit }}</span
+        ><span class="book-chat-web-warning" :hidden="spoilers || !web"
           >. The AI may know the ending, and Wikipedia may reveal it.</span
         >
       </p>
-      <p class="book-chat-meaning" hidden>
-        <span class="spinner book-chat-meaning-spinner" role="status" hidden></span>
-        <span class="book-chat-meaning-text"></span>
-        <button type="button" class="book-chat-meaning-retry" hidden>Retry</button>
+      <p class="book-chat-meaning" :hidden="!meaningLine(meaning)">
+        <span class="spinner book-chat-meaning-spinner" role="status" :hidden="!meaningPending"></span>
+        <span class="book-chat-meaning-text">{{ meaningLine(meaning) }}</span>
+        <button
+          type="button"
+          class="book-chat-meaning-retry"
+          :hidden="!canRetryMeaning"
+          @click="chat.retryMeaning()"
+          >Retry</button
+        >
       </p>
     </div>
   </div>
