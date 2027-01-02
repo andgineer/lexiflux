@@ -39,6 +39,7 @@ class FakeSyncBackend:
         self.full_upload_error = full_upload_error
         self.status_required = status_required
         self.login_error = login_error
+        self.login_key = "persisted-key"
         self.media_active = deque(media_active or [])
         self.login_calls: list[tuple[str, str, str | None]] = []
         self.auths: list[SyncAuth] = []
@@ -54,7 +55,7 @@ class FakeSyncBackend:
         self.login_calls.append((username, password, endpoint))
         if self.login_error is not None:
             raise self.login_error
-        return SyncAuth(hkey="persisted-key", endpoint=endpoint or "https://login/")
+        return SyncAuth(hkey=self.login_key, endpoint=endpoint or "https://login/")
 
     def sync_collection(self, collection, auth):
         self.calls.append("sync")

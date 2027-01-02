@@ -194,6 +194,60 @@ def test_switching_accounts_says_when_the_left_accounts_last_sync_failed(alice, 
     wait_open("second@example.com")
 
 
+def stored_key() -> str | None:
+    connection = AnkiWebConnection.objects.get()
+    return key_store.decrypt(connection.encrypted_key, accounts.ANKIWEB_SALT)
+
+
+@pytest.mark.parametrize("last_sync_error", [None, RuntimeError("the old key is refused")])
+def test_logging_in_again_replaces_the_key(alice, fake, last_sync_error):
+    client = client_of(alice)
+    connect(client, "alice@example.com")
+    wait_open("alice@example.com")
+    fake.login_key = "second-key"
+    if last_sync_error:
+        fake.required.append(last_sync_error)
+
+    response = connect(client, "Alice@example.com")
+    loop.run(wait_open("alice@example.com").sync_now(), timeout=30)
+
+    assert response.json()["work"]["state"] == "done"
+    assert response.json()["work"]["warning"] is None
+    assert fake.auths[-1].hkey == "second-key"
+    assert stored_key() == "second-key"
+
+
+def test_a_status_request_during_the_login_does_not_bring_the_old_key_back(
+    alice, fake, monkeypatch
+):
+    client = client_of(alice)
+    connect(client, "alice@example.com")
+    wait_open("alice@example.com")
+    fake.login_key = "second-key"
+    sync, encrypt = fake.sync_collection, key_store.encrypt
+    states = []
+
+    def asked_meanwhile(collection, auth):
+        if not states:
+            states.append(accounts.status_of("alice@example.com")[0])
+        return sync(collection, auth)
+
+    def slow_to_save(text, salt):
+        if text == "second-key":
+            time.sleep(0.5)
+        return encrypt(text, salt)
+
+    fake.sync_collection = asked_meanwhile
+    monkeypatch.setattr(key_store, "encrypt", slow_to_save)
+
+    connect(client, "alice@example.com")
+    loop.run(wait_open("alice@example.com").sync_now(), timeout=30)
+
+    assert states == ["preparing"]
+    assert fake.auths[-1].hkey == "second-key"
+    assert stored_key() == "second-key"
+
+
 def test_another_users_connection_is_invisible(alice, bob, fake):
     connect(client_of(alice), "alice@example.com")
     wait_open("alice@example.com")

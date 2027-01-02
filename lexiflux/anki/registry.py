@@ -98,21 +98,28 @@ def state(account: str) -> tuple[AnkiStore | None, bool, str | None]:
     return entry.store, entry.opening, entry.error
 
 
-async def release_store(account: str) -> str | None:
-    """Sync once at once, let the media sync finish, close; returns the sync's error, if any."""
+async def release_store(
+    account: str,
+    after_close: Callable[[], None] | None = None,
+) -> str | None:
+    """Sync once at once, let the media sync finish, close; returns the sync's error, if any.
+
+    Nobody can open the account's store again before after_close is done.
+    """
     entry = _entry(account)
     async with entry.lock:
         store, entry.store = entry.store, None
         entry.failed = None
         entry.error = None
-        if store is None:
-            return None
-        try:
-            await store.sync_now()
-            await store.wait_for_media_sync()
-        finally:
-            await store.close()
-        return store.sync_error
+        if store is not None:
+            try:
+                await store.sync_now()
+                await store.wait_for_media_sync()
+            finally:
+                await store.close()
+        if after_close is not None:
+            await asyncio.to_thread(after_close)
+        return store.sync_error if store is not None else None
 
 
 async def take_ankiweb_copy(account: str, make_store: Callable[[], AnkiStore]) -> AnkiStore:

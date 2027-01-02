@@ -375,18 +375,23 @@ def connect(user: Any, username: str, password: str) -> str | None:
     left_error = None
     if previous is not None and previous.account.username != account_name:
         left_error = release(previous.account.username)
-    with transaction.atomic():
-        account, _ = AnkiWebAccount.objects.get_or_create(username=account_name)
-        AnkiWebConnection.objects.update_or_create(
-            user=user,
-            defaults={
-                "account": account,
-                "username": username,
-                "encrypted_key": key_store.encrypt(auth.hkey, ANKIWEB_SALT),
-                "encrypted_endpoint": key_store.encrypt(auth.endpoint or "", ANKIWEB_SALT),
-                "source": AnkiWebConnection.OWN,
-            },
-        )
+
+    def save_login() -> None:
+        with transaction.atomic():
+            account, _ = AnkiWebAccount.objects.get_or_create(username=account_name)
+            AnkiWebConnection.objects.update_or_create(
+                user=user,
+                defaults={
+                    "account": account,
+                    "username": username,
+                    "encrypted_key": key_store.encrypt(auth.hkey, ANKIWEB_SALT),
+                    "encrypted_endpoint": key_store.encrypt(auth.endpoint or "", ANKIWEB_SALT),
+                    "source": AnkiWebConnection.OWN,
+                },
+            )
+
+    # A store of this account still open would write its old key over the new one.
+    loop.run(registry.release_store(account_name, lambda: _closing(save_login)))
     logger.info("Anki [%s] connected with the reader's own login", account_id(account_name))
     start_opening(account_name)
     return left_error
