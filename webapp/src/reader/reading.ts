@@ -86,11 +86,15 @@ export function useReading(options: ReadingOptions) {
   }
 
   /** False when it was not shown: it cannot be had, or the reader went elsewhere meanwhile. */
-  async function show(target: Place, record: (leaving: Place) => void, atEnd = false) {
+  async function show(
+    target: Place,
+    record: (leaving: Place) => void,
+    atEnd = false,
+    count = options.pageCount(),
+  ) {
     latest.abort();
     const mine = new AbortController();
     latest = mine;
-    const count = options.pageCount();
     const number = Math.max(Math.min(target.page, count ?? target.page), 1);
     loading.value = number;
     failed.value = false;
@@ -138,7 +142,8 @@ export function useReading(options: ReadingOptions) {
     settlePlace();
     let shown: boolean;
     if (target === null) {
-      shown = await show(start, () => {});
+      // A place from the server may be on a page added since this device got its list of books.
+      shown = await show(start, () => {}, false, found.from ? null : options.pageCount());
       if (shown && found.from)
         notice.value = { opened: true, place: found.from, own: found.own };
     } else {

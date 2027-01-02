@@ -118,6 +118,14 @@ describe("opening", () => {
     expect(reading.notice.value).toBeNull();
   });
 
+  test("another device's place opens beyond the pages this device knows of", async () => {
+    const from = onComputer(at(5, 30));
+    places.open.mockResolvedValue({ ...OPENED, place: at(5, 30), from, own: at(1, 5) });
+    await reading.open(screen.viewport, null);
+    expect([reading.page.value, reading.word.value]).toEqual([5, 30]);
+    nothingRecorded();
+  });
+
   test("a place told of later is only offered", async () => {
     const late = onComputer(at(3, 30));
     places.open.mockResolvedValue({ ...OPENED, place: at(1, 5), offer: Promise.resolve(late) });

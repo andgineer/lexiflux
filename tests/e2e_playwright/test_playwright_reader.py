@@ -749,6 +749,30 @@ class TestSlowServer:
         scroll(reader, 300)
         reader.expect_page(1)
 
+    def test_the_place_of_another_device_on_a_page_added_since(
+        self, reader, connection, book, approved_user
+    ):
+        save_on_device(reader)
+        BookPage.objects.create(book=book, number=5, content=long_page_text(5))
+        another_device_stopped(
+            approved_user,
+            book,
+            read_at=timezone.now(),
+            page=5,
+            history=[{"page": 5, "word": 90, "scroll": 0}],
+        )
+        held = connection.hold("GET", "/api/library")
+
+        reader.page.reload()
+        held.wait_caught()
+        reader.expect_page(5)
+        expect_top(reader, "word-90")
+
+        held.release()
+        expect(reader.page.locator("#page-number")).to_have_text("Page 5 of 5")
+        expect_top(reader, "word-90")
+        assert DevicePlace.objects.get().page == 5
+
     def test_no_book_waits_for_the_download_of_another(
         self, reader, connection, book, approved_user
     ):
