@@ -396,11 +396,16 @@ interruption. Use **Sync** to retry failed extraction and update old edition dig
 
 ### Library acceptance, January 2027
 
-- [Live model results](library-live-results.md) cover the seven conversation cases
+- Chromium and WebKit checked the saved page and word, authenticated plugin
+  upload and return to Library with scripted model responses. The desktop URL
+  handler and installed plugin were tested separately with disposable Calibre data.
+- [Live model results](library-live-results.md) cover eight conversation cases
   with disposable books. No reader's library was used for provider testing.
 - [Hybrid relevance and incremental costs](library-relevance-results.md) compare
   float16 and signed 8-, 6- and 4-bit vectors on 62 judged queries. INT8 matched
-  float16 recall and nDCG. Cross-language plots were weak even at float16.
+  float16 recall and nDCG. In a follow-up using all passages from the same
+  50 books, translating plot queries raised recall@10 from 30.4% to 85.7%.
+  Three plots lost their top-ten match. The comparison used fixed translations.
 - [Peak disk use](library-space-results.md) includes SQLite temporary files,
   a real MOBI conversion and PDF OCR. The upgrade used 988.6 MiB extra on a
   full-size fixture. Maintenance vacuum is separate and can need more space.
