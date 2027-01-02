@@ -7,6 +7,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
+from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
 from lexiflux.language.book_chat import calibre, look_inside, other_books, tools
 from lexiflux.language.book_chat.evidence import Evidence
 from lexiflux.language.book_chat.meaning import index
@@ -820,7 +821,7 @@ class TestLookInside:
             )
             raise ValueError("broken book")
 
-        monkeypatch.setattr(look_inside.BookLoaderPlainText, "create", broken)
+        monkeypatch.setattr(BookLoaderPlainText, "create", broken)
 
         assert run_job(1, user).state == look_inside.FAILED
         assert not Book.objects.exists()

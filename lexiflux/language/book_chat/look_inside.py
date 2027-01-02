@@ -9,10 +9,7 @@ from typing import Any
 
 from django.db import close_old_connections, transaction
 
-from lexiflux.ebook.book_loader_base import BookLoaderBase
-from lexiflux.ebook.book_loader_epub import BookLoaderEpub
-from lexiflux.ebook.book_loader_html import BookLoaderHtml
-from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
+from lexiflux.ebook.private_import import LOADERS
 from lexiflux.language.book_chat import calibre, catalog_store
 from lexiflux.language.book_chat.meaning import index as meaning_index
 from lexiflux.language.book_chat.meaning import runtime as meaning_runtime
@@ -25,12 +22,6 @@ PREPARING = "preparing"
 DOWNLOADING = "downloading"
 READY = "ready"
 FAILED = "failed"
-
-LOADERS: dict[str, type[BookLoaderBase]] = {
-    ".epub": BookLoaderEpub,
-    ".html": BookLoaderHtml,
-    ".txt": BookLoaderPlainText,
-}
 
 
 @dataclass
@@ -55,7 +46,7 @@ class Job:
 
 
 def _import(record: calibre.CalibreBook, path: Path, user: Any, add: bool) -> Book:
-    loader_class = LOADERS.get(path.suffix.lower())
+    loader_class = LOADERS.get(path.suffix.lower().removeprefix("."))
     if loader_class is None:
         raise calibre.CalibreReadError(f"lexiflux does not import {path.suffix} files")
     language = None
