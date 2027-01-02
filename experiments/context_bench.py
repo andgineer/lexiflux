@@ -405,7 +405,7 @@ def build_messages(arm: str, item: Item, ctx: Context) -> list[dict]:
             (REPO / "lexiflux" / "resources" / "prompts" / "AI dictionary.txt")
             .read_text(encoding="utf8")
             .strip()
-            # Production passes Google codes here, not names (lexical_views.get_lexical_article).
+            # Production passes Google codes here, not names (language.articles.get_lexical_article).
             .format(text_language=item.lang, user_language=USER_LANG)
         )
         return [

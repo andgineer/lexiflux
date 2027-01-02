@@ -24,7 +24,7 @@ from lexiflux.models import (
 )
 from lexiflux.speech import worker
 from lexiflux.speech.speech_routing import SpeechRouter
-from lexiflux.views import lexical_views
+from lexiflux.language import history
 from tests.anki_fakes import FakeSyncBackend
 from tests.speech_fakes import FakeVoice
 
@@ -459,7 +459,7 @@ def test_a_fresh_bootstrap_re_adds_only_words_ankiweb_never_had(client, connecte
 
 def test_the_popup_never_waits_for_the_write(client, connected, book, fake):
     held = []
-    with patch.object(lexical_views, "in_background", side_effect=held.append):
+    with patch.object(history, "in_background", side_effect=held.append):
         lookup(client, connected, book, SOFA)
 
     assert word("springs").note_ids is None
@@ -482,7 +482,7 @@ def drain() -> None:
 
 def test_lookup_queues_the_recording_before_the_cards(client, connected, book, fake, voice):
     held = []
-    with patch.object(lexical_views, "in_background", side_effect=held.append):
+    with patch.object(history, "in_background", side_effect=held.append):
         lookup(client, connected, book, SOFA)
 
     assert (ACCOUNT, "en", "springs") in worker.WORKER._keys
@@ -507,7 +507,7 @@ def test_lookup_of_a_recorded_word_queues_nothing(client, connected, book, fake,
         deck="Lexiflux - English",
         recording="springs.wav",
     )
-    with patch.object(lexical_views, "in_background"):
+    with patch.object(history, "in_background"):
         lookup(client, connected, book, SOFA)
 
     assert worker.WORKER._keys == set()
@@ -520,7 +520,7 @@ def test_lookup_with_anki_off_queues_nothing(client, connected, book, fake, voic
     )
     preferences.anki_instant = False
     preferences.save()
-    with patch.object(lexical_views, "in_background"):
+    with patch.object(history, "in_background"):
         lookup(client, connected, book, SOFA)
 
     assert worker.WORKER._keys == set()

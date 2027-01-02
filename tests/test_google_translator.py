@@ -335,7 +335,7 @@ def _dictionary_popup(client, user, book, endpoint):
     language_preferences.inline_translation_parameters = {"dictionary": "Google"}
     language_preferences.save()
     with patch(
-        "lexiflux.views.lexical_views.get_translator",
+        "lexiflux.language.articles.get_translator",
         return_value=_translator(endpoint),
     ):
         return client.get(
@@ -423,7 +423,7 @@ def test_google_sidebar_article_shows_alternatives_as_lines(client, user, book):
     answer = [[["<страница>", "page", None, None, 10]], [["noun", ["страница"], [], "page", 1]]]
 
     with patch(
-        "lexiflux.views.lexical_views.get_translator",
+        "lexiflux.language.articles.get_translator",
         return_value=_translator(GoogleEndpoint(answer)),
     ):
         response = client.get(

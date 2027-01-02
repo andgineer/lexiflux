@@ -26,7 +26,7 @@ from lexiflux.language.book_chat.prompt import (
 )
 from lexiflux.language.book_chat.scope import resolve_scope
 from lexiflux.models import Book, LanguagePreferences
-from lexiflux.views.lexical_views import ndjson_response
+from lexiflux.views.json_api import ndjson_response
 
 
 class WordRangeBody(BaseModel):

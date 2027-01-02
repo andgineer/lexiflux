@@ -1239,7 +1239,7 @@ class TestReader:
         def by_type(request) -> Iterator[ArticleEvent]:
             yield ArticleEvent.delta(f"{request.article_type} by {request.model}")
 
-        with patch("lexiflux.views.lexical_views.stream_article", side_effect=by_type):
+        with patch("lexiflux.language.articles.stream_article", side_effect=by_type):
             yield ReaderPage(logged_in_page, server_url).open(book.code)
 
     @staticmethod

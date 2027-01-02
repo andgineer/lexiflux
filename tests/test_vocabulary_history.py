@@ -12,7 +12,7 @@ from llmbroker import LLMTimeoutError, NoLLMAvailableError, RateLimitError
 from lexiflux.language import llm, wiktionary
 from lexiflux.language.translation import GoogleTranslator
 from lexiflux.models import Language, LanguagePreferences, TranslationHistory
-from lexiflux.views import lexical_views
+from lexiflux.language import history
 from tests.kaikki import Kaikki
 
 SOFA = "The old sofa had broken springs."
@@ -50,7 +50,7 @@ def kaikki(db, loaded_lemmatisers):
 def held():
     """The background work of each lookup, held until the test runs it."""
     work = []
-    with patch.object(lexical_views, "in_background", side_effect=work.append):
+    with patch.object(history, "in_background", side_effect=work.append):
         yield work
 
 
@@ -351,7 +351,7 @@ def test_an_ai_article_popup_saves_its_answer_as_before(held, client, user, book
     preferences.inline_translation_parameters = {"model": "gpt-mini", "effort": "low"}
     preferences.save()
 
-    with patch("lexiflux.views.lexical_views.generate_article", return_value="страница"):
+    with patch("lexiflux.language.articles.generate_article", return_value="страница"):
         _get(client, book, "2")
 
     assert _entry(user) == ("страница", False)
@@ -373,9 +373,9 @@ def test_background_work_runs_in_its_own_thread_and_closes_its_connection():
     connection.close.side_effect = lambda: closed_in.append(threading.current_thread())
     with (
         override_settings(HISTORY_TRANSLATION_IN_BACKGROUND=True),
-        patch.object(lexical_views, "connection", connection),
+        patch.object(history, "connection", connection),
     ):
-        lexical_views.in_background(work)
+        history.in_background(work)
         assert not done.is_set()
         release.set()
         assert done.wait(5)
@@ -391,7 +391,7 @@ def test_background_work_runs_in_its_own_thread_and_closes_its_connection():
 def test_tests_run_background_work_inline():
     ran_in = []
 
-    lexical_views.in_background(lambda: ran_in.append(threading.current_thread()))
+    history.in_background(lambda: ran_in.append(threading.current_thread()))
 
     assert ran_in == [threading.current_thread()]
 
@@ -403,8 +403,8 @@ def test_failing_background_work_is_logged_and_closes_its_connection(caplog):
         raise ProcessLookupError("broken")
 
     connection = MagicMock()
-    with patch.object(lexical_views, "connection", connection):
-        lexical_views._closing_connection(work)
+    with patch.object(history, "connection", connection):
+        history._closing_connection(work)
 
     assert "Background work failed" in caplog.text
     connection.close.assert_called_once_with()

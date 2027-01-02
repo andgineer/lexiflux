@@ -314,6 +314,14 @@ class TestEndpoint:
         assert response.status_code == 400
         assert response.json()["error"]
 
+    @pytest.mark.parametrize("word_ids", [None, "", "a", "1.", "999", "-1", "1.999", "1.999.2"])
+    def test_word_ids_that_are_not_on_the_page_are_refused(self, client, book, asking, word_ids):
+        response = _post(client, _body(book) | {"word_ids": word_ids})
+
+        assert response.status_code == 400
+        assert "Reload the page." in response.json()["error"]
+        assert asking["llms"].calls == []
+
     def test_get_is_not_allowed(self, client, asking):
         assert client.get(reverse("ask_follow_up")).status_code == 405
 

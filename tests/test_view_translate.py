@@ -21,7 +21,7 @@ from tests.conftest import USER_PASSWORD, article_id
 @allure.feature("Reader")
 @pytest.mark.django_db
 @pytest.mark.usefixtures("speech_platform")
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_view_success(mock_get_translator, client, user, book):
     client.force_login(user)
     language_preferences = LanguagePreferences.get_or_create_language_preferences(
@@ -161,7 +161,7 @@ def test_translate_view_retired_model_error(client, user, book):
 @allure.feature("Reader")
 @pytest.mark.django_db
 @pytest.mark.usefixtures("speech_platform")
-@patch("lexiflux.views.lexical_views.generate_article", return_value="AI answer<hr>more")
+@patch("lexiflux.language.articles.generate_article", return_value="AI answer<hr>more")
 def test_translate_inline_ai_goes_through_generate_article(mock_generate, client, user, book):
     client.force_login(user)
     language_preferences = LanguagePreferences.get_or_create_language_preferences(
@@ -230,7 +230,7 @@ READERS = [("owner", 200), ("other-private", 403), ("other-public", 200)]
 @pytest.mark.django_db
 @pytest.mark.usefixtures("speech_platform")
 @pytest.mark.parametrize("reader, status", READERS)
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_checks_the_book_can_be_read(
     mock_get_translator, reader, status, client, user, book
 ):
@@ -259,7 +259,7 @@ def test_translate_checks_the_book_can_be_read(
 @allure.feature("Reader")
 @pytest.mark.django_db
 @pytest.mark.parametrize("reader, status", READERS)
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_stream_checks_the_book_can_be_read(
     mock_get_translator, reader, status, client, user, book
 ):
@@ -331,7 +331,7 @@ def test_translate_stream_ai_article_events(client, user, book):
         yield ArticleEvent.replace("Whole answer")
         yield ArticleEvent.error(ArticleError("cut_off", "<div>cut off</div>"))
 
-    with patch("lexiflux.views.lexical_views.stream_article", side_effect=fake_stream):
+    with patch("lexiflux.language.articles.stream_article", side_effect=fake_stream):
         response = client.get(reverse("translate_stream"), _stream_params(book, 2))
         events = _stream_events(response)
 
@@ -482,7 +482,7 @@ def test_translate_stream_lingea_without_the_user_language_is_an_alert(client, u
 @allure.epic("Pages endpoints")
 @allure.feature("Reader")
 @pytest.mark.django_db
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_stream_dictionary_article_events(mock_get_translator, client, user, book):
     from lexiflux.models import LexicalArticle
 
@@ -512,7 +512,7 @@ def test_translate_stream_dictionary_article_events(mock_get_translator, client,
 @allure.epic("Pages endpoints")
 @allure.feature("Reader")
 @pytest.mark.django_db
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_stream_dictionary_failure_is_an_error_event(
     mock_get_translator, client, user, book
 ):
@@ -552,7 +552,7 @@ def test_translate_stream_is_not_gzipped(client, user, book):
         for _ in range(20):
             yield ArticleEvent.delta("a long enough answer to be worth compressing " * 5)
 
-    with patch("lexiflux.views.lexical_views.stream_article", side_effect=long_stream):
+    with patch("lexiflux.language.articles.stream_article", side_effect=long_stream):
         response = client.get(
             reverse("translate_stream"),
             _stream_params(book, 1),
@@ -595,12 +595,33 @@ def test_translate_stream_closing_the_response_closes_the_article_stream(client,
         finally:
             closed.append(True)
 
-    with patch("lexiflux.views.lexical_views.stream_article", side_effect=endless_stream):
+    with patch("lexiflux.language.articles.stream_article", side_effect=endless_stream):
         response = client.get(reverse("translate_stream"), _stream_params(book, 1))
         next(iter(response.streaming_content))
         response.close()
 
     assert closed == [True]
+
+
+@allure.epic("Pages endpoints")
+@allure.feature("Reader")
+@pytest.mark.django_db
+@pytest.mark.parametrize("endpoint", ["translate", "pronounce", "translate_stream"])
+@pytest.mark.parametrize(
+    "word_ids",
+    [None, "", "a", "1.", "999", "-1", "1.999", "1.999.2"],
+    ids=["missing", "empty", "malformed", "cut off", "unknown", "negative", "last", "middle"],
+)
+def test_word_ids_that_are_not_on_the_page_are_refused(endpoint, word_ids, client, user, book):
+    client.force_login(user)
+    params = _stream_params(book, 1, word_ids) | {"lexical-article": "0"}
+    if word_ids is None:
+        del params["word-ids"]
+
+    response = client.get(reverse(endpoint), params)
+
+    assert response.status_code == 400
+    assert response.json()["error"]
 
 
 @allure.epic("Pages endpoints")
@@ -694,7 +715,7 @@ def test_translate_ai_error_saves_no_history(client, user, book):
 
     _inline_ai(client, user, book)
 
-    with patch("lexiflux.views.lexical_views.generate_article", side_effect=_no_keys_error()):
+    with patch("lexiflux.language.articles.generate_article", side_effect=_no_keys_error()):
         response = _get_inline(client, book)
 
     assert response.json() == {
@@ -712,11 +733,11 @@ def test_translate_ai_error_keeps_the_earlier_translation(client, user, book):
     from lexiflux.models import TranslationHistory
 
     _inline_ai(client, user, book)
-    with patch("lexiflux.views.lexical_views.generate_article", return_value="страница"):
+    with patch("lexiflux.language.articles.generate_article", return_value="страница"):
         _get_inline(client, book)
     before = TranslationHistory.objects.get(user=user, term="page")
 
-    with patch("lexiflux.views.lexical_views.generate_article", side_effect=_no_keys_error()):
+    with patch("lexiflux.language.articles.generate_article", side_effect=_no_keys_error()):
         response = _get_inline(client, book)
 
     assert response.json()["error"] is True
@@ -733,12 +754,12 @@ def test_translate_success_creates_then_updates_history(client, user, book):
     from lexiflux.models import TranslationHistory
 
     _inline_ai(client, user, book)
-    with patch("lexiflux.views.lexical_views.generate_article", return_value="страница<hr>more"):
+    with patch("lexiflux.language.articles.generate_article", return_value="страница<hr>more"):
         _get_inline(client, book)
     first = TranslationHistory.objects.get(user=user, term="page")
     assert (first.translation, first.lookup_count) == ("страница", 1)
 
-    with patch("lexiflux.views.lexical_views.generate_article", return_value="лист"):
+    with patch("lexiflux.language.articles.generate_article", return_value="лист"):
         _get_inline(client, book)
 
     second = TranslationHistory.objects.get(user=user, term="page")
@@ -785,7 +806,7 @@ def _translator_failure(name):
 @allure.feature("Reader")
 @pytest.mark.django_db
 @pytest.mark.parametrize("failure, message", TRANSLATOR_FAILURES)
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_inline_translator_failure_is_an_alert(
     mock_get_translator, failure, message, client, user, book, caplog
 ):
@@ -827,7 +848,7 @@ def test_translate_inline_translator_failure_is_an_alert(
 @allure.feature("Reader")
 @pytest.mark.django_db
 @pytest.mark.parametrize("failure, message", TRANSLATOR_FAILURES)
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_stream_translator_failure_is_an_alert(
     mock_get_translator, failure, message, client, user, book
 ):

@@ -7,7 +7,7 @@ import pytest
 
 from lexiflux.language.term_context import term_context
 from lexiflux.models import BookPage, TranslationHistory
-from lexiflux.views.lexical_views import get_context_for_translation_history
+from lexiflux.language.history import get_context_for_translation_history
 
 SENTENCES = [
     "Alpha beta gamma.",

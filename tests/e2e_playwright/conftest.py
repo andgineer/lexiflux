@@ -81,7 +81,7 @@ def connection(live_server) -> Iterator[Connection]:
 @pytest.fixture
 def fake_stream() -> Iterator[FakeArticleStream]:
     fake = FakeArticleStream()
-    with patch("lexiflux.views.lexical_views.stream_article", side_effect=fake):
+    with patch("lexiflux.language.articles.stream_article", side_effect=fake):
         yield fake
         # A gate left closed would hold the single-threaded live server for the next test.
         fake.release_all()
@@ -107,7 +107,7 @@ def fake_book_chat_pool() -> Iterator[FakeBookChatPool]:
 def fake_translator() -> Iterator[MagicMock]:
     translator = MagicMock()
     translator.translate.side_effect = lambda term: f"Translation of {term.word}"
-    with patch("lexiflux.views.lexical_views.get_translator", return_value=translator):
+    with patch("lexiflux.language.articles.get_translator", return_value=translator):
         yield translator
 
 

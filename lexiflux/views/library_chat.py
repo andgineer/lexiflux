@@ -24,7 +24,7 @@ from lexiflux.language.book_chat import calibre, chat, discovery, prompt, tools
 from lexiflux.language.book_chat.book_text import BookText, WordPos
 from lexiflux.language.book_chat.evidence import Evidence
 from lexiflux.models import Book, ReadingLoc
-from lexiflux.views.lexical_views import ndjson_response
+from lexiflux.views.json_api import ndjson_response
 
 SYSTEM = """You are the reader's Library assistant. Answer in the language of their question.
 Search with discover_books before recommending or claiming availability. By default search both

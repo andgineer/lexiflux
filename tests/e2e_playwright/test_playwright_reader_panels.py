@@ -220,7 +220,7 @@ def test_inline_popup_shows_an_ai_error_as_an_alert(
     language_preferences.save()
     error_html = render_to_string("llm-error.html", {"kind": ArticleError.BUSY}).strip()
     with patch(
-        "lexiflux.views.lexical_views.generate_article",
+        "lexiflux.language.articles.generate_article",
         side_effect=ArticleError(ArticleError.BUSY, error_html),
     ):
         reader = ReaderPage(logged_in_page, server_url).open(book.code)

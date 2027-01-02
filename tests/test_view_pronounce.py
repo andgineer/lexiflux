@@ -128,7 +128,7 @@ def test_pronounce_is_503_when_the_recording_is_not_ready(
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(("public", "status"), [(False, 403), (True, 200)])
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_pronounce_checks_the_book_can_be_read_like_translate(
     mock_get_translator, public, status, client, user, book, voices
 ):
@@ -151,7 +151,7 @@ def test_pronounce_checks_the_book_can_be_read_like_translate(
 
 
 @pytest.mark.django_db
-@patch("lexiflux.views.lexical_views.get_translator")
+@patch("lexiflux.language.articles.get_translator")
 def test_translate_says_whether_the_word_can_be_pronounced(
     mock_get_translator, client, user, book, voices
 ):
