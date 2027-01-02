@@ -1,16 +1,20 @@
-"""Tests for Calibre integration views - Fixed version."""
+"""Tests for Calibre integration views."""
 
 import base64
 import json
-import tempfile
-from unittest.mock import MagicMock, patch
+from pathlib import Path
+from unittest.mock import patch
 
 import allure
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from lexiflux.models import Author, Book
+from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
+from lexiflux.models import APIToken, Author, Book, BookDiscovery, BookPage
+from lexiflux.views import calibre_views
+
+STORY = "Marta climbed the lighthouse stairs every evening to look at the sea."
 
 
 @allure.epic("API endpoints")
@@ -61,171 +65,175 @@ class TestCalibreHandshake:
         assert data["stage"] == 1
 
 
+@pytest.fixture
+def token(approved_user) -> str:
+    return APIToken.generate_for_user(approved_user).token
+
+
+def send_form(client, token, filename, content, metadata):
+    return client.post(
+        reverse("calibre_upload_book"),
+        {
+            "book_file": SimpleUploadedFile(filename, content),
+            "metadata": json.dumps(metadata),
+        },
+        HTTP_AUTHORIZATION=f"Bearer {token}",
+    )
+
+
+def send_json(client, token, filename, content, metadata):
+    return post_json(
+        client,
+        token,
+        {
+            "opcode": "UPLOAD_BOOK",
+            "book_data": {"filename": filename, "content": base64.b64encode(content).decode()},
+            "metadata": metadata,
+        },
+    )
+
+
+def post_json(client, token, data):
+    return client.post(
+        reverse("calibre_upload_book"),
+        data if isinstance(data, str) else json.dumps(data),
+        content_type="application/json",
+        HTTP_AUTHORIZATION=f"Bearer {token}",
+    )
+
+
+both_transports = pytest.mark.parametrize("send", [send_form, send_json])
+
+
 @allure.epic("API endpoints")
 @allure.story("Calibre Integration")
 @pytest.mark.django_db
 class TestCalibreUploadBook:
-    """Test Calibre book upload endpoint."""
+    @pytest.mark.parametrize(
+        "send, extra",
+        [(send_form, {}), (send_json, {"opcode": "UPLOAD_BOOK_RESPONSE"})],
+    )
+    @pytest.mark.parametrize(
+        "filename, content, text",
+        [
+            ("Tide.txt", STORY.encode(), STORY),
+            ("Tide.HTML", f"<p>{STORY}</p>".encode(), STORY),
+            ("genius.epub", Path("tests/resources/genius.epub").read_bytes(), "genius"),
+        ],
+    )
+    def test_imports_each_format(self, client, token, send, extra, filename, content, text):
+        metadata = {"title": "Calibre Title", "authors": ["Calibre Author"], "language": "sr"}
 
-    def test_upload_book_no_file(self, client):
-        """Test upload without file."""
-        # Mock the authentication to return a user email
-        with patch("lexiflux.views.calibre_views._get_authenticated_user_email") as mock_auth:
-            mock_auth.return_value = "test@example.com"
+        response = send(client, token, filename, content, metadata)
 
-            response = client.post(reverse("calibre_upload_book"))
+        book = Book.objects.get()
+        assert response.status_code == 200
+        assert response.json() == {
+            **extra,
+            "status": "success",
+            "book_id": book.pk,
+            "book_code": book.code,
+            "title": "Calibre Title",
+            "message": "Book 'Calibre Title' imported successfully",
+        }
+        assert (book.title, book.author.name) == ("Calibre Title", "Calibre Author")
+        assert book.language.google_code == "sr"
+        assert text in "".join(book.pages.values_list("content", flat=True))
+        assert BookDiscovery.objects.filter(book=book).exists()
 
-            assert response.status_code == 400
-            data = response.json()
-            assert "No file provided" in data["error"]
+    def test_a_large_file(self, client, token, settings):
+        settings.FILE_UPLOAD_MAX_MEMORY_SIZE = 10
+        assert send_form(client, token, "Tide.txt", STORY.encode(), {}).status_code == 200
+        assert STORY in Book.objects.get().pages.first().content
 
-    def test_upload_book_no_auth(self, client):
-        """Test upload without authentication returns 401."""
-        epub_content = b"mock epub file content"
-        uploaded_file = SimpleUploadedFile(
-            "test_book.epub", epub_content, content_type="application/epub+zip"
-        )
+    @both_transports
+    @pytest.mark.parametrize("email", ["", "reader@example.com"])
+    def test_the_book_is_private_and_belongs_to_the_token_user(
+        self, client, token, approved_user, send, email
+    ):
+        approved_user.email = email
+        approved_user.save()
 
-        # No auth mock - should fail
+        assert send(client, token, "Tide.txt", STORY.encode(), {}).status_code == 200
+
+        book = Book.objects.get()
+        assert (book.owner, book.public) == (approved_user, False)
+
+    @both_transports
+    @pytest.mark.parametrize(
+        "broken",
+        [
+            (BookLoaderPlainText, "load_text"),
+            (BookPage.objects, "bulk_create"),
+            (Author.objects, "get_or_create"),
+            (calibre_views, "source_ids"),
+        ],
+        ids=["reading the file", "saving pages", "saving the author", "applying metadata"],
+    )
+    def test_a_failed_import_leaves_no_book_and_no_file(
+        self, client, token, tmp_path, monkeypatch, send, broken
+    ):
+        monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+        with patch.object(*broken, side_effect=ValueError("Broken book")):
+            response = send(client, token, "Tide.txt", STORY.encode(), {})
+
+        assert response.status_code == 500
+        assert response.json() == {"error": "Broken book"}
+        assert not Book.objects.exists()
+        assert list(tmp_path.iterdir()) == []
+
+    @both_transports
+    def test_unsupported_format(self, client, token, send):
+        response = send(client, token, "test.pdf", b"content", {})
+        assert response.status_code == 500
+        assert response.json() == {"error": "Unsupported file format: pdf"}
+
+    @both_transports
+    def test_an_unknown_language_keeps_the_detected_one(self, client, token, caplog, send):
+        metadata = {"language": "unknown_lang_code"}
+        assert send(client, token, "Tide.txt", STORY.encode(), metadata).status_code == 200
+        assert Book.objects.get().language is not None
+        assert "Language unknown_lang_code not found in database" in caplog.text
+
+    def test_broken_form_metadata_is_ignored(self, client, token):
         response = client.post(
             reverse("calibre_upload_book"),
-            {"book_file": uploaded_file},
+            {"book_file": SimpleUploadedFile("Tide.txt", STORY.encode()), "metadata": "{"},
+            HTTP_AUTHORIZATION=f"Bearer {token}",
         )
-
-        assert response.status_code == 401
-        data = response.json()
-        assert "Authentication required" in data["error"]
-
-    def test_upload_book_with_token(self, client, book):
-        """Test book upload with token authentication."""
-        # Create test EPUB file
-        epub_content = b"mock epub file content"
-        uploaded_file = SimpleUploadedFile(
-            "test_book.epub", epub_content, content_type="application/epub+zip"
-        )
-
-        metadata = {"title": "Test Book from Calibre", "authors": ["Test Author"], "language": "en"}
-
-        with patch("lexiflux.views.calibre_views._import_book_file") as mock_import:
-            mock_import.return_value = book
-
-            # Mock successful authentication
-            with patch("lexiflux.views.calibre_views._get_authenticated_user_email") as mock_auth:
-                mock_auth.return_value = "test@example.com"
-
-                response = client.post(
-                    reverse("calibre_upload_book"),
-                    {"book_file": uploaded_file, "metadata": json.dumps(metadata)},
-                )
-
         assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        assert data["book_id"] == book.id
-        assert data["book_code"] == book.code
-        assert book.title in data["message"]
+        assert response.json()["title"] == "Tide"
 
-    def test_upload_book_auth_required(self, client):
-        """Test book upload requires authentication."""
-        epub_content = b"mock epub file content"
-        uploaded_file = SimpleUploadedFile(
-            "test_book.epub", epub_content, content_type="application/epub+zip"
-        )
+    @both_transports
+    def test_without_a_valid_token(self, client, approved_user, send):
+        revoked = APIToken.generate_for_user(approved_user)
+        revoked.is_active = False
+        revoked.save()
+        for token in (revoked.token, "unknown"):
+            response = send(client, token, "Tide.txt", STORY.encode(), {})
+            assert response.status_code == 401
+            assert response.json() == {"error": "Authentication required"}
+        assert client.post(reverse("calibre_upload_book")).status_code == 401
+        assert not Book.objects.exists()
 
-        # Don't mock auth - should return 401
-        response = client.post(reverse("calibre_upload_book"), {"book_file": uploaded_file})
-
-        assert response.status_code == 401
-        data = response.json()
-        assert "Authentication required" in data["error"]
-
-    def test_upload_book_authenticated_user(self, client, approved_user, book):
-        """Test book upload with authenticated user."""
-        epub_content = b"mock epub file content"
-        uploaded_file = SimpleUploadedFile(
-            "test_book.epub", epub_content, content_type="application/epub+zip"
-        )
-
-        metadata = {"title": "Test Book from Calibre", "authors": ["Test Author"], "language": "en"}
-
-        with patch("lexiflux.views.calibre_views._import_book_file") as mock_import:
-            mock_import.return_value = book
-
-            # Mock token authentication
-            with patch("lexiflux.views.calibre_views._get_authenticated_user_email") as mock_auth:
-                mock_auth.return_value = approved_user.email
-
-                response = client.post(
-                    reverse("calibre_upload_book"),
-                    {"book_file": uploaded_file, "metadata": json.dumps(metadata)},
-                )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-
-    def test_upload_book_json_format(self, client, book):
-        """Test JSON-based book upload."""
-        # Create base64 encoded content
-        epub_content = b"mock epub file content"
-        encoded_content = base64.b64encode(epub_content).decode("utf-8")
-
-        json_data = {
-            "opcode": "UPLOAD_BOOK",
-            "book_data": {"filename": "test_book.epub", "content": encoded_content},
-            "metadata": {"title": "Test JSON Book", "authors": ["JSON Author"], "language": "en"},
-        }
-
-        with patch("lexiflux.views.calibre_views._import_book_from_path") as mock_import:
-            mock_import.return_value = book
-
-            # Mock authentication
-            with patch("lexiflux.views.calibre_views._get_authenticated_user_email") as mock_auth:
-                mock_auth.return_value = "test@example.com"
-
-                response = client.post(
-                    reverse("calibre_upload_book"),
-                    data=json.dumps(json_data),
-                    content_type="application/json",
-                )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["opcode"] == "UPLOAD_BOOK_RESPONSE"
-        assert data["status"] == "success"
-        assert data["book_code"] == book.code
-
-    def test_upload_book_json_unknown_opcode(self, client):
-        """Test JSON upload with unknown opcode."""
-        json_data = {"opcode": "UNKNOWN_OPERATION", "data": {}}
-
-        # Mock authentication
-        with patch("lexiflux.views.calibre_views._get_authenticated_user_email") as mock_auth:
-            mock_auth.return_value = "test@example.com"
-
-            response = client.post(
-                reverse("calibre_upload_book"),
-                data=json.dumps(json_data),
-                content_type="application/json",
-            )
-
+    def test_no_file(self, client, token):
+        response = client.post(reverse("calibre_upload_book"), HTTP_AUTHORIZATION=f"Bearer {token}")
         assert response.status_code == 400
-        data = response.json()
-        assert "Unknown opcode" in data["error"]
+        assert response.json() == {"error": "No file provided"}
 
-    def test_upload_book_invalid_json(self, client):
-        """Test upload with invalid JSON data."""
-        # Mock authentication
-        with patch("lexiflux.views.calibre_views._get_authenticated_user_email") as mock_auth:
-            mock_auth.return_value = "test@example.com"
-
-            response = client.post(
-                reverse("calibre_upload_book"), data="invalid json", content_type="application/json"
-            )
-
-            assert response.status_code == 400
-            data = response.json()
-            assert "Invalid JSON" in data["error"]
+    @pytest.mark.parametrize(
+        "data, error",
+        [
+            ("invalid json", "Invalid JSON"),
+            ({"opcode": "UNKNOWN", "data": {}}, "Unknown opcode: UNKNOWN"),
+            ({"opcode": "UPLOAD_BOOK"}, "No book content provided"),
+            ({"opcode": "UPLOAD_BOOK", "book_data": {"content": "a"}}, "Invalid base64 content"),
+        ],
+    )
+    def test_json_that_is_refused(self, client, token, data, error):
+        response = post_json(client, token, data)
+        assert response.status_code == 400
+        assert response.json()["error"].startswith(error)
 
 
 @allure.epic("API endpoints")
@@ -248,182 +256,17 @@ class TestCalibreStatus:
         assert "epub" in data["preferred_formats"]
         assert "timestamp" in data
 
+    def test_with_a_token(self, client, token, approved_user):
+        approved_user.email = "reader@example.com"
+        approved_user.save()
+        url = reverse("calibre_status")
 
-@allure.epic("API endpoints")
-@allure.story("Calibre Integration")
-@pytest.mark.django_db
-class TestCalibreBookImport:
-    """Test Calibre book import functions."""
+        data = client.get(url, HTTP_AUTHORIZATION=f"Bearer {token}").json()
+        assert (data["authenticated"], data["user_email"]) == (True, "reader@example.com")
 
-    @pytest.fixture
-    def mock_epub_file(self):
-        """Create a mock EPUB file."""
-        return SimpleUploadedFile(
-            "test.epub", b"mock epub content", content_type="application/epub+zip"
-        )
+        data = client.get(url).json()
+        assert (data["authenticated"], data["user_email"]) == (False, None)
 
-    @pytest.fixture
-    def mock_html_file(self):
-        """Create a mock HTML file."""
-        return SimpleUploadedFile(
-            "test.html", b"<html><body>Test content</body></html>", content_type="text/html"
-        )
-
-    @pytest.fixture
-    def mock_txt_file(self):
-        """Create a mock text file."""
-        return SimpleUploadedFile("test.txt", b"Test text content", content_type="text/plain")
-
-    @patch("lexiflux.views.calibre_views.BookLoaderEpub")
-    def test_import_epub_file(self, MockLoader, mock_epub_file, approved_user):
-        """Test importing EPUB file."""
-        from lexiflux.views.calibre_views import _import_book_file
-
-        metadata = {"title": "Test EPUB Book", "authors": ["Test Author"], "language": "en"}
-
-        mock_book = MagicMock(spec=Book)
-        mock_book.title = "Test EPUB Book"
-        mock_book.save = MagicMock()
-
-        mock_processor = MagicMock()
-        mock_processor.create.return_value = mock_book
-        MockLoader.return_value = mock_processor
-
-        result = _import_book_file(mock_epub_file, "test.epub", metadata, approved_user.email)
-
-        assert result == mock_book
-        MockLoader.assert_called_once()
-        mock_processor.create.assert_called_once_with(approved_user.email)
-
-    @patch("lexiflux.views.calibre_views.BookLoaderHtml")
-    def test_import_html_file(self, MockLoader, mock_html_file, approved_user):
-        """Test importing HTML file."""
-        from lexiflux.views.calibre_views import _import_book_file
-
-        metadata = {"title": "Test HTML Book"}
-
-        mock_book = MagicMock(spec=Book)
-        mock_book.save = MagicMock()
-
-        mock_processor = MagicMock()
-        mock_processor.create.return_value = mock_book
-        MockLoader.return_value = mock_processor
-
-        result = _import_book_file(mock_html_file, "test.html", metadata, approved_user.email)
-
-        assert result == mock_book
-        MockLoader.assert_called_once()
-
-    @patch("lexiflux.views.calibre_views.BookLoaderPlainText")
-    def test_import_txt_file(self, MockLoader, mock_txt_file, approved_user):
-        """Test importing text file."""
-        from lexiflux.views.calibre_views import _import_book_file
-
-        metadata = {"title": "Test Text Book"}
-
-        mock_book = MagicMock(spec=Book)
-        mock_book.save = MagicMock()
-
-        mock_processor = MagicMock()
-        mock_processor.create.return_value = mock_book
-        MockLoader.return_value = mock_processor
-
-        result = _import_book_file(mock_txt_file, "test.txt", metadata, approved_user.email)
-
-        assert result == mock_book
-        MockLoader.assert_called_once()
-
-    def test_import_unsupported_format(self, approved_user):
-        """Test importing unsupported file format."""
-        from lexiflux.views.calibre_views import _import_book_file
-
-        unsupported_file = SimpleUploadedFile(
-            "test.pdf", b"pdf content", content_type="application/pdf"
-        )
-
-        with pytest.raises(ValueError, match="Unsupported file format"):
-            _import_book_file(unsupported_file, "test.pdf", {}, approved_user.email)
-
-    @patch("lexiflux.views.calibre_views.BookLoaderEpub")
-    @patch("lexiflux.views.calibre_views.Author")
-    def test_import_with_metadata_override(
-        self, MockAuthor, MockLoader, mock_epub_file, approved_user, language
-    ):
-        """Test that Calibre metadata overrides book metadata."""
-        from lexiflux.views.calibre_views import _import_book_file
-
-        metadata = {
-            "title": "Calibre Title",
-            "authors": ["Calibre Author"],
-            "language": language.google_code,
-        }
-
-        # Mock the Author model
-        mock_author = MagicMock(spec=Author)
-        mock_author.name = "Calibre Author"
-        MockAuthor.objects.get_or_create.return_value = (mock_author, True)
-
-        mock_book = MagicMock(spec=Book)
-        mock_book.title = "Original Title"
-        mock_book.author = None  # Will be set by the import function
-        mock_book.save = MagicMock()
-
-        mock_processor = MagicMock()
-        mock_processor.create.return_value = mock_book
-        MockLoader.return_value = mock_processor
-
-        result = _import_book_file(mock_epub_file, "test.epub", metadata, approved_user.email)
-
-        # Verify metadata was applied
-        assert result.title == "Calibre Title"
-        assert result.author == mock_author  # Now it's an Author object, not a string
-        assert result.language == language
-
-        # Verify Author.get_or_create was called
-        MockAuthor.objects.get_or_create.assert_called_once_with(
-            name="Calibre Author", defaults={"name": "Calibre Author"}
-        )
-
-    @patch("lexiflux.views.calibre_views.BookLoaderEpub")
-    def test_import_from_path(self, MockLoader, approved_user):
-        """Test importing book from file path."""
-        from lexiflux.views.calibre_views import _import_book_from_path
-
-        with tempfile.NamedTemporaryFile(suffix=".epub", delete=False) as tmp_file:
-            tmp_file.write(b"mock epub content")
-            tmp_file.flush()
-
-            metadata = {"title": "Path Test Book"}
-
-            mock_book = MagicMock(spec=Book)
-            mock_book.save = MagicMock()
-
-            mock_processor = MagicMock()
-            mock_processor.create.return_value = mock_book
-            MockLoader.return_value = mock_processor
-
-            result = _import_book_from_path(
-                tmp_file.name, "test.epub", metadata, approved_user.email
-            )
-
-            assert result == mock_book
-            MockLoader.assert_called_once_with(tmp_file.name, original_filename="test.epub")
-
-    @patch("lexiflux.views.calibre_views.BookLoaderEpub")
-    def test_import_with_unknown_language(self, MockLoader, mock_epub_file, approved_user, caplog):
-        """Test importing with unknown language code."""
-        from lexiflux.views.calibre_views import _import_book_file
-
-        metadata = {"title": "Test Book", "language": "unknown_lang_code"}
-
-        mock_book = MagicMock(spec=Book)
-        mock_book.save = MagicMock()
-
-        mock_processor = MagicMock()
-        mock_processor.create.return_value = mock_book
-        MockLoader.return_value = mock_processor
-
-        _import_book_file(mock_epub_file, "test.epub", metadata, approved_user.email)
-
-        # Check that warning was logged
-        assert "Language unknown_lang_code not found in database" in caplog.text
+        response = client.get(url, HTTP_AUTHORIZATION="Bearer unknown")
+        assert response.status_code == 401
+        assert response.json() == {"error": "Invalid or expired token"}

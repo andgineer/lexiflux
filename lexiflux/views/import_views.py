@@ -19,11 +19,11 @@ from requests import RequestException
 from lexiflux.auth import api_login_required, smart_login_required
 from lexiflux.custom_user import get_custom_user
 from lexiflux.ebook.book_loader_base import BookLoaderBase
-from lexiflux.ebook.book_loader_epub import BookLoaderEpub
 from lexiflux.ebook.book_loader_html import BookLoaderHtml
 from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
 from lexiflux.ebook.book_loader_url import BookLoaderURL, CleaningLevel
 from lexiflux.ebook.import_jobs import JOBS, BookImportError
+from lexiflux.ebook.private_import import LOADERS, create_private_book
 from lexiflux.models import APIToken, Book, CustomUser
 
 logger = logging.getLogger(__name__)
@@ -70,8 +70,12 @@ def _import_work(
     """The field and the rest of the work, that takes long. Refuses at once what it can."""
     import_type = request.POST.get("importType", "file")
 
+    def finish(book: Book) -> None:
+        book.import_id = job_id
+        book.save()
+
     def created(loader: BookLoaderBase) -> Book:
-        return _created(loader, user, job_id)
+        return create_private_book(loader, user, finish)
 
     if import_type == "file":
         return "file", _file_work(request, created)
@@ -86,12 +90,7 @@ def _file_work(request: HttpRequest, created: Created) -> Callable[[], Book]:
     file = request.FILES.get("file")
     if not file or not file.name:
         raise BookImportError("No file provided", "file")
-    loaders: dict[str, type[BookLoaderBase]] = {
-        "txt": BookLoaderPlainText,
-        "html": BookLoaderHtml,
-        "epub": BookLoaderEpub,
-    }
-    loader = loaders.get(file.name.rsplit(".", maxsplit=1)[-1].lower())
+    loader = LOADERS.get(file.name.rsplit(".", maxsplit=1)[-1].lower())
     if loader is None:
         raise BookImportError(f"Unsupported file format for {file.name}", "file")
     return _uploaded_work(file, loader, file.name, created)
@@ -147,21 +146,6 @@ def _url_work(request: HttpRequest, created: Created) -> Callable[[], Book]:
         return created(loader)
 
     return work
-
-
-def _created(loader: BookLoaderBase, user: CustomUser, job_id: UUID) -> Book:
-    try:
-        # Not by email: a user without one would give the book to everybody.
-        book = loader.create(None)
-        book.owner = user
-        book.public = False
-        book.import_id = job_id
-        book.save()
-    except Exception:
-        if loader.book is not None:
-            loader.book.delete()
-        raise
-    return book
 
 
 @smart_login_required

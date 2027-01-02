@@ -3,19 +3,17 @@
 import base64
 import json
 import logging
-import os
 import tempfile
 import uuid
+from collections.abc import Iterable
+from pathlib import Path
 from typing import Any
 
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from lexiflux.ebook.book_loader_base import BookLoaderBase
-from lexiflux.ebook.book_loader_epub import BookLoaderEpub
-from lexiflux.ebook.book_loader_html import BookLoaderHtml
-from lexiflux.ebook.book_loader_plain_text import BookLoaderPlainText
+from lexiflux.ebook.private_import import LOADERS, create_private_book
 from lexiflux.language.book_chat import lexicon
 from lexiflux.language.book_chat.calibre import LANGUAGE_CODES, source_ids
 from lexiflux.models import APIToken, Author, Book, CustomUser, Language
@@ -28,8 +26,8 @@ DEVICE_VERSION = "1.0.0"
 PREFERRED_FORMATS = ["epub", "html", "txt"]
 
 
-def _get_authenticated_user_email(request: HttpRequest) -> str | None:
-    """Get authenticated user email from request. Always requires valid token."""
+def _get_authenticated_user(request: HttpRequest) -> CustomUser | None:
+    """Get authenticated user from request. Always requires valid token."""
     # For Calibre uploads, we ALWAYS require token authentication
     # skip_auth does NOT bypass API authentication
 
@@ -51,7 +49,7 @@ def _get_authenticated_user_email(request: HttpRequest) -> str | None:
         api_token.touch()
 
         logger.info(f"Calibre upload authenticated for user {api_token.user.email}")
-        return api_token.user.email
+        return api_token.user
 
     except APIToken.DoesNotExist:
         logger.error(f"Invalid or inactive API token: {token[:10]}...")
@@ -106,23 +104,23 @@ def calibre_upload_book(request: HttpRequest) -> JsonResponse:
     """Handle book upload from Calibre."""
     try:
         # Check authentication
-        user_email = _get_authenticated_user_email(request)
-        if user_email is None:
+        user = _get_authenticated_user(request)
+        if user is None:
             return JsonResponse({"error": "Authentication required"}, status=401)
 
         # Handle both form data and JSON uploads
         if request.content_type and "multipart/form-data" in request.content_type:
             # Standard file upload
-            return _handle_file_upload(request, user_email)
+            return _handle_file_upload(request, user)
         # JSON-based chunked upload
-        return _handle_json_upload(request, user_email)
+        return _handle_json_upload(request, user)
 
     except Exception as e:  # noqa: BLE001
         logger.error(f"Error uploading book from Calibre: {e}")
         return JsonResponse({"error": str(e)}, status=500)
 
 
-def _handle_file_upload(request: HttpRequest, user_email: str) -> JsonResponse:
+def _handle_file_upload(request: HttpRequest, user: CustomUser) -> JsonResponse:
     """Handle standard file upload from Calibre."""
     file = request.FILES.get("book_file")
     if not file:
@@ -135,9 +133,8 @@ def _handle_file_upload(request: HttpRequest, user_email: str) -> JsonResponse:
     except json.JSONDecodeError:
         metadata = {}
 
-    # Import the book using existing book loaders
     filename = file.name or "uploaded_book.epub"
-    book = _import_book_file(file, filename, metadata, user_email)
+    book = _import_book(filename, file.chunks(), metadata, user)
 
     logger.info(f"Successfully imported book from Calibre: {book.title}")
     return JsonResponse(
@@ -151,7 +148,7 @@ def _handle_file_upload(request: HttpRequest, user_email: str) -> JsonResponse:
     )
 
 
-def _handle_json_upload(request: HttpRequest, user_email: str) -> JsonResponse:
+def _handle_json_upload(request: HttpRequest, user: CustomUser) -> JsonResponse:
     """Handle JSON-based chunked upload from Calibre."""
     try:
         data = json.loads(request.body)
@@ -175,19 +172,7 @@ def _handle_json_upload(request: HttpRequest, user_email: str) -> JsonResponse:
         except Exception as e:  # noqa: BLE001
             return JsonResponse({"error": f"Invalid base64 content: {e}"}, status=400)
 
-        with tempfile.NamedTemporaryFile(
-            delete=False,
-            suffix=f".{filename.split('.')[-1]}",
-        ) as tmp_file:
-            tmp_file.write(decoded_content)
-            tmp_file.flush()
-
-            # Import the book
-            book = _import_book_from_path(tmp_file.name, filename, metadata, user_email)
-            try:
-                os.unlink(tmp_file.name)
-            except Exception:  # noqa: BLE001
-                logger.warning(f"Failed to delete temporary file: {tmp_file.name}")
+        book = _import_book(filename, [decoded_content], metadata, user)
 
         logger.info(f"Successfully imported book from Calibre JSON: {book.title}")
         return JsonResponse(
@@ -204,66 +189,26 @@ def _handle_json_upload(request: HttpRequest, user_email: str) -> JsonResponse:
     return JsonResponse({"error": f"Unknown opcode: {opcode}"}, status=400)
 
 
-def _import_book_file(file, filename: str, metadata: dict[str, Any], user_email: str) -> Book:
-    """Import a book from an uploaded file."""
-    file_extension = filename.rsplit(".", maxsplit=1)[-1].lower()
-
-    # Determine book loader class
-    book_class: type[BookLoaderBase]
-    if file_extension == "txt":
-        book_class = BookLoaderPlainText
-    elif file_extension == "html":
-        book_class = BookLoaderHtml
-    elif file_extension == "epub":
-        book_class = BookLoaderEpub
-    else:
-        raise ValueError(f"Unsupported file format: {file_extension}")
-
-    # Save file to temporary location if needed
-    if hasattr(file, "temporary_file_path"):
-        # File is already on disk
-        book_processor = book_class(file.temporary_file_path(), original_filename=filename)
-    else:
-        # File is in memory, save to disk first
-        with tempfile.NamedTemporaryFile(delete=False, suffix=f".{file_extension}") as tmp_file:
-            for chunk in file.chunks():
-                tmp_file.write(chunk)
-            tmp_file.flush()
-
-            book_processor = book_class(tmp_file.name, original_filename=filename)
-            try:
-                os.unlink(tmp_file.name)
-            except Exception:  # noqa: BLE001
-                logger.warning(f"Failed to delete temporary file: {tmp_file.name}")
-
-    return _finish_import(book_processor.create(user_email), metadata)
-
-
-def _import_book_from_path(
-    file_path: str,
+def _import_book(
     filename: str,
+    content: Iterable[bytes],
     metadata: dict[str, Any],
-    user_email: str,
+    user: CustomUser,
 ) -> Book:
-    """Import a book from a file path."""
     file_extension = filename.rsplit(".", maxsplit=1)[-1].lower()
-
-    # Determine book loader class
-    book_class: type[BookLoaderBase]
-    if file_extension == "txt":
-        book_class = BookLoaderPlainText
-    elif file_extension == "html":
-        book_class = BookLoaderHtml
-    elif file_extension == "epub":
-        book_class = BookLoaderEpub
-    else:
+    loader_class = LOADERS.get(file_extension)
+    if loader_class is None:
         raise ValueError(f"Unsupported file format: {file_extension}")
 
-    book_processor = book_class(file_path, original_filename=filename)
-    return _finish_import(book_processor.create(user_email), metadata)
+    with tempfile.TemporaryDirectory(prefix="lexiflux-calibre-") as folder:
+        path = Path(folder) / "book"
+        with path.open("wb") as copy:
+            copy.writelines(content)
+        loader = loader_class(str(path), original_filename=filename)
+        return create_private_book(loader, user, lambda book: _finish_import(book, metadata))
 
 
-def _finish_import(book: Book, metadata: dict[str, Any]) -> Book:
+def _finish_import(book: Book, metadata: dict[str, Any]) -> None:
     """Save Calibre metadata and make the edition available on the next Library refresh."""
     if title := metadata.get("title"):
         book.title = title
@@ -289,7 +234,6 @@ def _finish_import(book: Book, metadata: dict[str, Any]) -> Book:
             lexicon.index_import(book)
         except Exception:  # noqa: BLE001
             logger.exception("Could not index Calibre import %s for discovery", book.pk)
-    return book
 
 
 @csrf_exempt  # type: ignore[arg-type]
@@ -302,7 +246,7 @@ def calibre_status(request: HttpRequest) -> JsonResponse:
         authenticated_user = None
 
         if auth_header.startswith("Bearer "):
-            authenticated_user = _get_authenticated_user_email(request)
+            authenticated_user = _get_authenticated_user(request)
             if authenticated_user is None:
                 return JsonResponse({"error": "Invalid or expired token"}, status=401)
 
@@ -318,7 +262,7 @@ def calibre_status(request: HttpRequest) -> JsonResponse:
             "user_count": user_count,
             "preferred_formats": PREFERRED_FORMATS,
             "authenticated": authenticated_user is not None,
-            "user_email": authenticated_user,
+            "user_email": authenticated_user.email if authenticated_user else None,
             "timestamp": str(uuid.uuid4()),  # Simple timestamp/session marker
         }
 
