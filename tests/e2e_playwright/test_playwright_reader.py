@@ -731,6 +731,67 @@ class TestOffline:
         expect_top(reader, top)
 
 
+class TestSlowServer:
+    """A saved book opens at once; what the server says comes later."""
+
+    def test_a_saved_book_does_not_wait_for_the_list(self, reader, connection):
+        save_on_device(reader)
+        top = scroll(reader, 500)
+        held = connection.hold("GET", "/api/library")
+
+        reader.page.reload()
+        held.wait_caught()
+        reader.expect_text()
+        expect_top(reader, top)
+        assert not held.released.is_set() and not held.finished.is_set()
+
+        held.release()
+        scroll(reader, 300)
+        reader.expect_page(1)
+
+    def test_no_book_waits_for_the_download_of_another(
+        self, reader, connection, book, approved_user
+    ):
+        save_on_device(reader)
+        other = Book.objects.create(
+            title="The Slow One",
+            author=book.author,
+            language=book.language,
+            code="slow-book",
+            owner=approved_user,
+        )
+        BookPage.objects.create(book=other, number=1, content=long_page_text(1))
+        download = "/api/books/slow-book/text?from=1&count=25"
+        cut = connection.hold("GET", download)
+        reader.open(other.code)
+        cut.wait_caught()
+
+        held = connection.hold("GET", download)
+        reader.open(CODE)
+        held.wait_caught()
+        assert not held.finished.is_set()
+        held.release()
+
+        held = connection.hold("GET", download)
+        reader.page.goto(f"{reader.server_url}/reader?book-code=unknown")
+        expect(reader.page).to_have_url(re.compile("/library$"))
+        assert not held.finished.is_set()
+        cut.release()
+
+    def test_a_revoked_book_is_left_when_the_list_comes(self, reader, connection, book):
+        save_on_device(reader)
+        book.delete()
+        held = connection.hold("GET", "/api/library")
+
+        reader.page.reload()
+        held.wait_caught()
+        reader.expect_text()
+        held.release()
+
+        expect(reader.page).to_have_url(re.compile("/library$"))
+        expect(LibraryPage(reader.page, reader.server_url).rows()).to_have_count(0)
+
+
 class TestPlaces:
     def test_the_place_of_another_device_opens_with_a_way_back(
         self, reader, approved_user, book, context

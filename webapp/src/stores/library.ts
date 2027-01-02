@@ -73,10 +73,15 @@ export const useLibrary = defineStore("library", () => {
 
   /** Shows what the device has, then what the server says. */
   async function open(): Promise<void> {
+    await openDevice();
+    await refresh();
+  }
+
+  /** Shows what the device has, without asking the server. */
+  async function openDevice(): Promise<void> {
     await readDevice();
     if (!listed.value && (stored.value.size || hadNoBooks()))
       listed.value = [...stored.value.values()].map((book) => book.listed);
-    await refresh();
   }
 
   async function readDevice(): Promise<void> {
@@ -86,12 +91,12 @@ export const useLibrary = defineStore("library", () => {
     stored.value = new Map(all.map((book) => [book.code, book]));
   }
 
-  /** Takes the server's list and goes on with the downloads. */
+  /** Takes the server's list; the downloads go on in the background. */
   async function refresh(): Promise<void> {
-    if (await askList()) await resume();
+    if (await askList()) void resume();
   }
 
-  /** Only the list, without waiting for downloads; true when the server gave it. */
+  /** Only the list; true when the server gave it. */
   async function askList(): Promise<boolean> {
     const before = await session.places().ownPlaces();
     const askedAt = Date.now();
@@ -167,7 +172,7 @@ export const useLibrary = defineStore("library", () => {
     (online) => online && session.boot && void refresh(),
   );
 
-  return { books, failed, open, refresh, askList, opened };
+  return { books, failed, open, openDevice, refresh, askList, opened };
 });
 
 function listedBook(

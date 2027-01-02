@@ -228,7 +228,11 @@ function selectionChanged(): void {
 
 /** Knows the book before it is opened; leaves when there is no such book. */
 async function findBook(): Promise<boolean> {
-  if (!library.books) await library.open();
+  if (!library.books) {
+    await library.openDevice();
+    const listed = library.refresh();
+    if (!book.value) await listed;
+  }
   while (!book.value) {
     if (!library.failed) {
       const last = library.books?.find((item) => item.lastRead !== null);
@@ -341,6 +345,11 @@ watch(
   () => session.changes,
   () => void textIsCurrent(),
 );
+
+// The server's list came without the open book.
+watch(book, (now, before) => {
+  if (before && !now) void router.replace("/library");
+});
 
 let slowTimer: ReturnType<typeof setTimeout> | undefined;
 watch(

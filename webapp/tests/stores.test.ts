@@ -217,6 +217,31 @@ describe("who is reading", () => {
 });
 
 describe("the library", () => {
+  it("has the saved books while the server's list does not come", async () => {
+    await readAlice();
+    server.before = (url) => (url === "/api/library" ? new Promise(() => {}) : undefined);
+    const { session, library } = openApp();
+    await session.start();
+    await library.openDevice();
+    expect(library.books?.[0]).toMatchObject({ code: "alice", saved: true });
+    expect(server.asked("/api/library")).toBe(1);
+  });
+
+  it("has the server's list while another book's download hangs", async () => {
+    server.before = (url) => (url.includes("/alice/text") ? new Promise(() => {}) : undefined);
+    const first = openApp();
+    await first.session.start();
+    await first.library.opened("alice");
+    await vi.waitFor(() => expect(server.asked("/alice/text")).toBe(1));
+
+    const { session, library } = openApp();
+    await session.start();
+    server.books.tide = fakeBook("Tide", 3);
+    await library.refresh();
+    expect(titles(library)).toContain("Tide");
+    await vi.waitFor(() => expect(server.asked("/alice/text")).toBe(2));
+  });
+
   it("lists the last read first, with the server's places", async () => {
     const { session, library } = openApp();
     await session.start();
