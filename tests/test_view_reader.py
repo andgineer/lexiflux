@@ -49,6 +49,57 @@ def test_set_sources_replaces_image_sources(book, client):
     assert all(img.get("src") == expected_url for img in images)
 
 
+def add_pictures(book, *filenames):
+    for number, filename in enumerate(filenames):
+        BookImage.objects.create(
+            book=book,
+            filename=filename,
+            image_data=f"{number}".encode(),
+            content_type="image/png",
+        )
+
+
+@allure.epic("Pages endpoints")
+@allure.feature("Reader")
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("stored", "src", "expected"),
+    [
+        (["11.jpg", "1.jpg"], "1.jpg", "1.jpg"),
+        (["11.jpg", "1.jpg"], "../images/1.jpg", "1.jpg"),
+        (["11.jpg"], "1.jpg", None),
+        (["OEBPS/images/11.jpg", "OEBPS/images/1.jpg"], "../images/1.jpg", "OEBPS/images/1.jpg"),
+        (["a/logo.png", "b/logo.png"], "b/logo.png", "b/logo.png"),
+        (["a/logo.png", "logo.png"], "../c/logo.png", "logo.png"),
+        (["a/logo.png", "b/logo.png"], "../c/logo.png", None),
+        (["1.jpg", "1.jpg"], "1.jpg", "1.jpg"),
+    ],
+)
+def test_a_source_finds_only_its_own_picture(book, stored, src, expected):
+    from lexiflux.views.reader_views import rewire_epub_references
+
+    add_pictures(book, *stored)
+
+    processed = rewire_epub_references(f'<img src="{src}">', book)
+
+    found = lxml_html.fragment_fromstring(processed, create_parent="div").find(".//img")
+    url = expected and reverse("serve_book_image", args=[book.code, expected])
+    assert found.get("src") == (url or src)
+
+
+@allure.epic("Pages endpoints")
+@allure.feature("Reader")
+@pytest.mark.django_db
+def test_a_name_stored_twice_serves_the_first_picture(client, book, approved_user):
+    add_pictures(book, "1.jpg", "1.jpg")
+    client.force_login(approved_user)
+
+    response = client.get(reverse("serve_book_image", args=[book.code, "1.jpg"]))
+
+    assert response.status_code == 200
+    assert response.content == b"0"
+
+
 @allure.epic("Pages endpoints")
 @allure.feature("Reader")
 @pytest.mark.django_db

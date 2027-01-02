@@ -5,8 +5,7 @@ import os
 from html import escape
 
 from django.core.exceptions import ValidationError
-from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from lxml import etree
@@ -54,24 +53,27 @@ def rewire_epub_images(root: etree._Element, book: Book) -> None:
 
 def lookup_image_in_database(original_src, book):
     normalized_src = normalize_path(original_src)
-
-    try:
-        # First, try with the full normalized path
-        image = BookImage.objects.get(book=book, filename=normalized_src)
-    except BookImage.DoesNotExist:
-        try:
-            # If not found, try with just the filename
-            image = BookImage.objects.get(
-                book=book,
-                filename__endswith=os.path.basename(normalized_src),
-            )
-        except BookImage.DoesNotExist:
-            log.warning(f"Warning: Image not found in database for src: {original_src}")
-            return None
+    basename = os.path.basename(normalized_src)
+    names = set(
+        BookImage.objects.filter(book=book, filename__endswith=basename).values_list(
+            "filename",
+            flat=True,
+        ),
+    )
+    nested = [name for name in names if name.endswith(f"/{basename}")]
+    if normalized_src in names:
+        filename = normalized_src
+    elif basename in names:
+        filename = basename
+    elif len(nested) == 1:
+        filename = nested[0]
+    else:
+        log.warning(f"Warning: No single image in database for src: {original_src}")
+        return None
 
     return reverse(
         "serve_book_image",
-        kwargs={"book_code": book.code, "image_filename": image.filename},
+        kwargs={"book_code": book.code, "image_filename": filename},
     )
 
 
@@ -161,7 +163,9 @@ def serve_book_image(request, book_code, image_filename):
     user = get_custom_user(request)
     book = Book.get_if_can_be_read(user, code=book_code)
 
-    image = get_object_or_404(BookImage, book=book, filename=image_filename)
+    image = BookImage.objects.filter(book=book, filename=image_filename).order_by("pk").first()
+    if image is None:
+        raise Http404
     return HttpResponse(
         image.image_data,
         content_type=image.content_type,

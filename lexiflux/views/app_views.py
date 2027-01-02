@@ -30,7 +30,7 @@ from lexiflux.models import (
 from lexiflux.views.reader_views import find_closest_word_for_anchor, render_page
 
 # Raise it when render_page or the splitting into words changes: devices then fetch the texts anew.
-RENDERER_VERSION = 2
+RENDERER_VERSION = 3
 
 NOT_BUILT = "The app is not built. Run `invoke buildjs`, in Docker `./manage update`."
 

@@ -1,13 +1,16 @@
 """Tests for URL import image functionality."""
 
+import re
 from unittest.mock import patch, MagicMock
 
 import allure
+import pytest
 from django.test import TestCase
 
 from lexiflux.ebook.book_loader_url import BookLoaderURL
 from lexiflux.ebook.book_loader_base import MetadataField
 from lexiflux.models import Language, Author
+from lexiflux.views.reader_views import render_page
 from tests.conftest import html_response
 
 
@@ -74,16 +77,14 @@ class TestURLImportImages(TestCase):
         self.assertEqual(len(loader.image_mapping), 3)
 
         # Check that relative URLs are converted to absolute
-        expected_urls = {
-            "image1.jpg": "https://example.com/image1.jpg",
-            "/path/to/image2.png": "https://example.com/path/to/image2.png",
-            "https://example.com/image3.gif": "https://example.com/image3.gif",
-        }
-
-        for original_src, image_info in loader.image_mapping.items():
-            self.assertIn(original_src, expected_urls)
-            self.assertEqual(image_info["absolute_url"], expected_urls[original_src])
-            self.assertIsNotNone(image_info["filename"])
+        self.assertEqual(
+            loader.image_mapping,
+            {
+                "https://example.com/image1.jpg": "image1.jpg",
+                "https://example.com/path/to/image2.png": "image2.png",
+                "https://example.com/image3.gif": "image3.gif",
+            },
+        )
 
     @patch("requests.get")
     @patch("lexiflux.ebook.book_loader_url.BookLoaderURL._download_and_save_images")
@@ -180,3 +181,46 @@ class TestURLImportImages(TestCase):
         result = loader._sanitize_filename(long_name)
         self.assertTrue(len(result) <= 200)
         self.assertTrue(result.endswith(".jpg"))
+
+
+@allure.epic("Book import")
+@allure.feature("URL import images")
+@pytest.mark.django_db
+def test_every_address_has_its_own_picture(db_init):
+    sources = [
+        "/a/logo.png",
+        "/b/logo.png",
+        "/a/logo.png",
+        "https://example.com/a/logo.png",
+        "/c/logo_2.png",
+        "11.jpg",
+        "1.jpg",
+    ]
+    images = "".join(f'<p>text <img src="{src}"></p>' for src in sources)
+    fetched = []
+
+    def get(url, **_kwargs):
+        if url == "https://example.com/page":
+            return html_response(f"<html><body><h1>Logos</h1>{images}</body></html>")
+        fetched.append(url)
+        return html_response(url.ljust(150).encode(), "image/png")
+
+    with patch("requests.get", side_effect=get):
+        loader = BookLoaderURL("https://example.com/page", cleaning_level="minimal")
+        book = loader.create("")
+
+    html = "".join(render_page(page) for page in book.pages.all())
+    shown = re.findall(rf'src="/book/{book.code}/image/([^"]+)"', html)
+    stored = {
+        image.filename: bytes(image.image_data).decode().strip() for image in book.images.all()
+    }
+    assert [stored[name] for name in shown] == [
+        "https://example.com/a/logo.png",
+        "https://example.com/b/logo.png",
+        "https://example.com/a/logo.png",
+        "https://example.com/a/logo.png",
+        "https://example.com/c/logo_2.png",
+        "https://example.com/11.jpg",
+        "https://example.com/1.jpg",
+    ]
+    assert book.images.count() == len(fetched) == 5

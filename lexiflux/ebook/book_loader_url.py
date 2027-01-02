@@ -233,7 +233,7 @@ class BookLoaderURL(BookLoaderHtml):
             log.warning("No tree_root available for image processing")
             return
 
-        self.image_mapping = {}  # Maps original src to new filename
+        self.image_mapping = {}  # Maps absolute URL to filename
 
         images = self.tree_root.xpath(".//img")
 
@@ -251,25 +251,31 @@ class BookLoaderURL(BookLoaderHtml):
             # Convert relative URLs to absolute URLs
             absolute_url = urljoin(self.url, src)
 
-            # Generate filename for this image
-            parsed_url = urlparse(absolute_url)
-            original_filename = os.path.basename(parsed_url.path)
+            if absolute_url not in self.image_mapping:
+                # Generate filename for this image
+                original_filename = os.path.basename(urlparse(absolute_url).path)
 
-            if not original_filename or "." not in original_filename:
-                original_filename = f"image_{img_idx}.jpg"
+                if not original_filename or "." not in original_filename:
+                    original_filename = f"image_{img_idx}.jpg"
 
-            filename = self._sanitize_filename(original_filename)
-
-            # Store mapping for later use
-            self.image_mapping[src] = {
-                "absolute_url": absolute_url,
-                "filename": filename,
-            }
+                self.image_mapping[absolute_url] = self._free_filename(
+                    self._sanitize_filename(original_filename),
+                )
 
             # Update the img src to use placeholder
-            img.set("src", f"__BOOK_IMAGE__{filename}")
+            img.set("src", f"__BOOK_IMAGE__{self.image_mapping[absolute_url]}")
 
         self.text = etree_to_str(self.tree_root)
+
+    def _free_filename(self, filename):
+        """The filename, with a number if another image has it already."""
+        taken = set(self.image_mapping.values())
+        name, ext = os.path.splitext(filename)
+        number = 2
+        while filename in taken:
+            filename = f"{name}_{number}{ext}"
+            number += 1
+        return filename
 
     def _download_and_save_images(self, book):
         """Download images from the web page and save them to the database."""
@@ -277,11 +283,11 @@ class BookLoaderURL(BookLoaderHtml):
             log.info("No images to download")
             return
 
-        for original_src, image_info in self.image_mapping.items():
+        for absolute_url, image_filename in self.image_mapping.items():
             try:
                 image_data, content_type, filename = self._download_image(
-                    image_info["absolute_url"],
-                    image_info["filename"],
+                    absolute_url,
+                    image_filename,
                 )
 
                 if image_data:
@@ -295,7 +301,7 @@ class BookLoaderURL(BookLoaderHtml):
                     log.info(f"Downloaded and saved image: {filename}")
 
             except Exception as e:  # noqa: BLE001
-                log.warning(f"Failed to download image {original_src}: {e}")
+                log.warning(f"Failed to download image {absolute_url}: {e}")
                 continue
 
         # Update all book pages to replace placeholder URLs with actual URLs
@@ -334,12 +340,12 @@ class BookLoaderURL(BookLoaderHtml):
         for page in book.pages.all():
             content = page.content
 
-            for _, image_info in self.image_mapping.items():
-                placeholder = f"__BOOK_IMAGE__{image_info['filename']}"
+            for filename in self.image_mapping.values():
+                placeholder = f"__BOOK_IMAGE__{filename}"
                 if placeholder in content:
                     actual_url = reverse(
                         "serve_book_image",
-                        kwargs={"book_code": book.code, "image_filename": image_info["filename"]},
+                        kwargs={"book_code": book.code, "image_filename": filename},
                     )
                     content = content.replace(placeholder, actual_url)
 
