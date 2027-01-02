@@ -6,7 +6,8 @@ from pathlib import Path
 from anki.sync import SyncAuth
 from anki.sync_pb2 import SyncCollectionResponse
 
-from lexiflux.anki.store import AnkiStore, Credentials, Recorder, Tier, WordKey, WordRow
+from lexiflux.anki.notes import WordKey, WordRow
+from lexiflux.anki.store import AnkiStore, Credentials, Recorder, Tier
 
 
 class FakeClock:

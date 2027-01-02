@@ -14,7 +14,9 @@ import pytest
 from anki.collection import Collection
 
 from lexiflux.anki import loop, registry
-from lexiflux.anki.store import AnkiStore, PylibSyncBackend, media_name
+from lexiflux.anki.notes import media_name
+from lexiflux.anki.store import AnkiStore
+from lexiflux.anki.sync import PylibSyncBackend
 from lexiflux.speech import worker
 from lexiflux.speech.speech_routing import SpeechRouter
 from tests.anki_fakes import FakeClock, MemoryPersistence, pending_row

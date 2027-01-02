@@ -1,17 +1,15 @@
 """Headless Anki collection storage and safe, debounced AnkiWeb synchronization.
 
-Ported from echo-words' `anki.py`; lexiflux's rules for it are in `specs/anki.md`.
+Ported from echo-words' `anki_store.py`; lexiflux's rules for it are in `specs/anki.md`.
 """
 
 import asyncio
 import hashlib
 import logging
-import re
 import time
-import unicodedata
-from collections.abc import Callable, Iterable, Iterator, Sequence
-from contextlib import contextmanager, suppress
-from dataclasses import dataclass, field, replace
+from collections.abc import Callable
+from contextlib import suppress
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
@@ -19,26 +17,35 @@ from typing import Protocol
 from anki.collection import Collection
 from anki.errors import SyncError, SyncErrorKind
 from anki.notes import Note as AnkiNote
-from anki.notes import NoteId
 from anki.sync import SyncAuth
-from anki.sync_pb2 import SyncCollectionResponse, SyncStatusResponse
+from anki.sync_pb2 import SyncCollectionResponse
 
-NOTE_TYPE_NAME = "Lexiflux Translation Model"
-FIELD_NAMES = ("Front", "Back")
-TEMPLATE_NAMES = ("Card 1",)
-_TEMPLATES: tuple[tuple[str, str, str], ...] = (
-    ("Card 1", "{{Front}}", "{{FrontSide}}<hr id='answer'>{{Back}}"),
+from lexiflux.anki.notes import (
+    MisconfiguredNoteTypeError,
+    WordKey,
+    WordRow,
+    add_media,
+    ensure_deck,
+    ensure_note_type,
+    find_shapes,
+    has_lexiflux_notes,
+    note_fields,
+    note_or_none,
+    recording_of,
+    update_notes,
+    with_children,
 )
-_CSS = (
-    ".card { font-family: arial; font-size: 20px; "
-    "text-align: center; color: black; background-color: white; }"
+from lexiflux.anki.sync import (
+    FullSyncRequiredError,
+    LoginRejectedError,
+    LoginRequiredError,
+    PylibSyncBackend,
+    SyncBackend,
+    follow_endpoint,
 )
+
 SYNC_INTERVAL_SECONDS = 5 * 60
 MEDIA_SYNC_WAIT_SECONDS = 60.0
-MEDIA_NAME_LIMIT = 120
-STAGING_DIR = "lexiflux-staging"
-# The field of each of a word's three notes that shows the word, and so carries its recording.
-SOUND_FIELDS = ("Front", "Back", "Back")
 _FULL_SYNC = (
     SyncCollectionResponse.FULL_SYNC,
     SyncCollectionResponse.FULL_DOWNLOAD,
@@ -48,67 +55,11 @@ _FULL_SYNC = (
 logger = logging.getLogger(__name__)
 
 
-class AnkiError(RuntimeError):
-    """A card could not be safely stored in the collection."""
-
-
-class MisconfiguredNoteTypeError(AnkiError):
-    """The existing Lexiflux note type is incompatible with this version."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            f"note type {NOTE_TYPE_NAME} is misconfigured — fix or delete it in Anki",
-        )
-
-
-class FullSyncRequiredError(AnkiError):
-    """Anki requires a destructive one-way transfer that must be resolved manually."""
-
-    def __init__(self) -> None:
-        super().__init__("Anki requires a one-way full sync — resolve it manually")
-
-
-class LoginRequiredError(AnkiError):
-    """AnkiWeb refused the stored key and there is no password to log in again with."""
-
-    def __init__(self) -> None:
-        super().__init__("AnkiWeb needs you to log in again")
-
-
-class LoginRejectedError(AnkiError):
-    """AnkiWeb rejected this username and password; they are not tried again until changed."""
-
-    def __init__(self) -> None:
-        super().__init__("AnkiWeb rejected the username or password")
-
-
 @dataclass(frozen=True)
 class Credentials:
     username: str
     # None for a login made in the UI: lexiflux never stores that password.
     password: str | None
-
-
-@dataclass(frozen=True)
-class WordKey:
-    language: str
-    term: str
-
-
-@dataclass(frozen=True)
-class WordRow:
-    """What lexiflux knows about one word's notes: its state row."""
-
-    key: WordKey
-    # (Front, Back) of the word-first note, the blank note and the translation-first note.
-    fields: tuple[tuple[str, str], ...]
-    deck: str
-    note_ids: tuple[int, ...] | None = None
-    recording: str = ""
-    reached_ankiweb: bool = False
-    changed_since: bool = False
-    notes_behind: bool = False
-    notes_written_at: float | None = None
 
 
 @dataclass(frozen=True)
@@ -170,156 +121,6 @@ class Clock(Protocol):
 
 class Sleeper(Protocol):
     async def __call__(self, delay: float) -> None: ...
-
-
-class SyncBackend(Protocol):
-    """The only network-capable part of the store; tests replace this boundary."""
-
-    def login(
-        self,
-        collection: Collection,
-        username: str,
-        password: str,
-        endpoint: str | None,
-    ) -> SyncAuth: ...
-
-    def sync_collection(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-    ) -> SyncCollectionResponse: ...
-
-    def sync_status(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-    ) -> SyncStatusResponse: ...
-
-    def full_download(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-        server_usn: int,
-    ) -> None: ...
-
-    def full_upload(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-        server_usn: int,
-    ) -> None: ...
-
-    def media_sync_status(self, collection: Collection) -> bool: ...
-
-
-class PylibSyncBackend:
-    """Calls Anki's own synchronization implementation without a GUI."""
-
-    def login(
-        self,
-        collection: Collection,
-        username: str,
-        password: str,
-        endpoint: str | None,
-    ) -> SyncAuth:
-        with _logged(collection, "login"):
-            return collection.sync_login(username, password, endpoint)
-
-    def sync_collection(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-    ) -> SyncCollectionResponse:
-        with _logged(collection, "sync") as log:
-            response = collection.sync_collection(auth, sync_media=True)
-            log.result = SyncCollectionResponse.ChangesRequired.Name(response.required)
-            return response
-
-    def sync_status(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-    ) -> SyncStatusResponse:
-        with _logged(collection, "sync status") as log:
-            response = collection.sync_status(auth)
-            log.result = SyncStatusResponse.Required.Name(response.required)
-            return response
-
-    def full_download(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-        server_usn: int,
-    ) -> None:
-        self._full_transfer(collection, auth, server_usn, upload=False)
-
-    def full_upload(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-        server_usn: int,
-    ) -> None:
-        self._full_transfer(collection, auth, server_usn, upload=True)
-
-    def media_sync_status(self, collection: Collection) -> bool:
-        active = bool(collection.media_sync_status().active)
-        if not active:
-            logger.info("AnkiWeb [%s] media sync: idle", _account_of(collection))
-        return active
-
-    def _full_transfer(
-        self,
-        collection: Collection,
-        auth: SyncAuth,
-        server_usn: int,
-        *,
-        upload: bool,
-    ) -> None:
-        collection.close_for_full_sync()
-        try:
-            with _logged(collection, "full upload" if upload else "full download"):
-                collection.full_upload_or_download(
-                    auth=auth,
-                    server_usn=server_usn,
-                    upload=upload,
-                )
-        finally:
-            collection.reopen(after_full_sync=True)
-
-
-def _account_of(collection: Collection) -> str:
-    return Path(collection.path).parent.name
-
-
-class _Log:
-    result = "ok"
-
-
-@contextmanager
-def _logged(collection: Collection, action: str) -> Iterator[_Log]:
-    """One AnkiWeb request in the log, by account folder, never by login or key."""
-    account = _account_of(collection)
-    log = _Log()
-    started = time.monotonic()
-    logger.info("AnkiWeb [%s] %s ...", account, action)
-    try:
-        yield log
-    except BaseException as exc:
-        logger.warning(
-            "AnkiWeb [%s] %s failed after %.1f s: %s",
-            account,
-            action,
-            time.monotonic() - started,
-            exc,
-        )
-        raise
-    logger.info(
-        "AnkiWeb [%s] %s: %s in %.1f s",
-        account,
-        action,
-        log.result,
-        time.monotonic() - started,
-    )
 
 
 def account_id(username: str) -> str:
@@ -463,7 +264,7 @@ class AnkiStore:
             # A word whose notes the reader deleted is not recorded.
             and (
                 row.note_ids is None
-                or any(_note_or_none(collection, note_id) for note_id in row.note_ids)
+                or any(note_or_none(collection, note_id) for note_id in row.note_ids)
             )
         ]
 
@@ -617,7 +418,7 @@ class AnkiStore:
         collection = self._require_collection()
         auth = self._get_auth(collection)
         output = self.sync_backend.sync_collection(collection, auth)
-        auth = _follow_endpoint(auth, output.new_endpoint)
+        auth = follow_endpoint(auth, output.new_endpoint)
         self._auth = auth
         self.persistence.save_auth(auth)
         required = output.required
@@ -638,7 +439,7 @@ class AnkiStore:
                 self.sync_backend.full_upload(collection, auth, output.server_media_usn)
                 self.persistence.set_empty_account(False)
                 return
-            if not _has_lexiflux_notes(collection):
+            if not has_lexiflux_notes(collection):
                 # Another device filled the account first; this copy holds nothing to lose.
                 self.sync_backend.full_download(collection, auth, output.server_media_usn)
                 self.persistence.set_empty_account(False)
@@ -684,7 +485,7 @@ class AnkiStore:
             return None
         collection = self._require_collection()
         try:
-            model = _ensure_note_type(collection)
+            model = ensure_note_type(collection)
         except MisconfiguredNoteTypeError:
             if row.note_ids is not None:
                 self.persistence.save_row(replace(row, notes_behind=True))
@@ -693,7 +494,7 @@ class AnkiStore:
             row = self._take_over_or_add(collection, model, row)
             action = "added"
         else:
-            _update_notes(collection, row, row.note_ids)
+            update_notes(collection, row, row.note_ids)
             action = "updated"
         logger.info(
             "Anki [%s] %s the notes of %s %r in %r",
@@ -713,14 +514,14 @@ class AnkiStore:
         return row
 
     def _take_over_or_add(self, collection: Collection, model: dict, row: WordRow) -> WordRow:
-        deck_id = _deck_id(collection, row.deck)
+        deck_id = ensure_deck(collection, row.deck)
         taken = self._find_word_notes(collection, row)
-        recording = row.recording or _recording_of(taken, row.key.language)
+        recording = row.recording or recording_of(taken, row.key.language)
         row = replace(row, recording=recording)
         note_ids = []
         for index, found in enumerate(taken):
             note = found or collection.new_note(model)
-            note.fields = list(_note_fields(row, index))
+            note.fields = list(note_fields(row, index))
             if found is None:
                 collection.add_note(note, deck_id)
             else:
@@ -746,7 +547,7 @@ class AnkiStore:
             for note_id in other.note_ids
         }
         for tier in self.persistence.takeover_tiers(row):
-            ids = _with_children(
+            ids = with_children(
                 collection,
                 [deck_id for name in tier.decks if (deck_id := collection.decks.id_for_name(name))],
             )
@@ -782,27 +583,27 @@ class AnkiStore:
 
     def _rewrite_row(self, collection: Collection, row: WordRow) -> None:
         assert row.note_ids is not None  # noqa: S101 - callers skip pending rows.
-        present = [note_id for note_id in row.note_ids if _note_or_none(collection, note_id)]
+        present = [note_id for note_id in row.note_ids if note_or_none(collection, note_id)]
         if row.reached_ankiweb:
             # The reader deleted what AnkiWeb's copy lacks; only present notes are updated.
-            _update_notes(collection, row, present)
+            update_notes(collection, row, present)
             self.persistence.save_row(replace(row, notes_written_at=self.wall()))
             return
         try:
-            model = _ensure_note_type(collection)
+            model = ensure_note_type(collection)
         except MisconfiguredNoteTypeError:
             self.persistence.save_row(replace(row, note_ids=None))
             raise
-        deck_id = _deck_id(collection, row.deck)
+        deck_id = ensure_deck(collection, row.deck)
         note_ids = []
         for index, note_id in enumerate(row.note_ids):
-            note = _note_or_none(collection, note_id)
+            note = note_or_none(collection, note_id)
             if note is None:
                 note = collection.new_note(model)
-                note.fields = list(_note_fields(row, index))
+                note.fields = list(note_fields(row, index))
                 collection.add_note(note, deck_id)
             else:
-                note.fields = list(_note_fields(row, index))
+                note.fields = list(note_fields(row, index))
                 collection.update_note(note)
             note_ids.append(int(note.id))
         self.persistence.save_row(
@@ -819,18 +620,18 @@ class AnkiStore:
         if row is None or row.recording:
             return None
         collection = self._require_collection()
-        filename = _add_media(collection, key.language, key.term, audio)
+        filename = add_media(collection, key.language, key.term, audio)
         logger.info("Anki [%s] added the recording %s", self.folder.name, filename)
         # Saved with "notes behind": a crash before the notes carry it is healed by the pass.
         row = replace(row, recording=filename, notes_behind=row.note_ids is not None)
         self.persistence.save_row(row)
         if row.note_ids is not None:
             try:
-                _ensure_note_type(collection)
+                ensure_note_type(collection)
             except MisconfiguredNoteTypeError:
                 logger.warning("the recording of %r waits for the note type", key.term)
                 return filename
-            _update_notes(collection, row, row.note_ids)
+            update_notes(collection, row, row.note_ids)
             self.persistence.save_row(
                 replace(
                     row,
@@ -849,247 +650,6 @@ class AnkiStore:
 
 def _digest(password: str) -> str:
     return hashlib.sha256(password.encode("utf-8")).hexdigest()
-
-
-def _follow_endpoint(auth: SyncAuth, endpoint: str) -> SyncAuth:
-    if not endpoint or endpoint == auth.endpoint:
-        return auth
-    return SyncAuth(hkey=auth.hkey, endpoint=endpoint)
-
-
-def _ensure_note_type(collection: Collection) -> dict:
-    models = collection.models
-    existing = models.by_name(NOTE_TYPE_NAME)
-    if existing is not None:
-        fields = tuple(field["name"] for field in existing["flds"])
-        templates = tuple(template["name"] for template in existing["tmpls"])
-        if fields != FIELD_NAMES or templates != TEMPLATE_NAMES:
-            logger.warning(
-                "note type %s has fields %s and templates %s; expected %s and %s",
-                NOTE_TYPE_NAME,
-                fields,
-                templates,
-                FIELD_NAMES,
-                TEMPLATE_NAMES,
-            )
-            raise MisconfiguredNoteTypeError
-        return existing
-
-    model = models.new(NOTE_TYPE_NAME)
-    for name in FIELD_NAMES:
-        models.add_field(model, models.new_field(name))
-    for name, front, back in _TEMPLATES:
-        template = models.new_template(name)
-        template["qfmt"] = front
-        template["afmt"] = back
-        models.add_template(model, template)
-    model["css"] = _CSS
-    models.add(model)
-    created = models.by_name(NOTE_TYPE_NAME)
-    if created is None:
-        raise RuntimeError(f"Anki did not create the {NOTE_TYPE_NAME} note type")
-    return created
-
-
-def _deck_id(collection: Collection, deck: str) -> int:
-    deck_id = collection.decks.id(deck)
-    if deck_id is None:
-        raise AnkiError(f"could not create Anki deck {deck!r}")
-    return int(deck_id)
-
-
-def _with_children(collection: Collection, deck_ids: Iterable[int]) -> list[int]:
-    # A deck clause `did:` leaves out child decks.
-    return sorted(
-        {
-            int(child)
-            for deck_id in deck_ids
-            for child in collection.decks.deck_and_child_ids(deck_id)  # type: ignore[arg-type]
-        },
-    )
-
-
-def _note_or_none(collection: Collection, note_id: int) -> AnkiNote | None:
-    try:
-        return collection.get_note(NoteId(note_id))
-    except Exception:  # noqa: BLE001 - pylib raises NotFoundError for a deleted note.
-        return None
-
-
-def _has_lexiflux_notes(collection: Collection) -> bool:
-    return any(
-        model["name"].startswith(NOTE_TYPE_NAME) and collection.models.use_count(model)
-        for model in collection.models.all()
-    )
-
-
-def _note_fields(row: WordRow, index: int) -> tuple[str, str]:
-    front, back = row.fields[index]
-    if not row.recording:
-        return front, back
-    tag = f" [sound:{row.recording}]"
-    return (front + tag, back) if SOUND_FIELDS[index] == "Front" else (front, back + tag)
-
-
-def _update_notes(collection: Collection, row: WordRow, note_ids: Iterable[int]) -> None:
-    for index, note_id in enumerate(row.note_ids or ()):
-        if note_id not in note_ids:
-            continue
-        note = _note_or_none(collection, note_id)
-        if note is None:
-            # The reader deleted it; lexiflux never re-adds a note it has written.
-            continue
-        fields = list(_note_fields(row, index))
-        if note.fields != fields:
-            note.fields = fields
-            collection.update_note(note)
-
-
-_SOUND_TAG = re.compile(r" ?\[sound:[^\]]*\]")
-
-
-def strip_sound(value: str) -> str:
-    return _SOUND_TAG.sub("", value)
-
-
-def nfc(value: str) -> str:
-    return unicodedata.normalize("NFC", value)
-
-
-def _sounds(value: str) -> list[str]:
-    return re.findall(r"\[sound:([^\]]*)\]", value)
-
-
-def _recording_of(notes: list[AnkiNote | None], language: str) -> str:
-    prefix = f"lexiflux-{language}-"
-    for note in notes:
-        if note is None:
-            continue
-        for value in note.fields:
-            for name in _sounds(value):
-                if name.startswith(prefix):
-                    return name
-    return ""
-
-
-def search_term(term: str) -> str:
-    return _query_value(term).translate(_SEARCH_WILDCARDS).replace(":", "\\:")
-
-
-@dataclass
-class _Shapes:
-    word_first: list[AnkiNote] = field(default_factory=list)
-    blank: list[AnkiNote] = field(default_factory=list)
-    translation_first: list[AnkiNote] = field(default_factory=list)
-    cognates: list[AnkiNote] = field(default_factory=list)
-
-
-def find_shapes(
-    collection: Collection,
-    term: str,
-    deck_ids: list[int] | None,
-    exclude: set[int],
-    *,
-    exclude_decks: Sequence[int] = (),
-) -> list[AnkiNote | None]:
-    """The word-first, blank and translation-first notes of a term in the given decks, or, with
-    deck_ids None, in every deck except exclude_decks."""
-    term = nfc(term)
-    value = search_term(term)
-    # Deck ids only, never names: a name may break or widen the search; did: must be parenthesised.
-    if deck_ids is not None:
-        decks = f"(did:{','.join(str(deck) for deck in deck_ids)})"
-    elif exclude_decks:
-        decks = f"-(did:{','.join(str(deck) for deck in exclude_decks)})"
-    else:
-        decks = ""
-    queries = (
-        f'{decks} ("Front:{value}" OR "Front:{value} [sound:*")',
-        f'{decks} "Back:{value} (*"',
-        f'{decks} "Back:{value}<br><br>*"',
-    )
-    found = _Shapes()
-    seen: set[int] = set()
-    for query in queries:
-        for note_id in collection.find_notes(query):
-            if int(note_id) in exclude or int(note_id) in seen:
-                continue
-            note = collection.get_note(note_id)
-            if not _is_lexiflux_note(collection, note):
-                continue
-            seen.add(int(note_id))
-            _classify(note, term, found)
-    return _pick(found)
-
-
-def _is_lexiflux_note(collection: Collection, note: AnkiNote) -> bool:
-    model = collection.models.get(note.mid)
-    if model is None or not model["name"].startswith(NOTE_TYPE_NAME):
-        return False
-    return tuple(field["name"] for field in model["flds"]) == FIELD_NAMES
-
-
-def _sentence_has(back: str, term: str) -> bool:
-    _head, separator, sentence = back.partition("<br><br>")
-    return bool(separator) and term in sentence
-
-
-def _classify(note: AnkiNote, term: str, found: _Shapes) -> None:
-    front = nfc(strip_sound(note["Front"]))
-    back = nfc(strip_sound(note["Back"]))
-    prefix = f"{term}<br><br>"
-    if front == term and back.startswith(prefix):
-        found.cognates.append(note)
-    elif front == term and _sentence_has(back, term):
-        found.word_first.append(note)
-    elif back.startswith(f"{term} ("):
-        found.blank.append(note)
-    elif back.startswith(prefix) and front != term and _sentence_has(back, term):
-        found.translation_first.append(note)
-
-
-def _pick(found: _Shapes) -> list[AnkiNote | None]:
-    def newest(notes: list[AnkiNote]) -> AnkiNote | None:
-        return max(notes, key=lambda note: note.mod, default=None)
-
-    word_first = newest(found.word_first)
-    translation_first = newest(found.translation_first)
-    cognates = sorted(found.cognates, key=lambda note: note.id)
-    if word_first is None and cognates:
-        word_first = cognates.pop(0)
-    if translation_first is None and cognates:
-        translation_first = cognates.pop(0)
-    return [word_first, newest(found.blank), translation_first]
-
-
-def media_name(language: str, term: str) -> str:
-    slug = re.sub(r"[\W_]+", "-", term.casefold()).strip("-")
-    digest = hashlib.sha1(term.encode("utf-8"), usedforsecurity=False).hexdigest()[:8]
-    head = f"lexiflux-{language}-"
-    tail = f"-{digest}.wav"
-    room = MEDIA_NAME_LIMIT - len(head.encode("utf-8")) - len(tail.encode("utf-8"))
-    while len(slug.encode("utf-8")) > room:
-        slug = slug[:-1]
-    return f"{head}{slug.rstrip('-')}{tail}"
-
-
-def _add_media(collection: Collection, language: str, term: str, audio: bytes) -> str:
-    staging_dir = Path(collection.path).parent / STAGING_DIR
-    staging_dir.mkdir(exist_ok=True)
-    staged = staging_dir / media_name(language, term)
-    staged.write_bytes(audio)
-    try:
-        return collection.media.add_file(str(staged))
-    finally:
-        staged.unlink(missing_ok=True)
-
-
-# `*` and `_` are wildcards in an Anki search, inside quotes as well as outside.
-_SEARCH_WILDCARDS = str.maketrans({"*": r"\*", "_": r"\_"})
-
-
-def _query_value(value: str) -> str:
-    return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
 async def _to_thread_uncancellable[T](function: Callable[..., T], *args: object) -> T:

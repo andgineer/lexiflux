@@ -12,17 +12,9 @@ from django.db import connections, transaction
 from llmbroker.standalone.secrets import parse_env_file
 
 from lexiflux.anki import loop, registry
-from lexiflux.anki.store import (
-    AnkiStore,
-    Credentials,
-    PylibSyncBackend,
-    SyncBackend,
-    Tier,
-    WordKey,
-    WordRow,
-    account_id,
-    nfc,
-)
+from lexiflux.anki.notes import WordKey, WordRow, nfc
+from lexiflux.anki.store import AnkiStore, Credentials, Tier, account_id
+from lexiflux.anki.sync import PylibSyncBackend, SyncBackend
 from lexiflux.language import broker, key_store
 from lexiflux.models import (
     AnkiWebAccount,

@@ -9,7 +9,7 @@ from anki.sync_pb2 import SyncCollectionResponse
 from django.urls import reverse
 
 from lexiflux.anki import accounts, instant, loop, registry
-from lexiflux.anki.store import NOTE_TYPE_NAME, WordKey
+from lexiflux.anki.notes import NOTE_TYPE_NAME, WordKey
 from lexiflux.language import key_store
 from lexiflux.language.translation import GoogleTranslator
 from lexiflux.models import (

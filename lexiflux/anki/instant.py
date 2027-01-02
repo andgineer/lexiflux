@@ -7,7 +7,7 @@ from django.db import transaction
 
 from lexiflux.anki import accounts, loop, registry
 from lexiflux.anki.anki_common import card_fields
-from lexiflux.anki.store import WordKey, nfc
+from lexiflux.anki.notes import WordKey, nfc
 from lexiflux.models import AnkiWebAccount, AnkiWord, LanguagePreferences, TranslationHistory
 from lexiflux.speech import worker
 

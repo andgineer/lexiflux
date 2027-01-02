@@ -10,7 +10,7 @@ from collections import deque
 from collections.abc import Callable
 
 from lexiflux.anki import loop, registry
-from lexiflux.anki.store import WordKey
+from lexiflux.anki.notes import WordKey
 from lexiflux.speech import recording_cache
 from lexiflux.speech.speech_platform import MIN_MACOS_MAJOR
 from lexiflux.speech.speech_routing import EXPECTED_FAILURES, SpeechRouter, configured_speech

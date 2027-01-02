@@ -10,7 +10,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from lexiflux.anki.store import WordKey
+from lexiflux.anki.notes import WordKey
 from lexiflux.models import Language
 from lexiflux.speech import recording_cache, worker
 from lexiflux.speech.speech_routing import SpeechRouter

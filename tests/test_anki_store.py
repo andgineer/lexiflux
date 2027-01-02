@@ -13,19 +13,20 @@ from anki.sync import SyncAuth
 from anki.sync_pb2 import SyncCollectionResponse
 
 from lexiflux.anki import registry
-from lexiflux.anki.store import (
+from lexiflux.anki.notes import (
     FIELD_NAMES,
     NOTE_TYPE_NAME,
-    SYNC_INTERVAL_SECONDS,
     TEMPLATE_NAMES,
+    MisconfiguredNoteTypeError,
+    WordKey,
+    media_name,
+)
+from lexiflux.anki.store import SYNC_INTERVAL_SECONDS, account_id
+from lexiflux.anki.sync import (
     FullSyncRequiredError,
     LoginRejectedError,
     LoginRequiredError,
-    MisconfiguredNoteTypeError,
     PylibSyncBackend,
-    WordKey,
-    account_id,
-    media_name,
 )
 from tests.anki_fakes import (
     FakeClock,
@@ -284,7 +285,7 @@ async def test_a_preexisting_incompatible_note_type_fails_without_adding(
         models.add(model)
 
         with (
-            caplog.at_level(logging.WARNING, logger="lexiflux.anki.store"),
+            caplog.at_level(logging.WARNING, logger="lexiflux.anki.notes"),
             pytest.raises(MisconfiguredNoteTypeError, match="fix or delete it in Anki"),
         ):
             await add(store, persistence, "receive")
@@ -1063,7 +1064,7 @@ class _LoggedCollection:
 def test_every_ankiweb_request_is_logged_without_login_or_key(folder, caplog):
     collection = _LoggedCollection(folder)
     backend = PylibSyncBackend()
-    caplog.set_level(logging.INFO, logger="lexiflux.anki.store")
+    caplog.set_level(logging.INFO, logger="lexiflux.anki.sync")
 
     auth = backend.login(collection, "reader@example.com", "secret-password", "http://127.0.0.1:1/")
     backend.sync_status(collection, auth)

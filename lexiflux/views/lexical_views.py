@@ -8,7 +8,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 from pydantic import BaseModel, Field, ValidationError
 
-from lexiflux.anki.store import nfc
+from lexiflux.anki.notes import nfc
 from lexiflux.api import ViewGetParamsModel, get_params
 from lexiflux.auth import smart_login_required
 from lexiflux.custom_user import get_custom_user

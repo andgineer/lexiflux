@@ -7,7 +7,7 @@ import threading
 from contextlib import suppress
 from pathlib import Path
 
-from lexiflux.anki.store import nfc
+from lexiflux.anki.notes import nfc
 from lexiflux.speech import paths
 
 logger = logging.getLogger(__name__)

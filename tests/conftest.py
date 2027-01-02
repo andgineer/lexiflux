@@ -530,7 +530,7 @@ def _loopback(endpoint: str | None) -> bool:
 def no_real_ankiweb(request, tmp_path, monkeypatch):
     """Tests never reach AnkiWeb, never read the developer's login, never touch the real .anki."""
     from lexiflux.anki import loop, registry  # noqa: PLC0415
-    from lexiflux.anki.store import PylibSyncBackend  # noqa: PLC0415
+    from lexiflux.anki.sync import PylibSyncBackend  # noqa: PLC0415
 
     monkeypatch.setattr(registry, "ANKI_HOME", tmp_path / ".anki")
     if not request.node.get_closest_marker("real_anki"):

@@ -16,7 +16,7 @@ from anki.sync_pb2 import SyncCollectionResponse
 from django.db import OperationalError
 
 from lexiflux.anki import loop, registry
-from lexiflux.anki.store import NOTE_TYPE_NAME, WordKey, media_name
+from lexiflux.anki.notes import NOTE_TYPE_NAME, WordKey, media_name
 from lexiflux.speech import paths, recording_cache, worker
 from lexiflux.speech.piper_speech import PiperSpeech
 from lexiflux.speech.qwen_model import REVISION, QwenModel

@@ -7,7 +7,7 @@ from anki.collection import ImportAnkiPackageOptions, ImportAnkiPackageRequest
 from lexiflux.anki import accounts, instant, loop, registry
 from lexiflux.anki.anki_common import create_anki_notes_data, get_anki_model_config
 from lexiflux.anki.anki_file import export_words_to_anki_file
-from lexiflux.anki.store import NOTE_TYPE_NAME
+from lexiflux.anki.notes import NOTE_TYPE_NAME
 from lexiflux.models import (
     AnkiWord,
     Language,
