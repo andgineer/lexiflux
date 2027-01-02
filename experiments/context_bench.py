@@ -24,6 +24,7 @@ Outside CI.
 
 import argparse
 import asyncio
+import contextlib
 import dataclasses
 import html
 import json
@@ -492,47 +493,27 @@ def record_key(record: dict) -> tuple[str, str, str]:
 
 
 async def stream_direct(http, cfg, key: str, messages: list[dict], params: dict, timeout: float) -> dict:
-    """AsyncDirectClient.stream's own request and SSE reader, keeping the usage and granted
-    tier that its stream drops (as echo-words' tier_screen.py does)."""
-    from llmbroker.chat import (  # noqa: PLC0415
-        NO_DELTA,
-        aiter_chat_chunks,
-        build_chat_request,
-        empty_answer_error,
-        parse_stream_chunk,
-        provider_error,
-    )
-    from llmbroker.http_status import DETAIL_SNIPPET, ERROR_FLOOR  # noqa: PLC0415
+    from llmbroker import AsyncDirectClient  # noqa: PLC0415
 
-    url, headers, body = build_chat_request(
-        cfg.base_url, cfg.model, key, messages, stream=True, params=params,
+    client = AsyncDirectClient(
+        base_url=cfg.base_url, model=cfg.model, api_key=key, api=cfg.api, client=http,
     )
     started = time.monotonic()
     first: float | None = None
     parts: list[str] = []
-    usage = None
-    granted = None
-    async with asyncio.timeout(timeout):
-        async with http.stream("POST", url, headers=headers, json=body) as resp:
-            if resp.status_code >= ERROR_FLOOR:
-                detail = (await resp.aread()).decode(errors="replace")[:DETAIL_SNIPPET]
-                raise provider_error(resp.status_code, detail, resp.headers)
-            async for chunk in aiter_chat_chunks(resp, cfg.model):
-                delta, chunk_usage = parse_stream_chunk(chunk, cfg.model)
-                usage = chunk_usage or usage
-                granted = chunk.get("service_tier") or granted
-                if delta:
-                    if first is None:
-                        first = time.monotonic() - started
-                    parts.append(delta)
-    if not parts:
-        raise empty_answer_error(cfg.model, NO_DELTA)
+    async with (
+        asyncio.timeout(timeout),
+        contextlib.aclosing(client.stream(messages=messages, timeout=timeout, params=params)) as stream,
+    ):
+        async for delta in stream:
+            if first is None:
+                first = time.monotonic() - started
+            parts.append(delta)
     return {
         "first_s": round(first, 3) if first is not None else None,
         "total_s": round(time.monotonic() - started, 3),
         "text_raw": "".join(parts),
-        "usage": dataclasses.asdict(usage) if usage else None,
-        "service_tier": granted,
+        "usage": dataclasses.asdict(stream.usage) if stream.usage else None,
     }
 
 
@@ -848,7 +829,7 @@ def report(args) -> None:
                 f"{record['run']} {record['item']}: heading {heading.group(1) if heading else None!r}, "
                 f"{c['chars']} chars, within {IN_DEPTH_BOUND}: "
                 f"{c['within_bound']}, tags ok: {not c['bad_tags']}, markdown: {c['markdown']}, "
-                f"tier {record.get('service_tier')}, ${record.get('cost_usd')}",
+                f"${record.get('cost_usd')}",
             )
     for record in data["records"]:
         if "error" in record or not record["contract"]["ok"]:

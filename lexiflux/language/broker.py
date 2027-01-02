@@ -1,16 +1,15 @@
 import asyncio
 import atexit
 import logging
-import os
 import threading
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import llmbroker
 from django.conf import settings
 from django.db import connections
-from llmbroker.standalone.secrets import parse_env_file
 
 from lexiflux.language import key_store
 from lexiflux.language.ai_models import OFFERED_MODELS
@@ -20,7 +19,7 @@ logger = logging.getLogger(__name__)
 POOL_PRESET = "fast"
 
 _lock = threading.Lock()
-_broker: "RebuildableBroker | None" = None
+_broker: "llmbroker.Broker | None" = None
 
 
 def env_file() -> Path:
@@ -36,16 +35,11 @@ def serves_server_keys() -> bool:
 
 
 def server_refs() -> frozenset[str]:
-    # What llmbroker.Secrets resolves: the environment, then .env, a blank value counting as unset.
     if not serves_server_keys():
         return frozenset()
-    names = {name for name, value in os.environ.items() if value.strip()}
-    try:
-        values = parse_env_file(env_file().read_text(encoding="utf-8"))
-    except OSError:
-        values = {}
-    names |= {name for name, value in values.items() if value.strip()}
-    return frozenset(names)
+    # Its own thread: the caller's may already run an event loop, where asyncio.run refuses.
+    with ThreadPoolExecutor(1) as pool:
+        return pool.submit(asyncio.run, llmbroker.Secrets(env_file()).refs()).result()
 
 
 def _outside_requests(call: Callable[..., Any], *args: Any) -> Any:
@@ -83,13 +77,8 @@ class KeySecrets:
 
     async def refs(self, prefix: str = "") -> frozenset[str]:
         own = await asyncio.to_thread(_outside_requests, key_store.scoped_refs)
-        return frozenset(ref for ref in own | server_refs() if ref.startswith(prefix))
-
-
-class RebuildableBroker(llmbroker.Broker):
-    def rebuild(self) -> None:
-        # AsyncBroker.rebuild is public; the synchronous façade does not pass it through.
-        self._run(self._async.rebuild())
+        server = await self._server.refs(prefix) if serves_server_keys() else frozenset()
+        return server | {ref for ref in own if ref.startswith(prefix)}
 
 
 def direct_aliases() -> list[str]:
@@ -105,7 +94,7 @@ def get_broker() -> llmbroker.Broker:
     global _broker  # noqa: PLW0603
     with _lock:
         if _broker is None:
-            _broker = RebuildableBroker(
+            _broker = llmbroker.Broker(
                 settings.LLMBROKER_DATASOURCE,
                 secrets=KeySecrets(env_file()),
                 direct=direct_aliases(),

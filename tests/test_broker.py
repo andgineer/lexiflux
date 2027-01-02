@@ -33,7 +33,7 @@ def real_get_broker():
 def fresh_broker():
     broker._broker = None
     with (
-        patch("lexiflux.language.broker.RebuildableBroker") as broker_cls,
+        patch("lexiflux.language.broker.llmbroker.Broker") as broker_cls,
         patch("lexiflux.language.broker.atexit.register") as register,
     ):
         yield SimpleNamespace(cls=broker_cls, register=register)

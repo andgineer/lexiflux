@@ -11,7 +11,7 @@ Werkzeug
 pyOpenSSL
 cryptography
 pydantic
-llmbroker>=1.13.1
+llmbroker>=1.16.1
 lxml_html_clean
 EbookLib
 chardet
