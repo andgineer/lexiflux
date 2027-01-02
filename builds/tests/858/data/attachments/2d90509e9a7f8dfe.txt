@@ -1,0 +1,2 @@
+2026-12-28 17:13:08,724 WARNING log Method Not Allowed (GET): /api/import-book/
+2026-12-28 17:13:08,724 WARNING log Method Not Allowed: /api/import-book/

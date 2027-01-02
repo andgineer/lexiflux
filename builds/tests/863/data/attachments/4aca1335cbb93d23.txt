@@ -1,0 +1,38 @@
+2027-01-01 11:51:36,412 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:36,516 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-01 11:51:36,755 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,261 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,335 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,372 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,388 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,427 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,493 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,637 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,649 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,657 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,670 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,691 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,776 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,784 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,795 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,803 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,810 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,819 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:37,888 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,057 INFO calibre_views Calibre upload authenticated for user reader@example.invalid
+2027-01-01 11:51:38,064 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-01 11:51:38,066 INFO calibre_views Successfully imported book from Calibre: Forest Archers
+2027-01-01 11:51:38,075 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,087 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,146 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,153 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,161 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,170 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,179 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:38,236 ERROR base_events Task exception was never retrieved
+future: <Task finished name='Task-3289' coro=<Response.finished.<locals>.on_finished() done, defined at /home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/playwright/_impl/_network.py:882> exception=Error('Target closed')>
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/playwright/_impl/_network.py", line 884, in on_finished
+    raise Error("Target closed")
+playwright._impl._errors.Error: Target closed
+2027-01-01 11:51:38,241 INFO apps Lexiflux 2.13.0 is ready.

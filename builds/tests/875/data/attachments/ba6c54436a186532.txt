@@ -1,0 +1,2 @@
+2027-01-02 13:38:24,194 INFO calibre_views Calibre upload authenticated for user 
+2027-01-02 13:38:24,195 WARNING log Bad Request: /calibre/upload/

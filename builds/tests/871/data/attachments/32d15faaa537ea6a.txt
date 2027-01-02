@@ -1,0 +1,1 @@
+2027-01-02 08:52:08,657 WARNING log Unauthorized: /api/words-export

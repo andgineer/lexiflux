@@ -1,0 +1,1 @@
+2027-01-02 05:02:32,247 WARNING log Unauthorized: /api/word-count/

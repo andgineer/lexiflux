@@ -1,0 +1,1 @@
+2027-01-02 12:17:26,151 WARNING log Forbidden (Origin checking failed - https://computer.tailnet.ts.net does not match any trusted origins.): /api/import-book/

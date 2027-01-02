@@ -1,0 +1,34 @@
+2027-01-02 05:57:30,795 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,254 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 05:57:31,488 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,726 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,737 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,804 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,808 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:57:31,814 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:57:31,833 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,925 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,927 WARNING background The job `connect` failed: AnkiWeb rejected this e-mail or password.
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/background.py", line 90, in _run
+    job.result = work()
+                 ^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 87, in <lambda>
+    JOBS.start(user.pk, job_id, kind, lambda: {"warning": work(user, data)})
+                                                          ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/django/views/decorators/debug.py", line 75, in sensitive_variables_wrapper
+    return func(*func_args, **func_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 93, in _connect
+    error = accounts.connect(
+            ^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/tests/e2e_playwright/test_playwright_settings.py", line 801, in connect
+    self._work("connect", username, password)
+  File "/home/runner/work/lexiflux/lexiflux/tests/e2e_playwright/test_playwright_settings.py", line 798, in _work
+    raise self.refusal
+lexiflux.anki.accounts.ConnectError: AnkiWeb rejected this e-mail or password.
+2027-01-02 05:57:31,947 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:31,967 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:32,018 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:32,036 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:32,052 INFO apps Lexiflux 0.0.0 is ready.

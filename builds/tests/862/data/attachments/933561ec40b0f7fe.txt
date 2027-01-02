@@ -1,0 +1,1 @@
+2026-12-31 18:47:09,078 WARNING log Bad Request: /api/books/some-book-code/text

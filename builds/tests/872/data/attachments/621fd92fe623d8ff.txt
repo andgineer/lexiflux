@@ -1,0 +1,1 @@
+2027-01-02 10:37:37,771 WARNING log Unauthorized: /api/search-authors/

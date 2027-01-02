@@ -1,0 +1,21 @@
+2026-12-28 17:30:51,431 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,437 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,448 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2026-12-28 17:30:51,452 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,455 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-28 17:30:51,457 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,459 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,460 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,461 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,463 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,464 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,465 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2026-12-28 17:30:51,468 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,470 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,474 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,475 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,978 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,978 WARNING background The job `take-copy` failed: Nothing was taken: AnkiWeb does not ask for a one-way sync now.
+2026-12-28 17:30:51,981 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:51,983 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:52,485 INFO store Anki [ff8d9819fc0e12bf] closed the collection

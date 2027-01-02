@@ -1,0 +1,2 @@
+INFO     httpx:_client.py:1025 HTTP Request: GET http://127.0.0.1:34115/latest "HTTP/1.0 200 OK"
+INFO     root:apps.py:43 The missing app is installed.

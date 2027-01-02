@@ -1,0 +1,2 @@
+INFO     httpx:_client.py:1025 HTTP Request: GET http://0.0.0.0:34053/healthz-none "HTTP/1.1 404 Not Found"
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.

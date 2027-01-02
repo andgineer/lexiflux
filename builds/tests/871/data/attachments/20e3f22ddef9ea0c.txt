@@ -1,0 +1,1 @@
+2027-01-02 08:50:29,217 INFO anki_connect result {'result': [1, 2, 3, 4, 5, 6]}

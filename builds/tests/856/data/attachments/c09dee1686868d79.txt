@@ -1,0 +1,24 @@
+2026-12-28 10:05:57,028 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,309 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 10:05:57,499 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,694 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,700 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,730 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,733 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:05:57,735 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:05:57,748 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,831 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,837 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,845 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,884 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,887 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:05:57,889 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:05:57,898 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,957 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,960 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:05:57,963 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:05:57,971 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:57,986 INFO words_export Exported 0 words of English with ankiConnect
+2026-12-28 10:05:58,854 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:58,863 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:05:58,866 INFO apps Lexiflux 2.13.0 is ready.

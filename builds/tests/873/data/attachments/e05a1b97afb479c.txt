@@ -1,0 +1,14 @@
+2027-01-02 11:23:46,713 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 11:23:46,715 INFO store Anki [account] next sync in 300 s
+2027-01-02 11:23:46,722 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+Coach is using Piper for en reference audio.
+2027-01-02 11:23:46,725 INFO store Anki [account] next sync in 300 s
+2027-01-02 11:23:46,733 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2027-01-02 11:23:46,733 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2027-01-02 11:23:46,733 WARNING store the recording of 'Hand' waits for the note type
+2027-01-02 11:23:46,734 INFO store Anki [account] next sync in 300 s
+2027-01-02 11:23:46,735 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Back', 'Extra') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2027-01-02 11:23:46,736 WARNING store could not write the Anki notes of 'Hand': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+2027-01-02 11:23:46,740 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2027-01-02 11:23:46,740 INFO store Anki [account] next sync in 300 s
+2027-01-02 11:23:46,749 INFO store Anki [account] closed the collection

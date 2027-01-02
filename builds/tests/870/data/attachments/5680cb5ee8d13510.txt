@@ -1,0 +1,19 @@
+2027-01-02 06:26:31,525 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:31,757 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:26:31,905 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:32,070 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:32,076 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:32,099 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:32,109 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,112 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,121 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:32,122 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,123 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,229 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:32,230 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,232 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,237 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,239 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,247 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:26:32,249 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:26:32,250 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

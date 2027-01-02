@@ -1,0 +1,17 @@
+2026-12-31 18:50:34,707 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:34,784 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-31 18:50:34,980 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,052 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,057 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,097 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,117 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,124 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,130 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,138 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,148 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,215 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:35,303 INFO lexical_views Selected text: springs
+2026-12-31 18:50:35,306 INFO _client HTTP Request: GET https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/s/sp/springs.jsonl "HTTP/1.1 404 Not Found"
+2026-12-31 18:50:35,306 INFO _client HTTP Request: GET https://kaikki.org/dictionary/English/meaning/s/sp/springs.jsonl "HTTP/1.1 200 OK"
+2026-12-31 18:50:35,306 INFO _client HTTP Request: GET https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/s/sp/spring.jsonl "HTTP/1.1 200 OK"
+2026-12-31 18:50:35,307 INFO _client HTTP Request: GET https://kaikki.org/dictionary/English/meaning/s/sp/spring.jsonl "HTTP/1.1 200 OK"

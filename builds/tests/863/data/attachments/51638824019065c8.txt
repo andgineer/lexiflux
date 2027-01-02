@@ -1,0 +1,13 @@
+2027-01-01 11:54:11,854 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:54:11,968 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-01 11:54:12,143 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:54:12,227 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:54:12,236 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:54:12,260 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:54:12,269 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 11:54:12,271 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 11:54:12,280 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:54:12,281 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 11:54:12,283 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 11:54:12,447 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:54:12,448 WARNING log Forbidden (CSRF cookie not set.): /api/ai-keys/OPENAI_API_KEY/

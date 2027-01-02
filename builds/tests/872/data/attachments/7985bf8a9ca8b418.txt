@@ -1,0 +1,5 @@
+2027-01-02 10:52:50,296 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 10:52:50,297 INFO store Anki [account] next sync in 300 s
+2027-01-02 10:52:50,304 INFO store Anki [account] added the notes of en 'Hand' in 'Lexiflux English'
+2027-01-02 10:52:50,304 INFO store Anki [account] next sync in 300 s
+2027-01-02 10:52:50,310 INFO store Anki [account] closed the collection

@@ -1,0 +1,4 @@
+INFO     lexiflux.views.calibre_views:calibre_views.py:51 Calibre upload authenticated for user 
+INFO     root:timing.py:14 Iterate over pages and save them completed in 0.774 seconds
+INFO     lexiflux.views.calibre_views:calibre_views.py:219 Created new author: Calibre Author
+INFO     lexiflux.views.calibre_views:calibre_views.py:139 Successfully imported book from Calibre: Calibre Title

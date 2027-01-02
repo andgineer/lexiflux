@@ -1,0 +1,16 @@
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+WARNING  root:google_languages.py:74 Warning: Egyptian Arabic not found in the database for group Arabic.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+WARNING  root:reader_views.py:71 Warning: No single image in database for src: https://example.com/spy.png
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.views.lexical_views:lexical_views.py:281 Selected text: p1w20
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.

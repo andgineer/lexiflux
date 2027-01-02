@@ -1,0 +1,11 @@
+2027-01-02 06:13:30,088 INFO timing Loading from https://example.com/keeper completed in 0.000 seconds
+2027-01-02 06:13:30,089 INFO timing Extract metadata completed in 0.001 seconds
+2027-01-02 06:13:30,089 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-02 06:13:30,089 INFO book_loader_url Using original HTML
+2027-01-02 06:13:30,089 INFO timing Extracting readable HTML completed in 0.000 seconds
+2027-01-02 06:13:30,089 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-02 06:13:30,090 INFO timing Adding source info completed in 0.000 seconds
+2027-01-02 06:13:30,090 INFO timing Cleared HTML completed in 0.000 seconds
+2027-01-02 06:13:30,092 INFO book_loader_url No images found in the content
+2027-01-02 06:13:30,095 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 06:13:30,095 INFO book_loader_url No images to download

@@ -1,0 +1,1 @@
+2027-01-02 10:35:43,107 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Follow-up question

@@ -1,0 +1,11 @@
+2027-01-02 05:39:51,249 INFO timing Loading from https://example.com/internal-links-test completed in 0.000 seconds
+2027-01-02 05:39:51,251 INFO timing Extract metadata completed in 0.001 seconds
+2027-01-02 05:39:51,251 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-02 05:39:51,251 INFO book_loader_url Using original HTML
+2027-01-02 05:39:51,251 INFO timing Extracting readable HTML completed in 0.000 seconds
+2027-01-02 05:39:51,251 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-02 05:39:51,252 INFO timing Adding source info completed in 0.000 seconds
+2027-01-02 05:39:51,253 INFO timing Cleared HTML completed in 0.001 seconds
+2027-01-02 05:39:51,255 INFO book_loader_url No images found in the content
+2027-01-02 05:39:51,263 INFO timing Iterate over pages and save them completed in 0.004 seconds
+2027-01-02 05:39:51,263 INFO book_loader_url No images to download

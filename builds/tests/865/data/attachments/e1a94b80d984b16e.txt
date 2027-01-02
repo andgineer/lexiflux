@@ -1,0 +1,3 @@
+2027-01-01 21:49:02,852 WARNING catalog_index Cannot index Calibre record 3: the book has no file
+2027-01-01 21:49:02,858 WARNING catalog_index Cannot index Calibre record 3: the book has no file
+2027-01-01 21:49:02,867 WARNING catalog_index Cannot index Calibre record 3: the book has no file

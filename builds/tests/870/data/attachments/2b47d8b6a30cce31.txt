@@ -1,0 +1,19 @@
+2027-01-02 06:30:20,311 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:20,525 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:30:20,689 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:20,857 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:20,864 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:20,891 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:20,982 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:20,989 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:20,990 WARNING background The job `export` failed: Failed to connect to AnkiConnect.
+2027-01-02 06:30:20,996 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,005 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,008 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,045 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,050 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,054 INFO words_export Exported 1 words of English with ankiConnect
+2027-01-02 06:30:21,056 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,065 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,068 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:30:21,077 INFO apps Lexiflux 0.0.0 is ready.

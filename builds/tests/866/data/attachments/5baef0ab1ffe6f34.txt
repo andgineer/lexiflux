@@ -1,0 +1,1 @@
+2027-01-02 04:13:14,496 WARNING recording_cache could not cache the recording of 'window': disk full

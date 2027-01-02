@@ -1,0 +1,4 @@
+2027-01-02 10:35:28,066 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Book chat
+2027-01-02 10:35:28,066 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:35:28,069 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:35:28,071 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

@@ -1,0 +1,22 @@
+2027-01-02 05:57:33,123 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,278 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 05:57:33,683 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,794 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,807 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,863 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,898 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,909 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,920 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,938 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:33,956 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:34,097 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:57:34,268 INFO lexical_views Selected text: springs
+2027-01-02 05:57:34,272 INFO _client HTTP Request: GET https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/s/sp/springs.jsonl "HTTP/1.1 503 Service Unavailable"
+2027-01-02 05:57:34,273 INFO _client HTTP Request: GET https://kaikki.org/dictionary/English/meaning/s/sp/springs.jsonl "HTTP/1.1 503 Service Unavailable"
+2027-01-02 05:57:34,273 INFO _client HTTP Request: GET https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/s/sp/spring.jsonl "HTTP/1.1 503 Service Unavailable"
+2027-01-02 05:57:34,274 INFO _client HTTP Request: GET https://kaikki.org/dictionary/English/meaning/s/sp/spring.jsonl "HTTP/1.1 503 Service Unavailable"
+2027-01-02 05:57:34,274 WARNING wiktionary kaikki.org: https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/s/sp/springs.jsonl failed: HTTP 503
+2027-01-02 05:57:34,275 WARNING wiktionary kaikki.org: https://kaikki.org/dictionary/English/meaning/s/sp/springs.jsonl failed: HTTP 503
+2027-01-02 05:57:34,275 WARNING wiktionary kaikki.org: https://kaikki.org/ruwiktionary/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9/meaning/s/sp/spring.jsonl failed: HTTP 503
+2027-01-02 05:57:34,275 WARNING wiktionary kaikki.org: https://kaikki.org/dictionary/English/meaning/s/sp/spring.jsonl failed: HTTP 503
+2027-01-02 05:57:34,275 WARNING lexical_views Dictionary article failed: network: springs

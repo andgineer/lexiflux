@@ -1,0 +1,2 @@
+2026-12-28 17:13:02,446 WARNING log Not Found: /api/settings/en/articles/10
+2026-12-28 17:13:02,448 WARNING log Not Found: /api/settings/en/articles/10

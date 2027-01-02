@@ -1,0 +1,1 @@
+2027-01-01 11:45:04,394 WARNING log Unauthorized: /api/generate-token/

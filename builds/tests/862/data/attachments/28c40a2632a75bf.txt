@@ -1,0 +1,31 @@
+2026-12-31 18:50:59,181 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:59,315 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-31 18:50:59,578 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:59,638 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:59,645 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:59,685 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:59,821 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:59,824 INFO timing Loading from https://example.com/keeper completed in 0.000 seconds
+2026-12-31 18:50:59,825 INFO timing Extract metadata completed in 0.001 seconds
+2026-12-31 18:50:59,825 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-31 18:50:59,825 INFO book_loader_url Using original HTML
+2026-12-31 18:50:59,825 INFO timing Extracting readable HTML completed in 0.000 seconds
+2026-12-31 18:50:59,826 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-31 18:50:59,826 INFO timing Adding source info completed in 0.000 seconds
+2026-12-31 18:50:59,826 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-31 18:50:59,829 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:50:59,830 INFO book_loader_url No images found in the content
+2026-12-31 18:50:59,833 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-31 18:50:59,833 INFO book_loader_url No images to download
+2026-12-31 18:51:00,831 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:00,837 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:00,855 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:00,871 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,135 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,153 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,162 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,191 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,197 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,204 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,214 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:51:01,223 INFO apps Lexiflux 2.13.0 is ready.

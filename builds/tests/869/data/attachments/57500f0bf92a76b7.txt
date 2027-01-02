@@ -1,0 +1,32 @@
+2027-01-02 06:03:04,640 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:04,768 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:03:05,042 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2027-01-02 06:03:05,058 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,132 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,138 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,167 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,194 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,270 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,289 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,359 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,375 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,392 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,455 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,478 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2027-01-02 06:03:05,524 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,542 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,549 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,651 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,717 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,773 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,785 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,800 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:05,851 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:06,051 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:06,053 WARNING log Bad Request: /api/calibre
+2027-01-02 06:03:06,117 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:06,174 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:06,205 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:06,211 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:06,284 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:03:06,327 INFO apps Lexiflux 0.0.0 is ready.

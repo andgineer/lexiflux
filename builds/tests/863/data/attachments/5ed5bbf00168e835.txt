@@ -1,0 +1,5 @@
+2027-01-01 11:44:10,909 INFO lexical_views Selected text: page
+2027-01-01 11:44:10,910 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Inline translation
+2027-01-01 11:44:10,910 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 11:44:10,912 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 11:44:10,914 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

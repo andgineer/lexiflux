@@ -1,0 +1,19 @@
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+WARNING  root:google_languages.py:74 Warning: Egyptian Arabic not found in the database for group Arabic.
+INFO     lexiflux.anki.store:store.py:376 Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     lexiflux.anki.store:store.py:519 Anki [d108b279434fe1d5] next sync in 300 s
+WARNING  lexiflux.speech.worker:worker.py:146 could not record 'fast': No fake voice for en
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     lexiflux.anki.store:store.py:698 Anki [d108b279434fe1d5] added the notes of en 'fast' in 'Lexiflux - English'
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+WARNING  lexiflux.speech.worker:worker.py:146 could not record 'fast': No fake voice for en
+INFO     lexiflux.anki.store:store.py:410 Anki [d108b279434fe1d5] closed the collection

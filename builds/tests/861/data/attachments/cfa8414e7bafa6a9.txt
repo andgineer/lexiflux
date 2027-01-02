@@ -1,0 +1,2 @@
+2026-12-31 18:43:08,887 WARNING log Bad Request: /api/settings/en/articles
+2026-12-31 18:43:08,891 WARNING log Bad Request: /api/settings/en/articles/10

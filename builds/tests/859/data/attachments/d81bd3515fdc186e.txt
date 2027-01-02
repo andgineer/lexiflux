@@ -1,0 +1,22 @@
+2026-12-28 17:33:23,016 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,143 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 17:33:23,399 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,507 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,516 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,552 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,556 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:33:23,558 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:33:23,567 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,769 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,774 WARNING log Bad Request: /api/settings/en
+2026-12-28 17:33:23,786 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,801 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,807 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:33:23,810 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:33:23,822 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,966 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:23,997 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:24,009 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:33:24,012 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:33:24,014 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:33:24,022 INFO apps Lexiflux 2.13.0 is ready.

@@ -1,0 +1,22 @@
+2027-01-02 06:09:05,710 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:05,822 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:09:06,097 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 06:09:06,100 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,104 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,106 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,109 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,112 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,115 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,115 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 06:09:06,141 WARNING worker could not record 're:a.b': No fake voice for en
+2027-01-02 06:09:06,143 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,146 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,149 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,152 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:06,159 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 're:a.b'
+2027-01-02 06:09:06,159 INFO store Anki [d108b279434fe1d5] added the notes of en 're:a.b' in 'Lexiflux - English'
+2027-01-02 06:09:06,161 INFO apps Lexiflux 0.0.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-02 06:09:06,165 WARNING worker could not record 're:a.b': No fake voice for en
+2027-01-02 06:09:06,176 INFO store Anki [d108b279434fe1d5] closed the collection

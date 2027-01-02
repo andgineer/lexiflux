@@ -1,0 +1,15 @@
+2027-01-02 13:52:18,709 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 13:52:18,713 INFO store Anki [account] added the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+2027-01-02 13:52:18,713 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 13:52:18,715 INFO store Anki [account] updated the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+2027-01-02 13:52:18,715 WARNING worker could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+2027-01-02 13:52:18,716 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 13:52:18,716 WARNING worker could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+Coach is using Piper for en reference audio.
+2027-01-02 13:52:18,718 WARNING worker could not record 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase': Piper setup failed
+2027-01-02 13:52:18,721 INFO store Anki [account] took over 3 existing notes of 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase'
+2027-01-02 13:52:18,722 INFO store Anki [account] added the notes of en 'a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase a very long phrase' in 'Deck en'
+2027-01-02 13:52:18,722 INFO store Anki [account] next sync in 300 s
+2027-01-02 13:52:18,727 INFO store Anki [account] closed the collection

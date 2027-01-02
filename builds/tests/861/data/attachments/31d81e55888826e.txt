@@ -1,0 +1,38 @@
+2026-12-31 18:46:24,050 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:24,165 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-31 18:46:24,381 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:24,480 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:24,492 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:24,560 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:24,656 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:24,659 WARNING log Bad Request: /api/import-book/
+2026-12-31 18:46:24,734 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:24,737 ERROR book_loader_url Error fetching URL https://example.com/keeper: no route
+2026-12-31 18:46:24,737 ERROR import_jobs Error importing book
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/import_views.py", line 144, in work
+    loader = BookLoaderURL(url, cleaning_level=cleaning_level)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/ebook/book_loader_url.py", line 84, in __init__
+    super().__init__(url, languages, original_filename or self._get_filename_from_url())
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/ebook/book_loader_base.py", line 64, in __init__
+    self.load_text()
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/ebook/book_loader_url.py", line 108, in load_text
+    response = requests.get(self.url, headers=self.headers, timeout=30)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/tests/e2e_playwright/test_playwright_forms.py", line 76, in get
+    raise self.error
+requests.exceptions.ConnectionError: no route
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/ebook/import_jobs.py", line 86, in _run
+    job.book_id = work().pk
+                  ^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/import_views.py", line 146, in work
+    raise BookImportError(f"The page could not be loaded: {error}", "url") from error
+lexiflux.ebook.import_jobs.BookImportError: The page could not be loaded: no route
+2026-12-31 18:46:25,747 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:26,083 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:46:26,087 WARNING log Bad Request: /api/import-book/

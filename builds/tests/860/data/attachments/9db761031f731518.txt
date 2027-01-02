@@ -1,0 +1,22 @@
+2026-12-30 19:13:33,188 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,270 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-30 19:13:33,467 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:33,469 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,472 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,483 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,486 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,488 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,490 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,491 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-30 19:13:33,510 WARNING worker could not record 'say "hi"': No fake voice for en
+2026-12-30 19:13:33,511 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,513 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,516 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,518 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:33,524 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'say "hi"'
+2026-12-30 19:13:33,524 INFO store Anki [d108b279434fe1d5] added the notes of en 'say "hi"' in 'Lexiflux - English'
+2026-12-30 19:13:33,525 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2026-12-30 19:13:33,528 WARNING worker could not record 'say "hi"': No fake voice for en
+2026-12-30 19:13:33,536 INFO store Anki [d108b279434fe1d5] closed the collection

@@ -1,0 +1,2 @@
+2027-01-01 22:02:42,561 INFO _client HTTP Request: GET http://127.0.0.1:45625/v2.13.0/app.tar.gz "HTTP/1.0 200 OK"
+2027-01-01 22:02:42,565 INFO apps The missing app is installed.

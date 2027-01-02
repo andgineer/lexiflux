@@ -1,0 +1,4 @@
+2026-12-30 18:55:29,636 ERROR apps 
+
+Lexiflux fail to start:
+We are in multi-user environment but the auto-login user with hard-coded password exists. Please change the password for the user `lexiflux` or delete it.

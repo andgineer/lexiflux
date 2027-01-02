@@ -1,0 +1,3 @@
+INFO     lexiflux.views.calibre_views:calibre_views.py:51 Calibre upload authenticated for user 
+INFO     root:timing.py:14 Iterate over pages and save them completed in 0.001 seconds
+ERROR    lexiflux.views.calibre_views:calibre_views.py:119 Error uploading book from Calibre: Broken book

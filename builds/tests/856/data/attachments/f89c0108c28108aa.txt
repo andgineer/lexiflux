@@ -1,0 +1,19 @@
+2026-12-28 09:57:38,596 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:38,704 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 09:57:38,890 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:38,969 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:38,975 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,041 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,064 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,075 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,102 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,109 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,172 WARNING reader_views Warning: Image not found in database for src: https://example.com/spy.png
+2026-12-28 09:57:39,185 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,348 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,470 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,486 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,531 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,723 INFO lexical_views Selected text: before
+2026-12-28 09:57:39,732 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:57:39,738 INFO lexical_views Selected text: before  lost words after

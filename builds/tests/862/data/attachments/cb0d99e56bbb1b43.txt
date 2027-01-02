@@ -1,0 +1,2 @@
+Goto URL: from host http://0.0.0.0:50493/library from docker: http://10.0.140.144:50493/library
+Goto URL: from host http://0.0.0.0:50493/settings/language/en from docker: http://10.0.140.144:50493/settings/language/en

@@ -1,0 +1,1 @@
+INFO     lexiflux.views.calibre_views:calibre_views.py:93 Calibre handshake stage 2: {'stage': 2, 'device_name': 'Lexiflux', 'status': 'connected', 'session_id': '0b5deb89-e066-4e71-aca2-5a7897055296'}

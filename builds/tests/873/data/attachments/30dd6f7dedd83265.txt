@@ -1,0 +1,1 @@
+2027-01-02 11:06:20,744 WARNING llm AI article failed: NoLLMAvailableError('none') model=pool type=Book chat

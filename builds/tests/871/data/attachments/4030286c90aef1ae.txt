@@ -1,0 +1,10 @@
+2027-01-02 08:50:59,327 WARNING log Bad Request: /api/calibre
+2027-01-02 08:50:59,330 WARNING log Bad Request: /api/calibre
+2027-01-02 08:50:59,354 WARNING catalog_export EPUB saved, but could not schedule catalog refresh
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/catalog_export.py", line 133, in _register
+    catalog_index.WORKER.request(folder, "refresh")
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_catalog_index.py", line 349, in locked
+    raise sqlite3.OperationalError("busy")
+sqlite3.OperationalError: busy
+2027-01-02 08:50:59,357 WARNING log Bad Request: /api/calibre

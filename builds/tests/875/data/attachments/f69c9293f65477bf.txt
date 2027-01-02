@@ -1,0 +1,55 @@
+2027-01-02 13:51:47,339 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,405 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 13:51:47,653 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2027-01-02 13:51:47,659 INFO worker no open Anki collection for 'springs'; its recording is discarded
+2027-01-02 13:51:47,661 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,667 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 13:51:47,669 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,671 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,673 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,674 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,676 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,678 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,681 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,683 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,687 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2027-01-02 13:51:47,688 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,690 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2027-01-02 13:51:47,691 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,694 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,694 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2027-01-02 13:51:47,695 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,697 ERROR history History translation of 'springs' failed
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/history.py", line 149, in _history_from_llm
+    answer = ask_inline_translation(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/llm.py", line 329, in ask_inline_translation
+    text = call.result(timeout=INLINE_TRANSLATION_SECONDS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/llm.py", line 309, in _answer_pool
+    call.set_result(_ask_pool(req))
+                    ^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/llm.py", line 298, in _ask_pool
+    answer = llms_for(req.user).ask(
+             ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+RuntimeError: a test reached the real LLM broker; patch llms_for
+2027-01-02 13:51:47,699 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,704 INFO store Anki [d108b279434fe1d5] added the recording lexiflux-en-springs-8bf76066.wav
+2027-01-02 13:51:47,705 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,709 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:47,719 INFO store Anki [d108b279434fe1d5] closed the collection

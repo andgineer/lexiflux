@@ -1,0 +1,31 @@
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+WARNING  root:google_languages.py:74 Warning: Egyptian Arabic not found in the database for group Arabic.
+WARNING  lexiflux.language.book_chat.catalog_index:catalog_index.py:254 Cannot index Calibre record 1: the book has no file
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+WARNING  lexiflux.language.book_chat.catalog_index:catalog_index.py:254 Cannot index Calibre record 1: the book has no file
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.

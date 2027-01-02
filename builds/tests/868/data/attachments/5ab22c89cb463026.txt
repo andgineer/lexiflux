@@ -1,0 +1,20 @@
+2027-01-02 05:57:24,152 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 05:57:24,157 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2027-01-02 05:57:24,158 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 05:57:24,160 WARNING worker could not record 'Hand': Piper setup failed
+2027-01-02 05:57:24,161 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+Coach is using Piper for en reference audio.
+2027-01-02 05:57:24,162 INFO store Anki [account] next sync in 300 s
+2027-01-02 05:57:24,162 WARNING worker could not record 'Hand': Piper setup failed
+Coach is using Piper for en reference audio.
+2027-01-02 05:57:24,165 WARNING worker could not record 'Hand': Piper setup failed
+2027-01-02 05:57:24,169 INFO store Anki [account] added the notes of en 'Fuß' in 'Deck en'
+2027-01-02 05:57:24,170 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 05:57:24,177 INFO store Anki [account] added the recording lexiflux-en-fuss-85de1e03.wav
+2027-01-02 05:57:24,179 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 05:57:24,184 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2027-01-02 05:57:24,186 INFO store Anki [account] next sync in 300 s
+2027-01-02 05:57:24,195 INFO store Anki [account] closed the collection

@@ -1,0 +1,21 @@
+2027-01-02 06:09:49,164 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:49,577 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:09:49,879 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,139 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,148 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,194 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,212 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,218 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:50,223 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:50,250 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,254 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:50,262 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:50,422 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,428 WARNING log Bad Request: /api/settings/en
+2027-01-02 06:09:50,440 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,467 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,506 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,518 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,538 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:50,542 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:50,547 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

@@ -1,0 +1,2 @@
+2027-01-01 21:44:19,755 ERROR anki_connect Failed to connect to AnkiConnect: 
+2027-01-01 21:44:19,755 WARNING background The job `export` failed: Failed to connect to AnkiConnect. Is Anki running with the AnkiConnect add-on?

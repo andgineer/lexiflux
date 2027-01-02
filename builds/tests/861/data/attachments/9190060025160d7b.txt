@@ -1,0 +1,3 @@
+2026-12-31 18:43:02,337 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-31 18:43:02,340 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-31 18:43:02,342 WARNING log Bad Request: /api/ai-keys/OPENAI_API_KEY/

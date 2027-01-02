@@ -1,0 +1,12 @@
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+WARNING  root:google_languages.py:74 Warning: Egyptian Arabic not found in the database for group Arabic.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     lexiflux.views.import_views:import_views.py:194 Generated Calibre plugin token for user 
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     lexiflux.views.import_views:import_views.py:267 Generated new API token 'Calibre Plugin' for user , removed 1 old tokens
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     lexiflux.views.import_views:import_views.py:267 Generated new API token 'Calibre Plugin' for user , removed 1 old tokens

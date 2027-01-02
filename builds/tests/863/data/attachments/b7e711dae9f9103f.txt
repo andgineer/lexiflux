@@ -1,0 +1,1 @@
+WARNING  lexiflux.speech.recording_cache:recording_cache.py:40 could not cache the recording of 'window': disk full

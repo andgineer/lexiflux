@@ -1,0 +1,39 @@
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.accounts:accounts.py:395 Anki [ff8d9819fc0e12bf] connected with the reader's own login
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:376 Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:519 Anki [ff8d9819fc0e12bf] next sync in 300 s
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.accounts:accounts.py:456 Anki [ff8d9819fc0e12bf] replacing lexiflux's copy with AnkiWeb's
+INFO     lexiflux.anki.store:store.py:410 Anki [ff8d9819fc0e12bf] closed the collection
+INFO     lexiflux.anki.store:store.py:376 Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:519 Anki [ff8d9819fc0e12bf] next sync in 300 s
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+WARNING  lexiflux.background:background.py:94 The job `take-copy` failed: Nothing was taken: AnkiWeb does not ask for a one-way sync now.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     lexiflux.anki.store:store.py:410 Anki [ff8d9819fc0e12bf] closed the collection

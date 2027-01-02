@@ -1,0 +1,2 @@
+To /tmp/pytest-of-runner/pytest-0/popen-gw0/test_a_release_only_tags_the_p0/remote.git
+ * [new tag]         v0.10.1 -> v0.10.1

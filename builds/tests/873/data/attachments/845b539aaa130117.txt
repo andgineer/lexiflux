@@ -1,0 +1,3 @@
+2027-01-02 11:08:04,037 INFO calibre_views Calibre upload authenticated for user reader@example.com
+2027-01-02 11:08:04,041 ERROR calibre_views Invalid or inactive API token: unknown...
+2027-01-02 11:08:04,041 WARNING log Unauthorized: /calibre/status/

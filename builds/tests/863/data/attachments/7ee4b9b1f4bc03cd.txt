@@ -1,0 +1,11 @@
+ERROR    lexiflux.language.book_chat.catalog_index:catalog_index.py:367 Calibre indexing interrupted
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/catalog_index.py", line 363, in step
+    Build(folder, db).run()
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/catalog_index.py", line 165, in run
+    self.retry_lexical(entries, refresh[0])
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/catalog_index.py", line 199, in retry_lexical
+    self.checkpoint()
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_catalog_migration.py", line 136, in interrupt
+    raise InterruptedError
+InterruptedError

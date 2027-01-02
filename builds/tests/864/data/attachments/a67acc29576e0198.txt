@@ -1,0 +1,1 @@
+INFO     lexiflux.views.words_export:words_export.py:264 Exported 1 words of Test Group with csvFile

@@ -1,0 +1,6 @@
+2027-01-02 11:23:24,199 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 11:23:24,200 INFO store Anki [account] next sync in 300 s
+2027-01-02 11:23:24,205 INFO store Anki [account] added the notes of en 'Haus' in 'Lexiflux English'
+2027-01-02 11:23:24,206 ERROR store Anki sync requires manual resolution: Anki requires a one-way full sync — resolve it manually
+2027-01-02 11:23:24,207 INFO store Anki [account] next sync in 300 s
+2027-01-02 11:23:24,209 INFO store Anki [account] closed the collection

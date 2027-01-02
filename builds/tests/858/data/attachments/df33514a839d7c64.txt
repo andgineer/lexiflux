@@ -1,0 +1,41 @@
+2026-12-28 17:30:49,770 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,776 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,786 INFO accounts Anki [f7faa8d2b759b8e4] connected with the reader's own login
+2026-12-28 17:30:49,790 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,793 INFO store Anki [f7faa8d2b759b8e4] opened the collection, downloading it from AnkiWeb
+2026-12-28 17:30:49,795 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,797 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,798 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,800 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,801 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,803 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,803 INFO store Anki [f7faa8d2b759b8e4] next sync in 300 s
+2026-12-28 17:30:49,808 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,817 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,820 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,821 INFO store Anki [f7faa8d2b759b8e4] closed the collection
+2026-12-28 17:30:49,824 INFO accounts Anki [27b677683f02ace6] connected with the reader's own login
+2026-12-28 17:30:49,827 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,838 INFO store Anki [27b677683f02ace6] opened the collection, downloading it from AnkiWeb
+2026-12-28 17:30:49,840 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,841 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,843 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,844 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,846 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,847 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,847 INFO store Anki [27b677683f02ace6] next sync in 300 s
+2026-12-28 17:30:49,850 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,859 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,861 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,862 INFO store Anki [27b677683f02ace6] closed the collection
+2026-12-28 17:30:49,864 INFO accounts Anki [f7faa8d2b759b8e4] connected with the reader's own login
+2026-12-28 17:30:49,867 INFO store Anki [f7faa8d2b759b8e4] opened the collection
+2026-12-28 17:30:49,868 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,870 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,871 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,873 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,875 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,877 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,880 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,884 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:30:49,884 INFO store Anki [f7faa8d2b759b8e4] closed the collection

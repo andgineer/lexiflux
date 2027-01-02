@@ -1,0 +1,1 @@
+WARNING  lexiflux.language.llm:llm.py:400 AI article failed: NoLLMAvailableError('busy') model=pool type=Book chat

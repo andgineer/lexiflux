@@ -1,0 +1,1 @@
+2027-01-02 13:37:14,451 WARNING log Forbidden (Origin checking failed - https://computer.tailnet.ts.net does not match any trusted origins.): /api/reader-settings/

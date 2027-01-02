@@ -1,0 +1,4 @@
+2027-01-02 05:56:57,524 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 05:56:57,526 INFO store Anki [account] closed the collection
+2027-01-02 05:56:57,529 INFO store Anki [account] opened the collection
+2027-01-02 05:56:57,530 INFO store Anki [account] closed the collection

@@ -1,0 +1,29 @@
+2026-12-30 19:08:57,118 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,238 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-30 19:08:57,440 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,507 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,512 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,559 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,585 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,592 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,603 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,612 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,626 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,771 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,834 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,854 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,858 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-30 19:08:57,860 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-30 19:08:57,871 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,910 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,920 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,929 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,939 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:57,941 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-30 19:08:57,943 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-30 19:08:57,997 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:58,261 INFO lexical_views Selected text: page
+2026-12-30 19:08:58,268 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:58,332 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:08:58,336 INFO lexical_views Selected text: Content
+2026-12-30 19:08:58,344 INFO apps Lexiflux 2.13.0 is ready.

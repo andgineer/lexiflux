@@ -1,0 +1,6 @@
+2026-12-31 19:00:30,968 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-31 19:00:30,968 INFO store Anki [account] next sync in 300 s
+2026-12-31 19:00:30,972 INFO store Anki [account] added the notes of en '-neg' in 'Lexiflux English'
+2026-12-31 19:00:30,976 INFO store Anki [account] took over 3 existing notes of '-neg'
+2026-12-31 19:00:30,976 INFO store Anki [account] added the notes of en '-neg' in 'Lexiflux English'
+2026-12-31 19:00:30,978 INFO store Anki [account] closed the collection

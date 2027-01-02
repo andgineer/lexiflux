@@ -1,0 +1,3 @@
+2027-01-02 12:18:50,648 INFO calibre_views Calibre upload authenticated for user 
+2027-01-02 12:18:50,654 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 12:18:50,659 INFO calibre_views Successfully imported book from Calibre: Tide

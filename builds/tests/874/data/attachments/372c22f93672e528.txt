@@ -1,0 +1,3 @@
+2027-01-02 12:18:49,851 INFO calibre_views Calibre upload authenticated for user 
+2027-01-02 12:18:49,852 ERROR calibre_views Error uploading book from Calibre: Unsupported file format: pdf
+2027-01-02 12:18:49,852 ERROR log Internal Server Error: /calibre/upload/

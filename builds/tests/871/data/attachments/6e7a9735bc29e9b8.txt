@@ -1,0 +1,31 @@
+2027-01-02 08:50:52,881 INFO timing Loading from https://example.com/content-test completed in 0.000 seconds
+2027-01-02 08:50:52,882 INFO timing Extract metadata completed in 0.001 seconds
+2027-01-02 08:50:52,882 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-02 08:50:52,882 INFO book_loader_url Using original HTML
+2027-01-02 08:50:52,882 INFO timing Extracting readable HTML completed in 0.000 seconds
+2027-01-02 08:50:52,882 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-02 08:50:52,882 INFO timing Adding source info completed in 0.000 seconds
+2027-01-02 08:50:52,883 INFO timing Cleared HTML completed in 0.000 seconds
+2027-01-02 08:50:52,884 INFO book_loader_url No images found in the content
+2027-01-02 08:50:52,888 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 08:50:52,888 INFO book_loader_url No images to download
+2027-01-02 08:50:52,890 INFO timing Loading from https://example.com/content-test completed in 0.000 seconds
+2027-01-02 08:50:52,890 INFO timing Extract metadata completed in 0.000 seconds
+2027-01-02 08:50:52,891 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-02 08:50:52,895 INFO timing Extracting readable HTML completed in 0.004 seconds
+2027-01-02 08:50:52,895 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-02 08:50:52,895 INFO timing Adding source info completed in 0.000 seconds
+2027-01-02 08:50:52,896 INFO timing Cleared HTML completed in 0.000 seconds
+2027-01-02 08:50:52,897 INFO book_loader_url No images found in the content
+2027-01-02 08:50:52,901 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 08:50:52,901 INFO book_loader_url No images to download
+2027-01-02 08:50:52,903 INFO timing Loading from https://example.com/content-test completed in 0.000 seconds
+2027-01-02 08:50:52,903 INFO timing Extract metadata completed in 0.000 seconds
+2027-01-02 08:50:52,903 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-02 08:50:52,911 INFO timing Extracting readable HTML completed in 0.008 seconds
+2027-01-02 08:50:52,911 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-02 08:50:52,912 INFO timing Adding source info completed in 0.000 seconds
+2027-01-02 08:50:52,912 INFO timing Cleared HTML completed in 0.000 seconds
+2027-01-02 08:50:52,914 INFO book_loader_url No images found in the content
+2027-01-02 08:50:52,917 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 08:50:52,917 INFO book_loader_url No images to download

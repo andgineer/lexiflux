@@ -1,0 +1,11 @@
+2027-01-02 09:07:00,700 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:07:00,704 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:07:00,712 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:07:00,732 INFO refresher sync freetier: applied — 0 -> 7 entries with a key
+  added: groq-gpt-oss-120b, groq-gpt-oss-20b, openrouter-nemotron-3.5-super-vl, google-gemini-3.5-flash-lite, google-gemini-3.1-flash-lite, openrouter-nemotron-3-ultra, google-gemini-3.6-flash
+2027-01-02 09:07:00,737 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:07:00,750 INFO health api_key_ref 'OPENAI_API_KEY' not resolved — gpt-mini, gpt-fast is reached by name only, so direct() on it fails until the env var / secret is set — Create a key at https://platform.openai.com/api-keys (paid).
+2027-01-02 09:07:00,750 INFO health api_key_ref 'ANTHROPIC_API_KEY' not resolved — opus is reached by name only, so direct() on it fails until the env var / secret is set — Create a key at https://console.anthropic.com/ (paid).
+2027-01-02 09:07:00,756 INFO _client HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions "HTTP/1.1 200 OK"
+2027-01-02 09:07:00,758 INFO _client HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions "HTTP/1.1 200 OK"
+2027-01-02 09:07:00,796 INFO apps Lexiflux 0.0.0 is ready.

@@ -1,0 +1,2 @@
+2027-01-02 10:37:18,244 INFO lexical_views Selected text: page
+2027-01-02 10:37:18,245 WARNING lexical_views Dictionary article failed: rate_limit: raw-secret-detail <b>

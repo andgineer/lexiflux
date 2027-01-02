@@ -1,0 +1,2 @@
+2027-01-02 05:02:07,380 ERROR calibre_views Error getting Calibre status: x
+2027-01-02 05:02:07,380 ERROR log Internal Server Error: /calibre/status/

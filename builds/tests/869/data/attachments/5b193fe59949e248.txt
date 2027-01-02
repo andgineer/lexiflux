@@ -1,0 +1,32 @@
+2027-01-02 06:02:35,068 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:35,210 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:02:35,512 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:35,775 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:35,941 WARNING log Unauthorized: /api/boot
+2027-01-02 06:02:36,087 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,350 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,408 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,467 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,524 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,586 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,587 WARNING log Bad Request: /api/my-language
+2027-01-02 06:02:36,667 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,715 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,759 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,927 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,941 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:36,947 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 06:02:37,950 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:37,958 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:37,983 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,013 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,282 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,312 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,325 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,373 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,383 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,396 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,409 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,422 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,516 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:02:38,587 INFO lexical_views Selected text: Marta

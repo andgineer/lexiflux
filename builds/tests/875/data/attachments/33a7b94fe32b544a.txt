@@ -1,0 +1,2 @@
+2027-01-02 13:36:46,591 INFO _client HTTP Request: GET https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=first&gsrlimit=5&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=5 "HTTP/1.1 500 Internal Server Error"
+2027-01-02 13:36:46,592 INFO _client HTTP Request: GET https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=second&gsrlimit=5&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=5 "HTTP/1.1 500 Internal Server Error"

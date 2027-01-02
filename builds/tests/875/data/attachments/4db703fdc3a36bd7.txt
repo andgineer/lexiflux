@@ -1,0 +1,1 @@
+2027-01-02 13:38:53,966 WARNING log Bad Request: /api/word-count/

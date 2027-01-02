@@ -1,0 +1,5 @@
+INFO     lexiflux.anki.store:store.py:177 Anki [release-test] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.store:store.py:320 Anki [release-test] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:499 Anki [release-test] added the notes of en 'Haus' in 'Lexiflux English'
+WARNING  lexiflux.anki.store:store.py:294 Anki media sync failed: media sync failed
+INFO     lexiflux.anki.store:store.py:211 Anki [release-test] closed the collection

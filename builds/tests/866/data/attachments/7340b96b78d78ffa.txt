@@ -1,0 +1,21 @@
+2027-01-02 04:11:42,385 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,499 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 04:11:42,829 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 04:11:42,832 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,836 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,838 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,841 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,844 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,847 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,847 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 04:11:42,879 WARNING worker could not record 'fast': No fake voice for en
+2027-01-02 04:11:42,880 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,883 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,888 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,893 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:42,900 INFO store Anki [d108b279434fe1d5] added the notes of en 'fast' in 'Lexiflux - English'
+2027-01-02 04:11:42,903 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-02 04:11:42,909 WARNING worker could not record 'fast': No fake voice for en
+2027-01-02 04:11:42,920 INFO store Anki [d108b279434fe1d5] closed the collection

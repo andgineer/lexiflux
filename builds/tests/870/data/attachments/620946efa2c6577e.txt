@@ -1,0 +1,2 @@
+2027-01-02 06:12:15,638 WARNING catalog_index Cannot index Calibre record 2: No readable text
+2027-01-02 06:12:15,640 WARNING catalog_index Cannot index Calibre record 3: No readable text

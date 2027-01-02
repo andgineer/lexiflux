@@ -1,0 +1,2 @@
+2026-12-31 19:00:29,777 INFO anki_connect result {'error': "['duplicate', 'duplicate']"}
+2026-12-31 19:00:29,777 INFO anki_connect All 2 notes are duplicates. No new notes added.

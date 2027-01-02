@@ -1,0 +1,12 @@
+2026-12-28 09:50:58,655 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:58,769 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 09:50:58,977 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:59,077 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:59,085 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:59,132 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:59,300 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:59,302 INFO import_views Generated Calibre plugin token for user 
+2026-12-28 09:50:59,350 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:59,355 INFO import_views Generated new API token 'Calibre Plugin' for user , removed 1 old tokens
+2026-12-28 09:50:59,415 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 09:50:59,419 INFO import_views Generated new API token 'Calibre Plugin' for user , removed 1 old tokens

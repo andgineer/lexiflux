@@ -1,0 +1,22 @@
+2027-01-02 11:16:18,170 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,404 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 11:16:18,649 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,735 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,745 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,769 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,772 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 11:16:18,775 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 11:16:18,784 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,941 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,947 WARNING log Bad Request: /api/settings/en
+2027-01-02 11:16:18,968 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:18,974 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 11:16:18,977 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 11:16:18,992 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:19,003 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:19,142 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:19,182 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:19,202 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:19,227 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:16:19,232 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 11:16:19,236 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

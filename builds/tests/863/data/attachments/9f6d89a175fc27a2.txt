@@ -1,0 +1,32 @@
+2027-01-01 11:51:20,258 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:20,373 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-01 11:51:20,696 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:20,914 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,012 WARNING log Unauthorized: /api/boot
+2027-01-01 11:51:21,124 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,321 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,383 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,443 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,501 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,605 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,607 WARNING log Bad Request: /api/my-language
+2027-01-01 11:51:21,675 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,712 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,741 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,906 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,915 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:21,920 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-01 11:51:22,922 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:22,930 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:22,955 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:22,987 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,243 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,276 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,289 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,343 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,357 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,364 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,378 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,389 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,474 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:51:23,538 INFO lexical_views Selected text: Marta

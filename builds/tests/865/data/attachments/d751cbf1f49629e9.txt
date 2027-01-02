@@ -1,0 +1,13 @@
+2027-01-01 21:58:47,563 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:47,692 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-01 21:58:47,923 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:47,996 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:48,001 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:48,033 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:48,039 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:48,042 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 21:58:48,044 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-01 21:58:48,097 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:48,098 WARNING background The job `take-copy` failed: Nothing was taken: AnkiWeb does not ask for a one-way sync now.
+2027-01-01 21:58:48,110 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 21:58:48,118 INFO apps Lexiflux 2.13.0 is ready.

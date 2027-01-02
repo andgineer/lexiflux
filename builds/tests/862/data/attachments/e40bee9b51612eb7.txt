@@ -1,0 +1,32 @@
+2026-12-31 18:55:06,650 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:06,738 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-31 18:55:06,916 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2026-12-31 18:55:06,929 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,002 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,008 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,029 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,069 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,127 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,140 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,191 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,210 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,218 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,276 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,297 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2026-12-31 18:55:07,375 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,385 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,391 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,492 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,559 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,615 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,628 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,634 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,690 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,857 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:07,859 WARNING log Bad Request: /api/calibre
+2026-12-31 18:55:07,923 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:08,023 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:08,036 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:08,043 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:08,123 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:55:08,162 INFO apps Lexiflux 2.13.0 is ready.

@@ -1,0 +1,1 @@
+INFO     httpx:_client.py:1025 HTTP Request: GET http://127.0.0.1:44471/v999.0.0/app.tar.gz "HTTP/1.0 500 Internal Server Error"

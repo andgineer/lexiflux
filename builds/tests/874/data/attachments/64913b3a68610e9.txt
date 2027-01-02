@@ -1,0 +1,18 @@
+WARNING  llmbroker.broker:presets.py:169 preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+WARNING  llmbroker.broker:presets.py:169 preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+WARNING  llmbroker.broker:presets.py:169 preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+WARNING  llmbroker.broker:presets.py:169 preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+WARNING  llmbroker.broker:presets.py:169 preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+WARNING  llmbroker.broker:presets.py:169 preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+WARNING  llmbroker.broker:presets.py:169 preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     httpx:_client.py:1025 HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 401 Unauthorized"
+WARNING  lexiflux.language.llm:llm.py:400 AI article failed: AuthError('provider rejected the key (HTTP 401)') model=gpt-mini type=AI dictionary
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     httpx:_client.py:1025 HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 401 Unauthorized"
+WARNING  lexiflux.language.llm:llm.py:400 AI article failed: AuthError('provider rejected the key (HTTP 401)') model=gpt-mini type=AI dictionary
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     llmbroker.broker:health.py:210 api_key_ref 'ANTHROPIC_API_KEY' not resolved — opus is reached by name only, so direct() on it fails until the env var / secret is set — Create a key at https://console.anthropic.com/ (paid).
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     httpx:_client.py:1025 HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"

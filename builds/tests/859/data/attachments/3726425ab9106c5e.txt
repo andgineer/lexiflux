@@ -1,0 +1,38 @@
+2026-12-28 17:41:22,379 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,462 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 17:41:22,902 INFO lexical_views Selected text: Hand
+Coach is using Piper for de reference audio.
+2026-12-28 17:41:22,914 WARNING worker could not record 'Hand': No fake voice for de
+2026-12-28 17:41:22,916 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,923 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-28 17:41:22,925 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,928 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,930 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,932 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,934 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,936 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,940 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,942 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,948 INFO store Anki [d108b279434fe1d5] added the notes of de 'Hand' in 'Shared'
+2026-12-28 17:41:22,949 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,951 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-28 17:41:22,953 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for de reference audio.
+2026-12-28 17:41:22,955 WARNING worker could not record 'Hand': No fake voice for de
+2026-12-28 17:41:22,956 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:22,957 INFO store Anki [d108b279434fe1d5] updated the notes of de 'Hand' in 'Shared'
+2026-12-28 17:41:22,958 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for de reference audio.
+2026-12-28 17:41:22,963 WARNING worker could not record 'Hand': No fake voice for de
+2026-12-28 17:41:23,069 INFO lexical_views Selected text: Hand
+Coach is using Piper for en reference audio.
+2026-12-28 17:41:23,077 WARNING worker could not record 'Hand': No fake voice for en
+2026-12-28 17:41:23,078 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:23,081 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:23,083 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:23,085 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:23,089 INFO store Anki [d108b279434fe1d5] added the notes of en 'Hand' in 'Shared'
+2026-12-28 17:41:23,090 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2026-12-28 17:41:23,094 WARNING worker could not record 'Hand': No fake voice for en
+2026-12-28 17:41:23,105 INFO store Anki [d108b279434fe1d5] closed the collection

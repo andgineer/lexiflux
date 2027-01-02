@@ -1,0 +1,16 @@
+2026-12-28 17:14:13,927 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:13,992 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 17:14:14,153 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,238 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,244 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,300 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,324 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,330 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,337 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,366 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,431 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,525 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,584 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,699 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:14:14,713 INFO _client HTTP Request: GET https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=The+Porter&gsrlimit=5&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=5 "HTTP/1.1 200 OK"
+2026-12-28 17:14:14,758 INFO apps Lexiflux 2.13.0 is ready.

@@ -1,0 +1,2 @@
+2027-01-01 21:50:27,771 INFO lexical_views Selected text: page
+2027-01-01 21:50:27,772 WARNING lexical_views Dictionary article failed: unsupported: raw-secret-detail <b>

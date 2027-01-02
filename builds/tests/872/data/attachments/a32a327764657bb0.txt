@@ -1,0 +1,31 @@
+2027-01-02 10:37:50,294 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,571 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2027-01-02 10:37:50,618 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,719 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,729 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,759 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,798 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,871 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,883 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,946 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,960 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:50,991 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,068 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,117 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2027-01-02 10:37:51,176 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,198 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,208 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,314 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,380 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,450 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,464 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,478 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,515 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,699 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,700 WARNING log Bad Request: /api/calibre
+2027-01-02 10:37:51,782 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,860 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,887 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,902 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:51,980 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:37:52,041 INFO apps Lexiflux 0.0.0 is ready.

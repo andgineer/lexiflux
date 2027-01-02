@@ -1,0 +1,1 @@
+2027-01-01 21:43:17,224 WARNING log Unauthorized: /api/settings/en/everywhere

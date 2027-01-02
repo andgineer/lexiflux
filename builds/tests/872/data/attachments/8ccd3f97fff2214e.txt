@@ -1,0 +1,21 @@
+2027-01-02 10:45:36,252 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:36,422 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 10:45:36,713 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:36,845 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:36,861 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:36,899 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:36,930 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:36,936 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:45:36,940 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:45:36,959 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:36,968 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:45:36,974 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:45:37,073 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:37,079 WARNING log Bad Request: /api/settings/en
+2027-01-02 10:45:37,096 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:37,120 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:37,143 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:37,158 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:45:37,162 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:45:37,166 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:45:37,179 INFO apps Lexiflux 0.0.0 is ready.

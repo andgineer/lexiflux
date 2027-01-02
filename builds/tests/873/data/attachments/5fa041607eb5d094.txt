@@ -1,0 +1,10 @@
+2027-01-02 11:06:38,161 INFO calibre_views Calibre upload authenticated for user reader@example.invalid
+2027-01-02 11:06:38,170 INFO timing Iterate over pages and save them completed in 0.003 seconds
+2027-01-02 11:06:38,172 ERROR calibre_views Could not index Calibre import 1 for discovery
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/calibre_views.py", line 234, in _finish_import
+    lexicon.index_import(book)
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_library_search.py", line 206, in unavailable
+    raise RuntimeError("Cache unavailable")
+RuntimeError: Cache unavailable
+2027-01-02 11:06:38,173 INFO calibre_views Successfully imported book from Calibre: Forest Archers

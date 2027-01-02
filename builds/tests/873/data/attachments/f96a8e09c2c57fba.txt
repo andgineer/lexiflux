@@ -1,0 +1,2 @@
+2027-01-02 11:08:02,638 INFO lexical_views Selected text: page
+2027-01-02 11:08:02,639 WARNING lexical_views Dictionary article failed: too_long: raw-secret-detail <b>

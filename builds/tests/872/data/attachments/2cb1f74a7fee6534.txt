@@ -1,0 +1,4 @@
+2027-01-02 10:37:08,722 INFO calibre_views Calibre upload authenticated for user 
+2027-01-02 10:37:08,729 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 10:37:08,730 INFO calibre_views Created new author: Calibre Author
+2027-01-02 10:37:08,737 INFO calibre_views Successfully imported book from Calibre: Calibre Title

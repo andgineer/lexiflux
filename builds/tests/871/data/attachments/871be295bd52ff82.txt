@@ -1,0 +1,29 @@
+2027-01-02 09:06:50,682 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:50,773 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 09:06:50,975 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 09:06:50,978 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:50,981 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:50,983 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:50,985 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:50,988 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:50,990 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:50,991 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2027-01-02 09:06:51,132 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2027-01-02 09:06:51,154 WARNING worker could not record 'springs': No fake voice for en
+2027-01-02 09:06:51,156 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:51,158 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:51,159 WARNING store note type Lexiflux Translation Model has fields ('Front', 'Wrong') and templates ('Card 1',); expected ('Front', 'Back') and ('Card 1',)
+2027-01-02 09:06:51,159 WARNING instant could not write the Anki notes of 'springs': note type Lexiflux Translation Model is misconfigured — fix or delete it in Anki
+2027-01-02 09:06:51,296 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2027-01-02 09:06:51,303 WARNING worker could not record 'springs': No fake voice for en
+2027-01-02 09:06:51,305 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:51,308 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:51,313 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:51,316 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:51,322 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Fixed deck'
+2027-01-02 09:06:51,323 INFO apps Lexiflux 0.0.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-02 09:06:51,328 WARNING worker could not record 'springs': No fake voice for en
+2027-01-02 09:06:51,338 INFO store Anki [d108b279434fe1d5] closed the collection

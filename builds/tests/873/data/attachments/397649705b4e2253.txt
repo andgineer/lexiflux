@@ -1,0 +1,16 @@
+2027-01-02 11:06:04,536 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:06:04,544 INFO timing Loading from https://example.com/page completed in 0.000 seconds
+2027-01-02 11:06:04,544 INFO timing Extract metadata completed in 0.001 seconds
+2027-01-02 11:06:04,545 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-02 11:06:04,545 INFO book_loader_url Using original HTML
+2027-01-02 11:06:04,545 INFO timing Extracting readable HTML completed in 0.000 seconds
+2027-01-02 11:06:04,545 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-02 11:06:04,545 INFO timing Adding source info completed in 0.000 seconds
+2027-01-02 11:06:04,545 INFO timing Cleared HTML completed in 0.000 seconds
+2027-01-02 11:06:04,552 INFO book_loader_url Found 7 images to prepare for download
+2027-01-02 11:06:04,557 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 11:06:04,558 INFO book_loader_url Downloaded and saved image: logo.png
+2027-01-02 11:06:04,558 INFO book_loader_url Downloaded and saved image: logo_2.png
+2027-01-02 11:06:04,559 INFO book_loader_url Downloaded and saved image: logo_2_2.png
+2027-01-02 11:06:04,560 INFO book_loader_url Downloaded and saved image: 11.jpg
+2027-01-02 11:06:04,560 INFO book_loader_url Downloaded and saved image: 1.jpg

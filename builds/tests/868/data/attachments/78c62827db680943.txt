@@ -1,0 +1,22 @@
+2027-01-02 05:51:04,264 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:04,455 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 05:51:04,705 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:04,814 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:04,829 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:04,861 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:04,866 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:51:04,873 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:51:04,889 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,153 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,161 WARNING log Bad Request: /api/settings/en
+2027-01-02 05:51:05,183 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,205 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,210 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:51:05,215 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:51:05,233 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,350 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,398 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,401 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:51:05,405 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:51:05,428 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:51:05,448 INFO apps Lexiflux 0.0.0 is ready.

@@ -1,0 +1,2 @@
+2027-01-02 11:08:26,272 INFO _client HTTP Request: GET https://kaikki.org/dictionary/English/meaning/n/no/nonexistent.jsonl "HTTP/1.1 200 OK"
+2027-01-02 11:08:26,273 WARNING wiktionary kaikki.org: https://kaikki.org/dictionary/English/meaning/n/no/nonexistent.jsonl failed: the page has no JSON lines

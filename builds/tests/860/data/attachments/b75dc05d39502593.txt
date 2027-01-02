@@ -1,0 +1,1 @@
+2026-12-30 18:57:12,812 WARNING log Forbidden (CSRF cookie not set.): /api/my-language

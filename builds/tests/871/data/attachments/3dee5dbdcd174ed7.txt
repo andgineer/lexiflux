@@ -1,0 +1,1 @@
+2027-01-02 08:50:54,559 WARNING catalog_index Cannot index Calibre record 1: the book has no file

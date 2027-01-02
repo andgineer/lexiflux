@@ -1,0 +1,1 @@
+2027-01-02 05:01:19,839 WARNING llm AI article failed: NoLLMAvailableError('busy') model=pool type=Book chat

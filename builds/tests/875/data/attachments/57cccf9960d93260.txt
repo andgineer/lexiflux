@@ -1,0 +1,22 @@
+INFO     lexiflux.anki.sync:sync.py:169 AnkiWeb [login] login ...
+INFO     lexiflux.anki.sync:sync.py:181 AnkiWeb [login] login: ok in 0.1 s
+INFO     lexiflux.anki.store:store.py:177 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.sync:sync.py:169 AnkiWeb [account] sync ...
+INFO     lexiflux.anki.sync:sync.py:181 AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+INFO     lexiflux.anki.store:store.py:320 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.store:store.py:499 Anki [account] added the notes of en 'Hand' in 'Lexiflux English'
+INFO     lexiflux.anki.store:store.py:624 Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+INFO     lexiflux.anki.sync:sync.py:132 AnkiWeb [account] media sync: idle
+INFO     lexiflux.anki.store:store.py:211 Anki [account] closed the collection
+INFO     lexiflux.anki.store:store.py:177 Anki [account] opened the collection, downloading it from AnkiWeb
+INFO     lexiflux.anki.sync:sync.py:169 AnkiWeb [account] sync ...
+INFO     lexiflux.anki.sync:sync.py:181 AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+INFO     lexiflux.anki.store:store.py:320 Anki [account] next sync in 300 s
+INFO     lexiflux.anki.sync:sync.py:169 AnkiWeb [account] sync ...
+INFO     lexiflux.anki.sync:sync.py:181 AnkiWeb [account] sync: FULL_UPLOAD in 0.0 s
+INFO     lexiflux.anki.sync:sync.py:169 AnkiWeb [account] full upload ...
+INFO     lexiflux.anki.sync:sync.py:181 AnkiWeb [account] full upload: ok in 0.0 s
+INFO     lexiflux.anki.sync:sync.py:169 AnkiWeb [account] sync ...
+INFO     lexiflux.anki.sync:sync.py:181 AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+INFO     lexiflux.anki.sync:sync.py:132 AnkiWeb [account] media sync: idle
+INFO     lexiflux.anki.store:store.py:211 Anki [account] closed the collection

@@ -1,0 +1,3 @@
+2026-12-28 10:07:47,586 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:07:47,684 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 10:07:47,975 INFO lexical_views Selected text: springs

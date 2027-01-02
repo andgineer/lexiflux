@@ -1,0 +1,31 @@
+2027-01-02 13:41:28,032 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,090 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 13:41:28,242 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,326 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,333 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,387 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,544 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,606 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,687 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,696 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,715 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,768 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,777 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,783 INFO timing Loading from https://example.com/keeper completed in 0.236 seconds
+2027-01-02 13:41:28,785 INFO timing Extract metadata completed in 0.001 seconds
+2027-01-02 13:41:28,785 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-02 13:41:28,793 INFO timing Extracting readable HTML completed in 0.008 seconds
+2027-01-02 13:41:28,793 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-02 13:41:28,793 INFO timing Adding source info completed in 0.000 seconds
+2027-01-02 13:41:28,793 INFO timing Cleared HTML completed in 0.000 seconds
+2027-01-02 13:41:28,796 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:28,797 INFO book_loader_url No images found in the content
+2027-01-02 13:41:28,800 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 13:41:28,800 INFO book_loader_url No images to download
+2027-01-02 13:41:29,557 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:29,566 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:29,596 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:29,614 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:29,789 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:29,799 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:41:29,812 INFO apps Lexiflux 0.0.0 is ready.

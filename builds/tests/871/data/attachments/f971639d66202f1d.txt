@@ -1,0 +1,3 @@
+2027-01-02 08:51:39,491 INFO lexical_views Selected text: page
+2027-01-02 08:51:42,492 WARNING llm AI article failed: LLMTimeoutError('no answer in 3.0 s') model=pool type=Inline translation
+2027-01-02 08:51:42,504 INFO lexical_views Selected text: page

@@ -1,0 +1,1 @@
+2026-12-28 17:12:41,969 WARNING log Bad Request: /api/places/some-book-code/11111111-1111-4111-8111-111111111111

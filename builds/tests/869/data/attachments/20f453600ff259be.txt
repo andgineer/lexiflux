@@ -1,0 +1,47 @@
+2027-01-02 05:55:39,390 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:39,502 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 05:55:39,940 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,050 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,061 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,169 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,315 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,405 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,474 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,490 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,566 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,595 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,666 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,713 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,745 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:40,747 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:40,750 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:40,759 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,285 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,325 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,345 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,353 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:41,358 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:41,374 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,924 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,962 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,984 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:41,989 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:41,994 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:42,007 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:42,009 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:42,012 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:42,527 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:42,563 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:42,598 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:42,602 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:42,605 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:55:42,620 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:43,137 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:43,172 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:43,190 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:43,707 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:43,762 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:44,304 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:44,333 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:44,363 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:44,387 INFO apps Lexiflux 0.0.0 is ready.

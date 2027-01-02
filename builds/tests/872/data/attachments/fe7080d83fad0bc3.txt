@@ -1,0 +1,26 @@
+2027-01-02 10:39:16,458 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:16,626 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 10:39:16,938 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,232 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,244 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,283 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,352 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,539 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,687 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,915 INFO calibre_views Calibre upload authenticated for user reader@example.invalid
+2027-01-02 10:39:17,923 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 10:39:17,925 INFO calibre_views Successfully imported book from Calibre: Forest Archers
+2027-01-02 10:39:17,976 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:17,993 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:18,154 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:18,167 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:18,181 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:18,205 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:18,221 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:39:18,272 ERROR base_events Task exception was never retrieved
+future: <Task finished name='Task-574' coro=<Response.finished.<locals>.on_finished() done, defined at /home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/playwright/_impl/_network.py:882> exception=Error('Target closed')>
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/playwright/_impl/_network.py", line 884, in on_finished
+    raise Error("Target closed")
+playwright._impl._errors.Error: Target closed
+2027-01-02 10:39:18,278 INFO apps Lexiflux 0.0.0 is ready.

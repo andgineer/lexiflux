@@ -1,0 +1,17 @@
+2026-12-30 19:13:26,672 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,679 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,690 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2026-12-30 19:13:26,694 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,697 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:26,699 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,702 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,704 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,706 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,708 WARNING accounts could not open the Anki collection of alice@example.com: AnkiWeb needs you to log in again
+2026-12-30 19:13:26,710 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:26,712 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,714 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,723 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:26,728 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,731 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,732 WARNING accounts could not open the Anki collection of alice@example.com: AnkiWeb needs you to log in again

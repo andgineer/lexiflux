@@ -1,0 +1,15 @@
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+WARNING  root:google_languages.py:74 Warning: Egyptian Arabic not found in the database for group Arabic.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     lexiflux.views.words_export:words_export.py:264 Exported 1 words of English with csvFile
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.

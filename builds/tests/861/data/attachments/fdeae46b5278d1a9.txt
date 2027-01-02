@@ -1,0 +1,2 @@
+INFO     lexiflux.views.lexical_views:lexical_views.py:281 Selected text: page
+WARNING  lexiflux.views.lexical_views:lexical_views.py:181 Dictionary article failed: network: ConnectTimeout

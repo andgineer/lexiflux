@@ -1,0 +1,11 @@
+2027-01-01 11:56:48,154 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:56:48,229 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-01 11:56:48,431 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-01 11:56:48,439 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:56:48,451 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:56:48,455 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:56:48,460 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:56:48,462 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:56:48,464 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 11:56:48,465 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2027-01-01 11:56:48,466 INFO store Anki [d108b279434fe1d5] closed the collection

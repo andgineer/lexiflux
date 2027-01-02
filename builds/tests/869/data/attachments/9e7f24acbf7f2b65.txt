@@ -1,0 +1,1 @@
+2027-01-02 05:55:11,466 WARNING log Bad Request: /api/books/1

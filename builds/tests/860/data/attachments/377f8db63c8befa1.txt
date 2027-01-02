@@ -1,0 +1,2 @@
+2026-12-30 18:56:25,600 INFO calibre could not read the Calibre library: file is not a database
+2026-12-30 18:56:25,606 INFO calibre could not read the Calibre library: file is not a database

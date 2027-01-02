@@ -1,0 +1,1 @@
+2027-01-01 21:43:32,442 WARNING log Forbidden (Origin checking failed - https://evil.example.com does not match any trusted origins.): /accounts/login/

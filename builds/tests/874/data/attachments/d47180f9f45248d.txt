@@ -1,0 +1,4 @@
+2027-01-02 12:17:36,919 INFO calibre_views Calibre upload authenticated for user reader@example.invalid
+2027-01-02 12:17:36,921 WARNING book_loader_epub No TOC found in EPUB. Generating TOC from spine.
+2027-01-02 12:17:36,926 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 12:17:36,932 INFO calibre_views Successfully imported book from Calibre: Forest Archers

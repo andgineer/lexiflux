@@ -1,0 +1,4 @@
+2027-01-01 21:59:13,795 WARNING log Not Found: /healthz-none
+2027-01-01 21:59:13,796 INFO _client HTTP Request: GET http://0.0.0.0:38473/healthz-none "HTTP/1.1 404 Not Found"
+2027-01-01 21:59:13,798 WARNING log Not Found: /healthz-none
+2027-01-01 21:59:13,814 INFO apps Lexiflux 2.13.0 is ready.

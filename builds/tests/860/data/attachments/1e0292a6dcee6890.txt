@@ -1,0 +1,2 @@
+2026-12-30 18:55:47,169 WARNING llm AI article failed: MissingKeyError('gone') model=pool type=Book chat
+2026-12-30 18:55:47,170 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

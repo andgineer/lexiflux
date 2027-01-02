@@ -1,0 +1,1 @@
+2026-12-31 18:48:16,156 WARNING log Unauthorized: /api/export-words/

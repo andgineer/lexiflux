@@ -1,0 +1,1 @@
+2027-01-02 05:01:34,885 WARNING log Forbidden (Origin checking failed - https://computer.tailnet.ts.net does not match any trusted origins.): /translate/ask

@@ -1,0 +1,2 @@
+2027-01-02 08:51:18,960 WARNING log Method Not Allowed (GET): /translate/ask
+2027-01-02 08:51:18,961 WARNING log Method Not Allowed: /translate/ask

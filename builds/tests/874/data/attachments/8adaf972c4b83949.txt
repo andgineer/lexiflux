@@ -1,0 +1,1 @@
+2027-01-02 12:16:41,664 ERROR anki_connect Failed to connect to AnkiConnect: Connection refused

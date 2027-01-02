@@ -1,0 +1,3 @@
+2027-01-02 08:51:24,763 INFO calibre_views Calibre upload authenticated for user reader@example.invalid
+2027-01-02 08:51:24,772 INFO timing Iterate over pages and save them completed in 0.003 seconds
+2027-01-02 08:51:24,780 INFO calibre_views Successfully imported book from Calibre JSON: Forest Archers

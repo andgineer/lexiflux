@@ -1,0 +1,2 @@
+2027-01-02 13:37:37,606 INFO lexical_views Selected text: page
+2027-01-02 13:37:37,606 WARNING llm AI article failed: RateLimitError('slow down') model=pool type=Inline translation

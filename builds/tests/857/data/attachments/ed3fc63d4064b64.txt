@@ -1,0 +1,25 @@
+2026-12-28 16:57:05,927 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,062 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 16:57:06,277 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,362 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,391 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,427 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,452 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,460 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,468 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,497 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,539 WARNING reader_views Warning: Image not found in database for src: https://example.com/spy.png
+2026-12-28 16:57:06,550 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,647 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,779 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:06,840 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:07,463 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:07,592 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:07,618 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:07,634 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:08,534 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:09,192 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:09,646 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:09,684 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:09,702 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 16:57:10,604 INFO apps Lexiflux 2.13.0 is ready.

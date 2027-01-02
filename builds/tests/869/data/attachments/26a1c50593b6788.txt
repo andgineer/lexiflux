@@ -1,0 +1,14 @@
+2027-01-02 06:08:42,612 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:42,834 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:08:43,134 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,239 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,250 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,311 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,466 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,473 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,495 INFO words_export Exported 1 words of English with ankiFile
+2027-01-02 06:08:43,500 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,510 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,527 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,540 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:08:43,557 INFO apps Lexiflux 0.0.0 is ready.

@@ -1,0 +1,2 @@
+2027-01-02 12:18:41,434 WARNING log Method Not Allowed (GET): /api/ai-keys/OPENAI_API_KEY/
+2027-01-02 12:18:41,435 WARNING log Method Not Allowed: /api/ai-keys/OPENAI_API_KEY/

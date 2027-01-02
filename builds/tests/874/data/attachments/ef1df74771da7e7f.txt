@@ -1,0 +1,3 @@
+2027-01-02 12:18:48,662 INFO calibre_views Calibre upload authenticated for user 
+2027-01-02 12:18:48,671 ERROR calibre_views Error uploading book from Calibre: Broken book
+2027-01-02 12:18:48,671 ERROR log Internal Server Error: /calibre/upload/

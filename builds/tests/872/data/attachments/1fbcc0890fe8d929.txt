@@ -1,0 +1,5 @@
+To /tmp/pytest-of-runner/pytest-0/popen-gw0/test_a_failed_push_can_be_repe0/remote.git
+ ! [remote rejected] v0.0.1 -> v0.0.1 (pre-receive hook declined)
+error: failed to push some refs to '/tmp/pytest-of-runner/pytest-0/popen-gw0/test_a_failed_push_can_be_repe0/remote.git'
+To /tmp/pytest-of-runner/pytest-0/popen-gw0/test_a_failed_push_can_be_repe0/remote.git
+ * [new tag]         v0.0.1 -> v0.0.1

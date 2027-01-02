@@ -1,0 +1,2 @@
+INFO     root:timing.py:14 Iterate over pages and save them completed in 0.001 seconds
+INFO     root:timing.py:14 Iterate over pages and save them completed in 0.000 seconds

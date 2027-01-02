@@ -1,0 +1,2 @@
+2026-12-28 17:23:16,177 WARNING log Method Not Allowed (GET): /book/ask
+2026-12-28 17:23:16,177 WARNING log Method Not Allowed: /book/ask

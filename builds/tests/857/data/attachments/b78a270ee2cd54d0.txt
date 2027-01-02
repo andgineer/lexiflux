@@ -1,0 +1,48 @@
+2026-12-28 17:09:35,913 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,166 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 17:09:36,359 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,550 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,559 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,582 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,585 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,587 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,596 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,708 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,712 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,714 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,722 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,847 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,865 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,873 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,876 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,879 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,911 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,913 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,915 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,922 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,979 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:36,981 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,983 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:36,991 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,088 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,098 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,105 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,108 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,110 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,122 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,125 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,127 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,136 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,208 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,211 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,215 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,225 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,413 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,428 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,430 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,432 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,440 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,454 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:09:37,456 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,458 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 17:09:37,466 INFO apps Lexiflux 2.13.0 is ready.

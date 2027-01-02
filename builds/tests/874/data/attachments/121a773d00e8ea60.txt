@@ -1,0 +1,22 @@
+2027-01-02 12:32:59,971 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,075 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 12:33:00,274 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 12:33:00,277 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,280 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,282 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,284 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,287 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,290 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,290 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for de reference audio.
+2027-01-02 12:33:00,312 WARNING worker could not record 'Hotel': No fake voice for de
+2027-01-02 12:33:00,313 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,316 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,319 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,322 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:00,327 INFO store Anki [d108b279434fe1d5] took over 3 existing notes of 'Hotel'
+2027-01-02 12:33:00,327 INFO store Anki [d108b279434fe1d5] added the notes of de 'Hotel' in 'Lexiflux - German'
+2027-01-02 12:33:00,329 INFO apps Lexiflux 0.0.0 is ready.
+Coach is using Piper for de reference audio.
+2027-01-02 12:33:00,333 WARNING worker could not record 'Hotel': No fake voice for de
+2027-01-02 12:33:00,342 INFO store Anki [d108b279434fe1d5] closed the collection

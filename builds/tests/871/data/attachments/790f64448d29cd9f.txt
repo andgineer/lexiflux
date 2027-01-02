@@ -1,0 +1,33 @@
+2027-01-02 08:53:57,773 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:57,907 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 08:53:58,110 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2027-01-02 08:53:58,127 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,343 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,349 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,372 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,413 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,485 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,493 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,540 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,575 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,620 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,698 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:58,727 WARNING catalog_index Cannot index Calibre record 1: the book has no file
+2027-01-02 08:53:58,957 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,007 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,015 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,152 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,249 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,294 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,321 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,352 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,396 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,588 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,590 WARNING log Bad Request: /api/calibre
+2027-01-02 08:53:59,684 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,742 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,945 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,954 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:53:59,959 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:54:00,053 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 08:54:00,111 INFO apps Lexiflux 0.0.0 is ready.

@@ -1,0 +1,25 @@
+2027-01-02 06:09:59,083 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:59,085 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:59,334 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:59,732 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:09:59,771 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:59,778 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2027-01-02 06:09:59,794 INFO refresher sync freetier: applied — 0 -> 0 entries with a key
+  added: groq-gpt-oss-120b, groq-gpt-oss-20b, openrouter-nemotron-3.5-super-vl, google-gemini-3.5-flash-lite, google-gemini-3.1-flash-lite, openrouter-nemotron-3-ultra, google-gemini-3.6-flash
+  pending key GROQ_API_KEY — holds back groq-gpt-oss-120b, groq-gpt-oss-20b
+      Create a free API key at [groq](https://console.groq.com/keys) (sign in, then New API Key). Groq may retain some requests for reliability or abuse review. Check your organization's data controls.
+  pending key OPENROUTER_API_KEY — holds back openrouter-nemotron-3.5-super-vl, openrouter-nemotron-3-ultra
+      Create a free API key at [openrouter](https://openrouter.ai/keys). Free upstreams can collect prompts and responses. Check provider data policies and your privacy settings before sending sensitive data.
+  pending key GEMINI_API_KEY — holds back google-gemini-3.5-flash-lite, google-gemini-3.1-flash-lite, google-gemini-3.6-flash
+      Create a free API key at [aistudio](https://aistudio.google.com/apikey) (Google AI Studio). Google may use free-tier prompts and responses to improve its products. Check the terms for your region.
+2027-01-02 06:09:59,799 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:59,810 ERROR catalog pool cannot serve any request: no provider has a key — no key for GROQ_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY
+2027-01-02 06:09:59,810 INFO catalog api_key_ref 'GROQ_API_KEY' not resolved — groq-gpt-oss-120b, groq-gpt-oss-20b inactive until the env var / secret is set; this is normal, the pool routes over whatever keys are present — Create a free API key at [groq](https://console.groq.com/keys) (sign in, then New API Key). Groq may retain some requests for reliability or abuse review. Check your organization's data controls.
+2027-01-02 06:09:59,810 INFO catalog api_key_ref 'OPENROUTER_API_KEY' not resolved — openrouter-nemotron-3.5-super-vl, openrouter-nemotron-3-ultra inactive until the env var / secret is set; this is normal, the pool routes over whatever keys are present — Create a free API key at [openrouter](https://openrouter.ai/keys). Free upstreams can collect prompts and responses. Check provider data policies and your privacy settings before sending sensitive data.
+2027-01-02 06:09:59,810 INFO catalog api_key_ref 'GEMINI_API_KEY' not resolved — google-gemini-3.5-flash-lite, google-gemini-3.1-flash-lite, google-gemini-3.6-flash inactive until the env var / secret is set; this is normal, the pool routes over whatever keys are present — Create a free API key at [aistudio](https://aistudio.google.com/apikey) (Google AI Studio). Google may use free-tier prompts and responses to improve its products. Check the terms for your region.
+2027-01-02 06:09:59,811 INFO catalog api_key_ref 'ANTHROPIC_API_KEY' not resolved — opus is reached by name only, so direct() on it fails until the env var / secret is set — Create a key at https://console.anthropic.com/ (paid).
+2027-01-02 06:09:59,835 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:59,839 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2027-01-02 06:09:59,843 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2027-01-02 06:09:59,858 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:09:59,880 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"

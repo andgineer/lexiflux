@@ -1,0 +1,14 @@
+2027-01-02 11:23:45,644 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 11:23:45,685 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2027-01-02 11:23:45,685 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 11:23:45,688 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2027-01-02 11:23:45,688 WARNING worker could not record 'Hand': Piper setup failed
+Coach is using Piper for en reference audio.
+2027-01-02 11:23:45,690 WARNING worker could not record 'Hand': Piper setup failed
+2027-01-02 11:23:45,690 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 11:23:45,692 WARNING worker could not record 'Hand': Piper setup failed
+Coach is using Piper for en reference audio.
+2027-01-02 11:23:45,693 WARNING worker could not record 'Hand': Piper setup failed
+2027-01-02 11:23:45,704 INFO store Anki [account] closed the collection

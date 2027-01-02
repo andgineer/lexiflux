@@ -1,0 +1,11 @@
+2026-12-28 17:06:54,340 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-28 17:06:54,344 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-28 17:06:54,345 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-28 17:06:54,347 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2026-12-28 17:06:54,348 INFO store Anki [account] next sync in 300 s
+2026-12-28 17:06:54,352 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2026-12-28 17:06:54,356 INFO store Anki [account] took over 3 existing notes of 'Hand'
+2026-12-28 17:06:54,356 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-28 17:06:54,357 INFO store Anki [account] next sync in 300 s
+2026-12-28 17:06:54,364 INFO store Anki [account] closed the collection

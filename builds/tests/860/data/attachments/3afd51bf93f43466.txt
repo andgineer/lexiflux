@@ -1,0 +1,38 @@
+2026-12-30 19:13:26,945 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,951 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,962 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2026-12-30 19:13:26,967 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,969 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:26,971 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,974 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,975 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,977 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,979 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,982 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,982 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2026-12-30 19:13:26,987 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,989 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,994 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,996 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,998 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:26,999 INFO accounts Anki [ff8d9819fc0e12bf] replacing lexiflux's copy with AnkiWeb's
+2026-12-30 19:13:27,001 INFO store Anki [ff8d9819fc0e12bf] closed the collection
+2026-12-30 19:13:27,008 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:27,010 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,013 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,014 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,016 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,019 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,021 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,021 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2026-12-30 19:13:27,024 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,026 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,028 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,034 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,036 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,038 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,039 WARNING background The job `take-copy` failed: Nothing was taken: AnkiWeb does not ask for a one-way sync now.
+2026-12-30 19:13:27,041 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,044 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,046 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:27,053 INFO store Anki [ff8d9819fc0e12bf] closed the collection

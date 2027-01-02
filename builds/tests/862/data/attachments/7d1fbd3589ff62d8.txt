@@ -1,0 +1,2 @@
+2026-12-31 19:00:29,851 INFO anki_connect result {'status': 'ok'}
+2026-12-31 19:00:29,851 ERROR anki_connect Unexpected error when adding notes to Anki: Unexpected response format from AnkiConnect

@@ -1,0 +1,5 @@
+2027-01-01 21:49:41,603 WARNING log Bad Request: /api/calibre
+2027-01-01 21:49:41,605 WARNING log Bad Request: /api/calibre
+2027-01-01 21:49:41,607 WARNING log Bad Request: /api/calibre
+2027-01-01 21:49:41,609 WARNING log Bad Request: /api/calibre
+2027-01-01 21:49:41,611 WARNING log Bad Request: /api/calibre

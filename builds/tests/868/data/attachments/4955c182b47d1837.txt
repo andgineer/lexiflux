@@ -1,0 +1,6 @@
+2027-01-02 05:41:40,303 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:41:40,305 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:41:40,307 WARNING log Not Found: /api/ai-keys/PATH/
+2027-01-02 05:41:40,309 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:41:40,311 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:41:40,313 WARNING log Not Found: /api/ai-keys/PATH/

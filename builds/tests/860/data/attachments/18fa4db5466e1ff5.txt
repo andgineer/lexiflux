@@ -1,0 +1,70 @@
+2026-12-30 19:13:28,785 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,792 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,805 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2026-12-30 19:13:28,809 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,812 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:28,814 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,817 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,819 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,821 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,823 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,825 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,826 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2026-12-30 19:13:28,830 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,832 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,834 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,835 INFO accounts Anki [ff8d9819fc0e12bf] replacing lexiflux's copy with AnkiWeb's
+2026-12-30 19:13:28,836 INFO store Anki [ff8d9819fc0e12bf] closed the collection
+2026-12-30 19:13:28,843 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:28,845 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,847 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,849 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,851 WARNING background The job `take-copy` failed: AnkiWeb is down
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/background.py", line 90, in _run
+    job.result = work()
+                 ^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 87, in <lambda>
+    JOBS.start(user.pk, job_id, kind, lambda: {"warning": work(user, data)})
+                                                          ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 113, in _take_copy
+    accounts.take_ankiweb_copy(login.account)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/accounts.py", line 452, in take_ankiweb_copy
+    loop.run(registry.take_ankiweb_copy(account_name, make_store(account_name)))
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/loop.py", line 34, in run
+    return future.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/registry.py", line 137, in take_ankiweb_copy
+    await fresh.open()
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 384, in open
+    await self._sync_with_auth_retry(bootstrap=True)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 608, in _sync_with_auth_retry
+    await _to_thread_uncancellable(self._sync_blocking, bootstrap)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 1099, in _to_thread_uncancellable
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/store.py", line 630, in _sync_blocking
+    self.sync_backend.full_download(collection, auth, output.server_media_usn)
+  File "/home/runner/work/lexiflux/lexiflux/tests/test_anki_accounts.py", line 502, in broken
+    raise RuntimeError("AnkiWeb is down")
+RuntimeError: AnkiWeb is down
+2026-12-30 19:13:28,854 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,860 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2026-12-30 19:13:28,865 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,867 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,869 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,871 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,873 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-30 19:13:28,874 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2026-12-30 19:13:28,874 INFO store Anki [ff8d9819fc0e12bf] closed the collection

@@ -1,0 +1,2 @@
+INFO     lexiflux.views.lexical_views:lexical_views.py:88 Selected text: page
+WARNING  lexiflux.language.articles:articles.py:121 Dictionary article failed: rate_limit: raw-secret-detail <b>

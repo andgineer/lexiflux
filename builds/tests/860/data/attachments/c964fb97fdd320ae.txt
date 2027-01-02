@@ -1,0 +1,2 @@
+2026-12-30 18:57:26,975 INFO _client HTTP Request: GET https://kaikki.org/dictionary/Serbo-Croatian/meaning/b/be/beogradu.jsonl "HTTP/1.1 404 Not Found"
+2026-12-30 18:57:26,976 INFO _client HTTP Request: GET https://kaikki.org/dictionary/Serbo-Croatian/meaning/B/Be/Beograd.jsonl "HTTP/1.1 200 OK"

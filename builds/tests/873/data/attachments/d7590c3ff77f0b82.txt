@@ -1,0 +1,4 @@
+2027-01-02 11:22:16,426 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:22:16,444 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 11:22:16,445 WARNING background The job `take-copy` failed: Nothing was taken: AnkiWeb is not connected.
+2027-01-02 11:22:16,448 INFO apps Lexiflux 0.0.0 is ready.

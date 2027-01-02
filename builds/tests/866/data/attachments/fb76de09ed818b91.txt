@@ -1,0 +1,19 @@
+2027-01-02 04:11:31,618 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:31,730 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 04:11:31,984 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,023 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 04:11:32,027 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 04:11:32,040 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 04:11:32,044 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 04:11:32,071 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2027-01-02 04:11:32,081 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2027-01-02 04:11:32,086 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,091 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,094 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,098 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,103 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,107 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,108 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2027-01-02 04:11:32,119 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,123 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 04:11:32,142 INFO store Anki [ff8d9819fc0e12bf] closed the collection

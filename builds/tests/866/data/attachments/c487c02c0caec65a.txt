@@ -1,0 +1,2 @@
+2027-01-02 03:56:21,786 INFO lexical_views Selected text: page
+2027-01-02 03:56:21,787 WARNING lexical_views Dictionary article failed: not_found

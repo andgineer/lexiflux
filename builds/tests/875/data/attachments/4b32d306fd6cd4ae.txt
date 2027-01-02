@@ -1,0 +1,4 @@
+INFO     lexiflux.views.calibre_views:calibre_views.py:51 Calibre upload authenticated for user 
+INFO     root:timing.py:14 Iterate over pages and save them completed in 0.001 seconds
+WARNING  lexiflux.views.calibre_views:calibre_views.py:224 Language unknown_lang_code not found in database
+INFO     lexiflux.views.calibre_views:calibre_views.py:177 Successfully imported book from Calibre JSON: Tide

@@ -1,0 +1,6 @@
+2027-01-02 10:37:15,779 ERROR calibre_views Invalid or inactive API token: lex_LCAgrd...
+2027-01-02 10:37:15,779 WARNING log Unauthorized: /calibre/upload/
+2027-01-02 10:37:15,781 ERROR calibre_views Invalid or inactive API token: unknown...
+2027-01-02 10:37:15,781 WARNING log Unauthorized: /calibre/upload/
+2027-01-02 10:37:15,782 WARNING calibre_views No Bearer token provided for Calibre upload
+2027-01-02 10:37:15,782 WARNING log Unauthorized: /calibre/upload/

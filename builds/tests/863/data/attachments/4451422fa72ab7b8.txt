@@ -1,0 +1,6 @@
+2027-01-01 11:57:17,009 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-01 11:57:17,012 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2027-01-01 11:57:17,013 INFO store Anki [account] next sync in 300 s
+2027-01-01 11:57:17,014 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+2027-01-01 11:57:17,015 INFO store Anki [account] next sync in 300 s
+2027-01-01 11:57:17,023 INFO store Anki [account] closed the collection

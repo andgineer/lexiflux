@@ -1,0 +1,2 @@
+2027-01-02 08:51:45,472 ERROR calibre_views Error uploading book from Calibre: x
+2027-01-02 08:51:45,472 ERROR log Internal Server Error: /calibre/upload/

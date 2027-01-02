@@ -1,0 +1,3 @@
+2027-01-01 22:02:32,678 INFO anki_connect result {'error': 'Critical Anki error'}
+2027-01-01 22:02:32,678 ERROR anki_connect Unexpected AnkiConnect errors
+2027-01-01 22:02:32,678 ERROR anki_connect Unexpected error when adding notes to Anki: AnkiConnect error: Critical Anki error

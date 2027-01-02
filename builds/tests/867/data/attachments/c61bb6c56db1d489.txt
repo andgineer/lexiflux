@@ -1,0 +1,22 @@
+2027-01-02 05:16:55,438 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,545 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 05:16:55,810 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 05:16:55,813 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,817 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,819 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,821 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,824 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,826 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,827 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for de reference audio.
+2027-01-02 05:16:55,852 WARNING worker could not record 'Haus': No fake voice for de
+2027-01-02 05:16:55,854 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,857 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,860 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,863 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:16:55,870 INFO store Anki [d108b279434fe1d5] took over 1 existing notes of 'Haus'
+2027-01-02 05:16:55,870 INFO store Anki [d108b279434fe1d5] added the notes of de 'Haus' in 'Lexiflux - German'
+2027-01-02 05:16:55,872 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for de reference audio.
+2027-01-02 05:16:55,876 WARNING worker could not record 'Haus': No fake voice for de
+2027-01-02 05:16:55,896 INFO store Anki [d108b279434fe1d5] closed the collection

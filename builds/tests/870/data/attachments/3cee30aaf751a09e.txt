@@ -1,0 +1,1 @@
+2027-01-02 06:13:45,678 WARNING log Bad Request: /api/my-language

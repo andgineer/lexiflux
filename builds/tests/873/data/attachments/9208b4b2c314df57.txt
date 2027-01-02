@@ -1,0 +1,4 @@
+2027-01-02 11:08:00,330 INFO calibre_views Calibre upload authenticated for user 
+2027-01-02 11:08:00,337 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2027-01-02 11:08:00,341 ERROR calibre_views Error uploading book from Calibre: Broken book
+2027-01-02 11:08:00,341 ERROR log Internal Server Error: /calibre/upload/

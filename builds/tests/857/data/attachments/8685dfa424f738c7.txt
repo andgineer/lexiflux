@@ -1,0 +1,2 @@
+2026-12-28 16:55:33,757 WARNING log Unauthorized: /api/import-book/
+2026-12-28 16:55:33,759 WARNING log Unauthorized: /api/import-book/e55b7ca2-6e95-4622-b671-33eed56327e5

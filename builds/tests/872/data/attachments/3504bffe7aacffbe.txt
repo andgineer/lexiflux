@@ -1,0 +1,21 @@
+2027-01-02 10:53:22,001 INFO store AnkiWeb [login] login ...
+2027-01-02 10:53:22,142 INFO store AnkiWeb [login] login: ok in 0.1 s
+2027-01-02 10:53:22,155 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-02 10:53:22,156 INFO store AnkiWeb [account] sync ...
+2027-01-02 10:53:22,167 INFO store AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+2027-01-02 10:53:22,175 INFO store Anki [account] added the notes of en 'Hand' in 'Lexiflux English'
+2027-01-02 10:53:22,176 INFO store Anki [account] next sync in 300 s
+2027-01-02 10:53:22,178 INFO store AnkiWeb [account] sync ...
+Coach is using Piper for en reference audio.
+2027-01-02 10:53:22,179 INFO store AnkiWeb [account] sync: FULL_UPLOAD in 0.0 s
+2027-01-02 10:53:22,179 INFO store AnkiWeb [account] full upload ...
+2027-01-02 10:53:22,191 INFO store AnkiWeb [account] full upload: ok in 0.0 s
+2027-01-02 10:53:22,193 INFO store Anki [account] updated the notes of en 'Hand' in 'Lexiflux English'
+2027-01-02 10:53:22,197 INFO store Anki [account] added the recording lexiflux-en-hand-c65d489c.wav
+2027-01-02 10:53:22,200 INFO store Anki [account] next sync in 300 s
+2027-01-02 10:53:22,201 INFO store AnkiWeb [account] sync ...
+2027-01-02 10:53:22,210 INFO store AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+2027-01-02 10:53:22,211 INFO store AnkiWeb [account] sync ...
+2027-01-02 10:53:22,213 INFO store AnkiWeb [account] sync: NO_CHANGES in 0.0 s
+2027-01-02 10:53:22,216 INFO store AnkiWeb [account] media sync: idle
+2027-01-02 10:53:22,218 INFO store Anki [account] closed the collection

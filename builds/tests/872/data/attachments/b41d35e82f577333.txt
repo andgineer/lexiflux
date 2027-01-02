@@ -1,0 +1,6 @@
+2027-01-02 10:52:37,262 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:52:37,263 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:52:37,268 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 10:52:37,285 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 10:52:37,289 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2027-01-02 10:52:37,307 INFO apps Lexiflux 0.0.0 is ready.

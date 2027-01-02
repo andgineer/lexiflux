@@ -1,0 +1,2 @@
+INFO     httpx:_client.py:1025 HTTP Request: GET http://127.0.0.1:44325/v2.13.0/app.tar.gz "HTTP/1.0 404 Not Found"
+ERROR    root:apps.py:45 The release v2.13.0 has no app yet. A new release gets it within an hour. Start again to try again.

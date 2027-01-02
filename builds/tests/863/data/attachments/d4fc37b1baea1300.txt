@@ -1,0 +1,15 @@
+ERROR    lexiflux.language.book_chat.catalog_index:catalog_index.py:367 Calibre indexing interrupted
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/catalog_index.py", line 363, in step
+    Build(folder, db).run()
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/catalog_index.py", line 181, in run
+    self.book(entries[row["id"]], embed)
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/catalog_index.py", line 272, in book
+    batch = embed([runtime.PASSAGE_PREFIX + text for text in texts])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/language/book_chat/meaning/bulk.py", line 56, in <lambda>
+    yield lambda texts: embedder.embed(texts, index.BATCH_SECONDS)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/tests/meaning_fakes.py", line 60, in embed
+    raise self.failure
+RuntimeError: interrupted

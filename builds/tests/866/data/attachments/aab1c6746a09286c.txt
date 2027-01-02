@@ -1,0 +1,2 @@
+2027-01-02 03:55:57,258 INFO lexical_views Selected text: page
+2027-01-02 03:55:57,259 WARNING lexical_views Dictionary article failed: network: ConnectTimeout

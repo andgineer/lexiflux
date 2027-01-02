@@ -1,0 +1,1 @@
+2027-01-02 04:13:02,188 WARNING llm AI article failed: ReadError('connection reset') model=pool type=AI dictionary

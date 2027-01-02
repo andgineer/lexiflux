@@ -1,0 +1,21 @@
+2027-01-02 13:38:58,991 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,195 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,316 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,332 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,425 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,465 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,472 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,483 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,496 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,512 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,645 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,784 INFO lexical_views Selected text: page
+2027-01-02 13:38:59,795 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,878 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,939 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,951 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,956 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:38:59,962 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:39:00,009 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:39:00,092 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:39:00,099 INFO lexical_views Selected text: Content

@@ -1,0 +1,21 @@
+2027-01-02 13:51:16,250 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,318 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 13:51:16,481 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-02 13:51:16,483 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,485 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,487 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,489 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,490 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,492 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,492 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+Coach is using Piper for en reference audio.
+2027-01-02 13:51:16,508 WARNING worker could not record 'Hand': No fake voice for en
+2027-01-02 13:51:16,509 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,511 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,513 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,515 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:51:16,519 INFO store Anki [d108b279434fe1d5] added the notes of en 'Hand' in 'Lexiflux - English'
+2027-01-02 13:51:16,520 INFO apps Lexiflux 0.0.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-02 13:51:16,523 WARNING worker could not record 'Hand': No fake voice for en
+2027-01-02 13:51:16,530 INFO store Anki [d108b279434fe1d5] closed the collection

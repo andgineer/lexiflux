@@ -1,0 +1,1 @@
+2027-01-02 03:56:47,317 WARNING log Unauthorized: /api/anki/disconnect

@@ -1,0 +1,8 @@
+2027-01-01 21:41:54,327 INFO timing Loading from https://example.com/test-page completed in 0.000 seconds
+2027-01-01 21:41:54,328 INFO timing Extract metadata completed in 0.001 seconds
+2027-01-01 21:41:54,328 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2027-01-01 21:41:54,544 INFO timing Extracting readable HTML completed in 0.216 seconds
+2027-01-01 21:41:54,544 INFO timing Parse extracted HTML completed in 0.000 seconds
+2027-01-01 21:41:54,545 INFO timing Adding source info completed in 0.000 seconds
+2027-01-01 21:41:54,545 INFO timing Cleared HTML completed in 0.000 seconds
+2027-01-01 21:41:54,560 INFO timing Iterate over pages and save them completed in 0.001 seconds

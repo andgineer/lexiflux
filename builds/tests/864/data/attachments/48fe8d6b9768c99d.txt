@@ -1,0 +1,4 @@
+2027-01-01 21:42:06,983 WARNING log Bad Request: /api/calibre
+2027-01-01 21:42:06,986 WARNING log Bad Request: /api/calibre
+2027-01-01 21:42:07,006 WARNING catalog_index Cannot index Calibre record 2: the book has no file
+2027-01-01 21:42:07,047 WARNING log Bad Request: /api/calibre

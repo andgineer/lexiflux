@@ -1,0 +1,4 @@
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.
+WARNING  lexiflux.background:background.py:94 The job `take-copy` failed: Nothing was taken: AnkiWeb is not connected.
+INFO     root:apps.py:56 Lexiflux 0.0.0 is ready.

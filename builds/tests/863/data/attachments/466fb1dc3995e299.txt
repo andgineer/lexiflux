@@ -1,0 +1,2 @@
+2027-01-01 11:45:02,277 INFO lexical_views Selected text: page
+2027-01-01 11:45:02,277 WARNING lexical_views Dictionary article failed: network: raw-secret-detail <b>

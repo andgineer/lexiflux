@@ -1,0 +1,53 @@
+2027-01-01 22:02:12,972 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,040 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-01 22:02:13,384 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,392 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,393 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,398 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2027-01-01 22:02:13,400 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,403 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,404 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,406 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,408 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,411 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,414 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,416 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,420 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2027-01-01 22:02:13,421 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,423 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2027-01-01 22:02:13,425 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,427 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,428 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,428 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2027-01-01 22:02:13,429 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,433 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,537 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,543 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,544 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,546 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,548 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2027-01-01 22:02:13,549 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,553 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,658 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,666 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,667 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,669 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,670 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2027-01-01 22:02:13,671 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,675 WARNING worker could not record 'springs': No fake voice for en
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,684 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,686 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,688 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-01 22:02:13,690 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2027-01-01 22:02:13,691 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2027-01-01 22:02:13,694 WARNING worker could not record 'springs': No fake voice for en
+2027-01-01 22:02:13,701 INFO store Anki [d108b279434fe1d5] closed the collection

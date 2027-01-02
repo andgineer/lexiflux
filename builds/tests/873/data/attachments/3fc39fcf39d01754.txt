@@ -1,0 +1,10 @@
+2027-01-02 11:06:06,500 WARNING catalog_index Cannot index Calibre record 1: No readable text
+2027-01-02 11:06:06,501 WARNING catalog_index Cannot index Calibre record 2: the conversion took too long
+2027-01-02 11:06:06,510 WARNING log Bad Request: /api/calibre
+2027-01-02 11:06:06,511 WARNING log Bad Request: /api/calibre
+2027-01-02 11:06:06,513 WARNING log Bad Request: /api/calibre
+2027-01-02 11:06:06,515 WARNING log Bad Request: /api/calibre
+2027-01-02 11:06:06,516 WARNING log Bad Request: /api/calibre
+2027-01-02 11:06:06,518 WARNING log Bad Request: /api/calibre
+2027-01-02 11:06:06,521 WARNING log Bad Request: /api/calibre
+2027-01-02 11:06:06,522 WARNING log Bad Request: /api/calibre

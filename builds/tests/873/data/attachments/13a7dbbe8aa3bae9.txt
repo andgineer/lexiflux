@@ -1,0 +1,4 @@
+2027-01-02 11:06:51,250 WARNING llm AI article failed: AuthError('rejected') model=gpt-mini type=In depth
+2027-01-02 11:06:51,250 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 11:06:51,253 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 11:06:51,255 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

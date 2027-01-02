@@ -1,0 +1,2 @@
+2027-01-02 06:12:44,096 WARNING llm AI article failed: AuthError('rejected') model=pool type=Inline translation
+2027-01-02 06:12:44,096 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

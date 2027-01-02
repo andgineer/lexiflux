@@ -1,0 +1,2 @@
+2026-12-30 18:56:01,952 ERROR calibre_views Error getting Calibre status: x
+2026-12-30 18:56:01,952 ERROR log Internal Server Error: /calibre/status/

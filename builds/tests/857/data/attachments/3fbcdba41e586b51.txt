@@ -1,0 +1,1 @@
+2026-12-28 16:55:32,069 WARNING log Bad Request: /api/import-book/

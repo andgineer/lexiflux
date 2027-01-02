@@ -1,0 +1,33 @@
+2027-01-02 12:32:44,844 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,014 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,026 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,028 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2027-01-02 12:32:45,035 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,078 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2027-01-02 12:32:45,081 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,084 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,086 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,088 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,090 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,092 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,093 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2027-01-02 12:32:45,099 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,099 WARNING background The job `connect` failed: This AnkiWeb account is connected to another lexiflux user.
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/background.py", line 90, in _run
+    job.result = work()
+                 ^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 87, in <lambda>
+    JOBS.start(user.pk, job_id, kind, lambda: {"warning": work(user, data)})
+                                                          ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/django/views/decorators/debug.py", line 75, in sensitive_variables_wrapper
+    return func(*func_args, **func_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 93, in _connect
+    error = accounts.connect(
+            ^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/accounts.py", line 372, in connect
+    raise ConnectError("This AnkiWeb account is connected to another lexiflux user.")
+lexiflux.anki.accounts.ConnectError: This AnkiWeb account is connected to another lexiflux user.
+2027-01-02 12:32:45,103 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:32:45,113 INFO store Anki [ff8d9819fc0e12bf] closed the collection

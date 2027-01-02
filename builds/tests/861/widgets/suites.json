@@ -1,0 +1,1 @@
+{"total":2,"items":[{"uid":"e387fa4bb326b54ea8c19c2822aba374","name":"tests","statistic":{"failed":0,"broken":33,"skipped":69,"passed":2077,"unknown":0,"total":2179}},{"uid":"59e7cdb6e633a10a8582ea8d0247cb9d","name":"tests.e2e_playwright","statistic":{"failed":0,"broken":0,"skipped":5,"passed":575,"unknown":0,"total":580}}]}

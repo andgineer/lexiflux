@@ -1,0 +1,2 @@
+INFO     lexiflux.views.calibre_views:calibre_views.py:51 Calibre upload authenticated for user 
+ERROR    lexiflux.views.calibre_views:calibre_views.py:119 Error uploading book from Calibre: Broken book

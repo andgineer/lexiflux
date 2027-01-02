@@ -1,0 +1,22 @@
+2027-01-02 09:06:33,957 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:34,316 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 09:06:34,587 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:34,871 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:34,879 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:34,916 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:34,923 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:06:34,933 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:06:34,951 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,204 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,209 WARNING log Bad Request: /api/settings/en
+2027-01-02 09:06:35,224 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,239 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,275 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,280 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:06:35,283 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:06:35,367 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,408 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,417 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 09:06:35,420 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:06:35,424 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 09:06:35,440 INFO apps Lexiflux 0.0.0 is ready.

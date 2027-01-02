@@ -1,0 +1,2 @@
+2027-01-02 05:17:49,577 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 05:17:49,592 INFO apps Lexiflux 2.13.0 is ready.

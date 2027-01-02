@@ -1,0 +1,13 @@
+2027-01-02 05:55:34,344 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,353 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,373 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2027-01-02 05:55:34,380 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,385 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2027-01-02 05:55:34,390 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,394 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,397 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,401 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,405 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,409 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 05:55:34,410 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2027-01-02 05:55:34,426 INFO store Anki [ff8d9819fc0e12bf] closed the collection

@@ -1,0 +1,1 @@
+ERROR    lexiflux.views.calibre_views:calibre_views.py:366 Error getting Calibre status: x

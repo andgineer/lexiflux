@@ -1,0 +1,6 @@
+2026-12-28 17:23:18,320 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-28 17:23:18,325 INFO store Anki [account] added the notes of am 'main' in 'Deck am'
+2026-12-28 17:23:18,325 INFO store Anki [account] next sync in 300 s
+2026-12-28 17:23:18,326 INFO store Anki [account] updated the notes of am 'main' in 'Deck am'
+2026-12-28 17:23:18,327 INFO store Anki [account] next sync in 300 s
+2026-12-28 17:23:18,335 INFO store Anki [account] closed the collection

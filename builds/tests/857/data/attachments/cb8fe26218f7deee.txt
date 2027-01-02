@@ -1,0 +1,1 @@
+2026-12-28 16:55:54,597 WARNING book_loader_base Anchor 'anchor' not found in page 12 content

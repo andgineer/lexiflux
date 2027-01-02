@@ -1,0 +1,29 @@
+2027-01-02 12:34:50,919 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,202 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 12:34:51,401 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,583 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,591 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,666 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,698 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,707 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,714 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,727 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:51,742 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,004 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,213 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,229 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,232 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:34:52,234 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:34:52,244 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,301 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,315 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,327 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,330 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:34:52,333 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:34:52,341 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,406 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,548 INFO lexical_views Selected text: page
+2027-01-02 12:34:52,557 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,624 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:34:52,631 INFO lexical_views Selected text: Content
+2027-01-02 12:34:52,639 INFO apps Lexiflux 0.0.0 is ready.

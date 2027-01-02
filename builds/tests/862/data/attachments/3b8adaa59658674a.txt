@@ -1,0 +1,2 @@
+WARNING  lexiflux.language.book_chat.catalog_index:catalog_index.py:252 Cannot index Calibre record 2: No readable text
+WARNING  lexiflux.language.book_chat.catalog_index:catalog_index.py:252 Cannot index Calibre record 3: No readable text

@@ -1,0 +1,21 @@
+2027-01-02 06:21:00,721 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:00,828 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 06:21:00,982 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,049 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,054 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,077 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,079 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:21:01,081 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:21:01,090 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,173 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,189 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,196 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,206 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,208 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:21:01,209 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:21:01,517 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,531 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,536 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:21:01,538 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:21:01,540 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 06:21:01,545 INFO apps Lexiflux 0.0.0 is ready.

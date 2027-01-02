@@ -1,0 +1,18 @@
+2027-01-02 12:33:44,193 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:33:44,195 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:33:44,364 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:44,526 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:33:44,532 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:33:44,534 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:33:44,538 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:33:44,540 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2027-01-02 12:33:44,554 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:44,555 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 401 Unauthorized"
+2027-01-02 12:33:44,556 WARNING llm AI article failed: AuthError('provider rejected the key (HTTP 401)') model=gpt-mini type=AI dictionary
+2027-01-02 12:33:44,564 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:44,565 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 401 Unauthorized"
+2027-01-02 12:33:44,565 WARNING llm AI article failed: AuthError('provider rejected the key (HTTP 401)') model=gpt-mini type=AI dictionary
+2027-01-02 12:33:44,578 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:44,581 INFO health api_key_ref 'ANTHROPIC_API_KEY' not resolved — opus is reached by name only, so direct() on it fails until the env var / secret is set — Create a key at https://console.anthropic.com/ (paid).
+2027-01-02 12:33:44,587 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 12:33:44,589 INFO _client HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"

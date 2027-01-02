@@ -1,0 +1,1 @@
+2027-01-01 21:50:01,415 WARNING log Unauthorized: /api/anki/take-copy

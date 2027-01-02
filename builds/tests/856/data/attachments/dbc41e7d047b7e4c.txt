@@ -1,0 +1,15 @@
+2026-12-28 10:03:04,915 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,204 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 10:03:05,383 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,567 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,574 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,603 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,605 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:03:05,607 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:03:05,616 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,699 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,714 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,726 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,781 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,789 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:03:05,799 INFO apps Lexiflux 2.13.0 is ready.

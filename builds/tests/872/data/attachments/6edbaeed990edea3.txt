@@ -1,0 +1,2 @@
+2027-01-02 10:35:28,593 WARNING llm AI article failed: AuthError('refused') model=pool type=Book chat
+2027-01-02 10:35:28,593 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release

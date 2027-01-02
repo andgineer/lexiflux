@@ -1,0 +1,30 @@
+2027-01-02 13:54:15,802 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,809 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,818 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,820 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2027-01-02 13:54:15,825 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,827 INFO store Anki [ff8d9819fc0e12bf] opened the collection, downloading it from AnkiWeb
+2027-01-02 13:54:15,829 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,831 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,832 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,834 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,835 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,837 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,837 INFO store Anki [ff8d9819fc0e12bf] next sync in 300 s
+2027-01-02 13:54:15,840 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,859 WARNING store Anki sync failed: the old key is refused
+2027-01-02 13:54:15,861 INFO store Anki [ff8d9819fc0e12bf] closed the collection
+2027-01-02 13:54:15,863 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,865 INFO accounts Anki [ff8d9819fc0e12bf] connected with the reader's own login
+2027-01-02 13:54:15,868 INFO store Anki [ff8d9819fc0e12bf] opened the collection
+2027-01-02 13:54:15,870 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,873 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,874 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,876 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,879 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,881 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,884 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,884 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,886 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,889 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 13:54:15,895 INFO store Anki [ff8d9819fc0e12bf] closed the collection

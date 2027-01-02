@@ -1,0 +1,33 @@
+2027-01-02 06:24:34,795 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:24:34,803 INFO apps Lexiflux 0.0.0 is ready.
+2027-01-02 06:24:34,810 WARNING background The job `connect` failed: AnkiWeb rejected this e-mail or password.
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/accounts.py", line 404, in _login
+    return sync_backend().login(collection, username, password, None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/tests/anki_fakes.py", line 56, in login
+    raise self.login_error
+anki.errors.SyncError: no
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/background.py", line 90, in _run
+    job.result = work()
+                 ^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 87, in <lambda>
+    JOBS.start(user.pk, job_id, kind, lambda: {"warning": work(user, data)})
+                                                          ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/.venv/lib/python3.12/site-packages/django/views/decorators/debug.py", line 75, in sensitive_variables_wrapper
+    return func(*func_args, **func_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/views/anki_views.py", line 93, in _connect
+    error = accounts.connect(
+            ^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/accounts.py", line 373, in connect
+    auth = _login(username, password)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lexiflux/lexiflux/lexiflux/anki/accounts.py", line 407, in _login
+    raise ConnectError("AnkiWeb rejected this e-mail or password.") from exc
+lexiflux.anki.accounts.ConnectError: AnkiWeb rejected this e-mail or password.
+2027-01-02 06:24:34,814 INFO apps Lexiflux 0.0.0 is ready.

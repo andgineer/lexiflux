@@ -1,0 +1,1 @@
+2027-01-02 05:00:48,856 WARNING log Unauthorized: /api/books/some/text

@@ -1,0 +1,1 @@
+2027-01-01 21:49:18,296 WARNING log Forbidden (CSRF cookie not set.): /book/ask

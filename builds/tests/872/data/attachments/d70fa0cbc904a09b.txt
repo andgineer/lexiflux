@@ -1,0 +1,1 @@
+2027-01-02 10:36:36,658 WARNING log Unauthorized: /api/places/some-book-code

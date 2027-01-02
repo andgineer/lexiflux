@@ -1,0 +1,3 @@
+WARNING  lexiflux.language.book_chat.catalog_index:catalog_index.py:254 Cannot index Calibre record 3: the book has no file
+WARNING  lexiflux.language.book_chat.catalog_index:catalog_index.py:254 Cannot index Calibre record 3: the book has no file
+WARNING  lexiflux.language.book_chat.catalog_index:catalog_index.py:254 Cannot index Calibre record 3: the book has no file

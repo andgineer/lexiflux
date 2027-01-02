@@ -1,0 +1,24 @@
+2026-12-31 18:53:07,231 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:07,341 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-31 18:53:07,576 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:07,776 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:07,784 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:07,873 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:08,013 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:09,030 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:10,039 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:10,533 INFO timing Loading from https://example.com/keeper completed in 2.516 seconds
+2026-12-31 18:53:10,534 INFO timing Extract metadata completed in 0.001 seconds
+2026-12-31 18:53:10,534 INFO timing Extracting IDs with internal links completed in 0.000 seconds
+2026-12-31 18:53:10,542 INFO timing Extracting readable HTML completed in 0.008 seconds
+2026-12-31 18:53:10,542 INFO timing Parse extracted HTML completed in 0.000 seconds
+2026-12-31 18:53:10,542 INFO timing Adding source info completed in 0.000 seconds
+2026-12-31 18:53:10,543 INFO timing Cleared HTML completed in 0.000 seconds
+2026-12-31 18:53:10,548 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:10,549 INFO book_loader_url No images found in the content
+2026-12-31 18:53:10,555 INFO timing Iterate over pages and save them completed in 0.001 seconds
+2026-12-31 18:53:10,555 INFO book_loader_url No images to download
+2026-12-31 18:53:11,049 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:11,058 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:11,083 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-31 18:53:11,108 INFO apps Lexiflux 2.13.0 is ready.

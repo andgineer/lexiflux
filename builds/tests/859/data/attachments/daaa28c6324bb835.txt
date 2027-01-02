@@ -1,0 +1,27 @@
+2026-12-28 17:41:18,062 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,145 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 17:41:18,432 INFO lexical_views Selected text: springs
+Coach is using Piper for en reference audio.
+2026-12-28 17:41:18,440 WARNING worker could not record 'springs': No fake voice for en
+2026-12-28 17:41:18,441 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,448 INFO store Anki [d108b279434fe1d5] opened the collection, downloading it from AnkiWeb
+2026-12-28 17:41:18,450 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,453 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,454 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,456 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,458 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,461 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,464 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,466 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,472 INFO store Anki [d108b279434fe1d5] added the notes of en 'springs' in 'Lexiflux - English'
+2026-12-28 17:41:18,473 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,475 INFO store Anki [d108b279434fe1d5] next sync in 300 s
+2026-12-28 17:41:18,477 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2026-12-28 17:41:18,479 WARNING worker could not record 'springs': No fake voice for en
+2026-12-28 17:41:18,480 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 17:41:18,480 INFO store Anki [d108b279434fe1d5] updated the notes of en 'springs' in 'Lexiflux - English'
+2026-12-28 17:41:18,481 INFO apps Lexiflux 2.13.0 is ready.
+Coach is using Piper for en reference audio.
+2026-12-28 17:41:18,485 WARNING worker could not record 'springs': No fake voice for en
+2026-12-28 17:41:18,494 INFO store Anki [d108b279434fe1d5] closed the collection

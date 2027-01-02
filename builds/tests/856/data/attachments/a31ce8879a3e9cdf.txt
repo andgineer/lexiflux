@@ -1,0 +1,22 @@
+2026-12-28 10:01:35,052 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,172 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2026-12-28 10:01:35,360 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,438 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,446 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,482 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,485 WARNING presets preset paid-catalog: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:01:35,488 WARNING presets preset freetier: nothing cached and nothing is fetched automatically — falling back to the bundled copy, frozen at this llmbroker release
+2026-12-28 10:01:35,495 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,559 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,569 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,572 WARNING background The job `export` failed: Failed to connect to AnkiConnect.
+2026-12-28 10:01:35,576 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,587 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,594 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,623 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,630 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,633 INFO words_export Exported 1 words of English with ankiConnect
+2026-12-28 10:01:35,637 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,646 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,655 INFO apps Lexiflux 2.13.0 is ready.
+2026-12-28 10:01:35,666 INFO apps Lexiflux 2.13.0 is ready.

@@ -1,0 +1,8 @@
+2027-01-02 05:01:41,122 INFO lexical_views Selected text: page
+2027-01-02 05:01:41,123 INFO _client HTTP Request: GET https://translate.googleapis.com/translate_a/single?client=dict-chrome-ex&sl=en&tl=ru&dt=t&dt=bd&q=page "HTTP/1.1 429 Too Many Requests"
+2027-01-02 05:01:41,124 WARNING translation Google client dict-chrome-ex refused: HTTP 429
+2027-01-02 05:01:41,124 INFO _client HTTP Request: GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=page "HTTP/1.1 429 Too Many Requests"
+2027-01-02 05:01:41,124 WARNING translation Google client gtx refused: HTTP 429
+2027-01-02 05:01:41,125 INFO _client HTTP Request: GET https://translate.googleapis.com/translate_a/single?client=at&sl=en&tl=ru&dt=t&dt=bd&q=page "HTTP/1.1 429 Too Many Requests"
+2027-01-02 05:01:41,125 WARNING translation Google client at refused: HTTP 429
+2027-01-02 05:01:41,125 WARNING lexical_views Dictionary article failed: rate_limit: every identifier tried refused

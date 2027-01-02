@@ -1,0 +1,1 @@
+2027-01-02 08:52:42,396 WARNING log Forbidden (CSRF cookie not set.): /api/import-book/

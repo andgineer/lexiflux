@@ -1,0 +1,2 @@
+Coach is using Piper for en reference audio.
+2026-12-30 18:57:15,973 ERROR log Service Unavailable: /pronounce

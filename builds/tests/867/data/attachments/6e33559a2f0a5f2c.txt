@@ -1,0 +1,10 @@
+2027-01-02 05:09:21,227 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:21,334 WARNING google_languages Warning: Egyptian Arabic not found in the database for group Arabic.
+2027-01-02 05:09:21,793 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:22,118 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:22,127 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:22,226 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:22,248 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:22,295 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:22,344 INFO apps Lexiflux 2.13.0 is ready.
+2027-01-02 05:09:22,457 INFO apps Lexiflux 2.13.0 is ready.

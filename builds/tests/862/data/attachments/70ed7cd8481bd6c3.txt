@@ -1,0 +1,12 @@
+2026-12-31 19:00:49,225 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2026-12-31 19:00:49,228 INFO store Anki [account] added the notes of en 'Hand' in 'Deck en'
+2026-12-31 19:00:49,229 INFO store Anki [account] next sync in 300 s
+Coach is using Piper for en reference audio.
+2026-12-31 19:00:49,230 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-31 19:00:49,231 INFO store Anki [account] updated the notes of en 'Hand' in 'Deck en'
+Coach is using Piper for en reference audio.
+2026-12-31 19:00:49,233 INFO store Anki [account] next sync in 300 s
+2026-12-31 19:00:49,233 WARNING worker could not record 'Hand': Piper setup failed
+Coach is using Piper for en reference audio.
+2026-12-31 19:00:49,234 WARNING worker could not record 'Hand': Piper setup failed
+2026-12-31 19:00:49,242 INFO store Anki [account] closed the collection

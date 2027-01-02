@@ -1,0 +1,7 @@
+2027-01-02 09:07:13,126 INFO store Anki [old] opened the collection, downloading it from AnkiWeb
+2027-01-02 09:07:13,127 INFO store Anki [old] next sync in 300 s
+2027-01-02 09:07:13,131 INFO store Anki [old] added the notes of en 'Haus' in 'Lexiflux English'
+2027-01-02 09:07:13,132 INFO store Anki [old] closed the collection
+2027-01-02 09:07:13,138 INFO store Anki [fresh] opened the collection, downloading it from AnkiWeb
+2027-01-02 09:07:13,142 INFO store Anki [fresh] opened the collection, downloading it from AnkiWeb
+2027-01-02 09:07:13,147 INFO store Anki [fresh] closed the collection

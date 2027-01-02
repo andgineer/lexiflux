@@ -1,0 +1,6 @@
+2027-01-02 12:18:51,041 ERROR calibre_views Invalid or inactive API token: lex_dw7d5S...
+2027-01-02 12:18:51,041 WARNING log Unauthorized: /calibre/upload/
+2027-01-02 12:18:51,043 ERROR calibre_views Invalid or inactive API token: unknown...
+2027-01-02 12:18:51,043 WARNING log Unauthorized: /calibre/upload/
+2027-01-02 12:18:51,043 WARNING calibre_views No Bearer token provided for Calibre upload
+2027-01-02 12:18:51,044 WARNING log Unauthorized: /calibre/upload/

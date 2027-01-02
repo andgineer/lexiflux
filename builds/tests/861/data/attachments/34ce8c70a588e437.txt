@@ -1,0 +1,16 @@
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+WARNING  root:google_languages.py:74 Warning: Egyptian Arabic not found in the database for group Arabic.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.
+INFO     httpx:_client.py:1025 HTTP Request: GET https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=The+Porter&gsrlimit=5&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=5 "HTTP/1.1 200 OK"
+INFO     root:apps.py:56 Lexiflux 2.13.0 is ready.

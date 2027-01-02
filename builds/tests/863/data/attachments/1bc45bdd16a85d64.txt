@@ -1,0 +1,2 @@
+2027-01-01 11:45:21,457 INFO _client HTTP Request: GET https://kaikki.org/dictionary/German/meaning/S/Sc/Schloss.jsonl "HTTP/1.1 200 OK"
+2027-01-01 11:45:21,457 INFO _client HTTP Request: GET https://kaikki.org/dictionary/German/meaning/S/Sc/Schlo%C3%9F.jsonl "HTTP/1.1 200 OK"

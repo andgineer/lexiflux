@@ -1,0 +1,8 @@
+2027-01-01 22:02:53,510 INFO store Anki [account] opened the collection, downloading it from AnkiWeb
+2027-01-01 22:02:53,513 INFO store Anki [account] added the notes of en 'table' in 'Deck en'
+2027-01-01 22:02:53,513 INFO store Anki [account] next sync in 300 s
+Coach is using Qwen for en reference audio.
+2027-01-01 22:02:53,516 INFO store Anki [account] updated the notes of en 'table' in 'Deck en'
+2027-01-01 22:02:53,516 INFO store Anki [account] next sync in 300 s
+2027-01-01 22:02:53,519 INFO store Anki [account] added the recording lexiflux-en-table-c3ee137d.wav
+2027-01-01 22:02:53,526 INFO store Anki [account] closed the collection
